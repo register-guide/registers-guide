@@ -356,6 +356,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./procedures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Procedures and operations (LPR, SKS codes)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./death-and-emigration.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Death and emigration (DOD, VNDS)</span></a>
   </div>
@@ -983,7 +989,7 @@ Your project has <code>vnds_hist</code>, <code>vnds_ind</code> and <code>vnds_ud
 <summary>
 Example A: exposure defined by a surgery or procedure (SKS codes, the Danish health care classification)
 </summary>
-<p><code>lpr_sksopr</code> holds the procedure code (<code>c_opr</code>) and <code>recnum</code>, but not <code>pnr</code> or date; those are in <code>lpr_adm</code>. So you join the two on <code>recnum</code> to get person, date and procedure together, the same pattern as for diagnoses, see <a href="./understand-lpr.html#contact-and-diagnosis-tables">Understand LPR</a>.</p>
+<p><code>lpr_sksopr</code> holds the procedure code (<code>c_opr</code>) and <code>recnum</code>, but not <code>pnr</code>; that is in <code>lpr_adm</code>. <a href="./procedures.html">Procedures and operations</a> has the tables, the checks and the same pattern for a cohort. So you join the two on <code>recnum</code> to get person, date and procedure together, the same pattern as for diagnoses, see <a href="./understand-lpr.html#contact-and-diagnosis-tables">Understand LPR</a>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 2A: identify the exposed via SKS codes ----------------------------------</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register - read a register by name</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)   <span class="co"># filter, select, group_by, slice, ungroup, bind_rows, mutate</span></span>

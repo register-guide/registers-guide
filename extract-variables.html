@@ -352,6 +352,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./procedures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Procedures and operations (LPR, SKS codes)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./death-and-emigration.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Death and emigration (DOD, VNDS)</span></a>
   </div>
@@ -711,31 +717,36 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>LPR diagnoses, LMDB (the prescription register) prescriptions, or both</td>
 </tr>
 <tr class="odd">
+<td><strong>Procedures</strong> (operations, examinations, treatments)</td>
+<td><a href="./procedures.html">Procedures and operations</a></td>
+<td>LPR (<code>lpr_sksopr</code>, <code>lpr_sksube</code>, <code>lpr_a_procregistrering</code>)</td>
+</tr>
+<tr class="even">
 <td><strong>Medication</strong> (ATC exposure)</td>
 <td><a href="./medication.html">Medication (ATC)</a></td>
 <td>LMDB (prescriptions)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Medication given in hospital</strong></td>
 <td><a href="./hospital-medication.html">Hospital medication (SMR)</a></td>
 <td>SMR, held by the Danish Health Data Authority, not DST (Statistics Denmark)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Healthcare costs</strong></td>
 <td><a href="./healthcare-costs.html">Healthcare costs</a></td>
 <td>DRG_KONTAKTER and DRG_SGHFORLOB (DRG-priced hospital contacts), sysi/sssy (primary sector fees), LMDB</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Laboratory results</strong> (one row per result)</td>
 <td><a href="./laboratory-results.html">Laboratory results</a></td>
 <td>LAB_F, the research table of the national laboratory database (Laboratoriedatabasens Forskertabel)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Pregnancy and birth</strong> (gestational age, SGA, parity, twins)</td>
 <td><a href="./pregnancy-and-birth.html">Pregnancy and birth variables</a></td>
 <td>MFR (Medical Birth Register), FTBARN and FTFORAEL (DST’s fertility data)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Demographics</strong> (age, sex)</td>
 <td>read from BEF when you <a href="./build-study-population.html#step-1">define the source population</a>; recoding is shown in <a href="./first-extraction.html">Practice run on synthetic data</a></td>
 <td>BEF (population)</td>

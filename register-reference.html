@@ -352,6 +352,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./procedures.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Procedures and operations (LPR, SKS codes)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./death-and-emigration.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Death and emigration (DOD, VNDS)</span></a>
   </div>
@@ -5938,13 +5944,9 @@ Value sets for the coded columns (3)
 </section>
 <section id="sks-procedures" class="level2">
 <h2 class="anchored" data-anchor-id="sks-procedures">5. LPR - SKS procedure codes</h2>
-<p>SKS (Sundhedsvæsenets Klassifikations System - the Danish Health Classification System) is the Danish health-care classification. It holds the diagnosis codes, based on ICD-10, as well as the codes for operations and other procedures, which are the ones this section is about. The operation codes are based on the Nordic NOMESCO Classification of Surgical Procedures (NCSP). Bariatric surgery has e.g.&nbsp;codes <code>KJDF10</code> (gastric bypass) and <code>KJDF40</code> (sleeve gastrectomy). Look up codes in the <a href="https://medinfo.dk/sks/brows.php">SKS browser →</a> (in Danish).</p>
-<p>SKS codes are split across two registers depending on period. For full coverage both must be queried and the results bound together.</p>
-<p>Neither procedure table holds <code>pnr</code>. It is fetched by joining to <code>lpr_adm</code> (LPR2) or <code>lpr_a_kontakt</code> (LPR3).</p>
+<p>SKS (Sundhedsvæsenets Klassifikations System, the Danish health care classification) codes for operations, examinations and treatments are split by period: <code>lpr_sksopr</code> and <code>lpr_sksube</code> up to March 2019, <code>lpr_a_procregistrering</code> from 2019. None of them holds <code>pnr</code>. How to extract them for your cohort, join the person and combine the periods is on <a href="./procedures.html">Procedures and operations</a>.</p>
 <section id="lpr-sksopr" class="level3">
 <h3 class="anchored" data-anchor-id="lpr-sksopr">lpr_sksopr - LPR2 SKS procedures (1996 to 31 March 2019)</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>lpr_sksopr <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_sksopr"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <!-- Generated from schema/registers/lpr_sksopr.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 <p><strong>Source:</strong> <a href="https://www.dst.dk/extranet/ForskningVariabellister/LPR_SKSOPR%20-%20Landspatientregistret%20-%20operationer.html">LPR_SKSOPR in DST’s variable list</a></p>
 <p><strong>More in this guide:</strong> <a href="./register-reference.html#combination-across-the-full-period">SKS procedures from LPR2 and LPR3 in one table</a>.</p>
@@ -6106,7 +6108,7 @@ Value sets for the coded columns (2)
 </section>
 <section id="lpr3-procedures" class="level3">
 <h3 class="anchored" data-anchor-id="lpr3-procedures">lpr_a_procregistrering - LPR3 SKS procedures (2019 and onwards)</h3>
-<p>The LPR3 procedure table. It sits alongside <code>lpr_a_kontakt</code> and <code>lpr_a_diagnose</code>, and joins to contacts on <code>dw_ek_kontakt</code> exactly like the diagnosis table does. Column names confirmed against <a href="https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_PROCREGISTRERING%20-%20Landspatientregisteret%20%28LPR3%29%20-%20Oplysninger%20om%20procedureregistreringer.html">DST’s variable list →</a>.</p>
+<p>The LPR3 procedure table. It joins to contacts on <code>dw_ek_kontakt</code>, like the diagnosis table. Column names are from <a href="https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_PROCREGISTRERING%20-%20Landspatientregisteret%20%28LPR3%29%20-%20Oplysninger%20om%20procedureregistreringer.html">DST’s variable list →</a>. A few rows have no contact, flagged in <code>flag_proc_uden_kont</code>.</p>
 <!-- Generated from schema/registers/lpr_a_procregistrering.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 <p><strong>Source:</strong> <a href="https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_PROCREGISTRERING%20-%20Landspatientregisteret%20%28LPR3%29%20-%20Oplysninger%20om%20procedureregistreringer.html">LPR_A_PROCREGISTRERING in DST’s variable list</a></p>
 <p><strong>More in this guide:</strong> <a href="./register-reference.html#combination-across-the-full-period">SKS procedures from LPR2 and LPR3 in one table</a>.</p>
@@ -6314,38 +6316,10 @@ Value sets for the coded columns (2)
 <li><strong><code>lprindberetningssystem</code>:</strong> <a href="https://registerguide.org/dst-pitfalls.html#lpr-a-not-pure-lpr3">No DST/Sundhedsdatastyrelsen kodeark for this column exists; the value set below is reconstructed from what was seen on one project delivery and is described elsewhere in this guide (this pitfalls page, and kont_type.yaml), not from a published code list.</a>.</li>
 </ul>
 </details>
-<div class="callout callout-style-simple callout-note">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p><strong>There is no <code>pnr</code> here</strong>, as in every LPR procedure table: it identifies procedures, not people. Join to <code>lpr_a_kontakt</code> to get one.</p>
-<p>A few rows have no contact to join to, and DST flags them for you in <code>flag_proc_uden_kont</code>. Count them before you drop them.</p>
-</div>
-</div>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># filter, select, inner_join, mutate, collect</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>proc <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_a_procregistrering"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR3"</span>) <span class="sc">%&gt;%</span> <span class="co"># same duplicate filter as the contacts</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">proc_kode =</span> MY_CODES), <span class="at">by =</span> <span class="st">"proc_kode"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="co"># your SKS codes (not %in% on a text column: see Read a register)</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(dw_ek_kontakt, proc_starttidspunkt)</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>surgery <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_a_kontakt"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR3"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(dw_ek_kontakt, pnr) <span class="sc">%&gt;%</span> <span class="co"># pnr lives here</span></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(proc, <span class="at">by =</span> <span class="st">"dw_ek_kontakt"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">date_procedure =</span> proc_starttidspunkt) <span class="sc">%&gt;%</span></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span> <span class="co"># fetch into R first ...</span></span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">date_procedure =</span> <span class="fu">as.Date</span>(date_procedure)) <span class="co"># ... then datetime -&gt; date (see DST pitfall 4)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="lpr-sksube" class="level3">
 <h3 class="anchored" data-anchor-id="lpr-sksube">lpr_sksube - SKS examinations and treatments (ZZ codes)</h3>
-<p>Examination and treatment codes (ZZ codes) live in <code>lpr_sksube</code> (LPR2), separate from the operation codes in <code>lpr_sksopr</code> above. Join like the other SKS tables, via <code>recnum</code>. The register is shaped exactly like <code>lpr_sksopr</code>. From 2019 examinations and treatments are in <code>lpr_a_procregistrering</code> (LPR3), together with the operations.</p>
+<p>Examination and treatment codes (ZZ codes) before 2019, shaped like <code>lpr_sksopr</code> and joined the same way, via <code>recnum</code>. Check that your delivery has <code>c_opr</code> (<a href="./procedures.html#checks">Procedures and operations</a>).</p>
 <!-- Generated from schema/registers/lpr_sksube.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 <p><strong>Source:</strong> <a href="https://www.dst.dk/extranet/ForskningVariabellister/LPR_SKSUBE%20-%20Landspatientregistret%20-%20unders%C3%B8gelser%20og%20behandlinger.html">LPR_SKSUBE in DST’s variable list</a></p>
 <p><strong>More in this guide:</strong> <a href="./register-reference.html#combination-across-the-full-period">SKS procedures from LPR2 and LPR3 in one table</a>.</p>
@@ -6498,59 +6472,10 @@ Value sets for the coded columns (1)
 <li><strong><code>sks</code>:</strong> <a href="https://medinfo.dk/sks/brows.php">SKS browser (medinfo.dk)</a>.</li>
 </ul>
 </details>
-<div class="callout callout-style-simple callout-warning">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p><strong>Check that you actually have <code>c_opr</code> before planning around this register.</strong> DST documents it for every year 1999-2019, but at least one delivery contains only <code>recnum</code>, <code>d_odto</code> and <code>year</code>, which cannot tell one procedure from another. Run <code>colnames()</code> first.</p>
-</div>
-</div>
-</div>
 </section>
 <section id="combination-across-the-full-period" class="level3">
 <h3 class="anchored" data-anchor-id="combination-across-the-full-period">SKS procedures from LPR2 and LPR3 in one table</h3>
-<details>
-<summary>
-Code: bind LPR2 and LPR3 procedures into one table with pnr and date
-</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># With fastreg: read_register("registername") instead of open_dataset("path/to/registername/")</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># SKS from LPR2 (1996 to 31 March 2019)</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>surg_lpr2 <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_sksopr"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">code =</span> <span class="fu">toupper</span>(c_opr)) <span class="sc">%&gt;%</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">code =</span> SKS_CODES), <span class="at">by =</span> <span class="st">"code"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="co"># your codes (not %in% on a text column: see Read a register)</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">read_register</span>(<span class="st">"lpr_adm"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>      <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(recnum, pnr, d_inddto),</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"recnum"</span></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">surgery_date =</span> d_odto, <span class="at">surgery_code =</span> c_opr) <span class="sc">%&gt;%</span></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="co"># SKS from LPR3 (2019 and onwards) - join via dw_ek_kontakt</span></span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>surg_lpr3 <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_a_procregistrering"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR3"</span>) <span class="sc">%&gt;%</span> <span class="co"># else 2017-2018 rows double-count surg_lpr2</span></span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">code =</span> <span class="fu">toupper</span>(proc_kode)) <span class="sc">%&gt;%</span></span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">code =</span> SKS_CODES), <span class="at">by =</span> <span class="st">"code"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(</span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">read_register</span>(<span class="st">"lpr_a_kontakt"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>      <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR3"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(dw_ek_kontakt, pnr),</span>
-<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"dw_ek_kontakt"</span></span>
-<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">surgery_date =</span> proc_starttidspunkt, <span class="at">surgery_code =</span> proc_kode) <span class="sc">%&gt;%</span></span>
-<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span>                                     <span class="co"># fetch into R first ...</span></span>
-<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">surgery_date =</span> <span class="fu">as.Date</span>(surgery_date))      <span class="co"># ... then datetime -&gt; date (see DST pitfall 4)</span></span>
-<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a><span class="co"># Combined</span></span>
-<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>surg_all <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(surg_lpr2, surg_lpr3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
+<p>The code that binds the periods into one table with <code>pnr</code> and date is on <a href="./procedures.html#code">Procedures and operations</a>.</p>
 </section>
 </section>
 <section id="lmdb" class="level2">
