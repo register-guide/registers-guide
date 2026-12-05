@@ -1,0 +1,134 @@
+---
+title: "Procedures and operations (SKS codes)"
+subtitle: "Operations, examinations and treatments from LPR2 and LPR3, joined to the person and the date"
+date: last-modified
+description: "Extract SKS procedure codes (operations, examinations, treatments) from the Danish National Patient Register in R: lpr_sksopr and lpr_sksube for LPR2, lpr_a_procregistrering for LPR3, joined to pnr and date."
+---
+
+Use this page when a procedure is your exposure, outcome or covariate: an
+operation such as bariatric surgery, or an examination or treatment. You finish with one table of procedures for your cohort, with the
+person, the date and the code, ready to join like any other extract.
+
+**Before this page:** `path/to/full_cohort.rds`, your cohort with `pnr`
+(the pseudonymised person ID) and `index_date` ([Comparison
+cohort](comparison-cohort.qmd), or [Build your study
+population](build-study-population.qmd#save-cohort) if you have no comparison
+group). If the procedure *defines* your cohort, you do not have a cohort yet:
+[Example A on Build your study population](build-study-population.qmd)
+uses the same pattern on the whole register.
+
+## SKS codes {#sks-codes}
+
+SKS (Sundhedsvæsenets Klassifikations System, the Danish health care
+classification) holds the diagnosis codes, based on ICD-10, and the codes for
+operations and other procedures. The operation codes are based on the Nordic
+NOMESCO Classification of Surgical Procedures (NCSP). Bariatric surgery, for
+example, is `KJDF10` (gastric bypass) and `KJDF40` (sleeve gastrectomy). Look
+codes up in the [SKS browser](https://medinfo.dk/sks/brows.php) (in Danish),
+and check each code's validity dates against your study period: a code that
+did not exist in a year cannot catch the procedures done that year.
+
+## Which table holds what {#which-table}
+
+The procedures are split by period, like the diagnoses ([Understand
+LPR](understand-lpr.qmd#lpr-is-split-into-two-periods)). LPR2 is the patient
+register up to March 2019, LPR3 its format from 2019.
+
+  | Period              | Table                                                                 | Holds                                    | Joins to the person via                  |
+  | ------------------- | --------------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------- |
+  | 1996 to March 2019  | [`lpr_sksopr`](register-reference.qmd#lpr-sksopr)                     | operations (`c_opr`, date `d_odto`)      | `recnum` to `lpr_adm`                    |
+  | 1999 to March 2019  | [`lpr_sksube`](register-reference.qmd#lpr-sksube)                     | examinations and treatments (ZZ codes)   | `recnum` to `lpr_adm`                    |
+  | From 2019           | [`lpr_a_procregistrering`](register-reference.qmd#lpr3-procedures)    | all procedures (`proc_kode`)             | `dw_ek_kontakt` to `lpr_a_kontakt`       |
+
+None of the procedure tables has `pnr`: they describe procedures, not people.
+The person comes from the contact table, the same pattern as for diagnoses
+([contact and diagnosis tables](understand-lpr.qmd#contact-and-diagnosis-tables)).
+
+## Code: procedures for your cohort, LPR2 and LPR3 in one table {#code}
+
+```r
+library(fastreg) # read_register()
+library(dplyr)   # semi_join(), select(), inner_join(), collect(), bind_rows()
+library(tibble)  # tibble()
+
+cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort: pnr + index_date
+  select(pnr, index_date)
+
+SKS_CODES <- c("KJDF10", "KJDF11", "KJDF40", "KJDF41") # your codes, exactly as in SKS
+
+# LPR2 operations (1996 to March 2019): the code and date are in lpr_sksopr,
+# the person in lpr_adm, joined on recnum.
+proc_lpr2 <- read_register("lpr_sksopr") %>%
+  rename_with(tolower) %>%
+  semi_join(tibble(c_opr = SKS_CODES), by = "c_opr", copy = TRUE) %>% # only your codes
+  select(recnum, proc_date = d_odto, proc_code = c_opr) %>%
+  inner_join(
+    read_register("lpr_adm") %>%
+      rename_with(tolower) %>%
+      semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>% # only your cohort
+      select(recnum, pnr),
+    by = "recnum"
+  ) %>%
+  select(pnr, proc_date, proc_code) %>%
+  collect()
+
+# LPR3 procedures (from 2019): the code and time are in lpr_a_procregistrering,
+# the person in lpr_a_kontakt, joined on dw_ek_kontakt.
+proc_lpr3 <- read_register("lpr_a_procregistrering") %>%
+  rename_with(tolower) %>%
+  filter(lprindberetningssystem == "LPR3") %>%   # read pitfall 13 before you rely on this filter
+  semi_join(tibble(proc_kode = SKS_CODES), by = "proc_kode", copy = TRUE) %>%
+  select(dw_ek_kontakt, proc_date = proc_starttidspunkt, proc_code = proc_kode) %>%
+  inner_join(
+    read_register("lpr_a_kontakt") %>%
+      rename_with(tolower) %>%
+      filter(lprindberetningssystem == "LPR3") %>%
+      semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%
+      select(dw_ek_kontakt, pnr),
+    by = "dw_ek_kontakt"
+  ) %>%
+  select(pnr, proc_date, proc_code) %>%
+  collect() %>%                                  # fetch into R first ...
+  mutate(proc_date = as.Date(proc_date))         # ... then the datetime becomes a date
+
+procedures <- bind_rows(lpr2 = proc_lpr2, lpr3 = proc_lpr3, .id = "source") # one row per procedure
+
+saveRDS(procedures, "path/to/extract_procedures.rds")
+```
+
+For examinations and treatments before 2019, run the LPR2 block again with
+`lpr_sksube` in place of `lpr_sksopr`: the two tables have the same columns.
+The `filter(lprindberetningssystem == "LPR3")` lines follow [pitfall
+13](dst-pitfalls.qmd#lpr-a-not-pure-lpr3): the LPR_A tables (DST's `lpr_a_*`
+patient-register tables) also hold LPR2 contacts, which `lpr_adm` already
+gives you.
+
+`procedures` has one row per procedure, so a person can have many. What you
+take from it depends on the role: the first procedure after index for an
+outcome, any procedure in a lookback window for a covariate. [Outcomes](outcomes.qmd)
+shows the first-event-after-index pattern, and [Comorbidity](comorbidity.qmd)
+the lookback window.
+
+## Check before you rely on it {#checks}
+
+- **Do your codes occur?** Count them before you filter, in both periods:
+  `read_register("lpr_sksopr") %>% rename_with(tolower) %>% count(c_opr, sort = TRUE) %>% head(20) %>% collect()`.
+  A code list with a typo or the wrong case returns zero rows, not an error.
+- **Does `lpr_sksube` have a code column?** DST documents `c_opr` for every
+  year 1999-2019, but at least one delivery held only `recnum`, `d_odto` and
+  `year`, which cannot tell one procedure from another. Run `colnames()` first.
+- **Procedures without a contact.** A few LPR3 procedures have no contact to
+  join to, and DST flags them in `flag_proc_uden_kont`. Count them before the
+  join drops them:
+  `read_register("lpr_a_procregistrering") %>% rename_with(tolower) %>% count(flag_proc_uden_kont) %>% collect()`.
+- **The break in 2019.** A change in the number of procedures around 2019 can
+  come from the change of register, not from practice ([Diagnosis counts jump
+  around 2019-2020](understand-lpr.qmd#lpr3-spike) shows the same for
+  diagnoses).
+
+## See also
+
+- [Registers and variables](register-reference.qmd#sks-procedures): every
+  column of the three procedure tables
+- [Understand LPR](understand-lpr.qmd): the two periods and the join keys
+- [Healthcare costs](healthcare-costs.qmd): what hospital contacts cost

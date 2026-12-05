@@ -452,127 +452,37 @@ filter(is.na(senere_afkraeftet) | senere_afkraeftet != "Ja")
 
 ## 5. LPR - SKS procedure codes {#sks-procedures}
 
-SKS (Sundhedsvæsenets Klassifikations System - the Danish Health Classification
-System) is the Danish health-care classification. It holds the diagnosis codes,
-based on ICD-10, as well as the codes for operations and other procedures, which
-are the ones this section is about. The operation codes are based on the Nordic
-NOMESCO Classification of Surgical Procedures (NCSP). Bariatric surgery has e.g. codes `KJDF10` (gastric bypass) and
-`KJDF40` (sleeve gastrectomy). Look
-up codes in the [SKS browser →](https://medinfo.dk/sks/brows.php) (in Danish).
-
-SKS codes are split across two registers depending on period. For full coverage
-both must be queried and the results bound together.
-
-Neither procedure table holds `pnr`. It is fetched by joining to `lpr_adm`
-(LPR2) or `lpr_a_kontakt` (LPR3).
+SKS (Sundhedsvæsenets Klassifikations System, the Danish health care
+classification) codes for operations, examinations and treatments are split by
+period: `lpr_sksopr` and `lpr_sksube` up to March 2019, `lpr_a_procregistrering`
+from 2019. None of them holds `pnr`. How to extract them for your cohort, join
+the person and combine the periods is on
+[Procedures and operations](procedures.qmd).
 
 ### lpr_sksopr - LPR2 SKS procedures (1996 to 31 March 2019) {#lpr-sksopr}
-
-```r
-lpr_sksopr <- read_register("lpr_sksopr") %>%
-  rename_with(tolower)
-```
 
 {{< include _generated/lpr_sksopr-columns.md >}}
 
 ### lpr_a_procregistrering - LPR3 SKS procedures (2019 and onwards) {#lpr3-procedures}
 
-The LPR3 procedure table. It sits alongside `lpr_a_kontakt` and
-`lpr_a_diagnose`, and joins to contacts on `dw_ek_kontakt` exactly like the
-diagnosis table does. Column names confirmed against [DST's variable list
-→](https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_PROCREGISTRERING%20-%20Landspatientregisteret%20%28LPR3%29%20-%20Oplysninger%20om%20procedureregistreringer.html).
+The LPR3 procedure table. It joins to contacts on `dw_ek_kontakt`, like the
+diagnosis table. Column names are from [DST's variable list
+→](https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_PROCREGISTRERING%20-%20Landspatientregisteret%20%28LPR3%29%20-%20Oplysninger%20om%20procedureregistreringer.html). A few rows have no contact, flagged in `flag_proc_uden_kont`.
 
 {{< include _generated/lpr_a_procregistrering-columns.md >}}
 
-::: {.callout-note}
-**There is no `pnr` here**, as in every LPR procedure table: it identifies
-procedures, not people. Join to `lpr_a_kontakt` to get one.
-
-A few rows have no contact to join to, and DST flags them for you in
-`flag_proc_uden_kont`. Count them before you drop them.
-:::
-
-```r
-library(fastreg) # read_register()
-library(dplyr) # filter, select, inner_join, mutate, collect
-
-proc <- read_register("lpr_a_procregistrering") %>%
-  rename_with(tolower) %>%
-  filter(lprindberetningssystem == "LPR3") %>% # same duplicate filter as the contacts
-  semi_join(tibble(proc_kode = MY_CODES), by = "proc_kode", copy = TRUE) %>% # your SKS codes (not %in% on a text column: see Read a register)
-  select(dw_ek_kontakt, proc_starttidspunkt)
-
-surgery <- read_register("lpr_a_kontakt") %>%
-  rename_with(tolower) %>%
-  filter(lprindberetningssystem == "LPR3") %>%
-  select(dw_ek_kontakt, pnr) %>% # pnr lives here
-  inner_join(proc, by = "dw_ek_kontakt") %>%
-  select(pnr, date_procedure = proc_starttidspunkt) %>%
-  collect() %>% # fetch into R first ...
-  mutate(date_procedure = as.Date(date_procedure)) # ... then datetime -> date (see DST pitfall 4)
-```
-
 ### lpr_sksube - SKS examinations and treatments (ZZ codes) {#lpr-sksube}
 
-Examination and treatment codes (ZZ codes) live in `lpr_sksube` (LPR2), separate
-from the operation codes in `lpr_sksopr` above. Join like the other SKS tables,
-via `recnum`. The register is shaped exactly like `lpr_sksopr`. From 2019
-examinations and treatments are in `lpr_a_procregistrering` (LPR3), together
-with the operations.
+Examination and treatment codes (ZZ codes) before 2019, shaped like
+`lpr_sksopr` and joined the same way, via `recnum`. Check that your delivery
+has `c_opr` ([Procedures and operations](procedures.qmd#checks)).
 
 {{< include _generated/lpr_sksube-columns.md >}}
 
-::: {.callout-warning}
-**Check that you actually have `c_opr` before planning around this register.**
-DST documents it for every year 1999-2019, but at least one delivery contains
-only `recnum`, `d_odto` and `year`, which cannot tell one procedure from
-another. Run `colnames()` first.
-:::
-
 ### SKS procedures from LPR2 and LPR3 in one table {#combination-across-the-full-period}
 
-<details>
-<summary>Code: bind LPR2 and LPR3 procedures into one table with pnr and date</summary>
-
-```r
-# With fastreg: read_register("registername") instead of open_dataset("path/to/registername/")
-
-# SKS from LPR2 (1996 to 31 March 2019)
-surg_lpr2 <- read_register("lpr_sksopr") %>%
-  rename_with(tolower) %>%
-  mutate(code = toupper(c_opr)) %>%
-  semi_join(tibble(code = SKS_CODES), by = "code", copy = TRUE) %>% # your codes (not %in% on a text column: see Read a register)
-  left_join(
-    read_register("lpr_adm") %>%
-      rename_with(tolower) %>%
-      select(recnum, pnr, d_inddto),
-    by = "recnum"
-  ) %>%
-  select(pnr, surgery_date = d_odto, surgery_code = c_opr) %>%
-  collect()
-
-# SKS from LPR3 (2019 and onwards) - join via dw_ek_kontakt
-surg_lpr3 <- read_register("lpr_a_procregistrering") %>%
-  rename_with(tolower) %>%
-  filter(lprindberetningssystem == "LPR3") %>% # else 2017-2018 rows double-count surg_lpr2
-  mutate(code = toupper(proc_kode)) %>%
-  semi_join(tibble(code = SKS_CODES), by = "code", copy = TRUE) %>%
-  left_join(
-    read_register("lpr_a_kontakt") %>%
-      rename_with(tolower) %>%
-      filter(lprindberetningssystem == "LPR3") %>%
-      select(dw_ek_kontakt, pnr),
-    by = "dw_ek_kontakt"
-  ) %>%
-  select(pnr, surgery_date = proc_starttidspunkt, surgery_code = proc_kode) %>%
-  collect() %>%                                     # fetch into R first ...
-  mutate(surgery_date = as.Date(surgery_date))      # ... then datetime -> date (see DST pitfall 4)
-
-# Combined
-surg_all <- bind_rows(surg_lpr2, surg_lpr3)
-```
-
-</details>
+The code that binds the periods into one table with `pnr` and date is on
+[Procedures and operations](procedures.qmd#code).
 
 ## 6. LMDB - Prescription Register {#lmdb}
 

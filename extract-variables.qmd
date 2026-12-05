@@ -49,6 +49,7 @@ register <- read_register("registername") %>% # without fastreg: arrow::open_dat
   | **Immigrant status and country of origin**         | [Immigrants and descendants](immigrants-and-descendants.qmd) | BEF (`ie_type`, `opr_land`), VNDS (migrations)  |
   | **Parents' characteristics** (education, income at the child's birth) | [Family links](family-links.qmd#parent-characteristics) | BEF (`mor_id`, `far_id`), then the parent's own registers |
   | **Comorbidity** (conditions at baseline, Charlson) | [Comorbidity](comorbidity.qmd)                         | LPR diagnoses, LMDB (the prescription register) prescriptions, or both           |
+  | **Procedures** (operations, examinations, treatments) | [Procedures and operations](procedures.qmd)       | LPR (`lpr_sksopr`, `lpr_sksube`, `lpr_a_procregistrering`) |
   | **Medication** (ATC exposure)                      | [Medication (ATC)](medication.qmd)                     | LMDB (prescriptions)                                 |
   | **Medication given in hospital**                   | [Hospital medication (SMR)](hospital-medication.qmd)   | SMR, held by the Danish Health Data Authority, not DST (Statistics Denmark) |
   | **Healthcare costs**                               | [Healthcare costs](healthcare-costs.qmd)               | DRG_KONTAKTER and DRG_SGHFORLOB (DRG-priced hospital contacts), sysi/sssy (primary sector fees), LMDB |
