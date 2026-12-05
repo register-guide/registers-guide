@@ -784,7 +784,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>Competing event:</strong> death prevents the outcome from ever happening, and you want that handled in the analysis. See the status with three values in <a href="./joins.html#follow-up-time">Calculate follow-up time, censoring date and event variable</a> and <a href="./time-to-event.html#competing-risks">Competing risks</a>.</li>
 <li><strong>The outcome:</strong> you study death from any cause (all-cause mortality). Then the death date is the event date, and there is no other outcome to join on.</li>
 </ul>
-<p>For the third role the change is one line, made where follow-up time is calculated, and two consequences come with it (a death after emigration does not count, and a death on the index date gives no follow-up time): see <a href="./joins.html#death-as-outcome">Death as the outcome?</a> on Join extracts and define follow-up. Death from a specific cause needs the cause-of-death registers as well, see <a href="#cause-of-death">the underlying cause of death</a> below.</p>
+<p>For the third role the change is one line added where follow-up time is calculated, and the outcome lines left out where the extracts are attached. Two consequences come with it (a death after emigration does not count, and a death on the index date gives no follow-up time): see <a href="./joins.html#death-as-outcome">Death as the outcome?</a> on Join extracts and define follow-up. Death from a specific cause needs the cause-of-death registers as well, see <a href="#cause-of-death">the underlying cause of death</a> below.</p>
 </section>
 <section id="cause-of-death" class="level2">
 <h2 class="anchored" data-anchor-id="cause-of-death">The underlying cause of death</h2>
