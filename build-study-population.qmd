@@ -338,7 +338,7 @@ Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)).
 <details>
 <summary>Example A: exposure defined by a surgery or procedure (SKS codes, the Danish health care classification)</summary>
 
-`lpr_sksopr` holds the procedure code (`c_opr`) and `recnum`, but not `pnr` or date; those are in `lpr_adm`. So you join the two on `recnum` to get person, date and procedure together, the same pattern as for diagnoses, see [Understand LPR](understand-lpr.qmd#contact-and-diagnosis-tables).
+`lpr_sksopr` holds the procedure code (`c_opr`) and `recnum`, but not `pnr`; that is in `lpr_adm`. [Procedures and operations](procedures.qmd) has the tables, the checks and the same pattern for a cohort. So you join the two on `recnum` to get person, date and procedure together, the same pattern as for diagnoses, see [Understand LPR](understand-lpr.qmd#contact-and-diagnosis-tables).
 
 ```r
 # Step 2A: identify the exposed via SKS codes ----------------------------------
