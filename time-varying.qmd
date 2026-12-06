@@ -86,7 +86,7 @@ A person with two measurements becomes two rows, each with its own
 
 ```r
 library(survival) # tmerge(), tdc(), event()
-library(dplyr) # mutate(), transmute(), inner_join()
+library(dplyr) # mutate(), transmute(), inner_join(), summarise()
 
 # df = the analysis-ready dataset (Join extracts and define follow-up).
 # tmerge() needs ONE id column, and a pnr can be in df more than once (matching
@@ -122,10 +122,26 @@ d <- tmerge(
   measure = tdc(day, value)
 ) # tdc = time-dependent covariate
 # -> d now has tstart, tstop, outcome and measure (one row per interval)
+
+# Rows, person-time and events with measure = NA, which coxph() would drop:
+d %>%
+  summarise(
+    rows_na = sum(is.na(measure)),
+    share_person_time_na = sum((tstop - tstart)[is.na(measure)]) / sum(tstop - tstart),
+    events_na = sum(outcome[is.na(measure)])
+  )
 ```
 
 - `event(time, status)` marks when the event occurs.
 - `tdc(day, value)` lets `measure` change value on each measurement day.
+
+Intervals before a row's first measurement (and rows with no measurement at
+all) have `measure = NA`. `coxph()` drops them, events included, and only says
+so in one line under the printed fit ("observations deleted due to
+missingness"). Count what you would lose with the `summarise()` above, then
+decide what to do with it (see [Missing data](missing-data.qmd)): drop it, use
+a "missing" category, or, when the start value is known, for example parity 0
+before a woman's first birth, give it with `tdc(day, value, init = 0)`.
 
 ### Analyse in a Cox model
 
