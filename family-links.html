@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-06">
 <meta name="description" content="How to link a person to mother and father with mor_id and far_id in BEF, what the link means, which birth cohorts it covers, how to find siblings, and how to mark adoption with FTBARN.">
 
 <title>Family links: parents, siblings and parents’ characteristics – Register Guide</title>
@@ -667,7 +667,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 6, 2026</p>
     </div>
   </div>
   
@@ -820,17 +820,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <section id="mfr" class="level3">
 <h3 class="anchored" data-anchor-id="mfr">The mother at birth: the Medical Birth Register</h3>
-<p>BEF holds the legal parents at each snapshot. The Medical Birth Register (MFR) holds, for each birth in Denmark, the (assumed) biological parents (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al. 2018</a>). Sundhedsdatastyrelsen takes the link between mother and child from CPR: “udtræk fra CPR som giver den fornødne kobling mellem mor og barn” (an extract from CPR that gives the necessary link between mother and child; <a href="https://cdn1.gopublic.dk/sundhedsdatastyrelsen/Media/638650989716795161/Registerdeklaration%20for%20foedselsregisteret.pdf">register declaration</a>, section 0.7), and Bliddal et al.&nbsp;describe the identification of the mother for linkage as “virtually complete and … of very high validity”.</p>
+<p>BEF holds the legal parents at each snapshot. The Medical Birth Register (MFR) holds, for each birth in Denmark, the (assumed) biological parents (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al. 2018</a>). Sundhedsdatastyrelsen takes the link between mother and child from CPR: “udtræk fra CPR som giver den fornødne kobling mellem mor og barn” (an extract from CPR that gives the necessary link between mother and child; <a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/0hakwswv/registerdeklaration-for-foedselsregisteret.pdf">register declaration</a>, section 0.7), and Bliddal et al.&nbsp;describe the identification of the mother for linkage as “virtually complete and … of very high validity”.</p>
 <p>MFR is the better source of the mother when:</p>
 <ul>
 <li>the child may have been adopted, because BEF’s later snapshots then hold the adoptive parents;</li>
-<li>the child was stillborn or died soon after birth. The register has every birth, live or stillborn (<a href="https://cdn1.gopublic.dk/sundhedsdatastyrelsen/Media/638650989716795161/Registerdeklaration%20for%20foedselsregisteret.pdf">register declaration</a>, section 1.1), and a child who died before the next BEF snapshot is in no snapshot at all. At DST, though, the 1997-2018 births are split in two: <code>mfr</code> is titled live births and the stillbirths are in <a href="./register-reference.html#mfrdfoed"><code>mfrdfoed</code></a>. A stillborn child has had a CPR number only since 2002 (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al. 2018</a>), so before that there is no child id to join on;</li>
+<li>the child was stillborn or died soon after birth. The register has every birth, live or stillborn (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/0hakwswv/registerdeklaration-for-foedselsregisteret.pdf">register declaration</a>, section 1.1), and a child who died before the next BEF snapshot is in no snapshot at all. At DST, though, the 1997-2018 births are split in two: <code>mfr</code> is titled live births and the stillbirths are in <a href="./register-reference.html#mfrdfoed"><code>mfrdfoed</code></a>. A stillborn child has had a CPR number only since 2002 (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al. 2018</a>), so before that there is no child id to join on;</li>
 <li>you need twins and other multiple births, which MFR records (<code>barnsnummer_flerfoldsfoedsel</code>).</li>
 </ul>
 <p>DST has no MFR table for births from 1973 to 1996. For those years FTBARN’s <code>mor1</code>, the first mother registered in CPR, is the nearest equivalent (see <a href="#adoption">Adoption</a>).</p>
 <p>Two limits:</p>
 <ul>
-<li><strong>Births in Denmark only, and until 2018 only to mothers with a Danish CPR number.</strong> From 2019 a birth counts even if the mother has no Danish CPR number, but only if the birth was reported to the Danish Health Data Authority (Sundhedsdatastyrelsen, SDS) (<a href="https://sundhedsdatastyrelsen.dk/Media/638650989728109987/Dokumentation_Foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>, sheet “Register”). Check <code>ErCPRnummerGyldigt_Mor</code> before you join on the mother’s number.</li>
+<li><strong>Births in Denmark only, and until 2018 only to mothers with a Danish CPR number.</strong> From 2019 a birth counts even if the mother has no Danish CPR number, but only if the birth was reported to the Danish Health Data Authority (Sundhedsdatastyrelsen, SDS) (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>, sheet “Register”). Check <code>ErCPRnummerGyldigt_Mor</code> before you join on the mother’s number.</li>
 <li><strong>The declaration says where the mother’s link comes from, not the father’s.</strong> Compare <code>cpr_fader</code> with <code>far_id</code> in BEF before you rely on it.</li>
 </ul>
 <div class="callout callout-style-simple callout-note callout-titled">

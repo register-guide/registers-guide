@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-06">
 <meta name="description" content="Common errors with Danish registers at Statistics Denmark (DST): DODSAARS ends in 2001, BEF is a status snapshot, date formats and immortal time bias.">
 
 <title>Pitfalls with Statistics Denmark (DST) data – Register Guide</title>
@@ -674,7 +674,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 6, 2026</p>
     </div>
   </div>
   
@@ -1204,7 +1204,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="lpr2-open-contacts" class="level2">
 <h2 class="anchored" data-anchor-id="lpr2-open-contacts">14. LPR2 contacts that never closed are not in <code>lpr_adm</code></h2>
-<p><code>lpr_adm</code> and <code>lpr_diag</code> hold closed contacts only. A contact that was still open is in separate tables, <code>uaf_adm</code> and <code>uaf_diag</code>, and one that never closed never reaches <code>lpr_adm</code>. Sundhedsdatastyrelsen counted just under 192,000 LPR2 contacts still open in September 2020 (<a href="https://cdn1.gopublic.dk/sundhedsdatastyrelsen/media/16445/Datakvalitetsrapport%20om%20LPR%202019%20_%20overgangen%20fra%20LPR2%20til%20LPR3.pdf">data quality report on the transition</a>, section 6.1.2). Read only <code>lpr_adm</code> and you miss their diagnoses, with no error. Stacking every year of <code>uaf_adm</code> goes wrong the other way and counts a contact more than once. How the tables are filed is in <a href="./understand-lpr.html#lpr2-open-contacts">Understand LPR</a>, and a recipe that reads them without double counting is in <a href="./extract-from-lpr.html#step-1-open-contacts">Extract from LPR</a>.</p>
+<p><code>lpr_adm</code> and <code>lpr_diag</code> hold closed contacts only. A contact that was still open is in separate tables, <code>uaf_adm</code> and <code>uaf_diag</code>, and one that never closed never reaches <code>lpr_adm</code>. Sundhedsdatastyrelsen counted just under 192,000 LPR2 contacts still open in September 2020 (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/2m4bw30t/datakvalitetsrapport-om-lpr-2019-_-overgangen-fra-lpr2-til-lpr3.pdf">data quality report on the transition</a>, section 6.1.2). Read only <code>lpr_adm</code> and you miss their diagnoses, with no error. Stacking every year of <code>uaf_adm</code> goes wrong the other way and counts a contact more than once. How the tables are filed is in <a href="./understand-lpr.html#lpr2-open-contacts">Understand LPR</a>, and a recipe that reads them without double counting is in <a href="./extract-from-lpr.html#step-1-open-contacts">Extract from LPR</a>.</p>
 </section>
 <section id="something-actually-broke" class="level2">
 <h2 class="anchored" data-anchor-id="something-actually-broke">If the code stopped with an error</h2>

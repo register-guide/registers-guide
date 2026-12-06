@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-06">
 <meta name="description" content="Gestational age and preterm birth, SGA and LGA and the choice of growth reference, parity and the immigrant pitfall, and multiple births in the Danish Medical Birth Register (MFR), with what to report.">
 
 <title>Pregnancy and birth variables in the Medical Birth Register (MFR) – Register Guide</title>
@@ -683,7 +683,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 6, 2026</p>
     </div>
   </div>
   
@@ -742,8 +742,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>Stillbirths from 1997 to 2018 are in a separate dataset, <code>mfrdfoed</code>, with gestational age in <code>gestationsalder_uger</code> and <code>gestationsalder_dage_efter_uger</code> (full weeks and the days after them), not in total days (<a href="https://sundhedsdatastyrelsen.dk/Media/638650989745673989/Dokumentation_Foedselsregisteret_1997_2018.xlsx">SDS, documentation 1997-2018, tables <code>Doedsfoedsler_blanket</code> and <code>Hjemmefoedsler_blanket</code></a>). The 2019 table holds live births and stillbirths together.</p>
-<p>Both gestational age columns are in <strong>days</strong>, so divide by 7 for weeks. SDS gives the example 283 days for 40 weeks and 3 days (<a href="https://sundhedsdatastyrelsen.dk/Media/638650989728109987/Dokumentation_Foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>).</p>
+<p>Stillbirths from 1997 to 2018 are in a separate dataset, <code>mfrdfoed</code>, with gestational age in <code>gestationsalder_uger</code> and <code>gestationsalder_dage_efter_uger</code> (full weeks and the days after them), not in total days (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx">SDS, documentation 1997-2018, tables <code>Doedsfoedsler_blanket</code> and <code>Hjemmefoedsler_blanket</code></a>). The 2019 table holds live births and stillbirths together.</p>
+<p>Both gestational age columns are in <strong>days</strong>, so divide by 7 for weeks. SDS gives the example 283 days for 40 weeks and 3 days (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>).</p>
 <p>Before 1997 DST has no MFR table, and its fertility datasets (<code>ftbarn</code>, <code>ftforael</code>) do not hold gestational age. See <a href="./register-reference.html#ftbarn">the pre-1997 period</a>.</p>
 <p><strong>Two things change in 2019.</strong></p>
 <ul>
@@ -869,10 +869,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="parity">Parity</h2>
 <section id="parity-definition" class="level3">
 <h3 class="anchored" data-anchor-id="parity-definition">What the MFR variable means</h3>
-<p>SDS defines <code>paritet</code> as the number of completed pregnancies including stillbirths at the end of the current delivery, so 1 is a first birth (<a href="https://sundhedsdatastyrelsen.dk/Media/638650989745673989/Dokumentation_Foedselsregisteret_1997_2018.xlsx">SDS, documentation 1997-2018</a>). The 2019 documentation uses the same wording, with -1 for not stated. It counts deliveries, not children, so a twin delivery adds one. The variable is not gravidity: miscarriages and induced abortions are not part of it.</p>
+<p>SDS defines <code>paritet</code> as the number of completed pregnancies including stillbirths at the end of the current delivery, so 1 is a first birth (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx">SDS, documentation 1997-2018</a>). The 2019 documentation uses the same wording, with -1 for not stated. It counts deliveries, not children, so a twin delivery adds one. The variable is not gravidity: miscarriages and induced abortions are not part of it.</p>
 <p>The midwife records the number of previous live births on the notification form for the register. A comparison with the parity calculated in DST’s fertility database found that more than 99.5% of women with parity one, who had given birth from 1978, were classified as such by both (<a href="https://pubmed.ncbi.nlm.nih.gov/8212355/">Knudsen 1993</a>, abstract in English). That is the evidence for first births only. It does not cover higher parity.</p>
 <p>Parity is missing for 1 to 3% of births in the years Bliddal et al.&nbsp;tabulate (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al.&nbsp;2018</a>, Table 5).</p>
-<p>From 2019, SDS takes parity from the birth report. If it is missing, or lower than the number of births the mother has in the MFR, SDS replaces it with the number of births in the MFR, and the documentation says that only births from 2005 onwards are included in that count (<a href="https://sundhedsdatastyrelsen.dk/Media/638650989728109987/Dokumentation_Foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>). Check the minimum value in your own file before you use the column.</p>
+<p>From 2019, SDS takes parity from the birth report. If it is missing, or lower than the number of births the mother has in the MFR, SDS replaces it with the number of births in the MFR, and the documentation says that only births from 2005 onwards are included in that count (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>). Check the minimum value in your own file before you use the column.</p>
 <div id="parity-ftforael" class="callout callout-style-simple callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -968,7 +968,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="multiples">Multiple births</h2>
 <section id="multiples-records" class="level3">
 <h3 class="anchored" data-anchor-id="multiples-records">How they appear in the MFR</h3>
-<p>A multiple birth is a delivery of more than one child. The register unit is the child, live-born or stillborn (<a href="https://sundhedsdatastyrelsen.dk/Media/638650989716795161/Registerdeklaration%20for%20foedselsregisteret.pdf">SDS, register declaration, section 1.2</a>), so a twin delivery gives two rows. Bliddal et al.&nbsp;count 1,249 multiple deliveries among 66,917 in 1997 and 1,064 among 61,687 in 2016, about 2% in each of the years they list (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al. 2018</a>, Table 3). The table has more infants than deliveries for the same reason.</p>
+<p>A multiple birth is a delivery of more than one child. The register unit is the child, live-born or stillborn (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/0hakwswv/registerdeklaration-for-foedselsregisteret.pdf">SDS, register declaration, section 1.2</a>), so a twin delivery gives two rows. Bliddal et al.&nbsp;count 1,249 multiple deliveries among 66,917 in 1997 and 1,064 among 61,687 in 2016, about 2% in each of the years they list (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al. 2018</a>, Table 3). The table has more infants than deliveries for the same reason.</p>
 <p>You can identify them in three ways. Use the column names as your delivery spells them.</p>
 <table class="caption-top table">
 <thead>
@@ -982,12 +982,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td>Number of children</td>
 <td><code>AntalBoernIFoedslen</code> (2019 onwards)</td>
-<td>Number of children in the birth: 1, 2, 3 (<a href="https://sundhedsdatastyrelsen.dk/Media/638650989728109987/Dokumentation_Foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>). For 1997-2018, count the rows per mother and birth date.</td>
+<td>Number of children in the birth: 1, 2, 3 (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>). For 1997-2018, count the rows per mother and birth date.</td>
 </tr>
 <tr class="even">
 <td>Child’s order</td>
 <td><code>flerfoldsfoedsel_beregnet</code>, <code>barnsnummer_flerfoldsfoedsel</code> (1997-2018), <code>BarnsNummerIFoedslen</code> (2019 onwards)</td>
-<td>The child’s number within the birth (<a href="https://sundhedsdatastyrelsen.dk/Media/638650989745673989/Dokumentation_Foedselsregisteret_1997_2018.xlsx">SDS, documentation 1997-2018</a>).</td>
+<td>The child’s number within the birth (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx">SDS, documentation 1997-2018</a>).</td>
 </tr>
 <tr class="odd">
 <td>Diagnosis</td>

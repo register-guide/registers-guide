@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-06">
 <meta name="description" content="Extract laboratory results from LAB_F (RLRR) for your cohort in R: which cut to use, filtering before collect(), coverage from 2008, text values.">
 
 <title>Laboratory results (LAB_F / RLRR) – Register Guide</title>
@@ -666,7 +666,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 6, 2026</p>
     </div>
   </div>
   
@@ -703,7 +703,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Sundhedsdatastyrelsen updated the laboratory delivery on 3 October 2025</strong> (<a href="https://sundhedsdatastyrelsen.dk/data-og-registre/forskerservice/om-forskerservice/nyheder-fra-forskerservice/2025/data_laboratoriedatabasen_031025">announcement →</a>): “Det nye LAB erstatter den tidligere version af LAB” (the new LAB replaces the earlier version of LAB). The announcement names four tables, <code>laboratorieproevesvar</code>, <code>Dimlaboratoriekoder</code>, <code>DimNPU</code> and <code>Proevesvar_optaelling</code>, but never mentions <code>lab_dm_forsker</code> by name, and does not say what happens to projects already using it. The official data dictionary the guide is built from (<a href="https://sundhedsdatastyrelsen.dk/Media/638651043236441510/Dokumentation%20af%20Labdatabasens%20Forskertabel.pdf">PDF</a>) is Version 4, dated 1 December 2023, nearly two years <em>before</em> that announcement, and it documents <code>lab_dm_forsker</code> only. Whether <code>lab_dm_forsker</code> is being retired, and what <code>laboratorieproevesvar</code>’s columns are after the October 2025 change, we do not know. Check the order sheet (“bestillingsark”) on Sundhedsdatastyrelsen’s site, or your own delivery, before relying on either name.</p>
+<p><strong>Sundhedsdatastyrelsen updated the laboratory delivery on 3 October 2025</strong> (<a href="https://sundhedsdatastyrelsen.dk/data-og-registre/forskerservice/om-forskerservice/nyheder-fra-forskerservice/2025/data_laboratoriedatabasen_031025">announcement →</a>): “Det nye LAB erstatter den tidligere version af LAB” (the new LAB replaces the earlier version of LAB). The announcement names four tables, <code>laboratorieproevesvar</code>, <code>Dimlaboratoriekoder</code>, <code>DimNPU</code> and <code>Proevesvar_optaelling</code>, but never mentions <code>lab_dm_forsker</code> by name, and does not say what happens to projects already using it. The official data dictionary the guide is built from (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf">PDF</a>) is Version 4, dated 1 December 2023, nearly two years <em>before</em> that announcement, and it documents <code>lab_dm_forsker</code> only. Whether <code>lab_dm_forsker</code> is being retired, and what <code>laboratorieproevesvar</code>’s columns are after the October 2025 change, we do not know. Check the order sheet (“bestillingsark”) on Sundhedsdatastyrelsen’s site, or your own delivery, before relying on either name.</p>
 </div>
 </div>
 </div>
@@ -764,12 +764,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="coverage" class="level2">
 <h2 class="anchored" data-anchor-id="coverage">Coverage: from 2008, complete per laboratory by 2010-2016</h2>
-<p>Coverage starts in 2008, not the 1990s. Complete coverage arrives per laboratory between 2010 and 2016. The start year, the table of periods per region and laboratory, the 95 per cent and the consent rule above are all in Sundhedsdatastyrelsen’s <a href="https://cdn1.gopublic.dk/sundhedsdatastyrelsen/Media/638651043236441510/Dokumentation%20af%20Labdatabasens%20Forskertabel.pdf">documentation of the research table</a>. See also <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/laboratoriedatabasen">Laboratoriedatabasen →</a>.</p>
+<p>Coverage starts in 2008, not the 1990s. Complete coverage arrives per laboratory between 2010 and 2016. The start year, the table of periods per region and laboratory, the 95 per cent and the consent rule above are all in Sundhedsdatastyrelsen’s <a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf">documentation of the research table</a>. See also <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/laboratoriedatabasen">Laboratoriedatabasen →</a>.</p>
 <p>For years before 2008, projects used the separate regional database LABKA (<a href="https://doi.org/10.2147/CLEP.S245060">Arendt et al.&nbsp;2020</a>; <a href="https://doi.org/10.2147/CLEP.S17901">Grann et al. 2011</a>). Neither paper gives literal column names, so the guide gives none.</p>
 </section>
 <section id="value-is-text" class="level2">
 <h2 class="anchored" data-anchor-id="value-is-text">Results are text: convert <code>value</code> with care</h2>
-<p><code>value</code> is text, not a number. Alongside numeric results, SDS’s documentation lists the words the column may hold, among them <code>POSITIV</code>, <code>NEG</code>, <code>NORMALT</code>, <code>IKKE PÅVIST</code> (not detected), <code>EJ PÅVIST</code> (not detected), <code>INGEN VÆKST</code> (no growth), <code>FORHØJET</code> (raised) and the blood-type codes. Some are listed with a full stop (<code>IKKE PÅVIST.</code>) and some with a garbled Å, so count the words in your own extract (below) rather than matching a fixed list (<a href="https://sundhedsdatastyrelsen.dk/Media/638651043236441510/Dokumentation%20af%20Labdatabasens%20Forskertabel.pdf">Dokumentation af Laboratoriedatabasens Forskertabel, version 4</a>, pages 3 and 8). <code>as.numeric()</code> turns every one of them into <code>NA</code>. R prints only “NAs introduced by coercion”, which is easy to miss in a long script, and on a DuckDB table before <code>collect()</code> there is no warning at all. Either way, exactly the samples where something was found are dropped. The same would happen to any result written with a sign, such as <code>&lt;5</code>. On <code>laboratorieproevesvar</code> the same column is called <code>samplevalue</code>.</p>
+<p><code>value</code> is text, not a number. Alongside numeric results, SDS’s documentation lists the words the column may hold, among them <code>POSITIV</code>, <code>NEG</code>, <code>NORMALT</code>, <code>IKKE PÅVIST</code> (not detected), <code>EJ PÅVIST</code> (not detected), <code>INGEN VÆKST</code> (no growth), <code>FORHØJET</code> (raised) and the blood-type codes. Some are listed with a full stop (<code>IKKE PÅVIST.</code>) and some with a garbled Å, so count the words in your own extract (below) rather than matching a fixed list (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf">Dokumentation af Laboratoriedatabasens Forskertabel, version 4</a>, pages 3 and 8). <code>as.numeric()</code> turns every one of them into <code>NA</code>. R prints only “NAs introduced by coercion”, which is easy to miss in a long script, and on a DuckDB table before <code>collect()</code> there is no warning at all. Either way, exactly the samples where something was found are dropped. The same would happen to any result written with a sign, such as <code>&lt;5</code>. On <code>laboratorieproevesvar</code> the same column is called <code>samplevalue</code>.</p>
 <p>Before you convert, list the values that are not plain numbers, and decide what each should become:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># filter, count</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
