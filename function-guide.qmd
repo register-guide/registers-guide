@@ -684,17 +684,17 @@ group_by(pnr) %>% # group per person
 Use `slice()` on data that are already in R. On a lazy table (before
 `collect()`) what happens depends on how the table was opened:
 
-- A DuckDB table through dbplyr stops with "`slice()` is not supported on
-  database backends".
-- An arrow table (`open_dataset()`) stops too.
-- A duckplyr table can run it without an error, by pulling the table into R
-  first. On a whole register that is the RAM problem in [Read a
-  register](extraction-step-by-step.qmd).
+- A DuckDB table through dbplyr (`read_register()` in fastreg 0.14.2 or older)
+  stops with "`slice()` is not supported on database backends". Use
+  `slice_min()` or `slice_max()` with `with_ties = FALSE` instead (see below):
+  they run in the database.
+- An arrow table (`open_dataset()`) stops too, and so does a grouped
+  `slice_max()` ("Slicing grouped data not supported in Arrow").
+- A duckplyr table (`read_register()` in fastreg 0.14.3 or newer) stops on
+  `slice()`, `slice_max()` and `group_by()` once the table is larger than about
+  a million values, which almost every register is.
 
-Before `collect()` on a DuckDB or duckplyr table, use `slice_min()` or
-`slice_max()` with `with_ties = FALSE` instead (see below). On an arrow table
-even a grouped `slice_max()` stops ("Slicing grouped data not supported in
-Arrow"), so filter first, `collect()`, and slice in R.
+On arrow and duckplyr, filter first, `collect()`, and slice in R.
 
 **`slice_max(column, n = 1)`** and **`slice_sample(n = 1)`** do a similar job
 without a separate `arrange()` step: `slice_max(date_contact, n = 1)` keeps the
