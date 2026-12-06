@@ -103,6 +103,11 @@ exp_table <- medicinMacro(
 # daily dose. Use subsequent joins to determine exposure at index date.
 ```
 
+On heaven versions older than 2026.11.24 (check with
+`packageVersion("heaven")`), `admdb = NULL` can stop with `Mat::elem(): index
+out of bounds`. Pass admissions from `getAdmLimits()` instead, or use a newer
+heaven.
+
 **Charlson comorbidity score** from LPR diagnoses:
 
 ```r
