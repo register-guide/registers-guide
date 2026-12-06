@@ -17,7 +17,12 @@ hypothesis** - they drive everything else.
 replace them with your own variable and value names.* Commands written as
 `package::function` (e.g. `survival::coxph`, `epitools::riskratio`) come from a
 **package** that must be installed on DST (Statistics Denmark); the rest are base R (the `stats`
-package, always available). Regression and time-to-event are expanded in
+package, always available). Two exceptions need the package loaded with
+`library()` first, because the functions they use inside (`strata()`,
+`Surv()`, and for clogit `coxph()`) are looked up in your session, not in the
+package: conditional logistic regression (`library(survival)`) and the competing-risks
+commands (`library(tidycmprsk)`). In those rows, `d` is your analysis data
+frame. Regression and time-to-event are expanded in
 [Regression](regression.qmd) and [Time-to-event](time-to-event.qmd).
 
 ::: {.callout-tip}
@@ -151,7 +156,7 @@ brief](#concepts-in-brief-click-to-expand) at the bottom.
 <td>Regression</td>
 <td>Matched sets</td>
 <td>Odds ratio within matched sets (e.g. matched case-control)</td>
-<td>Parametric</td><td>Conditional logistic regression</td><td>Continuous covariates linear on the log-odds scale</td><td><code>survival::clogit(case ~ x + strata(match_id))</code></td>
+<td>Parametric</td><td>Conditional logistic regression</td><td>Continuous covariates linear on the log-odds scale</td><td><code>library(survival)</code>; <code>clogit(case ~ x + strata(match_id), data = d)</code></td>
 </tr>
 </tbody>
 </table>
@@ -203,17 +208,27 @@ logistic regression is explained in [Regression](regression.qmd).*
 <td>Cumulative risk with competing events</td>
 <td>Irrelevant</td>
 <td>Estimate the cumulative incidence when another event (e.g. death) can preclude the outcome</td>
-<td>Nonparametric</td><td>Aalen-Johansen + Gray's test</td><td>Independent right censoring</td><td><code>tidycmprsk::cuminc(Surv(time, status) ~ group)</code> (<code>status</code> a factor)</td>
+<td>Nonparametric</td><td>Aalen-Johansen + Gray's test</td><td>Independent right censoring</td><td><code>library(tidycmprsk)</code>; <code>cuminc(Surv(time, status) ~ group, data = d)</code> (<code>status</code> a factor whose <strong>first level is censoring</strong>, e.g. <code>factor(status, levels = c("censored", "outcome", "death"))</code>; plain <code>factor()</code> sorts alphabetically. See <a href="time-to-event.qmd#competing-risks">Competing risks</a>)</td>
 </tr>
 <tr>
-<td>Regression with competing events</td>
+<td>Rate ratio with competing events (etiology)</td>
 <td>Unpaired</td>
-<td>Model the cumulative incidence</td>
-<td>Semi-parametric</td><td>Fine-Gray (subdistribution hazard)</td><td>Independent right censoring; proportional subdistribution hazards</td><td><code>tidycmprsk::crr(Surv(time, status) ~ x)</code></td>
+<td>Effect of exposure on the rate of the outcome in those still event-free</td>
+<td>Semi-parametric</td><td>Cause-specific Cox</td><td>As Cox; the competing event is treated as censoring</td><td><code>survival::coxph(Surv(time, status == "outcome") ~ x)</code></td>
+</tr>
+<tr>
+<td>Risk with competing events (prediction, absolute risk)</td>
+<td>Unpaired</td>
+<td>Model the cumulative incidence (subdistribution hazard ratio)</td>
+<td>Semi-parametric</td><td>Fine-Gray (subdistribution hazard)</td><td>Independent right censoring; proportional subdistribution hazards</td><td><code>library(tidycmprsk)</code>; <code>crr(Surv(time, status) ~ x, data = d)</code> (models the first level after censoring, here "outcome"; <code>failcode =</code> picks another)</td>
 </tr>
 </tbody>
 </table>
 </div>
+
+*Competing events: for etiology, use the cause-specific Cox model; for absolute
+risk or prediction, the cumulative incidence and Fine-Gray. Many studies report
+both ([Austin et al. 2016](https://doi.org/10.1161/CIRCULATIONAHA.115.017719)).*
 :::
 
 ::: {.callout-tip}

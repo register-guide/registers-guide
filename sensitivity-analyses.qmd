@@ -87,12 +87,19 @@ colleagues ran this check, as described by Lipsitch et al. (see Read more).
 ```r
 library(survival) # coxph(), Surv()
 
+df <- readRDS("path/to/analysis.rds") # analysis-ready dataset, one row per person (per person and index date if matched with replacement)
+
 # Main analysis: the effect on the REAL outcome
 coxph(Surv(time_days, outcome) ~ exposure + age + sex, data = df)
+```
 
+Then the negative control outcome, which needs two columns that
+`analysis.rds` does not have:
+
+```r {.fragment}
 # Negative control outcome: the EXACT same model, but an outcome the exposure cannot affect
 # (here e.g.: death outside the influenza season). A clear "effect" here = a confounding warning.
-# It needs its OWN follow-up: time_nco and nco_event are built exactly like time_days and
+# It needs its OWN follow-up: build time_nco and nco_event first, exactly like time_days and
 # outcome in Join extracts and define follow-up (joins.qmd#follow-up-time), but with the NCO date in place of event_date.
 coxph(Surv(time_nco, nco_event) ~ exposure + age + sex, data = df)
 ```

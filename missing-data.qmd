@@ -63,12 +63,13 @@ Start by seeing *where* and *how much* is missing.
 
 ```r
 library(naniar) # overview of missing data
+library(dplyr) # slice_sample()
 
 df <- readRDS("path/to/analysis.rds") # analysis-ready dataset
 
 miss_var_summary(df) # table: count and proportion missing per variable
 gg_miss_var(df) # the same as a figure
-vis_miss(df) # a "map" of where in the dataset values are missing
+vis_miss(slice_sample(df, n = 10000)) # a "map" of where values are missing, on a random 10,000 rows (vis_miss stops above 900,000 cells)
 ```
 
 ## Approach 1: complete-case
@@ -108,24 +109,36 @@ md.pattern(df) # which variables are missing TOGETHER? (patterns), not just how 
 # This is NOT your analysis - it only fills in the missing values.
 df_imp <- df %>%
   select(outcome, exposure, age, sex, education_cat, income_cat) %>%
-  mutate(across(c(education_cat, income_cat),
-                ~ factor(na_if(.x, "Missing")))) # "Missing" from the SES recipes back to NA, so mice imputes it
+  mutate(
+    sex = factor(sex), # mice drops character columns from the imputation model
+    across(c(education_cat, income_cat),
+           ~ factor(na_if(.x, "Missing"))) # "Missing" from the SES recipes back to NA, so mice imputes it
+  )
 # m = number of imputed datasets. You choose it yourself. Rule of thumb: at least as
 # many as the percentage of rows with at least one gap (if e.g. 30% of rows are
 # incomplete => set m around 30). Today 20-50 is typical; more m => more stable, but
 # slower.
 imp <- mice(df_imp, m = 20, seed = 123) # seed = fixed number => reproducible (same idea as in matching)
+imp$loggedEvents # NULL = no variable was dropped from the imputation model
 
 # Step 2: run YOUR analysis on each completed dataset --------------------------
-# Here YOU choose the ANALYSIS model (your research question): which variables go in is
-# set in glm() - not in mice(). with() runs the same glm() on EACH of the 20 datasets.
-fit <- with(imp, glm(outcome ~ exposure + age, family = binomial))
+# Here YOU choose the ANALYSIS model (your research question). The variables you imputed
+# must be in this model, or imputing them changes nothing. with() runs the same glm()
+# on EACH of the 20 datasets.
+fit <- with(imp, glm(outcome ~ exposure + age + sex + education_cat + income_cat,
+                     family = binomial))
 
 # Step 3: combine the results into one -----------------------------------------
 summary(pool(fit), exponentiate = TRUE, conf.int = TRUE) # combine the 20 estimates (Rubin's rules, see below), as odds ratios
 
 complete(imp, 1) # the first completed dataset, if you want to inspect it
 ```
+
+Categorical variables must be factors before `mice()`: it chooses the
+imputation method from the column type and drops character columns from the
+imputation model. `imp$loggedEvents` lists anything it dropped. `factor()`
+sorts the levels alphabetically, so the first level (here "High" income) becomes
+the reference in the model; give `levels =` if you want another.
 
 ### How does it find the values?
 
@@ -181,11 +194,19 @@ assumption cannot be tested in the data, only judged on substantive grounds.
   ```r
   library(survival) # coxph(), Surv()
   df$cumhaz <- nelsonaalen(df, time_days, outcome) # cumulative hazard at each person's follow-up time
-  df_imp <- df %>% select(outcome, cumhaz, time_days, exposure, age, sex, education_cat, income_cat)
+  df_imp <- df %>%
+    select(outcome, cumhaz, time_days, exposure, age, sex, education_cat, income_cat) %>%
+    mutate(
+      sex = factor(sex), # mice drops character columns from the imputation model
+      across(c(education_cat, income_cat),
+             ~ factor(na_if(.x, "Missing"))) # "Missing" back to NA, so mice imputes it
+    )
   pred <- make.predictorMatrix(df_imp) # who predicts whom in the imputation model
   pred[, "time_days"] <- 0 # time_days is kept for the Cox model below, but not used to impute
   imp <- mice(df_imp, m = 20, predictorMatrix = pred, seed = 123)
-  fit <- with(imp, coxph(Surv(time_days, outcome) ~ exposure + age + sex))
+  imp$loggedEvents # NULL = no variable was dropped from the imputation model
+  fit <- with(imp, coxph(Surv(time_days, outcome) ~ exposure + age + sex +
+                           education_cat + income_cat)) # the imputed covariates must be IN the model
   pool(fit) %>% summary(conf.int = TRUE, exponentiate = TRUE) # pooled hazard ratios
   ```
 - **Missing exposure:** here it is more uncertain. In principle exposure can be
