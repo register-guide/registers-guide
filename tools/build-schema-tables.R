@@ -474,7 +474,11 @@ build_variable_index <- function(schema = load_schema()) {
     for (cl in r$columns) {
       cov <- {
         f <- as.character(cl$coverage$from %||% ""); t <- as.character(cl$coverage$to %||% "")
-        if (!nzchar(f) && !nzchar(t)) "null" else json_string(paste0(f, " to ", t))
+        rf <- as.character(r$coverage$from %||% ""); rt <- as.character(r$coverage$to %||% "")
+        # Same rule as the register tables: years only when they differ from the
+        # register's, so the "different period" tag on Find a variable is never false
+        if ((!nzchar(f) && !nzchar(t)) || (f == rf && t == rt)) "null"
+        else json_string(paste0(f, " to ", t))
       }
       rows <- c(rows, paste0(
         "{", paste(c(
