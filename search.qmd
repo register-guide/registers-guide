@@ -112,7 +112,7 @@ variable](find-a-variable.qmd) searches every column in every register.
   // (the start of "første") put FTBARN first for "født før tid". "før" and
   // "efter" still decide how a typed year is read (see expand()).
   var STOP = norm("a about am an and are as at be been but by can did do does " +
-    "find for from get has have how i if in into is it its me my need needed needs not of on " +
+    "find for from get had has have how i if in into is it its me my need needed needs not of on " +
     "or people person should someone tell tells that the their then there they this to " +
     "use want was were what when where which who why will with would you your " +
     "af alle at betyder blev blevet bliver brug bruge da de den der det dette du efter eller en er et " +
@@ -123,7 +123,9 @@ variable](find-a-variable.qmd) searches every column in every register.
   // died", "how to define index date") but the subject in other searches
   // ("patient type", "case definition"). They count where a section has
   // them, but a section is not marked down for lacking them (see search()).
-  var WEAK = norm("patient patients define defined defines defining definition " +
+  // "mean" is padding in "what does censored mean" and the subject in "mean
+  // or median".
+  var WEAK = norm("patient patients define defined defines defining definition mean means " +
     "patienten patienter definere definerer").split(" ");
 
   var q = document.getElementById("gs-q"),
@@ -368,7 +370,7 @@ variable](find-a-variable.qmd) searches every column in every register.
     // an outcome" is not a search for what an outcome is, and "which analysis
     // should I use" is not a search for the page called Analysis.
     var strong = e.concepts.filter(function (c) { return !c.weak; });
-    var asksMeaning = /^(what is|what are|whats|hvad er|hvad betyder)\b|\b(define|defined|defines|defining|definition|definere|definerer|defineres|betyder|meaning)\b/
+    var asksMeaning = /^(what is|what are|whats|what does|hvad er|hvad betyder)\b|\b(define|defined|defines|defining|definition|definere|definerer|defineres|betyder|meaning)\b/
       .test(e.words.join(" "));
     var isTerm = meaning.length === e.words.length || asksMeaning;
     var named = isTerm ? [strong.map(function (c) { return c.word; }).join(" ")] : [];
