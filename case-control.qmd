@@ -283,8 +283,10 @@ extraction ([the join key](data-manipulation.qmd#join-key)):
 
 The file has `case` and `match_id` where a cohort study has `exposed`, and a
 case-control study has no follow-up time. So from [Join extracts and define
-follow-up](joins.qmd) you use the joins only: attach each extract to `cohort`
-on `pnr` and `index_date`, and skip the follow-up calculation. The joined table
+follow-up](joins.qmd) you use the joins only: in the first `select()` there,
+write `case` where it says `exposed` (`match_id` is kept as it is), attach each
+extract to `cohort` on `pnr` and `index_date`, and skip the follow-up
+calculation. The joined table
 is the `cc` that [Regression](regression.qmd#matched-case-control-conditional-logistic-regression)
 analyses.
 
