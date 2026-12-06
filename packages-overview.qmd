@@ -150,7 +150,7 @@ income <- averageIncome(
 
 **Hypertension from prescriptions:** `hypertensionMedication(data, vars, index.date, medication.definition = hypertensionATC)`. Defines hypertension from the use of at least two classes of antihypertensive drugs, either at a given index date or across the whole period. The arguments are not self-explanatory, so run `help(hypertensionMedication)` before using it.
 
-**Find records by partial code match:** `findCondition(data, vars, keep, conditions, exclusions, match = "contain")`. The packaged version of "keep the rows whose code starts with one of these", the pattern used throughout [Extract from LPR](extract-from-lpr.qmd). Run `help(findCondition)` for the argument order.
+**Find records by code prefix:** `findCondition(data, vars, keep, conditions, exclusions, match = "start")`. The packaged version of "keep the rows whose code starts with one of these", the pattern used throughout [Extract from LPR](extract-from-lpr.qmd). Set `match = "start"` yourself: the default, `"contain"`, matches the string anywhere in the code (searching ATC `"A10"` also finds nortriptyline, `N06AA10`). Run `help(findCondition)` for the argument order.
 
 **Municipality to region:** `kommuneRegion(kommune)` converts a numeric 3-digit municipality code to one of the five regions. Valid from 2007. Input must be numeric, not character.
 
