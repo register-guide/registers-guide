@@ -512,11 +512,11 @@ Three things to check in this block:
   a first-event date, since the date is the same, but it does if you also keep
   columns that differ between the two rows, such as the hospital or the specific
   ICD code.
-- **Repeated `pnr` in the cohort:** step 4 collapses to one row per `pnr`, and
-  the final `left_join()` is on `pnr` alone. If your cohort has repeated `pnr`
-  (e.g. a comparison group matched with replacement), that join can attach one
-  person's event to the wrong `index_date`. See [the callout on repeated `pnr`
-  on Comparison cohort](comparison-cohort.qmd#step-4---assemble-validate-and-save).
+- **Repeated `pnr` in the cohort:** step 4 groups on `pnr` and `index_date`,
+  and the final `left_join()` uses both. A person who is in the cohort once
+  per index date (e.g. a comparison group matched with replacement) gets the
+  first event after each of their own index dates. See [the callout on
+  repeated `pnr` on Comparison cohort](comparison-cohort.qmd#step-4---assemble-validate-and-save).
 
 Excluding prevalent cases (people who already had the diagnosis before the index
 date) happens in [Build your study population](build-study-population.qmd).
