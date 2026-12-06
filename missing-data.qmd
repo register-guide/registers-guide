@@ -63,12 +63,13 @@ Start by seeing *where* and *how much* is missing.
 
 ```r
 library(naniar) # overview of missing data
+library(dplyr) # slice_sample()
 
 df <- readRDS("path/to/analysis.rds") # analysis-ready dataset
 
 miss_var_summary(df) # table: count and proportion missing per variable
 gg_miss_var(df) # the same as a figure
-vis_miss(df) # a "map" of where in the dataset values are missing
+vis_miss(slice_sample(df, n = 10000)) # a "map" of where values are missing, on a random 10,000 rows (vis_miss stops above 900,000 cells)
 ```
 
 ## Approach 1: complete-case
