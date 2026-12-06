@@ -1,0 +1,94 @@
+---
+title: "Cancer (the Cancer Register)"
+subtitle: "Incident cancers from Sundhedsdatastyrelsen's Cancer Register: one row per tumour, joined to your cohort"
+date: last-modified
+description: "Extract incident cancer diagnoses from the Danish Cancer Register in R: the first cancer per person, as an outcome or an exclusion, with k_cprnr renamed to pnr and one row per tumour."
+---
+
+Use this page when cancer is your outcome, an exclusion criterion or a
+covariate. The Cancer Register (Cancerregisteret) records incident cancers in
+Denmark from 1943, one row per tumour. You finish with each cohort member's
+first cancer, with its date and ICD-10 code (the International Classification
+of Diseases, 10th revision).
+
+**Before this page:** `path/to/full_cohort.rds`, your cohort with `pnr`
+(the pseudonymised person ID) and `index_date` ([Comparison
+cohort](comparison-cohort.qmd), or [Build your study
+population](build-study-population.qmd#save-cohort) if you have no comparison
+group).
+
+## What to know first {#first}
+
+- **It is not a DST register.** The Cancer Register is held by
+  Sundhedsdatastyrelsen (the Danish Health Data Authority) and is not on DST's
+  (Statistics Denmark's) register list: a project gets it through
+  Forskerservice, the Health Data Authority's research service, on a separate
+  application. What the table is called in your project depends on that
+  delivery, so look it up with `fastreg::list_parquet_datasets()` before you
+  read it.
+- **The person key is `k_cprnr`, not `pnr`.** Rename it before you join.
+- **One row per tumour, not per person.** Somebody with two primary cancers
+  has two rows, told apart by `k_tumornr`. Taking one row per person collapses
+  the second primaries, which undercounts incidence if you study more than the
+  first cancer.
+- **ICD-10 codes from 1978.** Sundhedsdatastyrelsen's documentation gives
+  `c_icd10` from 1978 and the older grouping `c_icd7` from 1943, so a study
+  that needs cancers before 1978 needs `c_icd7`
+  ([eSundhed, the Cancer Register](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=23)).
+
+## Code: the first cancer per person {#first-cancer}
+
+Decide which codes count as cancer for your question before you run this. Many
+studies leave out C44 (non-melanoma skin cancer); if you do, say so in your
+methods.
+
+```r
+library(fastreg) # read_register(), list_parquet_datasets()
+library(dplyr)   # rename(), semi_join(), filter(), collect(), slice_min()
+library(tibble)  # tibble()
+
+cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort: pnr + index_date
+  select(pnr, index_date)
+
+tumours <- read_register("cancer") %>%           # your project's name for the Cancer Register table
+  rename_with(tolower) %>%
+  rename(pnr = k_cprnr) %>%                      # the person key has another name here
+  semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>% # only your cohort
+  select(pnr, k_tumornr, diag_date = d_diagnosedato, icd10 = c_icd10) %>%
+  collect()                                      # one row per tumour
+
+first_cancer <- tumours %>%
+  filter(substr(icd10, 1, 1) == "C",             # malignant neoplasms (C00-C97)
+         substr(icd10, 1, 3) != "C44") %>%       # without non-melanoma skin cancer - your choice
+  group_by(pnr) %>%
+  slice_min(diag_date, n = 1, with_ties = FALSE) %>% # the earliest tumour per person
+  ungroup() %>%
+  select(pnr, first_cancer_date = diag_date, first_cancer_icd10 = icd10)
+
+saveRDS(first_cancer, "path/to/extract_first_cancer.rds")
+```
+
+`first_cancer` has one row per person with a cancer. Joined onto the cohort
+with `left_join()`, a person without a row has no cancer in your delivery.
+As an outcome, take the first cancer after index (the pattern is on
+[Outcomes](outcomes.qmd)); as an exclusion, the cancers on or before index
+make a person prevalent ([Build your study population, Step
+3](build-study-population.qmd)).
+
+## Check before you rely on it {#checks}
+
+- **Look at the codes in your own delivery** before you filter on them:
+  `tumours %>% count(first_letter = substr(icd10, 1, 1), sort = TRUE)`. If the
+  codes start with `D` (as LPR's do), the filter above finds nothing, so strip
+  the prefix first.
+- **How far your delivery reaches.** Check the last `diag_date` against your
+  study end: a cancer after the last registered year looks like no cancer.
+- **Cancers before 1978.** Rows from before 1978 can have an empty `c_icd10`.
+  Count them before you decide how to handle them.
+
+## See also
+
+- [Registers and variables](register-reference.qmd#cancer): every column of
+  the Cancer Register
+- [Outcomes](outcomes.qmd): the first event after index
+- [Comorbidity](comorbidity.qmd): cancer as one condition at baseline
