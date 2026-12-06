@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-06">
 <meta name="description" content="Fix R errors in DST register work: six first steps, a stuck console, common read_register, DuckDB and Arrow errors, zero-row results, and where to ask for help.">
 
 <title>Troubleshooting R errors on DST – Register Guide</title>
@@ -666,7 +666,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 6, 2026</p>
     </div>
   </div>
   
@@ -771,7 +771,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="dst-errors" class="level2">
 <h2 class="anchored" data-anchor-id="dst-errors">Error messages specific to register work</h2>
-<p>These are the ones you meet in a DST workflow rather than in R generally:</p>
+<p>These are the ones you meet in a DST workflow rather than in R generally. Quote the line after <code>!</code> or <code>Caused by error:</code>: that is the part to search for.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -782,7 +782,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>Error: Column 'pnr' not found</code></td>
+<td><code>Can't select columns that don't exist</code> / <code>Column `pnr` doesn't exist</code> (from <code>select()</code>), or <code>object 'pnr' not found</code> (from <code>filter()</code> or <code>mutate()</code>; on a <code>read_register()</code> table: <code>Object `pnr` not found</code>)</td>
 <td>The column is called <code>PNR</code> and <code>rename_with(tolower)</code> is missing. This happens with data not converted with fastreg, or converted with a fastreg older than 0.6.0: from 0.6.0 fastreg writes column names in lower case (<a href="https://dp-next.github.io/fastreg/news/">NEWS</a>)</td>
 <td>Add <code>%&gt;% rename_with(tolower)</code> right after you open the data - see <a href="./dst-pitfalls.html#tolower">pitfall 3</a></td>
 </tr>
@@ -817,19 +817,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>Keep the rows with <code>semi_join(tibble(col = values), by = "col", copy = TRUE)</code> - see <a href="./extraction-step-by-step.html#in-text-column">Read a register</a></td>
 </tr>
 <tr class="even">
-<td><code>Error in filter.default(...)</code>, <code>no applicable method for 'filter'</code>, or <code>object 'x' not found</code> from a <code>filter()</code> call</td>
+<td><code>no applicable method for 'filter'</code>, or <code>object 'x' not found</code> from a <code>filter()</code> call, where <code>x</code> is a column you know exists</td>
 <td><code>dplyr</code> is not loaded, or another package has masked its <code>filter()</code>, so R runs <code>stats::filter()</code> (the “no applicable method” message also appears when the object is not a data frame or table)</td>
 <td>Add <code>library(dplyr)</code> as the last of your <code>library()</code> calls, or write <code>dplyr::filter()</code></td>
 </tr>
 <tr class="odd">
 <td><code>Can't join ... due to incompatible types</code></td>
 <td>Join on columns of different type (e.g.&nbsp;numeric vs.&nbsp;character) on data in R (dplyr) or on a duckplyr table. Arrow gives its own <code>Incompatible data types</code> error. A DuckDB table opened through dbplyr gives no error at all, see <a href="#zero-rows">No error, but zero rows</a></td>
-<td>Use <code>mutate(pnr = as.character(pnr))</code> on both sides to match types</td>
+<td>Convert the numeric side to the type the register uses (text): <code>mutate(pnr = as.character(pnr))</code>, then check <code>nchar(pnr)</code> on both sides. If the numeric side has lost leading zeros, pad it back first, e.g.&nbsp;<code>stringr::str_pad(pnr, 10, pad = "0")</code> (10 = the width of the text key). See <a href="#zero-rows">No error, but zero rows</a></td>
 </tr>
 <tr class="even">
-<td><code>object of type 'closure' is not subsettable</code></td>
-<td>The object you meant was never created (or is misspelt), so R found the built-in <em>function</em> of that name (e.g.&nbsp;<code>data</code>, <code>df</code>, <code>c</code>)</td>
-<td>Create the object first / check its name. Unique object names (not <code>data</code>, <code>df</code>, <code>c</code>) make this error easier to spot</td>
+<td><code>object of type 'closure' is not subsettable</code> (or <code>'builtin'</code>, for names like <code>c</code>)</td>
+<td>The object you meant was never created (or is misspelt), so R found the built-in <em>function</em> of that name (e.g.&nbsp;<code>data</code>, <code>df</code>, <code>t</code>)</td>
+<td>Create the object first / check its name. Unique object names (not <code>data</code>, <code>df</code>, <code>t</code>) make this error easier to spot</td>
 </tr>
 </tbody>
 </table>
@@ -839,7 +839,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong><code>unsupported function</code> in Arrow</strong> is not a mistake in your code - it is a gap in what the Arrow engine covers. Switch the connection to DuckDB with <code>to_duckdb()</code>, or <code>collect()</code> into R first and do the operation there. See <a href="./extraction-step-by-step.html#arrow-vs-duckdb">Arrow vs.&nbsp;DuckDB</a>.</p>
+<p><strong><code>Expression not supported in Arrow</code></strong> (with “Call collect() first to pull data into R”) is not a mistake in your code - it is a gap in what the Arrow engine covers. Switch the connection to DuckDB with <code>to_duckdb()</code>, or <code>collect()</code> into R first and do the operation there. See <a href="./extraction-step-by-step.html#arrow-vs-duckdb">Arrow vs.&nbsp;DuckDB</a>.</p>
 </div>
 </div>
 </div>
@@ -923,7 +923,7 @@ How to ask a good help question (minimal reproducible example)
 </summary>
 <p>A good help question is <strong>minimal</strong> (the smallest code that still shows the error), <strong>complete</strong> and <strong>reproducible</strong>.</p>
 <p><strong>Bad:</strong> “My code fails, what is wrong?” <em>(no code, no error message)</em></p>
-<p><strong>Good:</strong> &gt; “I get the error <code>Error: object 'pnr' not found</code> - what is missing?” &gt; &gt; <code>r &gt; library(dplyr) &gt; df &lt;- data.frame(PNR = 1:5, age = 20:24) &gt; df %&gt;% filter(pnr &gt; 3)   # error here &gt;</code> &gt; &gt; Expected: rows where PNR &gt; 3. Actual: error that ‘pnr’ is not found.</p>
+<p><strong>Good:</strong> &gt; “I get <code>object 'pnr' not found</code> from <code>filter()</code> - what is missing?” &gt; &gt; <code>r &gt; library(dplyr) &gt; df &lt;- data.frame(PNR = 1:5, age = 20:24) &gt; df %&gt;% filter(pnr &gt; 3)   # error here &gt;</code> &gt; &gt; Expected: rows where PNR &gt; 3. Actual: error that ‘pnr’ is not found.</p>
 <p>The error: the column is called <code>PNR</code>, the code asks for <code>pnr</code>. R is case-sensitive.</p>
 <p><a href="https://r-coding-cafe.zheer.dk/notes/lesson-notes/01-Minimal-Reproducible-Example.html">Minimal Reproducible Example</a> (Zheer’s R Coding Café) works through how to build the fake dataset.</p>
 </details>
@@ -939,7 +939,7 @@ How to use AI most effectively for R code
 <li><strong>What you expected vs.&nbsp;what happened</strong></li>
 <li><strong>Which packages you are using</strong> (e.g.&nbsp;“dplyr and arrow on DST”)</li>
 </ol>
-<p><strong>Example of a good AI question:</strong> &gt; “I get <code>Error: Column 'pnr' not found</code> when I run this code with dplyr and arrow on DST. I am using <code>read_register()</code> (fastreg). What is wrong?” &gt; <code>r &gt; bef &lt;- read_register("bef") &gt; bef %&gt;% select(pnr, koen)   # error here &gt;</code></p>
+<p><strong>Example of a good AI question:</strong> &gt; “I get <code>Can't select columns that don't exist</code> … <code>Column `pnr` doesn't exist</code> when I run this code with dplyr and arrow on DST. I am using <code>read_register()</code> (fastreg). What is wrong?” &gt; <code>r &gt; bef &lt;- read_register("bef") &gt; bef %&gt;% select(pnr, koen)   # error here &gt;</code></p>
 <p><strong>Ask for explanation, not just a fix:</strong> Write “explain what is wrong and why” rather than just “fix it”. If you only get the code corrected without understanding why, the same error will appear again next time.</p>
 <p><strong>Ask AI to ask questions before answering:</strong> Write “ask me questions before you answer if you need information”. AI often guesses at context it does not have - this produces better answers if it asks about e.g.&nbsp;your package version, register type or what you actually want to achieve.</p>
 <p><strong>Always verify the answer:</strong> Code examples from AI are starting points - not guarantees. Check that column names, function names and logic match your data with <code>names()</code>, <code>class()</code> and <code>head()</code>.</p>

@@ -697,7 +697,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <p>Use this page when a pregnancy or birth variable is your exposure, outcome or covariate. It covers three groups of variables from the Medical Birth Register (MFR): gestational age and size at birth, parity, and multiple births. For each it says which column to use, where the register is weak, and what to write in your methods.</p>
 <p>The columns of each MFR table are in <a href="./register-reference.html#mfr">Registers and variables</a>, and this page does not repeat them. The table below spells the names as DST (Statistics Denmark) does. The code uses lower case, as after <code>rename_with(tolower)</code>. Check the names in your own delivery with <code>colnames()</code>.</p>
-<p><strong>Before this page:</strong> nothing for most of the code, which reads the MFR itself. Two sections need a small table that you make yourself, because no page in the guide makes it: <code>ref</code>, the cut-off weights from the growth chart you choose (<a href="#sga-lga">Small and large for gestational age</a>), and <code>index_dates</code>, the start of follow-up for each woman in your cohort (<a href="#parity-time-varying">Parity that changes during follow-up</a>).</p>
+<p><strong>Before this page:</strong> nothing for most of the code, which reads the MFR itself. One section needs a small table that you make yourself, because no page in the guide makes it: <code>ref</code>, the cut-off weights from the growth chart you choose (<a href="#sga-lga">Small and large for gestational age</a>).</p>
 <section id="tables" class="level2">
 <h2 class="anchored" data-anchor-id="tables">Which table holds what</h2>
 <p>The MFR has three eras (1973-1996, 1997-2018 and 2019 onwards), and the variable names differ between them. DST has no MFR table for the first era (see <a href="./family-links.html#mfr">Family links</a>), so the table below shows the other two (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al. 2018</a>; <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret">Danish Health Data Authority (Sundhedsdatastyrelsen, SDS), register page</a>).</p>
@@ -932,18 +932,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="parity-time-varying" class="level3">
 <h3 class="anchored" data-anchor-id="parity-time-varying">Parity that changes during follow-up</h3>
-<p>If you follow women across several pregnancies, parity changes at each delivery, and a baseline value is wrong after the next one. Build start/stop rows with <code>tmerge()</code> as in <a href="./time-varying.html#a-time-varying-covariate">Time-varying variables</a>, with each delivery as a measurement. The table you hand to <code>tmerge()</code> needs the delivery day on the same scale as follow-up, and the parity after the delivery. The code below needs <code>index_dates</code>, a table you make from your own cohort: one row per woman, with <code>cpr_moder</code> and the day her follow-up starts.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># left_join, mutate, transmute</span></span>
+<p>If you follow women across several pregnancies, parity changes at each delivery, and a baseline value is wrong after the next one. Hand the deliveries to <code>tmerge()</code> as in <a href="./time-varying.html#a-time-varying-covariate">Time-varying variables</a>, with each delivery as a measurement. That page needs a table with <code>pnr</code>, <code>meas_date</code> and <code>value</code>. It joins the table onto your cohort and counts days from each index date, so a delivery before the index date sets the value at the start of follow-up.</p>
+<p>Parity before a woman’s first delivery is 0, not unknown. So write <code>tdc(day, value, init = 0)</code> in that page’s <code>tmerge()</code> call: without <code>init = 0</code>, the follow-up before her first delivery gets parity <code>NA</code>, and <code>coxph()</code> drops it.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># transmute</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># index_dates: cpr_moder, index_date (start of follow-up for each woman)</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>measurements <span class="ot">&lt;-</span> deliveries <span class="sc">%&gt;%</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(index_dates, <span class="at">by =</span> <span class="st">"cpr_moder"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># measurements in the shape Time-varying variables expects: pnr, meas_date, value.</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># That page joins them onto your cohort and times them from each index date.</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>measurements <span class="ot">&lt;-</span> deliveries <span class="sc">%&gt;%</span></span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">pnr =</span> cpr_moder,</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">day =</span> <span class="fu">as.numeric</span>(foedselsdato <span class="sc">-</span> index_date),</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">value =</span> parity_derived</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co"># a negative day sets the value at the start of follow-up; see the time-varying page</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">pnr       =</span> cpr_moder,      <span class="co"># the mother's pnr</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">meas_date =</span> foedselsdato,   <span class="co"># the delivery day</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">value     =</span> parity_derived  <span class="co"># parity after this delivery</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="parity-immigrants" class="level3">
 <h3 class="anchored" data-anchor-id="parity-immigrants">Women who gave birth abroad</h3>

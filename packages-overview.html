@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-06">
 <meta name="description" content="R packages and validated algorithms for Danish register research, and whether they are on DST: heaven, fastreg, survival, gtsummary, riskRegression, OSDC, NMI.">
 
 <title>R packages and algorithms for register data – Register Guide</title>
@@ -681,7 +681,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 6, 2026</p>
     </div>
   </div>
   
@@ -744,7 +744,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="existing-functions-for-data-management-and-extraction">2. Existing functions for data management and extraction</h2>
 <section id="heaven---danish-register-data-toolkit" class="level3">
 <h3 class="anchored" data-anchor-id="heaven---danish-register-data-toolkit"><code>heaven</code> - Danish register data toolkit</h3>
-<p><em>(pre-installed on DST; not on the Comprehensive R Archive Network, where R packages are published, CRAN - <a href="https://github.com/tagteam/heaven">github.com/tagteam/heaven</a>)</em></p>
+<p><em>(pre-installed on DST, where the version may be older; on the Comprehensive R Archive Network (CRAN, where R packages are published) since November 2026: <code>install.packages("heaven")</code> - <a href="https://github.com/tagteam/heaven">github.com/tagteam/heaven</a>)</em></p>
 <p>Functions built specifically for Danish register data by Thomas Gerds (University of Copenhagen, Biostatistics): Lexis-splitting for time-varying covariates, drug exposure windows from LMDB (the prescription register), risk-set matching, Charlson score, average income, hypertension from prescriptions, and built-in lookup tables for education and ATC (Anatomical Therapeutic Chemical classification) codes.</p>
 <details>
 <summary>
@@ -795,6 +795,7 @@ What heaven can do - and when to use it
 <span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Returns: a list with one data.table per drug (exp_table$metformin): one row</span></span>
 <span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="co"># per exposure period per person, with firstday, lastday and the estimated</span></span>
 <span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="co"># daily dose. Use subsequent joins to determine exposure at index date.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>On heaven versions older than 2026.11.24 (check with <code>packageVersion("heaven")</code>), <code>admdb = NULL</code> can stop with <code>Mat::elem(): index out of bounds</code>. Pass admissions from <code>getAdmLimits()</code> instead, or use a newer heaven.</p>
 <p><strong>Charlson comorbidity score</strong> from LPR diagnoses:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>charlson_data <span class="ot">&lt;-</span> <span class="fu">charlsonIndex</span>(<span class="at">data =</span> lpr_diag_data, <span class="at">ptid =</span> <span class="st">"pnr"</span>,</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                               <span class="at">vars =</span> <span class="st">"c_diag"</span>,              <span class="co"># D-prefixed codes, as in LPR</span></span>
@@ -829,7 +830,7 @@ What heaven can do - and when to use it
 <span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="co"># It does NOT build the familie_id bridge for you - the income table you pass in</span></span>
 <span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="co"># must already be linked to pnr.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Hypertension from prescriptions:</strong> <code>hypertensionMedication(data, vars, index.date, medication.definition = hypertensionATC)</code>. Defines hypertension from the use of at least two classes of antihypertensive drugs, either at a given index date or across the whole period. The arguments are not self-explanatory, so run <code>help(hypertensionMedication)</code> before using it.</p>
-<p><strong>Find records by partial code match:</strong> <code>findCondition(data, vars, keep, conditions, exclusions, match = "contain")</code>. The packaged version of “keep the rows whose code starts with one of these”, the pattern used throughout <a href="./extract-from-lpr.html">Extract from LPR</a>. Run <code>help(findCondition)</code> for the argument order.</p>
+<p><strong>Find records by code prefix:</strong> <code>findCondition(data, vars, keep, conditions, exclusions, match = "start")</code>. The packaged version of “keep the rows whose code starts with one of these”, the pattern used throughout <a href="./extract-from-lpr.html">Extract from LPR</a>. Set <code>match = "start"</code> yourself: the default, <code>"contain"</code>, matches the string anywhere in the code (searching ATC <code>"A10"</code> also finds nortriptyline, <code>N06AA10</code>). Run <code>help(findCondition)</code> for the argument order.</p>
 <p><strong>Municipality to region:</strong> <code>kommuneRegion(kommune)</code> converts a numeric 3-digit municipality code to one of the five regions. Valid from 2007. Input must be numeric, not character.</p>
 <p><strong>Built-in lookup tables:</strong> two of them replace hand-written code lists:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(edu_code)  <span class="co"># 4,621 rows: hfaudd -&gt; education category</span></span>
@@ -845,7 +846,7 @@ What heaven can do - and when to use it
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><code>heaven</code> is confirmed available on DST - use <code>library(heaven)</code> directly. It is not on CRAN, so outside DST it must be fetched from <a href="https://github.com/tagteam/heaven">GitHub</a>. Function documentation lives in the package itself (<code>help(name)</code>); the maintainers also keep a worked walkthrough at <a href="https://github.com/tagteam/heaven/blob/master/examples/user-heaven.org">examples/user-heaven.org</a>.</p>
+<p><code>heaven</code> is confirmed available on DST - use <code>library(heaven)</code> directly. It has been on CRAN since November 2026 (version 2026.11.24, <code>install.packages("heaven")</code>); the copy pre-installed on DST may be older, so check it with <code>packageVersion("heaven")</code>. Function documentation lives in the package itself (<code>help(name)</code>); the maintainers also keep a worked walkthrough at <a href="https://github.com/tagteam/heaven/blob/master/examples/user-heaven.org">examples/user-heaven.org</a>.</p>
 </div>
 </div>
 </div>
@@ -1083,7 +1084,7 @@ Example: create pedigree and compute kinship
 <section id="tame---cluster-medication-exposure-from-lmdb" class="level3">
 <h3 class="anchored" data-anchor-id="tame---cluster-medication-exposure-from-lmdb"><code>tame</code> - cluster medication exposure from LMDB</h3>
 <p><em>(CRAN - <a href="https://github.com/Laksafoss/tame">github.com/Laksafoss/tame</a>)</em></p>
-<p>Agglomerative hierarchical clustering of medication data using a custom distance measure combining ATC classification, timing and dose. <code>medic()</code> is the primary function. Relevant for characterising polypharmacy patterns in cohorts. By Anders Laksafoss (SSI).</p>
+<p>Agglomerative hierarchical clustering of medication data using a custom distance measure combining ATC classification, timing and dose. <code>medic()</code> is the primary function. Relevant for characterising polypharmacy patterns in cohorts. By Anna Laksafoss (SSI).</p>
 <details>
 <summary>
 Example: cluster medication patterns

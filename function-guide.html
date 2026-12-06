@@ -1345,11 +1345,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="co"># keeps the newest record per person</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Use <code>slice()</code> on data that are already in R. On a lazy table (before <code>collect()</code>) what happens depends on how the table was opened:</p>
 <ul>
-<li>A DuckDB table through dbplyr stops with “<code>slice()</code> is not supported on database backends”.</li>
-<li>An arrow table (<code>open_dataset()</code>) stops too.</li>
-<li>A duckplyr table can run it without an error, by pulling the table into R first. On a whole register that is the RAM problem in <a href="./extraction-step-by-step.html">Read a register</a>.</li>
+<li>A DuckDB table through dbplyr (<code>read_register()</code> in fastreg 0.14.2 or older) stops with “<code>slice()</code> is not supported on database backends”. Use <code>slice_min()</code> or <code>slice_max()</code> with <code>with_ties = FALSE</code> instead (see below): they run in the database.</li>
+<li>An arrow table (<code>open_dataset()</code>) stops too, and so does a grouped <code>slice_max()</code> (“Slicing grouped data not supported in Arrow”).</li>
+<li>A duckplyr table (<code>read_register()</code> in fastreg 0.14.3 or newer) stops on <code>slice()</code>, <code>slice_max()</code> and <code>group_by()</code> once the table is larger than about a million values, which almost every register is.</li>
 </ul>
-<p>Before <code>collect()</code> on a DuckDB or duckplyr table, use <code>slice_min()</code> or <code>slice_max()</code> with <code>with_ties = FALSE</code> instead (see below). On an arrow table even a grouped <code>slice_max()</code> stops (“Slicing grouped data not supported in Arrow”), so filter first, <code>collect()</code>, and slice in R.</p>
+<p>On arrow and duckplyr, filter first, <code>collect()</code>, and slice in R.</p>
 <p><strong><code>slice_max(column, n = 1)</code></strong> and <strong><code>slice_sample(n = 1)</code></strong> do a similar job without a separate <code>arrange()</code> step: <code>slice_max(date_contact, n = 1)</code> keeps the row with the latest date per group; <code>slice_sample(n = 200)</code> picks a random sample of rows instead (used for a practice cohort, not for choosing a real one).</p>
 <p><code>slice_max()</code> and <code>slice_min()</code> keep <strong>ties</strong> by default, so a person with two contacts on the same latest date gets two rows. Add <code>with_ties = FALSE</code> to get exactly one row per group:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>

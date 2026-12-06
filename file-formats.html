@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-06">
 <meta name="description" content="Which R function opens each file type on the DST server: parquet with arrow, fastreg or duckplyr, plus RDS, SAS, CSV and xlsx, and which ones load lazily.">
 
 <title>DST file types and how to open them in R – Register Guide</title>
@@ -664,7 +664,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 6, 2026</p>
     </div>
   </div>
   
@@ -800,10 +800,17 @@ E:/workdata/[projectnumber]/
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"E:/workdata/[projectnumber]/[your-parquet-folder]/bef"</span>,</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">options =</span> <span class="fu">list</span>(<span class="at">union_by_name =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><code>union_by_name = TRUE</code> matches the files’ columns by name instead of by position, and fills in <code>NA</code> for the years where a column does not exist. Without it, DuckDB expects every file to have the same columns and stops with an error when they do not.</p>
-<p>Do not switch it on by default. Without it you get an error that tells you the register changed structure, which you want to know before you analyse it. With it you get a column that is silently <code>NA</code> for some years, and an <code>NA</code> you did not expect is much harder to spot than an error. Use it once you know what changed and have decided to read everything anyway.</p>
+<p><code>union_by_name = TRUE</code> matches the files’ columns by name and fills in <code>NA</code> for the years where a column does not exist.</p>
+<p>Without it, what happens depends on the direction of the change, and only one direction warns you:</p>
+<ul>
+<li><strong>A column disappears in a later year:</strong> <code>read_parquet_duckdb()</code> stops with “schema mismatch in glob”.</li>
+<li><strong>A column appears in a later year:</strong> no error. The columns are taken from the first file, so the new column is silently left out.</li>
+<li><strong><code>open_dataset()</code> (arrow) never stops here:</strong> it also takes the columns from the first file, so a new column is left out and a dropped one is <code>NA</code>-filled. Add <code>unify_schemas = TRUE</code> to get every column.</li>
+</ul>
+<p>A column that changes type (for example from integer to text) stops every reader except DuckDB with <code>union_by_name = TRUE</code>.</p>
 <p>You only need it for a folder of several files with differing columns. A single file, or a register whose years all match, does not need it.</p>
-<p>fastreg’s <code>read_register()</code> and <code>read_parquet_dataset()</code> already combine the years by column name, so with them you get the <code>NA</code>-filled columns, not the error.</p>
+<p>fastreg’s <code>read_register()</code> and <code>read_parquet_dataset()</code> already combine the years by column name (in fastreg 0.14.2 or older they call <code>open_dataset(..., unify_schemas = TRUE)</code>; 0.14.3 and newer: <code>read_parquet_duckdb()</code> with <code>union_by_name = TRUE</code>), so with them you get every column, <code>NA</code>-filled where a year lacks it.</p>
+<p>Once a register reads without an error, a change in structure shows up as a column that is <code>NA</code> for whole years or is missing altogether. Check which columns each year has before you analyse it (<a href="./inspect-data.html">inspect what you got back</a>).</p>
 </div>
 </div>
 </div>

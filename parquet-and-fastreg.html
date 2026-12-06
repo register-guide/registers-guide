@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-06">
 <meta name="description" content="Set up fastreg’s read_register() on your DST project: check the file types, set the paths, test a read, convert SAS files to parquet, and read files it cannot find by name.">
 
 <title>Set up register reading (parquet and fastreg) – Register Guide</title>
@@ -677,7 +677,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 6, 2026</p>
     </div>
   </div>
   
@@ -690,7 +690,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>Do this page once when you start on a project, after you have <a href="./log-in-dst.html">logged in</a> and before your first extraction. Almost all the code in this guide opens a register by name, <code>read_register("bef")</code>. That works when two things are true: the project’s registers are stored as parquet files in the layout the R package fastreg writes (one folder per register, with a subfolder per year), and your script has told fastreg where they are. The four steps below check the first, do the second and end with a test read.</p>
-<p>If your registers are in parquet but not in that layout, you can still follow the guide: open each register by its path with <code>open_dataset()</code> (from the arrow package) instead of <code>read_register()</code>, and filter on a date column where the examples filter on <code>year</code>.</p>
+<p>If your registers are in parquet but not in that layout, you can still follow the guide: open each register by its full path with fastreg’s <code>read_parquet_dataset()</code> instead of <code>read_register()</code>, and filter on a date column where the examples filter on <code>year</code> (<a href="#when-read-register-fails">how</a>).</p>
 <section id="what-is-parquet" class="level2">
 <h2 class="anchored" data-anchor-id="what-is-parquet">What is parquet, and why use it?</h2>
 <p><strong>Parquet</strong> is a file format built for exactly the kind of work this guide does: a large table, read many times, usually filtered down to a few columns and a cohort’s worth of rows. A SAS file (<code>.sas7bdat</code>) or an <code>.rds</code> file has to be read in whole before you can use any of it; parquet lets you open a <em>connection</em> and read only what you actually ask for.</p>
@@ -1030,7 +1030,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>All three hand you a lazy <strong>DuckDB table</strong>, so the rest of your code is exactly the same whichever one you use. Which kind of DuckDB table depends on the fastreg version (<a href="#fastreg-versions">versions</a>).</p>
+<p>All three hand you a lazy <strong>DuckDB table</strong>, and everything after the first line works as after <code>read_register()</code>, with one exception: a register that does not sit in <code>year=YYYY</code> folders has no usable <code>year</code>. On fastreg 0.14.2 or older <code>read_parquet_dataset()</code> still adds a <code>year</code> column, but every value is <code>NA</code>, so <code>filter(year == 2019)</code> silently returns no rows; in fastreg 0.14.3 and newer a register without any <code>year=</code> folder has no <code>year</code> column at all. Filter on the register’s own date column instead, as in the code below. Which kind of DuckDB table you get depends on the fastreg version (<a href="#fastreg-versions">versions</a>).</p>
 <div class="callout callout-style-simple callout-important">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -1060,11 +1060,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="co"># From there the code is the same as after read_register()</span></span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>lmdb <span class="sc">%&gt;%</span></span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(eksd <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"2010-01-01"</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, atc, eksd) <span class="sc">%&gt;%</span></span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="co"># No year= folders: year is NA or missing altogether (depends on fastreg</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="co"># version), so filter on a date column (eksd below), never on year</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>lmdb <span class="sc">%&gt;%</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(eksd <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"2010-01-01"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, atc, eksd) <span class="sc">%&gt;%</span></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="duckdb-views" class="level2">
 <h2 class="anchored" data-anchor-id="duckdb-views">Several registers on one DuckDB connection</h2>

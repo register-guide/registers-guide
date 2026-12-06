@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-06">
 <meta name="description" content="IPTW vs IPCW in R: inverse probability weights against confounding (WeightIt, cobalt) and against censoring or missing outcomes, with robust standard errors.">
 
 <title>IP weighting (IPTW and IPCW) – Register Guide</title>
@@ -662,7 +662,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 6, 2026</p>
     </div>
   </div>
   
@@ -731,9 +731,12 @@ Propensity score, three ways - weighting is only one of them
 <section id="step-2-check-balance" class="level3">
 <h3 class="anchored" data-anchor-id="step-2-check-balance">Step 2: check balance</h3>
 <p>The weights are only good if they actually balance the confounders. Check that before looking at the outcome.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">bal.tab</span>(W) <span class="co"># standardised differences (SMD) before and after weighting</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">love.plot</span>(W) <span class="co"># same as a figure; rule of thumb: |SMD| &lt; 0.1 after weighting</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><code>bal.tab()</code> / <code>love.plot()</code> show how far each confounder is from being balanced (SMD = standardised difference between the groups) - before and after weighting. The goal is for all of them to sit close to 0 after weighting. If some are still skewed, or a few weights are very large, reconsider the model (more/other confounders) or consider stabilising/trimming the weights.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Standardised mean differences (SMD) before (Diff.Un) and after (Diff.Adj) weighting.</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># binary = "std": standardise binary covariates too (cobalt's default is the raw</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># difference in proportions, which makes a binary imbalance look smaller).</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">bal.tab</span>(W, <span class="at">un =</span> <span class="cn">TRUE</span>, <span class="at">binary =</span> <span class="st">"std"</span>, <span class="at">thresholds =</span> <span class="fu">c</span>(<span class="at">m =</span> <span class="fl">0.1</span>))</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">love.plot</span>(W, <span class="at">binary =</span> <span class="st">"std"</span>, <span class="at">thresholds =</span> <span class="fu">c</span>(<span class="at">m =</span> <span class="fl">0.1</span>)) <span class="co"># same as a figure; rule of thumb: |SMD| &lt; 0.1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>bal.tab()</code> / <code>love.plot()</code> show how far each confounder is from being balanced (SMD = standardised mean difference: the difference between the groups divided by the pooled standard deviation, also for binary covariates) - before and after weighting. The goal is for all of them to sit close to 0 after weighting. If some are still skewed, or a few weights are very large, reconsider the model (more/other confounders) or consider stabilising/trimming the weights.</p>
 </section>
 <section id="step-3-weighted-outcome-model" class="level3">
 <h3 class="anchored" data-anchor-id="step-3-weighted-outcome-model">Step 3: weighted outcome model</h3>
@@ -830,15 +833,18 @@ The alternative to weighting: standardization (the g-formula)
 <span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>df<span class="sc">$</span>p_obs <span class="ot">&lt;-</span> <span class="fu">predict</span>(cens, <span class="at">type =</span> <span class="st">"response"</span>) <span class="co"># Pr(observed | predictors)</span></span>
 <span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>df<span class="sc">$</span>w_cens <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> df<span class="sc">$</span>p_obs <span class="co"># censoring weight = 1 / Pr(observed)</span></span>
 <span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="co"># fit the outcome model on the observed ONLY, weighted (robust SE as for IPTW)</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">glm</span>(</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  outcome <span class="sc">~</span> exposure,</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> <span class="fu">subset</span>(df, observed <span class="sc">==</span> <span class="dv">1</span>),</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">weights =</span> w_cens,</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> binomial</span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="fu">coeftest</span>(fit, <span class="at">vcov =</span> <span class="fu">vcovHC</span>(fit, <span class="at">type =</span> <span class="st">"HC0"</span>)) <span class="co"># same harmless non-integer warning as above</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="co"># fit the outcome model on the observed ONLY (robust SE as for IPTW). In observational</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="co"># data, multiply by the IPTW weight from Part 1 (w) so the model still adjusts for</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="co"># confounding: w * w_cens handles confounding AND missing outcomes (What If, section 8.5).</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="co"># With randomised exposure, as in the wasabi trial, w_cens alone is enough.</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">glm</span>(</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  outcome <span class="sc">~</span> exposure,</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> <span class="fu">subset</span>(df, observed <span class="sc">==</span> <span class="dv">1</span>),</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">weights =</span> w <span class="sc">*</span> w_cens,</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> binomial</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="fu">coeftest</span>(fit, <span class="at">vcov =</span> <span class="fu">vcovHC</span>(fit, <span class="at">type =</span> <span class="st">"HC0"</span>)) <span class="co"># same harmless non-integer warning as above</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>This code handles an outcome that is missing for some people. For censoring in time-to-event data it is not enough: the probability of staying uncensored changes over follow-up, so the weights must be time-varying, which this page does not cover.</p>
 <div class="callout callout-style-simple callout-important">
 <div class="callout-body d-flex">

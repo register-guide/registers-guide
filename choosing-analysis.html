@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-11-27">
+<meta name="dcterms.date" content="2026-12-06">
 <meta name="description" content="Pick a statistical test or model by outcome type (numeric, binary, time-to-event) and paired or unpaired data, from t-test to Cox, with the R command.">
 
 <title>Choosing a statistical analysis – Register Guide</title>
@@ -629,7 +629,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">November 27, 2026</p>
+      <p class="date">December 6, 2026</p>
     </div>
   </div>
   
@@ -643,7 +643,7 @@ ul.task-list li input[type="checkbox"] {
 
 <p>Use this page to find the test or model that fits your outcome before you start the analysis, and the R command for it. It is a quick pointer to the right test, not the final word: always check the test’s assumptions and your analysis plan, and look things up if in doubt.</p>
 <p><strong>Start with your question.</strong> First state your research question and <strong>null hypothesis</strong> - they drive everything else.</p>
-<p><em>In the R commands in the tables, <code>x</code>, <code>y</code>, <code>group</code>, <code>m0</code> etc. are placeholders - replace them with your own variable and value names.</em> Commands written as <code>package::function</code> (e.g.&nbsp;<code>survival::coxph</code>, <code>epitools::riskratio</code>) come from a <strong>package</strong> that must be installed on DST (Statistics Denmark); the rest are base R (the <code>stats</code> package, always available). Regression and time-to-event are expanded in <a href="./regression.html">Regression</a> and <a href="./time-to-event.html">Time-to-event</a>.</p>
+<p><em>In the R commands in the tables, <code>x</code>, <code>y</code>, <code>group</code>, <code>m0</code> etc. are placeholders - replace them with your own variable and value names.</em> Commands written as <code>package::function</code> (e.g.&nbsp;<code>survival::coxph</code>, <code>epitools::riskratio</code>) come from a <strong>package</strong> that must be installed on DST (Statistics Denmark); the rest are base R (the <code>stats</code> package, always available). Two exceptions need the package loaded with <code>library()</code> first, because the functions they use inside (<code>strata()</code>, <code>Surv()</code>, and for clogit <code>coxph()</code>) are looked up in your session, not in the package: conditional logistic regression (<code>library(survival)</code>) and the competing-risks commands (<code>library(tidycmprsk)</code>). In those rows, <code>d</code> is your analysis data frame. Regression and time-to-event are expanded in <a href="./regression.html">Regression</a> and <a href="./time-to-event.html">Time-to-event</a>.</p>
 <div class="callout callout-style-simple callout-tip">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -1086,7 +1086,7 @@ Conditional logistic regression
 Continuous covariates linear on the log-odds scale
 </td>
 <td>
-<code>survival::clogit(case ~ x + strata(match_id))</code>
+<code>library(survival)</code>; <code>clogit(case ~ x + strata(match_id), data = d)</code>
 </td>
 </tr>
 </tbody>
@@ -1215,18 +1215,41 @@ Aalen-Johansen + Gray’s test
 Independent right censoring
 </td>
 <td>
-<code>tidycmprsk::cuminc(Surv(time, status) ~ group)</code> (<code>status</code> a factor)
+<code>library(tidycmprsk)</code>; <code>cuminc(Surv(time, status) ~ group, data = d)</code> (<code>status</code> a factor whose <strong>first level is censoring</strong>, e.g.&nbsp;<code>factor(status, levels = c(“censored”, “outcome”, “death”))</code>; plain <code>factor()</code> sorts alphabetically. See <a href="./time-to-event.html#competing-risks">Competing risks</a>)
 </td>
 </tr>
 <tr>
 <td>
-Regression with competing events
+Rate ratio with competing events (etiology)
 </td>
 <td>
 Unpaired
 </td>
 <td>
-Model the cumulative incidence
+Effect of exposure on the rate of the outcome in those still event-free
+</td>
+<td>
+Semi-parametric
+</td>
+<td>
+Cause-specific Cox
+</td>
+<td>
+As Cox; the competing event is treated as censoring
+</td>
+<td>
+<code>survival::coxph(Surv(time, status == “outcome”) ~ x)</code>
+</td>
+</tr>
+<tr>
+<td>
+Risk with competing events (prediction, absolute risk)
+</td>
+<td>
+Unpaired
+</td>
+<td>
+Model the cumulative incidence (subdistribution hazard ratio)
 </td>
 <td>
 Semi-parametric
@@ -1238,12 +1261,13 @@ Fine-Gray (subdistribution hazard)
 Independent right censoring; proportional subdistribution hazards
 </td>
 <td>
-<code>tidycmprsk::crr(Surv(time, status) ~ x)</code>
+<code>library(tidycmprsk)</code>; <code>crr(Surv(time, status) ~ x, data = d)</code> (models the first level after censoring, here “outcome”; <code>failcode =</code> picks another)
 </td>
 </tr>
 </tbody>
 </table>
 </div>
+<p><em>Competing events: for etiology, use the cause-specific Cox model; for absolute risk or prediction, the cumulative incidence and Fine-Gray. Many studies report both (<a href="https://doi.org/10.1161/CIRCULATIONAHA.115.017719">Austin et al.&nbsp;2016</a>).</em></p>
 </div>
 </div>
 </div>

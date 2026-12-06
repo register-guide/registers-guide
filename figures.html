@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-06">
 <meta name="description" content="Publication figures with ggplot2 from register data: bar charts, proportions with 95% CI, forest plots, and aggregating so they pass DST output control.">
 
 <title>Figures for publication with ggplot2 – Register Guide</title>
@@ -668,7 +668,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 6, 2026</p>
     </div>
   </div>
   
@@ -681,7 +681,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>Use this page when your analysis is done and you want figures for the paper: bar charts of counts, proportions with confidence intervals, and forest plots of model estimates, built with <a href="https://ggplot2.tidyverse.org/"><code>ggplot2</code></a> and saved to a file. On DST (Statistics Denmark) a figure is judged as if it were the table behind it, so you aggregate first and plot the aggregated numbers: a scatterplot with one point per person cannot leave. The rules are on <a href="./export.html#figures-and-curves">Output control and export</a>.</p>
-<p><strong>Before this page:</strong> <code>path/to/analysis.rds</code> (<a href="./joins.html">Join extracts and define follow-up</a>); a fitted model, called <code>model</code> in the forest plot code (<a href="./regression.html">Regression</a> or <a href="./time-to-event.html">Time-to-event</a>).</p>
+<p><strong>Before this page:</strong> <code>path/to/analysis.rds</code> (<a href="./joins.html">Join extracts and define follow-up</a>). The forest plot fits Cox models as on <a href="./time-to-event.html">Time-to-event</a>.</p>
 <p><em>Paths and variable names in the examples are generic - replace them with your own.</em> <code>ggplot2</code> must be installed in your R environment on DST.</p>
 <section id="example" class="level2">
 <h2 class="anchored" data-anchor-id="example">Bar chart of counts</h2>
@@ -789,38 +789,47 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="forest-plot-estimates-with-95-ci" class="level2">
 <h2 class="anchored" data-anchor-id="forest-plot-estimates-with-95-ci">Forest plot (estimates with 95% CI)</h2>
-<p>A <strong>forest plot</strong> shows several effect estimates (hazard ratios or odds ratios) side by side with their confidence intervals and a vertical reference line at 1 (no effect). It is a common way to show the exposure estimate across models or subgroups. Plot the estimates you want the reader to interpret: the coefficients of the confounders in the same model are not effects of those variables, and showing them invites that reading (the “Table 2 fallacy”, <a href="https://doi.org/10.1093/aje/kws412">Westreich &amp; Greenland 2013</a>).</p>
-<p>The code below pulls the estimates out of a fitted model with <code>broom::tidy()</code> and plots them. To show only the exposure, filter on its term.</p>
+<p>A <strong>forest plot</strong> shows several effect estimates (hazard ratios or odds ratios) side by side with their confidence intervals and a vertical reference line at 1 (no effect). It is a common way to show the exposure estimate across models or subgroups. Plot the estimates you want the reader to interpret: the coefficients of the confounders in the same model are not their total effects (at most direct effects, and may themselves be confounded), and showing them invites that reading (the “Table 2 fallacy”, <a href="https://doi.org/10.1093/aje/kws412">Westreich &amp; Greenland 2013</a>).</p>
+<p>The code below fits one model per row of the figure, pulls the exposure estimate out of each with <code>broom::tidy()</code> and plots them.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom)                         <span class="co"># tidy() - model results as a tidy table</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)                       <span class="co"># the figure</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)                         <span class="co"># %&gt;%</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># `model` is a fitted regression model, e.g. coxph() (survival) or glm() (logistic)</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>est <span class="ot">&lt;-</span> <span class="fu">tidy</span>(model, <span class="at">conf.int =</span> <span class="cn">TRUE</span>, <span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span>  <span class="co"># exponentiate: log scale -&gt; HR/OR</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(term <span class="sc">!=</span> <span class="st">"(Intercept)"</span>) <span class="sc">%&gt;%</span>                           <span class="co"># drop the intercept</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">term =</span> <span class="fu">factor</span>(term, <span class="at">levels =</span> <span class="fu">rev</span>(term)))             <span class="co"># keep the order, first on top</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(est, <span class="fu">aes</span>(<span class="at">x =</span> estimate, <span class="at">y =</span> term)) <span class="sc">+</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey50"</span>) <span class="sc">+</span>    <span class="co"># 1 = no effect</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_errorbar</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> conf.low, <span class="at">xmax =</span> conf.high), <span class="at">orientation =</span> <span class="st">"y"</span>, <span class="at">width =</span> <span class="fl">0.15</span>) <span class="sc">+</span>  <span class="co"># 95% CI (geom_errorbarh() is deprecated since ggplot2 4.0)</span></span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">2.6</span>, <span class="at">colour =</span> <span class="st">"steelblue"</span>) <span class="sc">+</span>                          <span class="co"># the estimate itself</span></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>() <span class="sc">+</span>                                                       <span class="co"># HR/OR read on a log scale</span></span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Hazard ratio (95% CI)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>,</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">"Hazard ratio (95% CI)"</span>) <span class="sc">+</span></span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)                         <span class="co"># %&gt;%, bind_rows(), filter(), mutate()</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(survival)                      <span class="co"># coxph(), Surv()</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/analysis.rds"</span>)  <span class="co"># analysis-ready dataset</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co"># One model per row of the figure; name each the way it should read on the plot</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>models <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Crude"</span>                    <span class="ot">=</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time_days, outcome) <span class="sc">~</span> exposure, <span class="at">data =</span> df),</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Adjusted for age and sex"</span> <span class="ot">=</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time_days, outcome) <span class="sc">~</span> exposure <span class="sc">+</span> age <span class="sc">+</span> sex, <span class="at">data =</span> df)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>est <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(models, tidy, <span class="at">conf.int =</span> <span class="cn">TRUE</span>, <span class="at">exponentiate =</span> <span class="cn">TRUE</span>), <span class="co"># exponentiate: log scale -&gt; HR</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>                 <span class="at">.id =</span> <span class="st">"model"</span>) <span class="sc">%&gt;%</span>                          <span class="co"># .id: which model each row came from</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(term <span class="sc">==</span> <span class="st">"exposure"</span>) <span class="sc">%&gt;%</span>                             <span class="co"># only the exposure: not the confounders (Table 2 fallacy)</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">model =</span> <span class="fu">factor</span>(model, <span class="at">levels =</span> <span class="fu">rev</span>(<span class="fu">names</span>(models)))) <span class="co"># keep the list order, first on top</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(est, <span class="fu">aes</span>(<span class="at">x =</span> estimate, <span class="at">y =</span> model)) <span class="sc">+</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey50"</span>) <span class="sc">+</span>    <span class="co"># 1 = no effect</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_errorbar</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> conf.low, <span class="at">xmax =</span> conf.high), <span class="at">orientation =</span> <span class="st">"y"</span>, <span class="at">width =</span> <span class="fl">0.15</span>) <span class="sc">+</span>  <span class="co"># 95% CI (geom_errorbarh() is deprecated since ggplot2 4.0)</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">2.6</span>, <span class="at">colour =</span> <span class="st">"steelblue"</span>) <span class="sc">+</span>                          <span class="co"># the estimate itself</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>() <span class="sc">+</span>                                                       <span class="co"># HR read on a log scale</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Hazard ratio, exposed vs unexposed (95% CI)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>For odds ratios, fit <code>glm(..., family = binomial)</code> instead (see <a href="./regression.html">Regression</a>); <code>tidy()</code> works the same, and the intercept row is dropped by the <code>filter()</code>.</p>
 <p>With simulated numbers the figure looks like this:</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="images/figure_example_forest.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Forest plot (simulated data): hazard ratios with 95% confidence intervals and a reference line at 1."><img src="images/figure_example_forest.png" class="img-fluid figure-img" alt="Forest plot (simulated data): hazard ratios with 95% confidence intervals and a reference line at 1."></a></p>
-<figcaption>Forest plot (simulated data): hazard ratios with 95% confidence intervals and a reference line at 1.</figcaption>
+<p><a href="images/figure_example_forest.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Forest plot (simulated data): the hazard ratio for the exposure from a crude and an adjusted model, with 95% confidence intervals and a reference line at 1."><img src="images/figure_example_forest.png" class="img-fluid figure-img" alt="Forest plot (simulated data): the hazard ratio for the exposure from a crude and an adjusted model, with 95% confidence intervals and a reference line at 1."></a></p>
+<figcaption>Forest plot (simulated data): the hazard ratio for the exposure from a crude and an adjusted model, with 95% confidence intervals and a reference line at 1.</figcaption>
 </figure>
 </div>
 <p>The key parts:</p>
 <ul>
 <li><code>tidy(..., exponentiate = TRUE)</code> converts the coefficients from the log scale to <strong>HR/OR</strong>; <code>conf.int = TRUE</code> gives <code>conf.low</code>/<code>conf.high</code> (95% confidence interval, CI).</li>
-<li>The <strong>reference line at 1</strong> is “no effect”: if the interval crosses 1, the estimate is not statistically clear (here e.g.&nbsp;<em>Low income</em>).</li>
+<li>The <strong>reference line at 1</strong> is “no effect”: if the interval includes 1, the data are compatible with no effect at the 5% level.</li>
 <li><code>scale_x_log10()</code> puts e.g.&nbsp;HR (hazard ratio) 0.5 and HR 2 equally far from 1 - which is how ratios should be read.</li>
-<li>Control the <strong>order</strong> with <code>factor(term, levels = ...)</code>; without it ggplot sorts alphabetically.</li>
+<li>Control the <strong>order</strong> with <code>factor(model, levels = ...)</code>; without it ggplot sorts alphabetically.</li>
 <li>Estimates and CIs (confidence intervals) are aggregated numbers. A model fitted in a small subgroup can still say something about a few people, so the subgroup’s size and number of events are cells too.</li>
 </ul>
 </section>
