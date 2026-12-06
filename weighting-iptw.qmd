@@ -96,12 +96,17 @@ The weights are only good if they actually balance the confounders. Check that
 before looking at the outcome.
 
 ```r
-bal.tab(W) # standardised differences (SMD) before and after weighting
-love.plot(W) # same as a figure; rule of thumb: |SMD| < 0.1 after weighting
+# Standardised mean differences (SMD) before (Diff.Un) and after (Diff.Adj) weighting.
+# binary = "std": standardise binary covariates too (cobalt's default is the raw
+# difference in proportions, which makes a binary imbalance look smaller).
+bal.tab(W, un = TRUE, binary = "std", thresholds = c(m = 0.1))
+love.plot(W, binary = "std", thresholds = c(m = 0.1)) # same as a figure; rule of thumb: |SMD| < 0.1
 ```
 
 `bal.tab()` / `love.plot()` show how far each confounder is from being balanced
-(SMD = standardised difference between the groups) - before and after weighting.
+(SMD = standardised mean difference: the difference between the groups divided
+by the pooled standard deviation, also for binary covariates) - before and after
+weighting.
 The goal is for all of them to sit close to 0 after weighting. If some are still
 skewed, or a few weights are very large, reconsider the model (more/other
 confounders) or consider stabilising/trimming the weights.
