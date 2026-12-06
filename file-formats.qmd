@@ -150,23 +150,36 @@ bef <- read_parquet_duckdb(
 )
 ```
 
-`union_by_name = TRUE` matches the files' columns by name instead of by
-position, and fills in `NA` for the years where a column does not exist. Without
-it, DuckDB expects every file to have the same columns and stops with an error
-when they do not.
+`union_by_name = TRUE` matches the files' columns by name and fills in `NA` for
+the years where a column does not exist.
 
-Do not switch it on by default. Without it you get an error that tells you the
-register changed structure, which you want to know before you analyse it. With
-it you get a column that is silently `NA` for some years, and an `NA` you did
-not expect is much harder to spot than an error. Use it once you know what
-changed and have decided to read everything anyway.
+Without it, what happens depends on the direction of the change, and only one
+direction warns you:
+
+- **A column disappears in a later year:** `read_parquet_duckdb()` stops with
+  "schema mismatch in glob".
+- **A column appears in a later year:** no error. The columns are taken from
+  the first file, so the new column is silently left out.
+- **`open_dataset()` (arrow) never stops here:** it also takes the columns from
+  the first file, so a new column is left out and a dropped one is `NA`-filled.
+  Add `unify_schemas = TRUE` to get every column.
+
+A column that changes type (for example from integer to text) stops every
+reader except DuckDB with `union_by_name = TRUE`.
 
 You only need it for a folder of several files with differing columns. A single
 file, or a register whose years all match, does not need it.
 
 fastreg's `read_register()` and `read_parquet_dataset()` already combine the
-years by column name, so with them you get the `NA`-filled columns, not the
-error.
+years by column name (in fastreg 0.14.2 or older they call `open_dataset(...,
+unify_schemas = TRUE)`; 0.14.3 and newer: `read_parquet_duckdb()` with
+`union_by_name = TRUE`), so with them you get every column, `NA`-filled where a
+year lacks it.
+
+Once a register reads without an error, a change in structure shows up as a
+column that is `NA` for whole years or is missing altogether. Check which
+columns each year has before you analyse it ([inspect what you got
+back](inspect-data.qmd)).
 :::
 
 ## Reading a register that is split by year {#year-column}
