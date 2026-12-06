@@ -1,6 +1,6 @@
 <!-- Generated from schema/registers/smr.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
-**Source:** [SMR in Sundhedsdatastyrelsen's documentation](https://cdn1.gopublic.dk/sundhedsdatastyrelsen/Media/639178923683784980/datadeklaration-smr-v2-juni-2026.pdf)
+**Source:** [SMR in documentation on digitalsundheddanmark.dk](https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf)
 
 **More in this guide:** [Hospital medication: completeness by region and drug](hospital-medication.qmd#completeness).
 

@@ -60,7 +60,7 @@ comes from. It is deliberately not `dst_documentation`: these sheets are not
 DST's.
 
 `sds_documentation` is any other document from Sundhedsdatastyrelsen: the
-register documentation on esundhed.dk and the pdfs on sundhedsdatastyrelsen.dk
+register documentation on esundhed.dk and the pdfs on sundhedsdatastyrelsen.dk, from 2027 on digitalsundheddanmark.dk
 (MFR, the cancer register, the DRG-grouped LPR3 data and others).
 `dst_documentation` is kept for DST's own pages. The validator rejects
 `dst_documentation` with a source URL on one of Sundhedsdatastyrelsen's hosts.

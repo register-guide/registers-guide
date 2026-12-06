@@ -73,7 +73,7 @@
 | Code system | Values |
 | --- | --- |
 | `icd10` | Not listed here - see [WHO ICD-10 browser](https://icd.who.int/browse10/) |
-| `kont_type` | Not listed here - see [Vejledning til indberetning til LPR3](https://cdn1.gopublic.dk/sundhedsdatastyrelsen/media/15700/LPR_indberetningsvejledning_v.1.2.pdf) |
+| `kont_type` | Not listed here - see [Vejledning til indberetning til LPR3](https://www.digitalsundheddanmark.dk/assets-dsd/media/wgie0ruw/lpr_indberetningsvejledning_v12.pdf) |
 | `lprindberetningssystem` | `LPR3`, `MiniPAS`, `LPR2`, `LPR1` |
 
 What these code systems are:
@@ -85,7 +85,7 @@ What these code systems are:
 Where these values come from:
 
 - **`icd10`:** [WHO ICD-10 browser](https://icd.who.int/browse10/).
-- **`kont_type`:** [Vejledning til indberetning til LPR3](https://cdn1.gopublic.dk/sundhedsdatastyrelsen/media/15700/LPR_indberetningsvejledning_v.1.2.pdf), published on [medinfo.dk](https://medinfo.dk/sks/brows.php).
+- **`kont_type`:** [Vejledning til indberetning til LPR3](https://www.digitalsundheddanmark.dk/assets-dsd/media/wgie0ruw/lpr_indberetningsvejledning_v12.pdf), published on [medinfo.dk](https://medinfo.dk/sks/brows.php).
 - **`lprindberetningssystem`:** [No DST/Sundhedsdatastyrelsen kodeark for this column exists; the value set below is reconstructed from what was seen on one project delivery and is described elsewhere in this guide (this pitfalls page, and kont_type.yaml), not from a published code list.](https://registerguide.org/dst-pitfalls.html#lpr-a-not-pure-lpr3).
 
 </details>

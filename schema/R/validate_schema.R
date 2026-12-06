@@ -15,13 +15,16 @@ ALLOWED_ROLES <- c("join_key", "identifier", "date", "value", "code", "derived")
 # the face of it, and they are a different kind of source: they carry the value
 # set AND a validity window per code, which no DST variable list does.
 # `sds_documentation` is any other document from Sundhedsdatastyrelsen (register
-# documentation on esundhed, pdfs on sundhedsdatastyrelsen.dk). Readers weigh a
+# documentation on esundhed, pdfs on sundhedsdatastyrelsen.dk or
+# digitalsundheddanmark.dk). Readers weigh a
 # DST page and a Sundhedsdatastyrelsen page differently, so the two are kept apart.
 ALLOWED_SOURCE_TYPES <- c("dst_variable_list", "dst_documentation", "sds_documentation",
                           "nomenclature", "esundhed_kodeark", "unverified", "unknown")
 # Hosts that publish Sundhedsdatastyrelsen's documents. A source on one of these
 # is never dst_documentation, which keeps the two types from mixing again.
-SDS_URL_PATTERN <- "^https?://(sundhedsdatastyrelsen\\.dk|www\\.esundhed\\.dk|cdn1\\.gopublic\\.dk/sundhedsdatastyrelsen)"
+# Digital Sundhed Danmark takes over Sundhedsdatastyrelsen on 1 January 2027 and
+# already hosts the same documents, so its site counts as an SDS host too.
+SDS_URL_PATTERN <- "^https?://(sundhedsdatastyrelsen\\.dk|www\\.esundhed\\.dk|cdn1\\.gopublic\\.dk/sundhedsdatastyrelsen|www\\.digitalsundheddanmark\\.dk)"
 ALLOWED_ORIGINS <- c("dst", "tooling")
 # "sds" is a register held by Sundhedsdatastyrelsen rather than DST. It reaches
 # a project through Forskerservice, so the documentation, the naming and the
