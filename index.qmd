@@ -17,13 +17,13 @@ study and point to courses and books for the theory.
 One assumption runs through almost all the code: your project's registers are
 stored as parquet files. The examples open a register by name with the R
 package fastreg, as in `read_register("bef")`. If your registers are not stored
-the way fastreg expects, open the same register by its path with
-`open_dataset("path/to/bef/")` (from the arrow package): the rest of the code is
-the same ([three ways to open
-parquet](file-formats.qmd#three-ways-to-open-parquet)). One difference: the
-`year` column only exists when a register is stored in one folder per year, so
-without it, filter on a date column instead. [Set up register
-reading](parquet-and-fastreg.qmd) shows which of the two fits your project.
+the way fastreg expects, open the same register by its full path with
+`read_parquet_dataset("path/to/bef/")` (also from fastreg): `read_register()`
+calls the same function once it has found the folder, so the rest of the code
+works as written. The `year` column comes from folders named `year=2020`,
+`year=2021`, ...: if your register is not split into such folders, filter on a
+date column instead. [Set up register reading](parquet-and-fastreg.qmd) shows
+which of the two fits your project.
 
 Reading SAS files today? Three pages change your daily work: [Your project
 folder and its file types](file-formats.qmd), [Set up register
