@@ -222,11 +222,14 @@ cens <- glm(observed ~ exposure + age + sex + education_cat + income_cat, data =
 df$p_obs <- predict(cens, type = "response") # Pr(observed | predictors)
 df$w_cens <- 1 / df$p_obs # censoring weight = 1 / Pr(observed)
 
-# fit the outcome model on the observed ONLY, weighted (robust SE as for IPTW)
+# fit the outcome model on the observed ONLY (robust SE as for IPTW). In observational
+# data, multiply by the IPTW weight from Part 1 (w) so the model still adjusts for
+# confounding: w * w_cens handles confounding AND missing outcomes (What If, section 8.5).
+# With randomised exposure, as in the wasabi trial, w_cens alone is enough.
 fit <- glm(
   outcome ~ exposure,
   data = subset(df, observed == 1),
-  weights = w_cens,
+  weights = w * w_cens,
   family = binomial
 )
 
