@@ -14,9 +14,10 @@ subfolder per year), and your script has told fastreg where they are. The four
 steps below check the first, do the second and end with a test read.
 
 If your registers are in parquet but not in that layout, you can still follow
-the guide: open each register by its path with `open_dataset()` (from the arrow
-package) instead of `read_register()`, and filter on a date column where the
-examples filter on `year`.
+the guide: open each register by its full path with fastreg's
+`read_parquet_dataset()` instead of `read_register()`, and filter on a date
+column where the examples filter on `year`
+([how](#when-read-register-fails)).
 
 ## What is parquet, and why use it? {#what-is-parquet}
 
@@ -405,9 +406,15 @@ In that case you use one of fastreg's two other reading functions:
   | `read_parquet_dataset("path/to/folder")`    | the **full path** to the folder | a folder of parquet files        |
   | `read_parquet_file("path/to/file.parquet")` | the **full path** to the file   | a single parquet file            |
 
-All three hand you a lazy **DuckDB table**, so the rest of your code is exactly
-the same whichever one you use. Which kind of DuckDB table depends on the
-fastreg version ([versions](#fastreg-versions)).
+All three hand you a lazy **DuckDB table**, and everything after the first line
+works as after `read_register()`, with one exception: a register that does not
+sit in `year=YYYY` folders has no usable `year`. On fastreg 0.14.2 or older
+`read_parquet_dataset()` still adds a `year` column, but every value is `NA`,
+so `filter(year == 2019)` silently returns no rows; in fastreg 0.14.3 and newer
+a register without any `year=` folder has no `year` column at all. Filter on
+the register's own date column instead, as in the code below. Which kind of
+DuckDB table you get depends on the fastreg version
+([versions](#fastreg-versions)).
 
 ::: {.callout-important}
 **`read_parquet_dataset()` does not use your `options()` path.** Only
@@ -438,6 +445,8 @@ table <- read_parquet_file(
 )
 
 # From there the code is the same as after read_register()
+# No year= folders: year is NA or missing altogether (depends on fastreg
+# version), so filter on a date column (eksd below), never on year
 lmdb %>%
   rename_with(tolower) %>%
   filter(eksd >= as.Date("2010-01-01")) %>%
