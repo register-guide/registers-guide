@@ -60,7 +60,7 @@ four tables, `laboratorieproevesvar`, `Dimlaboratoriekoder`, `DimNPU` and
 `Proevesvar_optaelling`, but never mentions `lab_dm_forsker` by name, and does
 not say what happens to projects already using it. The official data
 dictionary the guide is built from
-([PDF](https://sundhedsdatastyrelsen.dk/Media/638651043236441510/Dokumentation%20af%20Labdatabasens%20Forskertabel.pdf))
+([PDF](https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf))
 is Version 4, dated 1 December 2023, nearly two years *before* that
 announcement, and it documents `lab_dm_forsker` only. Whether
 `lab_dm_forsker` is being retired, and what `laboratorieproevesvar`'s columns
@@ -171,7 +171,7 @@ Coverage starts in 2008, not the 1990s. Complete coverage arrives per
 laboratory between 2010 and 2016. The start year, the table of periods per
 region and laboratory, the 95 per cent and the consent rule above are all in
 Sundhedsdatastyrelsen's [documentation of the research
-table](https://cdn1.gopublic.dk/sundhedsdatastyrelsen/Media/638651043236441510/Dokumentation%20af%20Labdatabasens%20Forskertabel.pdf).
+table](https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf).
 See also [Laboratoriedatabasen
 →](https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/laboratoriedatabasen).
 
@@ -189,7 +189,7 @@ growth), `FORHØJET` (raised) and the blood-type codes. Some are listed with a
 full stop (`IKKE PÅVIST.`) and some with a garbled Å, so count the words in
 your own extract (below) rather than matching a fixed list
 ([Dokumentation af Laboratoriedatabasens Forskertabel, version
-4](https://sundhedsdatastyrelsen.dk/Media/638651043236441510/Dokumentation%20af%20Labdatabasens%20Forskertabel.pdf),
+4](https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf),
 pages 3 and 8). `as.numeric()` turns every one of them into `NA`. R prints only
 "NAs introduced by coercion", which is easy to miss in a long script, and on a
 DuckDB table before `collect()` there is no warning at all. Either way, exactly
