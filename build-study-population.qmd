@@ -107,10 +107,14 @@ abroad 2006-2012 and moving home in 2013, has only two years of continuous
 residence at an index date in 2015.
 
 ::: {.callout-warning}
-**Check these six things before you trust the rule.**
+**Check these seven things before you trust the rule.**
 
 - **The event codes:** run `count(indud_kode)` on your own VNDS. The guide uses
   `"I"` and `"U"`, but confirm the values in your delivery.
+- **Duplicate events:** VNDS is known to hold duplicates (DST's reason for
+  splitting it). The code keeps one row per person, direction and date.
+  Near-duplicates on different dates are not removed: check with
+  `count(pnr, indud_kode)` on a few people.
 - **Immigration before 1971:** CPR (the Civil Registration System) only has complete immigration and emigration
   data from 1971 (see [Further information](#further-information)). A person
   born abroad who immigrated before that has no events, and the rule above
@@ -211,6 +215,7 @@ residence_spells <- function(pnrs, persons, migrations) {
     mutate(foed_dag = as.Date(foed_dag))
   events <- migrations %>%
     semi_join(ids, by = "pnr", copy = TRUE) %>%
+    distinct(pnr, indud_kode, haend_dato) %>%     # VNDS has duplicate events: one row per event
     collect()
 
   # Born abroad = the first migration event is an immigration

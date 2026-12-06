@@ -383,12 +383,15 @@ A concrete example - a function that computes age at a given date:
 
 ```r
 # Function: age in whole years at a given date
+# interval() counts calendar years, so the birthday itself is counted correctly
+# (dividing days by 365.25 is off by one on many birthdays)
 compute_age <- function(birth_date, index_date) {
-  as.numeric(difftime(index_date, birth_date, units = "days")) %/% 365.25
+  lubridate::interval(birth_date, index_date) %/% lubridate::years(1)
 }
 
 # Use it
 compute_age(as.Date("1950-03-01"), as.Date("2020-01-01")) # 69
+compute_age(as.Date("1953-03-01"), as.Date("2023-03-01")) # 70: the 70th birthday
 ```
 
 You can read more about writing functions - arguments, default values and when

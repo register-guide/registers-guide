@@ -135,12 +135,21 @@ emigration](death-and-emigration.qmd#emigration).
 ### Long → wide with `pivot_wider()`
 
 ```r
+library(dplyr) # %>%, tibble
 library(tidyr) # pivot_wider, pivot_longer
+
+# The long table from the top of this page
+df_long <- tibble(
+  pnr       = c("001", "001", "002", "002", "003", "003"),
+  timepoint = c("baseline", "6mo", "baseline", "6mo", "baseline", "6mo"),
+  weight    = c(120, 95, 105, 88, 98, 80)
+)
 
 df_wide <- df_long %>%
   pivot_wider(
     names_from = "timepoint", # which column should become column names?
-    values_from = "weight" # which column contains the values?
+    values_from = "weight", # which column contains the values?
+    names_prefix = "weight_" # baseline -> weight_baseline, 6mo -> weight_6mo
   )
 ```
 
@@ -198,6 +207,7 @@ df_long <- df_wide %>%
   pivot_longer(
     cols = c(weight_baseline, weight_6mo), # columns to "fold in"
     names_to = "timepoint", # name for the new timepoint column
+    names_prefix = "weight_", # strip "weight_" so timepoint is baseline / 6mo again
     values_to = "weight" # name for the new value column
   )
 ```

@@ -19,11 +19,9 @@ uses lower case, as after `rename_with(tolower)`. Check the names in your own
 delivery with `colnames()`.
 
 **Before this page:** nothing for most of the code, which reads the MFR itself.
-Two sections need a small table that you make yourself, because no page in the
+One section needs a small table that you make yourself, because no page in the
 guide makes it: `ref`, the cut-off weights from the growth chart you choose
-([Small and large for gestational age](#sga-lga)), and `index_dates`, the start
-of follow-up for each woman in your cohort ([Parity that changes during
-follow-up](#parity-time-varying)).
+([Small and large for gestational age](#sga-lga)).
 
 ## Which table holds what {#tables}
 
@@ -342,25 +340,29 @@ women with earlier births outside your table.
 ### Parity that changes during follow-up {#parity-time-varying}
 
 If you follow women across several pregnancies, parity changes at each
-delivery, and a baseline value is wrong after the next one. Build start/stop
-rows with `tmerge()` as in [Time-varying variables](time-varying.qmd#a-time-varying-covariate),
-with each delivery as a measurement. The table you hand to `tmerge()` needs
-the delivery day on the same scale as follow-up, and the parity after the
-delivery. The code below needs `index_dates`, a table you make from your own
-cohort: one row per woman, with `cpr_moder` and the day her follow-up starts.
+delivery, and a baseline value is wrong after the next one. Hand the
+deliveries to `tmerge()` as in [Time-varying
+variables](time-varying.qmd#a-time-varying-covariate), with each delivery as a
+measurement. That page needs a table with `pnr`, `meas_date` and `value`. It
+joins the table onto your cohort and counts days from each index date, so a
+delivery before the index date sets the value at the start of follow-up.
+
+Parity before a woman's first delivery is 0, not unknown. So write
+`tdc(day, value, init = 0)` in that page's `tmerge()` call: without `init = 0`,
+the follow-up before her first delivery gets parity `NA`, and `coxph()` drops
+it.
 
 ```r
-library(dplyr) # left_join, mutate, transmute
+library(dplyr) # transmute
 
-# index_dates: cpr_moder, index_date (start of follow-up for each woman)
+# measurements in the shape Time-varying variables expects: pnr, meas_date, value.
+# That page joins them onto your cohort and times them from each index date.
 measurements <- deliveries %>%
-  left_join(index_dates, by = "cpr_moder") %>%
   transmute(
-    pnr = cpr_moder,
-    day = as.numeric(foedselsdato - index_date),
-    value = parity_derived
+    pnr       = cpr_moder,      # the mother's pnr
+    meas_date = foedselsdato,   # the delivery day
+    value     = parity_derived  # parity after this delivery
   )
-# a negative day sets the value at the start of follow-up; see the time-varying page
 ```
 
 ### Women who gave birth abroad {#parity-immigrants}
