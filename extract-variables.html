@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-06">
 <meta name="description" content="Extract outcomes and covariates from Danish registers, filtered to your cohort before collect(), and which register to use for each type of variable.">
 
 <title>Extract variables from Danish registers – Register Guide</title>
@@ -400,6 +400,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./cancer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cancer (the Cancer Register)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./comorbidity.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Comorbidity (single conditions, Charlson)</span></a>
   </div>
@@ -414,6 +420,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="./osdc.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Diabetes: a ready-made classifier (OSDC)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./primary-care.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Primary care: GP and specialist contacts (sysi, sssy)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -646,7 +658,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 6, 2026</p>
     </div>
   </div>
   
@@ -712,24 +724,34 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>BEF (<code>mor_id</code>, <code>far_id</code>), then the parent’s own registers</td>
 </tr>
 <tr class="even">
+<td><strong>Cancer</strong> (incident cancers, one row per tumour)</td>
+<td><a href="./cancer.html">Cancer</a></td>
+<td>The Cancer Register, held by the Danish Health Data Authority, not DST</td>
+</tr>
+<tr class="odd">
 <td><strong>Comorbidity</strong> (conditions at baseline, Charlson)</td>
 <td><a href="./comorbidity.html">Comorbidity</a></td>
 <td>LPR diagnoses, LMDB (the prescription register) prescriptions, or both</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Procedures</strong> (operations, examinations, treatments)</td>
 <td><a href="./procedures.html">Procedures and operations</a></td>
 <td>LPR (<code>lpr_sksopr</code>, <code>lpr_sksube</code>, <code>lpr_a_procregistrering</code>)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Medication</strong> (ATC exposure)</td>
 <td><a href="./medication.html">Medication (ATC)</a></td>
 <td>LMDB (prescriptions)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Medication given in hospital</strong></td>
 <td><a href="./hospital-medication.html">Hospital medication (SMR)</a></td>
 <td>SMR, held by the Danish Health Data Authority, not DST (Statistics Denmark)</td>
+</tr>
+<tr class="odd">
+<td><strong>Primary care contacts</strong> (general practice, practising specialists)</td>
+<td><a href="./primary-care.html">Primary care</a></td>
+<td>sysi/sssy (the Health Insurance Register)</td>
 </tr>
 <tr class="even">
 <td><strong>Healthcare costs</strong></td>

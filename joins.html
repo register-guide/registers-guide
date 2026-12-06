@@ -400,6 +400,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./cancer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cancer (the Cancer Register)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./comorbidity.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Comorbidity (single conditions, Charlson)</span></a>
   </div>
@@ -414,6 +420,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="./osdc.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Diabetes: a ready-made classifier (OSDC)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./primary-care.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Primary care: GP and specialist contacts (sysi, sssy)</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -870,7 +882,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="follow-up-time" class="level2">
 <h2 class="anchored" data-anchor-id="follow-up-time">Calculate follow-up time, censoring date and event variable</h2>
-<p>Before you can analyse, each cohort member needs a <strong>censoring date</strong> (when follow-up ends) and an <strong>event variable</strong> (did they experience the outcome?).</p>
+<p>Before you can analyse, each cohort member needs a <strong>censoring date</strong> (when follow-up ends) and an <strong>event variable</strong> (did they experience the outcome?). A person is <strong>censored</strong> when their follow-up ends before they have had the outcome: at death (unless death is the outcome), emigration, crossover or the end of the study. You know they had not had the outcome by that date, and nothing about what came after it.</p>
 <p>The censoring date is the <em>earliest</em> of: event date, date of death, emigration date, the date a comparison person becomes exposed themselves (crossover) and end of study period. <code>event_date</code>, <code>death_date</code> and <code>emigration_date</code> were joined on <a href="#death-emigration">above</a>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate follow-up time, censoring date and event variable ------------------</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>study_end <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">"2022-12-31"</span>) <span class="co"># replace with your actual study end date: the last date your data cover (the same end date you used for the matching, if you matched a comparison cohort)</span></span>
