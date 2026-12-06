@@ -48,6 +48,7 @@ register <- read_register("registername") %>% # without fastreg: arrow::open_dat
   | **Socioeconomics** (education, income, employment) | [Socioeconomic variables](socioeconomic-variables.qmd) | UDDA (education), FAIK (family income), AKM (labour market) |
   | **Immigrant status and country of origin**         | [Immigrants and descendants](immigrants-and-descendants.qmd) | BEF (`ie_type`, `opr_land`), VNDS (migrations)  |
   | **Parents' characteristics** (education, income at the child's birth) | [Family links](family-links.qmd#parent-characteristics) | BEF (`mor_id`, `far_id`), then the parent's own registers |
+  | **Cancer** (incident cancers, one row per tumour)  | [Cancer](cancer.qmd)                                   | The Cancer Register, held by the Danish Health Data Authority, not DST |
   | **Comorbidity** (conditions at baseline, Charlson) | [Comorbidity](comorbidity.qmd)                         | LPR diagnoses, LMDB (the prescription register) prescriptions, or both           |
   | **Procedures** (operations, examinations, treatments) | [Procedures and operations](procedures.qmd)       | LPR (`lpr_sksopr`, `lpr_sksube`, `lpr_a_procregistrering`) |
   | **Medication** (ATC exposure)                      | [Medication (ATC)](medication.qmd)                     | LMDB (prescriptions)                                 |
