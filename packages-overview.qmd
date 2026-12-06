@@ -38,7 +38,8 @@ diagnoses - both are on DST.
 
 ### `heaven` - Danish register data toolkit
 
-*(pre-installed on DST; not on the Comprehensive R Archive Network, where R packages are published, CRAN -
+*(pre-installed on DST, where the version may be older; on the Comprehensive R Archive Network (CRAN, where R packages are published)
+since November 2026: `install.packages("heaven")` -
 [github.com/tagteam/heaven](https://github.com/tagteam/heaven))*
 
 Functions built specifically for Danish register data by Thomas Gerds
@@ -172,7 +173,7 @@ data(hypertensionATC)  # ATC codes per class of antihypertensive drug
 ```
 
 ::: {.callout-note}
-`heaven` is confirmed available on DST - use `library(heaven)` directly. It is not on CRAN, so outside DST it must be fetched from [GitHub](https://github.com/tagteam/heaven). Function documentation lives in the package itself (`help(name)`); the maintainers also keep a worked walkthrough at [examples/user-heaven.org](https://github.com/tagteam/heaven/blob/master/examples/user-heaven.org).
+`heaven` is confirmed available on DST - use `library(heaven)` directly. It has been on CRAN since November 2026 (version 2026.11.24, `install.packages("heaven")`); the copy pre-installed on DST may be older, so check it with `packageVersion("heaven")`. Function documentation lives in the package itself (`help(name)`); the maintainers also keep a worked walkthrough at [examples/user-heaven.org](https://github.com/tagteam/heaven/blob/master/examples/user-heaven.org).
 :::
 
 ::: {.callout-note title="heaven returns data.table tables, and dplyr still works on them"}
@@ -559,7 +560,7 @@ plot(ped)
 Agglomerative hierarchical clustering of medication data using a custom distance
 measure combining ATC classification, timing and dose. `medic()` is the primary
 function. Relevant for characterising polypharmacy patterns in cohorts. By
-Anders Laksafoss (SSI).
+Anna Laksafoss (SSI).
 
 <details>
 <summary>Example: cluster medication patterns</summary>
