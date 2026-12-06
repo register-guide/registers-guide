@@ -111,7 +111,7 @@ PDF in Danish), so it can also cost you your unsaved work.
 # Filter early - never collect() first
 lmdb <- read_register("lmdb") %>%
   rename_with(tolower) # lazy connection - no RAM used yet (fastreg gets the path)
-# Without fastreg: open_dataset("path/to/lmdb/") %>% rename_with(tolower)
+# Not in fastreg's layout: read_parquet_dataset("path/to/lmdb/") %>% rename_with(tolower)
 
 result <- lmdb %>%
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>% # only the cohort's pnr's
@@ -161,11 +161,12 @@ differently.
 calculations.
 
 ```r {.fragment}
-class(lpr_a_kontakt$kont_starttidspunkt) # "POSIXct" "POSIXt" - datetime, not Date
+# $ does not work on a lazy table, so pull one value into R and check its class
+lpr_a_kontakt %>% select(kont_starttidspunkt) %>% head(1) %>% collect() %>% pull() %>% class() # "POSIXct" "POSIXt" - datetime, not Date
 # Fix - AFTER collect(), when the data are in R (see the warning below):
 mutate(date = as.Date(kont_starttidspunkt))
 
-class(bef$foed_dag) # "Date" - can be used directly
+bef %>% select(foed_dag) %>% head(1) %>% collect() %>% pull() %>% class() # "Date" - can be used directly
 ```
 
 ::: {.callout-warning title="Filter a datetime column with a datetime, not a date"}
@@ -247,11 +248,11 @@ status_date <- as.Date("2020-06-30")
 bef_status <- bef %>%                                         # bef = read_register("bef") %>% rename_with(tolower)
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%
   filter(referencetid <= !!status_date) %>%                   # snapshots on or before the date
+  select(pnr, referencetid, kom) %>%                          # kom (municipality) as the example
+  collect() %>%                                               # into R first: grouped slice_max() stops on arrow and on duckplyr tables (fastreg 0.14.3+)
   group_by(pnr) %>%
   slice_max(referencetid, n = 1, with_ties = FALSE) %>%       # the latest of them
-  ungroup() %>%
-  select(pnr, referencetid, kom) %>%                          # kom (municipality) as the example
-  collect()
+  ungroup()
 
 # Each person's own index date: the status at index -----------------------------
 # The cohort's rows are collected first (only the cohort's pnr), then each row is
@@ -318,13 +319,13 @@ D-prefix](understand-lpr.qmd#d-prefix-not-everywhere).
 
 In practice you extract demographic variables (sex, age) from BEF and rarely
 need to compare the same variable in another register. But if you do, always
-check with `table()` and `class()` before using the variable:
+check with `count()` and `class()` before using the variable:
 
 ```r
-table(register_a$koen) # what are the actual values and types?
-class(register_a$koen)
-table(register_b$koen)
-class(register_b$koen)
+register_a %>% count(koen) %>% collect() # the actual values, NA included (works on a lazy table)
+register_a %>% select(koen) %>% head(1) %>% collect() %>% pull() %>% class()
+register_b %>% count(koen) %>% collect()
+register_b %>% select(koen) %>% head(1) %>% collect() %>% pull() %>% class()
 ```
 
 ## 8. `!!` (bang-bang) forgotten in lazy evaluation {#bang-bang}

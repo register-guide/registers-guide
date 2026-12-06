@@ -72,11 +72,89 @@ update ones that are already installed; R's own help advises running
 `update.packages()` first. The pre-installed packages on DST (Statistics Denmark) may be old, so if
 `library("osdc")` stops with a version error, update the package it names.
 
-`classify_diabetes()` takes one argument per register (`lpr`, `hsr`,
-`lab_forsker`, `bef`, `lmdb`). Each must be a DuckDB table covering all the
-years you have, for example a connection to your parquet files. LPR must
-first be combined into one table, and so must the two health insurance
-registers, with `join_registers()`. The getting-started guide,
+`classify_diabetes()` takes one argument per data source: `lpr` (LPR2 and LPR3
+together), `hsr` (the health insurance registers `sysi` and `sssy` together),
+`lab_forsker` (your laboratory table), `bef` and `lmdb`. Each must be a DuckDB
+table (class `tbl_duckdb_connection`) covering all the years you have. Each
+must also have the column names and types osdc expects ([data sources
+vignette](https://steno-aarhus.github.io/osdc/articles/data-sources.html)).
+LPR2 and LPR3 are first prepared with `prepare_lpr2()` and `prepare_lpr3a()`,
+then stacked with `join_registers()`. The block below does all of it. Check the
+column names in your own delivery first: the names here are from one delivery
+and may differ in yours.
+
+```r
+library(osdc)     # prepare_lpr2, prepare_lpr3a, join_registers, classify_diabetes
+# duckplyr:: rather than library(duckplyr): attaching it changes how dplyr runs on every data frame
+library(dplyr)    # filter, mutate, select, rename, distinct, collect
+
+register_dir <- "path/to/parquet-registers" # the folder that holds one parquet folder per register
+
+# osdc only accepts a DuckDB table ("tbl_duckdb_connection"), so open each
+# register folder with DuckDB itself rather than with read_register()
+open_for_osdc <- function(register) {
+  file.path(register_dir, register) %>%
+    duckplyr::read_parquet_duckdb(options = list(union_by_name = TRUE, hive_partitioning = TRUE)) %>%
+    duckplyr::as_tbl()
+}
+
+# Each input must have the column names and types osdc expects
+bef <- open_for_osdc("bef") %>%
+  mutate(koen = as.integer(koen)) %>%                  # osdc wants an integer
+  select(pnr, koen, foed_dato = foed_dag) %>%          # osdc calls the birth date foed_dato
+  distinct()                                           # BEF has one row per person per year; osdc joins on pnr,
+                                                       # so duplicates would repeat each drug purchase.
+                                                       # Check that koen and foed_dag are constant per pnr
+
+lmdb <- open_for_osdc("lmdb") %>%
+  filter(substr(atc, 1, 3) == "A10") %>%               # only glucose-lowering drugs are used
+  mutate(volume = as.numeric(volume)) %>%
+  select(pnr, eksd, atc, volume, apk, indo)
+
+lab_forsker <- open_for_osdc("lab_dm_forsker") %>%     # your lab table may have another name
+  filter(analysiscode %in% c("NPU27300", "NPU03835"),  # the two HbA1c codes osdc uses
+         grepl("^[0-9]", value)) %>%                   # drop results that are not numbers
+  mutate(value = as.numeric(value)) %>%                # check first: a decimal comma ("6,5") becomes NA here
+  select(pnr = patient_cpr, samplingdate, analysiscode, value)
+
+hsr <- list(                                           # hsr = sysi and sssy stacked
+  open_for_osdc("sysi") %>% mutate(barnmak = as.integer(barnmak)) %>% select(pnr, barnmak, speciale, honuge),
+  open_for_osdc("sssy") %>% mutate(barnmak = as.integer(barnmak)) %>% select(pnr, barnmak, speciale, honuge)
+) %>%
+  join_registers()
+
+lpr <- list(                                           # LPR2 and LPR3, each prepared, then stacked
+  prepare_lpr2(
+    lpr_adm  = open_for_osdc("lpr_adm"),
+    lpr_diag = open_for_osdc("lpr_diag")
+  ),
+  prepare_lpr3a(
+    lpr3a_kontakt = open_for_osdc("lpr_a_kontakt") %>%
+      filter(lprindberetningssystem == "LPR3") %>%     # drop the LPR2 contacts LPR_A also holds
+      mutate(kont_starttidspunkt = as.Date(kont_starttidspunkt)), # a date, not a date-time
+    lpr3a_diagnose = open_for_osdc("lpr_a_diagnose") %>%
+      rename(diag_type = diag_kode_type)               # osdc calls the diagnosis type diag_type
+  )
+) %>%
+  join_registers()
+
+diabetes <- classify_diabetes(
+  lpr = lpr, hsr = hsr, lab_forsker = lab_forsker, bef = bef, lmdb = lmdb
+) %>%
+  collect()                                            # one row per person with diabetes
+```
+
+The `lprindberetningssystem` filter has a caveat: check that your LPR2 files
+reach the end of March 2019 ([Hospital diagnoses
+(LPR)](extract-from-lpr.qmd#lpr3-filter-caveat)).
+
+Do not pass `read_register()` output directly: with fastreg 0.14.3 or newer
+osdc rejects it (add `duckplyr::as_tbl()` to pass the check), and with fastreg
+0.14.1 it can fail later with an Arrow filter-pushdown error (duckdb
+1.5.2). Open the files as in the block above. This route needs a
+current duckplyr and duckdb ([Log in to DST](log-in-dst.qmd#update-duckplyr)).
+
+The getting-started guide,
 [steno-aarhus.github.io/osdc/articles/osdc.html](https://steno-aarhus.github.io/osdc/articles/osdc.html),
 walks through this step by step.
 

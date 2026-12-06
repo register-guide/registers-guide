@@ -38,7 +38,8 @@ diagnoses - both are on DST.
 
 ### `heaven` - Danish register data toolkit
 
-*(pre-installed on DST; not on the Comprehensive R Archive Network, where R packages are published, CRAN -
+*(pre-installed on DST, where the version may be older; on the Comprehensive R Archive Network (CRAN, where R packages are published)
+since November 2026: `install.packages("heaven")` -
 [github.com/tagteam/heaven](https://github.com/tagteam/heaven))*
 
 Functions built specifically for Danish register data by Thomas Gerds
@@ -103,6 +104,11 @@ exp_table <- medicinMacro(
 # daily dose. Use subsequent joins to determine exposure at index date.
 ```
 
+On heaven versions older than 2026.11.24 (check with
+`packageVersion("heaven")`), `admdb = NULL` can stop with `Mat::elem(): index
+out of bounds`. Pass admissions from `getAdmLimits()` instead, or use a newer
+heaven.
+
 **Charlson comorbidity score** from LPR diagnoses:
 
 ```r
@@ -150,7 +156,7 @@ income <- averageIncome(
 
 **Hypertension from prescriptions:** `hypertensionMedication(data, vars, index.date, medication.definition = hypertensionATC)`. Defines hypertension from the use of at least two classes of antihypertensive drugs, either at a given index date or across the whole period. The arguments are not self-explanatory, so run `help(hypertensionMedication)` before using it.
 
-**Find records by partial code match:** `findCondition(data, vars, keep, conditions, exclusions, match = "contain")`. The packaged version of "keep the rows whose code starts with one of these", the pattern used throughout [Extract from LPR](extract-from-lpr.qmd). Run `help(findCondition)` for the argument order.
+**Find records by code prefix:** `findCondition(data, vars, keep, conditions, exclusions, match = "start")`. The packaged version of "keep the rows whose code starts with one of these", the pattern used throughout [Extract from LPR](extract-from-lpr.qmd). Set `match = "start"` yourself: the default, `"contain"`, matches the string anywhere in the code (searching ATC `"A10"` also finds nortriptyline, `N06AA10`). Run `help(findCondition)` for the argument order.
 
 **Municipality to region:** `kommuneRegion(kommune)` converts a numeric 3-digit municipality code to one of the five regions. Valid from 2007. Input must be numeric, not character.
 
@@ -167,7 +173,7 @@ data(hypertensionATC)  # ATC codes per class of antihypertensive drug
 ```
 
 ::: {.callout-note}
-`heaven` is confirmed available on DST - use `library(heaven)` directly. It is not on CRAN, so outside DST it must be fetched from [GitHub](https://github.com/tagteam/heaven). Function documentation lives in the package itself (`help(name)`); the maintainers also keep a worked walkthrough at [examples/user-heaven.org](https://github.com/tagteam/heaven/blob/master/examples/user-heaven.org).
+`heaven` is confirmed available on DST - use `library(heaven)` directly. It has been on CRAN since November 2026 (version 2026.11.24, `install.packages("heaven")`); the copy pre-installed on DST may be older, so check it with `packageVersion("heaven")`. Function documentation lives in the package itself (`help(name)`); the maintainers also keep a worked walkthrough at [examples/user-heaven.org](https://github.com/tagteam/heaven/blob/master/examples/user-heaven.org).
 :::
 
 ::: {.callout-note title="heaven returns data.table tables, and dplyr still works on them"}
@@ -554,7 +560,7 @@ plot(ped)
 Agglomerative hierarchical clustering of medication data using a custom distance
 measure combining ATC classification, timing and dose. `medic()` is the primary
 function. Relevant for characterising polypharmacy patterns in cohorts. By
-Anders Laksafoss (SSI).
+Anna Laksafoss (SSI).
 
 <details>
 <summary>Example: cluster medication patterns</summary>
