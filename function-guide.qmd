@@ -813,7 +813,7 @@ this guide actually uses, and are explained here because each has a DST- or
 DuckDB-specific catch worth knowing before you rely on it. `right_join`,
 `full_join` and `anti_join` are real too, just rarely needed here - see
 [Joins - link two registers or tables](joins.qmd#joins-link-two-tables) for the full
-comparison table across all five, multi-key joins, and how to validate a join
+comparison table of all six, multi-key joins, and how to validate a join
 after running it.
 
 ### `inner_join(y, by = "key")`
@@ -871,7 +871,7 @@ adding flags and covariates to the cohort.
 
 ```r
 full_cohort %>% # start with all cohort members
-  left_join(hip_fracture, by = "pnr") # all retained; only those with a hip fracture get a date
+  left_join(hip_fracture, by = c("pnr", "index_date")) # all retained; only those with a hip fracture get a date
 ```
 
 ### `bind_rows(df1, df2, ...)`

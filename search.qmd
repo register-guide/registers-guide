@@ -439,7 +439,7 @@ variable](find-a-variable.qmd) searches every column in every register.
         if (times(phrase, sec.head)) total += PHRASE_HEADING;
         else if (times(phrase, sec.body)) total += PHRASE_BODY;
       }
-      if (named.indexOf(sec.name) !== -1) total += HEADING_IS_TERM;
+      if (named.indexOf(sec.name) !== -1 || (sec.lead && named.indexOf(sec.lead) !== -1)) total += HEADING_IS_TERM;
       else if (namedBySynonym.indexOf(sec.name) !== -1) total += HEADING_IS_TERM * SYNONYM;
       // "See also" and "Next steps" sections are lists of other pages. They
       // mention every subject in a few words, so without this they came
@@ -574,6 +574,17 @@ variable](find-a-variable.qmd) searches every column in every register.
           // The heading alone, or for the top of a page its title: what
           // HEADING_IS_TERM compares with.
           name: norm(s.heading || s.title),
+          // On Registers and variables a heading such as "BEF - Population
+          // Register: date of birth, sex and municipality" names its register
+          // before the " - ". That part counts as the heading too, so "bef"
+          // finds the BEF section and not the sections whose headings only
+          // mention BEF ("Income - FAIK via BEF"). Only on that page: on other
+          // pages the part before " - " is a topic, and "survival" then put
+          // the survival package before the page on survival analysis. And
+          // only for the word the reader typed, not its synonyms (see
+          // search()): with synonyms, "dødsdato" put the DOD register before
+          // the page on the date of death.
+          lead: s.page === "register-reference.qmd" ? norm((s.heading || "").split(" - ")[0]) : "",
           body: norm(s.text), code: norm(s.code), columns: norm(s.columns),
           // The first and last year of the registers whose columns the
           // section shows (from the schema); missing for other sections.

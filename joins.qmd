@@ -116,7 +116,10 @@ person ([DST pitfalls 5](dst-pitfalls.qmd#bef-snapshot)), and the year key does
 not save you from those: a person with two 2018 rows still doubles. Count
 first, and keep the row that applies on the date you need: for one row per
 person per year, the latest snapshot in the year ([the rule for any
-date](dst-pitfalls.qmd#bef-row-at-date)).
+date](dst-pitfalls.qmd#bef-row-at-date)). When another register fixes the date,
+use that date: FAIK assigns family income to the family on 31 December, so
+[Socioeconomic variables](socioeconomic-variables.qmd#faik-income) keeps the
+December snapshot.
 
 ```r
 # n > 1 means the same person appears more than once in one year. bef is the
