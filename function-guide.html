@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-06">
 <meta name="description" content="Plain-language guide to the R functions used on register data: dplyr filter, mutate, joins and group_by, pivots, lazy queries with arrow, dates and text.">
 
 <title>R functions: overview for register data – Register Guide</title>
@@ -750,7 +750,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 6, 2026</p>
     </div>
   </div>
   
@@ -1406,7 +1406,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="join-assemble-tables" class="level2">
 <h2 class="anchored" data-anchor-id="join-assemble-tables">Join - assemble tables</h2>
 <p>This is one of the things that takes the longest to understand, but is essential for all register work. A join puts two tables together based on a shared key - typically <code>pnr</code>.</p>
-<p>The three joins below (<code>inner_join</code>, <code>semi_join</code>, <code>left_join</code>) are the ones this guide actually uses, and are explained here because each has a DST- or DuckDB-specific catch worth knowing before you rely on it. <code>right_join</code>, <code>full_join</code> and <code>anti_join</code> are real too, just rarely needed here - see <a href="./joins.html#joins-link-two-tables">Joins - link two registers or tables</a> for the full comparison table across all five, multi-key joins, and how to validate a join after running it.</p>
+<p>The three joins below (<code>inner_join</code>, <code>semi_join</code>, <code>left_join</code>) are the ones this guide actually uses, and are explained here because each has a DST- or DuckDB-specific catch worth knowing before you rely on it. <code>right_join</code>, <code>full_join</code> and <code>anti_join</code> are real too, just rarely needed here - see <a href="./joins.html#joins-link-two-tables">Joins - link two registers or tables</a> for the full comparison table of all six, multi-key joins, and how to validate a join after running it.</p>
 <section id="inner_joiny-by-key" class="level3">
 <h3 class="anchored" data-anchor-id="inner_joiny-by-key"><code>inner_join(y, by = "key")</code></h3>
 <p><strong>What it does:</strong> keeps <strong>only</strong> rows that exist in BOTH tables.</p>
@@ -1427,7 +1427,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>What it does:</strong> keeps <strong>all</strong> rows from the left table. Rows without a match in the right table get <code>NA</code> for the columns that came from the right.</p>
 <p><strong>Analogy:</strong> It is like checking whether your patients have a particular finding, without discarding any of them. All patients are still there - those with the finding have a date, those without have <code>NA</code>. Used everywhere when adding flags and covariates to the cohort.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>full_cohort <span class="sc">%&gt;%</span> <span class="co"># start with all cohort members</span></span>
-<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(hip_fracture, <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="co"># all retained; only those with a hip fracture get a date</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(hip_fracture, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="co"># all retained; only those with a hip fracture get a date</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="bind_rowsdf1-df2-..." class="level3">
 <h3 class="anchored" data-anchor-id="bind_rowsdf1-df2-..."><code>bind_rows(df1, df2, ...)</code></h3>

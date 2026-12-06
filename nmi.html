@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-06">
 <meta name="description" content="Compute the Nordic Multimorbidity Index (NMI) in R from LPR diagnoses and LMDB prescriptions: a validated score that predicts 5-year mortality.">
 
 <title>NMI - Nordic Multimorbidity Index – Register Guide</title>
@@ -653,7 +653,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 6, 2026</p>
     </div>
   </div>
   
@@ -1062,7 +1062,7 @@ See the full NMI computation (corrected against the Stata source)
 </section>
 <section id="look-at-and-describe-the-score" class="level3">
 <h3 class="anchored" data-anchor-id="look-at-and-describe-the-score">3. Look at and describe the score</h3>
-<p>The score is one number per (<code>pnr</code>, <code>index_date</code>) in <code>extract_nmi.rds</code>. It is joined to your analysis dataset in <a href="./joins.html">Join extracts and define follow-up</a>; inspect it there. NMI is right-skewed (many low, a few high), so median [IQR (interquartile range)] often describes it better than the mean, though mean + CI (confidence interval) is fine for comparing groups.</p>
+<p>The score is one number per (<code>pnr</code>, <code>index_date</code>) in <code>extract_nmi.rds</code>. It is joined to your analysis dataset in <a href="./joins.html#attach-covariates">Join extracts and define follow-up</a>. Look at its distribution before you use it: NMI is right-skewed (many low, a few high), so median [IQR (interquartile range)] often describes it better than the mean, though mean + CI (confidence interval) is fine for comparing groups.</p>
 <details>
 <summary>
 See the code: describe the NMI score
