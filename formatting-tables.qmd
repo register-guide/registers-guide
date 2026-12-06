@@ -235,11 +235,12 @@ udda %>% head(0) %>% collect() %>% str()
 # hfaudd: num or int -> use an n_ file
 ```
 
-The simpler rule that always works: convert `hfaudd` to text with
-`as.character()` and always use the `c_` file, as the code further down does.
-Text is also the safer type for education codes, because some DISCED-15 codes
-start with a zero (`0001` Ingen uddannelse), and stored as a number that code
-becomes `1` and no longer matches the lookup.
+The simpler rule that always works: turn `hfaudd` into four-character text
+with leading zeros (`str_pad()`) and always use the `c_` file, as the code
+further down does. Some DISCED-15 codes start with a zero (`0001` Ingen
+uddannelse), and stored as a number that code becomes `1`. A plain
+`as.character()` leaves it as `"1"`, not `"0001"`, so it no longer matches the
+lookup.
 
 ::: {.callout-warning}
 [**`hfaudd` is a *completed* education, so you want an `audd` file, not a `udd`
@@ -298,6 +299,7 @@ code, so a four-digit value is not by itself proof that you are looking at
 ```r {.dst-only}
 library(haven) # read_sas()
 library(dplyr)
+library(stringr) # str_pad()
 
 # Look first - the version and the exact names vary, so do not copy a filename
 # from this page. Check both folders (see the note under "Where are the format
@@ -315,7 +317,7 @@ head(udda_level)
 
 # Join it on, then check how many found no match
 udda_data <- udda_data %>%
-  mutate(hfaudd = as.character(hfaudd)) %>% # match the type in the format table
+  mutate(hfaudd = str_pad(as.character(hfaudd), width = 4, pad = "0")) %>% # four-character text with leading zeros, as in the c_ file (NA stays NA)
   left_join(udda_level, by = c("hfaudd" = "START"))
 
 udda_data %>% summarise(unmatched = sum(is.na(.data[[names(udda_level)[2]]])), total = n())
