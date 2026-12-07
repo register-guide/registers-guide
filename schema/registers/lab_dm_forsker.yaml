@@ -3,19 +3,18 @@
 # list at all, and a project reaches it through Forskerservice.
 #
 # Column names come from Sundhedsdatastyrelsen's own documentation (Version 4,
-# dated 2023-12-01) and were cross-checked against a delivery. The delivery
-# also carries two narrower tables, lab_forsker (no samplingtime, no
-# resultvalidation) and laboratorieproevesvar (four columns, with cprnummer
-# and samplevalue instead of patient_cpr and value). Using more than one of
-# them double-counts.
+# dated 2023-12-01), which documents this table as Lab_dm_forsker.
 #
-# UNRESOLVED (2026-09-17): Sundhedsdatastyrelsen announced an update to the
-# laboratory delivery on 2025-10-03 ("Det nye LAB erstatter den tidligere
-# version af LAB"), naming laboratorieproevesvar, Dimlaboratoriekoder, DimNPU
-# and Proevesvar_optaelling - not lab_dm_forsker. Whether lab_dm_forsker is
-# affected, still current, or being retired is not stated anywhere found.
-# Do not treat this file as re-verified past 2023-12-01 until checked against
-# a current delivery or a newer official document.
+# Since 2025-10-03 Sundhedsdatastyrelsen delivers the laboratory results as
+# laboratorieproevesvar instead ("Det nye LAB erstatter den tidligere version
+# af LAB", announcement of 2025-10-03; it covers results from 2008, like this
+# table, so use only one). The order sheet (Bestillingsark - Andet
+# databehandlingssted.xlsx, sheet LAB, checked 2026-12-07) lists its 15
+# columns. Three have new names: patient_cpr is cprnummer, value is
+# samplevalue, rekvirent_idtype is rekvirent_id_type. The order sheet also
+# lists labinternalproduction_id (not orderable) and the lookup tables
+# dimlaboratoriekoder, dimnpu and proevesvar_optaelling. This file keeps the
+# Lab_dm_forsker names, which earlier projects still have.
 
 id: lab_dm_forsker
 name: "Laboratoriedatabasens Forskertabel"
@@ -32,9 +31,9 @@ guide_section: register-reference.qmd#lab-forsker
 see_also:
   - link: laboratory-results.qmd#the-pattern
     text: "Laboratory results: extract results for your cohort"
-# The page cited above describes the register but publishes no period, so
-# these years are not verified against a published source. Unlike the cancer
-# register, SDS documents no per-column periods for it either.
+# From: SDS documentation v4, p. 2 ("De første laboratoriesvar ... stammer
+# fra 2008"); complete coverage starts later and differs by region and
+# specialty (same page). To: not from a published source.
 coverage: {from: 2008, to: 2025}
 
 join_keys: [patient_cpr]
@@ -62,7 +61,8 @@ columns:
     reader_note: >-
       Results carrying only a replacement CPR number are filtered out before the
       research table is built, so every row here has a real personal identifier.
-      The narrower `laboratorieproevesvar` table calls this column `cprnummer`.
+      `laboratorieproevesvar`, the table delivered since October 2025, calls
+      this column `cprnummer`.
   - id: samplingdate
     name: samplingdate
     label: {da: "SAMPLINGDATE", en: "Sampling date"}
@@ -91,8 +91,6 @@ columns:
       verified_on: 2026-09-02
       verified_against: "Dokumentation af Laboratoriedatabasens Forskertabel v4"
       type_inferred: true
-    reader_note: >-
-      Not in the narrower `lab_forsker` table.
   - id: analysiscode
     name: analysiscode
     label: {da: "ANALYSISCODE", en: "Analyte code"}
@@ -133,8 +131,8 @@ columns:
       INGEN VÆKST, FORHØJET and the blood-type codes, some with a full stop and
       some with a garbled Å (SDS's documentation, version 4, pages 3 and 8). as.numeric() turns every one of those
       into NA without warning, which drops exactly the samples where something
-      was found. The narrower `laboratorieproevesvar` table calls this column
-      `samplevalue`.
+      was found. `laboratorieproevesvar`, the table delivered since October
+      2025, calls this column `samplevalue`.
   - id: unit
     name: unit
     label: {da: "UNIT", en: "Unit"}
@@ -219,8 +217,6 @@ columns:
       verified_on: 2026-09-02
       verified_against: "Dokumentation af Laboratoriedatabasens Forskertabel v4"
       type_inferred: true
-    reader_note: >-
-      Not in the narrower `lab_forsker` table.
   - id: rekvirent_id
     name: rekvirent_id
     label: {da: "REKVIRENT_ID", en: "Requester identifier"}
@@ -245,6 +241,9 @@ columns:
       verified_on: 2026-09-02
       verified_against: "Dokumentation af Laboratoriedatabasens Forskertabel v4"
       type_inferred: true
+    reader_note: >-
+      `laboratorieproevesvar`, the table delivered since October 2025, calls
+      this column `rekvirent_id_type`.
   - id: operator
     name: operator
     label: {da: "OPERATOR", en: "Operator"}
