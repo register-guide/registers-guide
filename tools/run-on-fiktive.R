@@ -142,6 +142,9 @@ generate_data <- function() {
   # schema/code-systems/icd8.yaml) into its cache; without it, years before
   # 1994 stop with a SCHEMA GAP.
   options(fiktive.fetch_icd8 = TRUE)
+  # The same for DST's CPR country codes (schema/code-systems/lande_psd.yaml),
+  # which the country columns of vnds_ind and vnds_ud use.
+  options(fiktive.fetch_lande_psd = TRUE)
   pop <- generate_background_population(N_PEOPLE, seed = SEED, schema = schema)
 
   # Every register in the schema is tried; the ones fiktive cannot make yet are
