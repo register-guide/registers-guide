@@ -202,8 +202,8 @@ come from separate individuals" ([Plummer & Carstensen 2011](https://doi.org/10.
 This is a standard move in register epidemiology, but it needs a bit more
 machinery than this page covers. Use `survival::survSplit()` or
 `Epi::splitLexis()` (Lexis objects), or the `popEpi` package, which splits and
-aggregates `Lexis` objects and computes rates and SIRs/SMRs against a reference
-population. See [Read more](#read-more).
+aggregates `Lexis` objects, computes rates, and computes SIRs/SMRs against a
+reference population. See [Read more](#read-more).
 
 ::: {.callout-note}
 **SMR (standardised mortality ratio) and SIR.** If you want to compare your population's rate with a
@@ -212,10 +212,11 @@ Denmark), you use **indirect standardisation**: the standardised
 mortality/incidence ratio (SMR/SIR) is observed events divided by those you
 would expect from the reference rates. `popEpi::sir()` computes SIRs and SMRs
 with confidence intervals from your cohort's events and person-years and the
-reference population's rates. `Epi` has no SMR function; without `popEpi`, the
-SMR is the exponentiated intercept of a Poisson model with the expected number
-of events as offset:
-`glm(observed ~ 1, offset = log(expected), family = poisson)`. It is a descriptive standardisation, not an adjusted regression, so
+reference population's rates. `Epi` has no SMR function; without `popEpi`, put the
+observed and expected counts in a data frame `d` and fit
+`glm(observed ~ 1, offset = log(expected), family = poisson, data = d)`: the
+exponentiated intercept is the SMR. This model only reproduces observed divided
+by expected; it does not compare exposure groups like the regression above, so
 choose according to your question.
 :::
 
@@ -226,7 +227,7 @@ choose according to your question.
 - [The `Epi` package](https://CRAN.R-project.org/package=Epi): person-time,
   Lexis objects and rates on register data.
 - [The `popEpi` package](https://CRAN.R-project.org/package=popEpi): rates,
-  SIR/SMR and relative survival, using reference population data.
+  and SIR/SMR and relative survival against a reference population.
 - [Bendix Carstensen's course material](https://bendixcarstensen.com/)
   (Statistical Practice in Epidemiology) - a thorough walkthrough of
   person-time, age/period splitting and Poisson rates.
