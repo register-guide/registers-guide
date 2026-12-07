@@ -9,7 +9,7 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-mfr_barn_resultater-resultattype}**`resultattype`:** No value set is listed: this is an open SKS result-type catalogue, not a small enumerated set, the same reasoning as ProcedureKode. Each RDAnn value determines both what resultatvaerdi means and what data type it holds - see that column's reader_note.
+- []{#var-mfr_barn_resultater-resultattype}**`resultattype`:** No value set is listed: this is an open SKS result-type catalogue, not a small enumerated set, the same reasoning as `procedurekode` in MFR_BARN_PROCEDURER. Each RDAnn value determines both what resultatvaerdi means and what data type it holds - see the note on that column.
 
 <details>
 <summary>All other columns (32)</summary>
