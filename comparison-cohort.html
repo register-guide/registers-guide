@@ -753,14 +753,14 @@ Which variables to match on, and how many comparison persons per exposed
 <p>Ratio (e.g.&nbsp;1:5): more comparison persons give more precision, but with diminishing returns - each extra comparison person raises precision less and less, so at some point the gain is not worth the extra data. A large ratio + a narrow pool can also deplete the pool, so some exposed get fewer than the ratio. Measure and report how many (see Step 4).</p>
 <p><strong>How many per exposed/case?</strong> Precision rises with the ratio, but the gain flattens after a few comparison persons per exposed. For matched case-control studies, <a href="https://doi.org/10.2307/2529548">Ury 1975</a> gives the efficiency of k1 controls per case relative to k2 as k1(k2 + 1)/k2(k1 + 1). Against an unlimited number of controls that is k/(k + 1): 80% with 4 controls, 83% with 5 and 91% with 10. Choose a higher ratio if the outcome is rare or the pool is plentiful.</p>
 </details>
-<p>For a thorough review of sampling strategies for comparison cohorts, see <a href="https://doi.org/10.2147/CLEP.S164456">Heide-Jørgensen et al.&nbsp;2018</a>, <em>Clinical Epidemiology</em>.</p>
+<p>For a comparison of sampling strategies for comparison cohorts, tested in Danish registers, see <a href="https://doi.org/10.2147/CLEP.S164456">Heide-Jørgensen et al.&nbsp;2018</a>, <em>Clinical Epidemiology</em>.</p>
 </section>
 <section id="with-or-without-replacement" class="level3">
 <h3 class="anchored" data-anchor-id="with-or-without-replacement">With or without replacement</h3>
 <p>When you sample comparison persons, decide whether the same person may be used more than once. The choice affects both the matching and the analysis afterwards, so decide it before you match.</p>
 <ul>
-<li><strong>Default: sample with replacement (risk-set sampling).</strong> A person can be matched to several exposed (and themselves become exposed/a case later). In <a href="https://doi.org/10.2147/CLEP.S164456">Heide-Jørgensen et al.&nbsp;2018</a>, sampling with replacement did not bias the comparators’ outcome risk, whereas 5:1 sampling without replacement biased it in older, high-risk cohorts, and chronological sampling without replacement failed to fill the matching ratio. <code>exposureMatch()</code> and the manual loop below both sample with replacement by default.</li>
-<li><strong>Without replacement</strong> (each person used at most once) is not recommended even when the pool is large. If you have a specific reason to use it, the manual loop has a <code>WITHOUT_REPLACEMENT</code> switch - then check the match rate in Step 4, and expect bias in older or high-risk cohorts.</li>
+<li><strong>Default: sample with replacement.</strong> A person can be matched to several exposed (and can themselves become exposed later). In <a href="https://doi.org/10.2147/CLEP.S164456">Heide-Jørgensen et al.&nbsp;2018</a>, sampling with replacement did not bias the comparison group’s outcome rates. When the exposed were over 50 (a high outcome risk) and 5 comparison persons were sampled per exposed, sampling without replacement did: in random order it inflated the comparison group’s outcome rates, and in chronological order (earliest index date first) it could not find enough comparison persons. <code>exposureMatch()</code> always samples with replacement; the manual loop below does so by default.</li>
+<li><strong>Without replacement</strong> (each person used at most once) made little difference in the paper when the outcome risk was low and the comparison group was small compared with the population it was drawn from. When the outcome is common among comparison persons, the paper suggests sampling with replacement, or 1:1 matching. If you use it, the manual loop has a <code>WITHOUT_REPLACEMENT</code> switch: it already samples in chronological order, so check the match rate in Step 4.</li>
 </ul>
 <div class="callout callout-style-simple callout-important">
 <div class="callout-body d-flex">
@@ -934,7 +934,7 @@ Which variables to match on, and how many comparison persons per exposed
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Exclusion happens before sampling, and on both groups.</strong> This is not a separate step but a rule: all inclusion and exclusion criteria (age, residency, prevalent outcome) must be applied to BOTH the exposed and the pool, each relative to its own/assigned index date, BEFORE you sample. Excluding after matching changes the population the exposed are matched to and introduces selection bias. See <a href="https://doi.org/10.2147/CLEP.S164456">Heide-Jørgensen et al. 2018</a> on correct comparison-cohort sampling.</p>
+<p><strong>Exclusion happens before sampling, and on both groups.</strong> This is not a separate step but a rule: all inclusion and exclusion criteria (age, residency, prevalent outcome) must be applied to BOTH the exposed and the pool, each relative to its own/assigned index date, BEFORE you sample. Excluding after matching changes the population the exposed are matched to and introduces selection bias.</p>
 </div>
 </div>
 </div>

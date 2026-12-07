@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-04">
+<meta name="dcterms.date" content="2026-12-07">
 <meta name="description" content="When to use a self-controlled case series (SCCS), case-crossover or sibling design in register studies, what each assumes, and which R packages do the work.">
 
 <title>Self-controlled and sibling designs in Danish registers – Register Guide</title>
@@ -623,7 +623,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 4, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -647,9 +647,9 @@ ul.task-list li input[type="checkbox"] {
 </ul>
 <p><strong>Assumptions</strong> (otherwise the estimate is biased):</p>
 <ul>
-<li>the exposure is transient (not permanent);</li>
-<li>the event does not affect the probability of future exposure (and preferably not the length of follow-up either, e.g.&nbsp;if the outcome is death);</li>
-<li>the outcome is acute and well-defined in time.</li>
+<li>Both designs: the outcome has a well-defined onset date, and the exposure changes over time within the person (a drug taken continuously gives nothing to compare).</li>
+<li>SCCS: the event does not change the chance of later exposure (a drug or vaccine that is postponed or stopped after the event breaks this), and the event does not end the observation period. Death from unrelated causes does no harm, but if the outcome is death, or an event that often kills, the standard method can be biased; the <code>SCCS</code> package has extensions for both (<code>eventdepenexp()</code>, <code>eventdepenobs()</code>). Repeated events in a person must be independent of each other; if they are not, analyse the first event only, which is valid when the outcome is rare (a risk of 10% or less over the study period).</li>
+<li>Case-crossover: the exposure is brief and its effect short-lived; the reference windows lie far enough from the hazard window that exposure in one does not carry over into the other; and the chance of being exposed does not drift over time (a drug that is becoming more common makes the hazard window look exposed more often). Taking the reference windows before the event, as described above, means the event cannot affect them.</li>
 </ul>
 <p><strong>R.</strong> The <code>SCCS</code> package (linked below) for self-controlled case series; case-crossover can be done as conditional logistic regression (<code>survival::clogit</code> with a <code>strata()</code> per person, see <a href="./regression.html">Regression</a>).</p>
 </section>
