@@ -20,9 +20,15 @@ cohort <- readRDS("path/to/analysis.rds") %>%
     event_date = if_else(outcome == 1, censor_date, as.Date(NA)), end_date = censor_date
   ) %>%
   distinct(pnr, .keep_all = TRUE) # the examples take one row per person
+# lmdb_data: the cohort's dispensings in the year before index date. fiktive
+# draws ATC codes evenly from the whole list, so a person has some 280 different
+# codes over the period, and tame::medic() on all of LMDB runs out of memory.
 lmdb_data <- read_register("lmdb") %>%
   select(pnr, eksd, atc, strnum, packsize, apk) %>%
   collect() %>%
+  inner_join(cohort %>% select(pnr, index_date), by = "pnr") %>%
+  filter(eksd < index_date, eksd >= index_date - 365) %>%
+  select(-index_date) %>%
   # fiktive's strengths are random numbers; give metformin real ones (mg)
   mutate(strnum = if_else(atc == "A10BA02", sample(c(500, 850, 1000), n(), replace = TRUE), strnum)) %>%
   mutate(trimester_1 = rbinom(n(), 1, 0.5), trimester_2 = rbinom(n(), 1, 0.5),
