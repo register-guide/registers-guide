@@ -13,7 +13,7 @@
 **Worth knowing about the columns above:**
 
 - []{#var-ftbarn-pnr}**`pnr`:** The child's own personnummer.
-- []{#var-ftbarn-levende_eller_doedfoedt}**`levende_eller_doedfoedt`:** Value codes not given by DST's page - see the register-level note on unconfirmed code values.
+- []{#var-ftbarn-levende_eller_doedfoedt}**`levende_eller_doedfoedt`:** DST's variable list for FTBARN gives no value codes for this column, and this guide lists none. Check the values with `count(levende_eller_doedfoedt)` on your own data before filtering on live births or stillbirths.
 
 <details>
 <summary>All other columns (31)</summary>
