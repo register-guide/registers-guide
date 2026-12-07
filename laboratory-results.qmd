@@ -89,7 +89,6 @@ Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)). The register name bel
 
 ```r
 library(fastreg) # read_register()
-library(arrow) # open_dataset() - fallback without fastreg
 library(dplyr)
 
 cohort_pnrs <- unique(readRDS("path/to/full_cohort.rds")$pnr) # your cohort, saved on Comparison cohort
@@ -98,7 +97,7 @@ cohort_pnrs <- unique(readRDS("path/to/full_cohort.rds")$pnr) # your cohort, sav
 # NPU and DNK codes both sit in analysiscode. There is no column called npu.
 npu_codes <- c("REPLACE_WITH_YOUR_CODE")
 
-lab <- read_register("lab_dm_forsker") %>% # without fastreg: open_dataset("path/to/lab_dm_forsker/")
+lab <- read_register("lab_dm_forsker") %>% # not in fastreg's layout: read_parquet_dataset("path/to/lab_dm_forsker/")
   rename_with(tolower) %>%
   rename(pnr = patient_cpr) %>% # laboratorieproevesvar: rename(pnr = cprnummer)
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>% # ONLY your cohort

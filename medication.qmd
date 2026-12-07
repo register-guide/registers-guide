@@ -99,13 +99,12 @@ Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)).
 
 ```r
 library(fastreg) # read_register()
-library(arrow) # open_dataset() - fallback without fastreg
 library(dplyr)
 
 cohort_pnrs <- unique(readRDS("path/to/full_cohort.rds")$pnr) # your cohort, saved on Comparison cohort
 
 # Open LMDB once. The later examples on this page use `lmdb` from here.
-lmdb <- read_register("lmdb") %>% # without fastreg: open_dataset("path/to/lmdb/")
+lmdb <- read_register("lmdb") %>% # not in fastreg's layout: read_parquet_dataset("path/to/lmdb/")
   rename_with(tolower)
 
 medication_rx <- lmdb %>%

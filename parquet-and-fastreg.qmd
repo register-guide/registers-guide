@@ -218,8 +218,9 @@ is how the result is laid out:
   `year=2020/...`): `read_register("name")` finds the register by name, and
   you get a `year` column to filter on.
 - **Anything else**, such as one large parquet file: you read the register by
-  its path with `open_dataset("path/to/register")` (from the arrow package),
-  and there is no `year` column, so you filter on a date column instead.
+  its path with `read_parquet_dataset("path/to/register/")` (also from
+  fastreg; `read_parquet_file()` for a single file), and there is no `year`
+  column, so you filter on a date column instead.
   Everything after the first line of your code is the same. The ways to open
   parquet are compared in [Three ways to open
   parquet](file-formats.qmd#three-ways-to-open-parquet).

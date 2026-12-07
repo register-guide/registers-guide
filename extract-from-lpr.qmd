@@ -127,8 +127,8 @@ built](understand-lpr.qmd#contact-and-diagnosis-tables): a hospital contact's
 a join between a contact register and a diagnosis register, done once per LPR
 period and then stacked.
 
-The examples use `read_register("name")` (fastreg); without fastreg use
-`open_dataset("path/to/<register>/")`. LPR is one of the largest registers, so
+The examples use `read_register("name")` (fastreg); if your registers are not
+stored the way fastreg expects, use `read_parquet_dataset("path/to/<register>/")`. LPR is one of the largest registers, so
 it must be in parquet: reading it from SAS (a statistics program) pulls the whole thing into RAM.
 Convert first if nobody has: [Convert SAS files to
 Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet).
@@ -151,7 +151,6 @@ own codes. It runs in four steps: one per LPR table set, then the combine.
 
 ```r
 library(fastreg) # read_register - read a register by name
-library(arrow)   # open_dataset - fallback without fastreg
 library(dplyr)
 
 cohort      <- readRDS("path/to/full_cohort.rds") # your cohort: pnr + index_date
@@ -656,7 +655,6 @@ to.
 
 ```r
 library(fastreg) # read_register - read a register by name
-library(arrow)   # open_dataset - fallback without fastreg
 library(dplyr)
 
 # Function: get_lpr_diagnoses() - reusable LPR extract -------------------------
@@ -676,7 +674,7 @@ get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, icd8_codes = NULL,
   #   open_contacts : TRUE = also read LPR2's open contacts (uaf_adm, uaf_diag).
   #                If your delivery does not have them, the function warns and
   #                goes on without them. FALSE = do not read them.
-  # read_register (fastreg) reads each register by name - without fastreg: open_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/<register>/") %>% rename_with(tolower)
+  # read_register (fastreg) reads each register by name - not in fastreg's layout: read_parquet_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/<register>/") %>% rename_with(tolower)
 
   # keep_codes() applies the code filter to EACH of the four register queries
   # below, BEFORE collect(), so only the wanted rows are pulled (that's why it appears

@@ -87,9 +87,10 @@ registers](parquet-and-fastreg.qmd#fastreg-paths)). If they are still SAS (a
 statistics program) files, convert them first ([Convert SAS files to
 Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)).
 
-Without fastreg, use `open_dataset("path/to/register/")` instead and replace the
-path with your project's parquet folder. Everything else in the examples works
-the same either way.
+If your registers are not stored the way fastreg expects, use
+`read_parquet_dataset("path/to/register/")` (also from fastreg) instead and
+replace the path with your project's parquet folder. Everything else in the
+examples works the same either way.
 
 </details>
 

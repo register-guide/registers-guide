@@ -35,7 +35,7 @@ data code.
 
   | Function                          | What it does                                                                    |
   | --------------------------------- | ------------------------------------------------------------------------------- |
-  | `read_register("name")`           | Opens a lazy connection to a register (without fastreg: `open_dataset("path")`) |
+  | `read_register("name")`           | Opens a lazy connection to a register (not in fastreg's layout: `read_parquet_dataset("path")`) |
   | `filter(condition)`               | Keeps only the rows that satisfy the condition                                  |
   | `select(col1, col2)`              | Keeps only the specified columns                                                |
   | `mutate(new_col = ...)`           | Adds or changes a column                                                        |
@@ -151,9 +151,12 @@ online. The project uses `%>%`, but if you write `|>` that is perfectly fine.
 
 ### `read_register("name")` <small>- `fastreg`</small> {#read-register}
 
-**What it does:** opens a lazy connection to a register stored as parquet. Without
-fastreg, `open_dataset("path")` from `arrow` does the same from a path (the
-other tabs below).
+**What it does:** opens a lazy connection to a register stored as parquet. If
+the register is not stored the way fastreg expects, fastreg's
+`read_parquet_dataset("path")` gives the same table from a path.
+`open_dataset("path")` from `arrow` also opens it from a path (the other tabs
+below), but as an Arrow table, where a few verbs such as grouped `slice_max()`
+stop with an error.
 
 **Analogy:** Imagine calling the library and asking them to find all books about
 cardiac surgery from 1990 to 2020. The librarian says "yes, I'll find those" -
