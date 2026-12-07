@@ -55,13 +55,14 @@ its documentation of
 | 1 | Persons of Danish origin | At least one parent is both a Danish citizen and born in Denmark, wherever the person was born. |
 | 2 | Immigrants | Born abroad, and no parent is both a Danish citizen and born in Denmark. |
 | 3 | Descendants | Born in Denmark, and no parent is both a Danish citizen and born in Denmark. |
-| 9 | Not stated (uoplyst) | |
+| 9 or 0 | Not stated (uoplyst) | |
 
 The codes and labels are in DST's classification [Herkomst,
 v1:1980](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/herkomst),
-valid from 1 January 1980 and still valid. DST's own page for IE_TYPE says that
-the variable has no value set, so run `count(ie_type)` on your own delivery to
-see which codes it holds, including the one for unknown.
+valid from 1 January 1980 and still valid, where unknown is 9. DST's own page
+for IE_TYPE has also shown a value set where unknown is 0, and at other times
+says the variable has no value set. Run `count(ie_type)` on your own delivery to
+see which codes it holds, and treat any code other than 1, 2 and 3 as unknown.
 
 When no parent is known, DST uses the person's own information: if there is no
 information on either parent and the person was born abroad, the person is also
