@@ -88,7 +88,10 @@ lab <- read_register("laboratorieproevesvar") %>% # not in fastreg's layout: rea
   rename(pnr = cprnummer, value = samplevalue) %>% # the same names as lab_dm_forsker from here on
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>% # ONLY your cohort
   semi_join(tibble(analysiscode = npu_codes), by = "analysiscode", copy = TRUE) %>% # your codes, BEFORE collect (not %in% on a text column: see Read a register)
-  select(pnr, analysiscode, samplingdate, value, unit) %>%
+  select(
+    pnr, analysiscode, samplingdate, value, unit,
+    any_of(c("operator", "laboratorium_idcode")) # kept where your project ordered them
+  ) %>%
   collect() # only HERE is data pulled into RAM
 
 saveRDS(lab, "path/to/extract_laboratory.rds")
@@ -181,6 +184,15 @@ DuckDB table before `collect()` there is no warning at all. Either way, exactly
 the samples where something was found are dropped. The
 same would happen to any result written with a sign, such as `<5`. On `laboratorieproevesvar` the column is called `samplevalue`; the code above renames it to `value`.
 
+A result below or above a limit can also be a plain number in `value`, with
+the direction in a separate column, `operator` (`mindre_end`, less than, or
+`stoerre_end`, greater than, in the [documentation, version
+4](https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf), page 11).
+Such a row converts to 5 without any warning, as if it were exact. Count
+`operator` per code before you treat a value as exact. If `operator` is not in
+your delivery, ask for it: without it, a result below a detection limit cannot
+be told from an exact one.
+
 Before you convert, list the values that are not plain numbers, and decide
 what each should become:
 
@@ -190,6 +202,9 @@ library(dplyr) # filter, count
 lab %>%
   filter(is.na(suppressWarnings(as.numeric(value)))) %>% # everything as.numeric() would turn into NA
   count(analysiscode, value, sort = TRUE)
+
+lab %>%
+  count(analysiscode, operator) # rows with operator set are not exact values
 ```
 
 ::: {.callout-warning}
