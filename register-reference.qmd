@@ -132,8 +132,8 @@ Status register - one snapshot per person per reference time point. Delivered
 **quarterly since 2008** (March, June, September, December); before 2008
 December only. The `year` column does not say which reference date a row has;
 `referencetid` does. A person's status on a date is the row with the latest
-`referencetid` on or before it ([DST pitfalls
-5](dst-pitfalls.qmd#bef-row-at-date)). A person is in a file only if they were
+`referencetid` on or before it ([Pitfalls: which BEF row
+applies on a date](dst-pitfalls.qmd#bef-row-at-date)). A person is in a file only if they were
 alive and living in Denmark on that file's reference date, so someone who dies after that date is still in the file - use
 DOD (the register of deaths) to determine whether a person was alive on a specific date.
 The parent links (`mor_id`, `far_id`) are used on [Family
@@ -149,7 +149,7 @@ population: the source population](build-study-population.qmd#step-1).
 {{< include _generated/bef-columns.md >}}
 
 BEF does **not** contain date of death. Use DOD (`doddato`) for censoring, not
-DODSAARS (the cause of death register, 1970-2001), which stops in 2001 (see [below](#dod)). DST's own documentation:
+DODSAARS (the cause of death register), which stops in 2001 (see [below](#dod)). DST's own documentation:
 [statistikdokumentation/befolkningen
 →](https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/befolkningen).
 
@@ -178,7 +178,7 @@ causes of death up to 2001, and use [DOD](#dod) for the date.
 **Censoring on `dodsaars` silently treats everyone who died after 2001 as
 alive.** No error, no warning: they simply stay in your risk set to the end of
 follow-up, so survival looks better than it is and rates come out too low. The
-full version of this is [pitfall 1 - four death
+full version of this is [Pitfalls: four death
 registers](dst-pitfalls.qmd#death-registers).
 :::
 
@@ -345,7 +345,7 @@ before you combine them with `lpr_adm`.
 
 {{< include _generated/uaf_diag-columns.md >}}
 
-## 3. LPR2 - Psychiatric (1995 -- March 2019) {#lpr2-psychiatric}
+## 3. LPR2 - Psychiatric (1995 to March 2019) {#lpr2-psychiatric}
 
 Psychiatric contacts before March 2019 are in **separate registers** from
 somatic LPR2: `t_psyk_adm` (contacts) and `t_psyk_diag` (diagnoses). From February or March 2019, depending on the region, LPR3 (the
@@ -370,8 +370,8 @@ yourself.
 </details>
 
 ::: {.callout-warning}
-**If you forget to query the psychiatric registers** for the period 1995--2019,
-you miss all dementia diagnoses (F00--F03) recorded at geriatric psychiatry
+**If you forget to query the psychiatric registers** for the period 1995-2019,
+you miss all dementia diagnoses (F00-F03) recorded at geriatric psychiatry
 outpatient clinics and memory clinics. Those patients will appear dementia-free
 and remain in the cohort as false negatives.
 :::
@@ -540,7 +540,8 @@ another form: education as dated spells, and income per person.
 
 ### UDDA - Education Register {#udda}
 
-One record per person per year - updated when the education level changes.
+One row per person per year: the person's education status on that year's
+reference date (30 September in DST's latest update, for 2025).
 
 {{< include _generated/udda-columns.md >}}
 
