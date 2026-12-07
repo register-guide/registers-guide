@@ -9,7 +9,7 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-mfr_barn_resultater-resultattype}**`resultattype`:** No `code_system` attached: this is an open SKS result-type catalogue, not a small enumerated set, the same reasoning as ProcedureKode. Each RDAnn value determines both what resultatvaerdi means and what data type it holds - see that column's reader_note.
+- []{#var-mfr_barn_resultater-resultattype}**`resultattype`:** No value set is listed: this is an open SKS result-type catalogue, not a small enumerated set, the same reasoning as ProcedureKode. Each RDAnn value determines both what resultatvaerdi means and what data type it holds - see that column's reader_note.
 
 <details>
 <summary>All other columns (32)</summary>
@@ -51,10 +51,10 @@
 
 - []{#var-mfr_barn_resultater-resultatindberetningsstatus}**`resultatindberetningsstatus`:** Several of mfr_nyfoedte's own resolved columns (Tobaksforbrug, Vaegt_Barn, Hoejde_Mor, and others) prioritise "komplet" (RAS01) results over "inkomplet" (RAS00) ones when more than one result exists for the same fact. Reproducing that resolution logic yourself means checking this column, not just the newest result.
 - []{#var-mfr_barn_resultater-resultatvaerdi}**`resultatvaerdi`:** Reading this column as one consistent type will fail or silently coerce: for a `resultattype` of RDA39 (weight) it is an integer number of grams, for RDA25 (smoking) or RDA41 (birthplace) it is itself an SKS code (RGAB*/RGAE*), for some boolean-style results 0 means "unknown" rather than "false" (not the usual R convention). Branch on `resultattype` before parsing `resultatvaerdi`, never parse it generically across the whole table.
-- []{#var-mfr_barn_resultater-ansvarligregion_geo_kode}**`ansvarligregion_geo_kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's ansvarligregion_geo_kode.
-- []{#var-mfr_barn_resultater-ansvarliginstitution_kode}**`ansvarliginstitution_kode`:** SHAK before the LPR3 cutover, SOR from it, local code for paper-form results - see mfr_nyfoedte.yaml's ansvarliginstitution_kode for the SHAK/SOR half.
+- []{#var-mfr_barn_resultater-ansvarligregion_geo_kode}**`ansvarligregion_geo_kode`:** Not DST's `reg` numbering - see the note on `ansvarligregion_geo_kode` in MFR_NYFOEDTE.
+- []{#var-mfr_barn_resultater-ansvarliginstitution_kode}**`ansvarliginstitution_kode`:** SHAK before the LPR3 cutover, SOR from it, local code for paper-form results - see the note on `ansvarliginstitution_kode` in MFR_NYFOEDTE for the SHAK/SOR half.
 - []{#var-mfr_barn_resultater-aktionsdiagnose}**`aktionsdiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_barn_resultater-icd10).]{.col-codes}
-- []{#var-mfr_barn_resultater-indberetningssystem}**`indberetningssystem`:** No `code_system` attached, same reasoning as the diagnosis tables' indberetningssystem: this column includes paper-form sources, unlike Forloeb/Kontakter/Procedurer's version which only exemplifies LPR2/LPR3.
+- []{#var-mfr_barn_resultater-indberetningssystem}**`indberetningssystem`:** No value set is listed, same reasoning as the diagnosis tables' indberetningssystem: this column includes paper-form sources, unlike Forloeb/Kontakter/Procedurer's version which only exemplifies LPR2/LPR3.
 - []{#var-mfr_barn_resultater-prioriteretfoedselsanmeldelse}**`prioriteretfoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
 
 </details>

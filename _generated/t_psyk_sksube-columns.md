@@ -24,7 +24,7 @@
 | `v_ominut` | numeric | value | Procedure time, minutes |
 | `v_otime` | numeric | value | Procedure time, hour |
 
-- []{#var-t_psyk_sksube-c_oprart}**`c_oprart`:** Same '+' add-on mechanism as t_psyk_sksopr.yaml's c_oprart.
+- []{#var-t_psyk_sksube-c_oprart}**`c_oprart`:** Same '+' add-on mechanism as `c_oprart` in T_PSYK_SKSOPR.
 - []{#var-t_psyk_sksube-c_tilopr}**`c_tilopr`:** [Codes: [SKS procedure codes](#cs-t_psyk_sksube-sks).]{.col-codes}
 
 </details>

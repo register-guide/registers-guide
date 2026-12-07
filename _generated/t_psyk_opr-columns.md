@@ -9,7 +9,7 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-t_psyk_opr-c_opr}**`c_opr`:** ICD8-era operation code, not comparable to t_psyk_sksopr.yaml's SKS codes without a crosswalk.
+- []{#var-t_psyk_opr-c_opr}**`c_opr`:** ICD8-era operation code, not comparable to T_PSYK_SKSOPR's SKS codes without a crosswalk.
 
 <details>
 <summary>All other columns (3)</summary>
@@ -20,7 +20,7 @@
 | `c_oafd` | character | code | Operating department |
 | `c_osgh` | character | code | Operating hospital |
 
-- []{#var-t_psyk_opr-c_komb}**`c_komb`:** Same bare label as lpr_opr.yaml's own c_komb - DST does not define what is being combined.
+- []{#var-t_psyk_opr-c_komb}**`c_komb`:** Same bare label as `c_komb` in LPR_OPR - DST does not define what is being combined.
 
 </details>
 

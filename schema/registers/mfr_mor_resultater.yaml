@@ -73,7 +73,7 @@ columns:
       source_type: sds_documentation
       verified_on: 2026-09-12
       verified_against: "Kolonner sheet: RAS00 = Inkomplet, RAS01 = Komplet, same pre-LPR3 default as mfr_barn_resultater.yaml."
-    reader_note: "See mfr_barn_resultater.yaml's ResultatIndberetningsStatus for the resolution-priority explanation - the same rule applies here for Vaegt_Mor, Hoejde_Mor and others."
+    reader_note: "See the note on `resultatindberetningsstatus` in MFR_BARN_RESULTATER for the resolution-priority explanation - the same rule applies here for Vaegt_Mor, Hoejde_Mor and others."
   - id: resultattype
     name: ResultatType
     label: {da: null, en: "Result type"}
@@ -86,7 +86,7 @@ columns:
       source_type: sds_documentation
       verified_on: 2026-09-12
       verified_against: "Kolonner sheet: SKS code, e.g. RDA20 or RDA22, from the same RDAnn family as mfr_barn_resultater.yaml."
-    reader_note: "No `code_system` attached, same reasoning as mfr_barn_resultater.yaml's ResultatType."
+    reader_note: "No value set is listed, same reasoning as `resultattype` in MFR_BARN_RESULTATER."
   - id: resultatvaerdi
     name: ResultatVaerdi
     label: {da: null, en: "Result value (polymorphic)"}
@@ -103,7 +103,7 @@ columns:
         mfr_barn_resultater's documented shapes (no boolean or free-text
         string case listed here), but treat that as what Sundhedsdatastyrelsen
         chose to document, not a guarantee no other shape occurs.
-    reader_note: "Branch on `ResultatType` before parsing, same trap as mfr_barn_resultater.yaml's ResultatVaerdi."
+    reader_note: "Branch on `ResultatType` before parsing, same trap as `resultatvaerdi` in MFR_BARN_RESULTATER."
   - id: dato_resultat
     name: Dato_Resultat
     label: {da: null, en: "Result date"}
@@ -137,7 +137,7 @@ columns:
       source_type: sds_documentation
       verified_on: 2026-09-12
       verified_against: "Kolonner sheet."
-    reader_note: "Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode."
+    reader_note: "Not DST's `reg` numbering - see the note on `ansvarligregion_geo_kode` in MFR_NYFOEDTE."
   - id: ansvarligregion_geo_tekst
     name: AnsvarligRegion_Geo_Tekst
     label: {da: null, en: "Geographic region of the responsible unit (text)"}
@@ -182,7 +182,7 @@ columns:
       source_type: sds_documentation
       verified_on: 2026-09-12
       verified_against: "Kolonner sheet: SOR/SHAK for LPR-reported results, local code for home/clinic-birth paper-form results."
-    reader_note: "SHAK before the LPR3 cutover, SOR from it, local code for paper-form results - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode."
+    reader_note: "SHAK before the LPR3 cutover, SOR from it, local code for paper-form results - see the note on `ansvarliginstitution_kode` in MFR_NYFOEDTE."
   - id: ansvarliginstitution_tekst
     name: AnsvarligInstitution_Tekst
     label: {da: null, en: "Responsible institution (text)"}
@@ -371,7 +371,7 @@ columns:
       source_type: sds_documentation
       verified_on: 2026-09-12
       verified_against: "Kolonner sheet: examples 'fx LPR3 eller Blanket - Hjemmefødsel'."
-    reader_note: "No `code_system` attached, same reasoning as mfr_barn_resultater.yaml's IndberetningsSystem."
+    reader_note: "No value set is listed, same reasoning as `indberetningssystem` in MFR_BARN_RESULTATER."
   - id: prioriteretfoedselsanmeldelse
     name: PrioriteretFoedselsanmeldelse
     label: {da: null, en: "Priority birth-record indicator"}

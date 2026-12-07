@@ -10,7 +10,7 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-mfr_mor_procedurer-procedurekode}**`procedurekode`:** No `code_system` attached, same reasoning as mfr_barn_procedurer.yaml's procedurekode.
+- []{#var-mfr_mor_procedurer-procedurekode}**`procedurekode`:** No value set is listed, same reasoning as `procedurekode` in MFR_BARN_PROCEDURER.
 - []{#var-mfr_mor_procedurer-proceduretype}**`proceduretype`:** [Codes: [ProcedureType (MFR 2019+ satellite tables)](#cs-mfr_mor_procedurer-mfr_procedure_type).]{.col-codes}
 
 <details>
@@ -53,11 +53,11 @@
 | `dw_ek_forloeb` | character | code | LPR course-element key |
 | `dw_id_hjem` | character | code | Home/clinic birth paper-form key |
 
-- []{#var-mfr_mor_procedurer-proceduretype_parent}**`proceduretype_parent`:** [Codes: [ProcedureType (MFR 2019+ satellite tables)](#cs-mfr_mor_procedurer-mfr_procedure_type).]{.col-codes} Narrower set, same as mfr_barn_procedurer.yaml's proceduretype_parent.
-- []{#var-mfr_mor_procedurer-producerenderegion_geo_kode}**`producerenderegion_geo_kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
-- []{#var-mfr_mor_procedurer-producerendeinstitution_kode}**`producerendeinstitution_kode`:** SHAK before the LPR3 cutover, SOR from it, local code for paper-form procedures - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode for the SHAK/SOR half.
+- []{#var-mfr_mor_procedurer-proceduretype_parent}**`proceduretype_parent`:** [Codes: [ProcedureType (MFR 2019+ satellite tables)](#cs-mfr_mor_procedurer-mfr_procedure_type).]{.col-codes} Narrower set, same as `proceduretype_parent` in MFR_BARN_PROCEDURER.
+- []{#var-mfr_mor_procedurer-producerenderegion_geo_kode}**`producerenderegion_geo_kode`:** Not DST's `reg` numbering - see the note on `ansvarligregion_geo_kode` in MFR_NYFOEDTE.
+- []{#var-mfr_mor_procedurer-producerendeinstitution_kode}**`producerendeinstitution_kode`:** SHAK before the LPR3 cutover, SOR from it, local code for paper-form procedures - see the note on `ansvarliginstitution_kode` in MFR_NYFOEDTE for the SHAK/SOR half.
 - []{#var-mfr_mor_procedurer-aktionsdiagnose}**`aktionsdiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_mor_procedurer-icd10).]{.col-codes}
-- []{#var-mfr_mor_procedurer-indberetningssystem}**`indberetningssystem`:** Unlike mfr_barn_procedurer.yaml's indberetningssystem (examples only LPR2/LPR3), this column's examples include paper-form sources, so no `code_system` is attached - not confirmed to share `lprindberetningssystem`'s exact value set.
+- []{#var-mfr_mor_procedurer-indberetningssystem}**`indberetningssystem`:** Unlike `indberetningssystem` in MFR_BARN_PROCEDURER (examples only LPR2/LPR3), this column's examples include paper-form sources, so no value set is listed - not confirmed to share `lprindberetningssystem`'s exact value set.
 - []{#var-mfr_mor_procedurer-prioriteretfoedselsanmeldelse}**`prioriteretfoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
 
 </details>

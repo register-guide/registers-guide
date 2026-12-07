@@ -12,9 +12,9 @@ scope: dst
 reference_timing: status_period
 one_row_per: event_from_person
 description: >-
-  One row per postpartum blood-loss finding for a birth in mfr.yaml, joined
+  One row per postpartum blood-loss finding for a birth in MFR, joined
   via FK_MFR, with the actual measured amount alongside the SKS code.
-  Backs mfr.yaml's markoer_post_partum_bloedning flag. The register runs
+  Backs the `markoer_post_partum_bloedning` flag in MFR. The register runs
   from 1997, but the measured amount (BLODMAENGDE) only from 2009.
 source_url: https://www.dst.dk/extranet/forskningvariabellister/Bestillingsliste.xlsx
 guide_section: register-reference.qmd#mfr-markers
@@ -44,7 +44,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "DST order list (Bestillingsliste.xlsx): name only, no label."
       type_inferred: true
-    reader_note: "Foreign key back to mfr.yaml, same pattern as mfrhjmfo.yaml - not confirmed to match mfr's own cpr_barn specifically."
+    reader_note: "Foreign key back to MFR, same pattern as MFRHJMFO - not confirmed to match MFR's own cpr_barn specifically."
   - id: kodetype
     name: KODETYPE
     label: {da: null, en: null}
@@ -70,7 +70,7 @@ columns:
       verified_against: "DST order list: name only, no label."
       type_inferred: true
     reader_note: >-
-      No `code_system` attached: an open SKS code space restricted to
+      No value set is listed: an open SKS code space restricted to
       postpartum-bleeding-related codes by this register's own scope, not
       documented as a specific list anywhere DST publishes.
   - id: blodmaengde
@@ -89,8 +89,7 @@ columns:
     reader_note: >-
       Only from 2009, while the rest of the register runs from 1997.
       The measured blood-loss quantity, by the variable name
-      ("blodmængde" = blood amount). Unit (ml presumably) is not documented
-      by DST anywhere this schema found.
+      ("blodmængde" = blood amount). The unit (presumably ml) is not documented in any DST source we have found.
 
 reader_note: >-
   DST's variable-list page for this register gives no label or value

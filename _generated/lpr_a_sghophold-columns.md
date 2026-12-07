@@ -36,7 +36,7 @@
 | **[`dw_ek_kontakt_foerste`](#var-lpr_a_sghophold-dw_ek_kontakt_foerste)** | character | join key | First contact identifier |
 | **[`dw_ek_kontakt_sidste`](#var-lpr_a_sghophold-dw_ek_kontakt_sidste)** | character | join key | Last contact identifier |
 
-- []{#var-lpr_a_sghophold-dw_sk_sygehusophold}**`dw_sk_sygehusophold`:** A surrogate key distinct from dw_ek_sygehusophold - the SK/EK distinction is not documented, matching mfr_nyfoedte.yaml's own dw_sk_sygehusophold column on lpr_a_kontakt.
+- []{#var-lpr_a_sghophold-dw_sk_sygehusophold}**`dw_sk_sygehusophold`:** A surrogate key distinct from dw_ek_sygehusophold - the SK/EK distinction is not documented; LPR_A_KONTAKT carries a column of the same name, `dw_sk_sygehusophold`.
 - []{#var-lpr_a_sghophold-borger_koen}**`borger_koen`:** Not confirmed to share `koen`'s numeric or `mfr_koen`'s letter encoding.
 - []{#var-lpr_a_sghophold-borger_alder_aar_ind}**`borger_alder_aar_ind`:** Age in years at admission (ind = indlaeggelse), by the variable name.
 - []{#var-lpr_a_sghophold-borger_bo_reg_ud}**`borger_bo_reg_ud`:** Region of residence at discharge (ud = udskrivelse), by the variable name. Not confirmed to share `reg`'s numbering.
@@ -47,7 +47,7 @@
 - []{#var-lpr_a_sghophold-flag_beh_type_somatik}**`flag_beh_type_somatik`:** Whether this stay was somatic treatment, by the variable name.
 - []{#var-lpr_a_sghophold-flag_sgh_type_hosp}**`flag_sgh_type_hosp`:** Whether the responsible facility was a hospital, by the variable name - see flag_sgh_type_off/_PRV for the public/private split.
 - []{#var-lpr_a_sghophold-flag_sgh_type_off}**`flag_sgh_type_off`:** Public (offentlig) facility indicator.
-- []{#var-lpr_a_sghophold-flag_sgh_type_prv}**`flag_sgh_type_prv`:** Private facility indicator - together with the two columns above this distinguishes public/private hospital/non-hospital care in one stay, the same distinction the newly found PRIV_* register family (not in this schema) covers in full for private hospitals specifically.
+- []{#var-lpr_a_sghophold-flag_sgh_type_prv}**`flag_sgh_type_prv`:** Private facility indicator - together with the two columns above this distinguishes public/private hospital/non-hospital care in one stay, the same distinction the PRIV_* register family (not covered in this guide) covers in full for private hospitals specifically.
 - []{#var-lpr_a_sghophold-flag_sgh_oph_finansiering_off}**`flag_sgh_oph_finansiering_off`:** Public financing (finansiering) of the stay, distinct from who ran the facility (FLAG_SGH_TYPE_*).
 - []{#var-lpr_a_sghophold-flag_sgh_oph_finansiering_prv}**`flag_sgh_oph_finansiering_prv`:** Private financing of the stay.
 - []{#var-lpr_a_sghophold-antal_kont_sgh_oph}**`antal_kont_sgh_oph`:** Number of lpr_a_kontakt rows grouped into this one stay - the count that makes this table more than a simple first/last-contact wrapper.

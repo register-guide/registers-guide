@@ -9,7 +9,7 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-mfr_mor_resultater-resultattype}**`resultattype`:** No `code_system` attached, same reasoning as mfr_barn_resultater.yaml's resultattype.
+- []{#var-mfr_mor_resultater-resultattype}**`resultattype`:** No value set is listed, same reasoning as `resultattype` in MFR_BARN_RESULTATER.
 
 <details>
 <summary>All other columns (31)</summary>
@@ -48,12 +48,12 @@
 | `dw_ek_forloeb` | character | code | LPR course-element key |
 | `dw_id_hjem` | character | code | Home/clinic birth paper-form key |
 
-- []{#var-mfr_mor_resultater-resultatindberetningsstatus}**`resultatindberetningsstatus`:** See mfr_barn_resultater.yaml's resultatindberetningsstatus for the resolution-priority explanation - the same rule applies here for Vaegt_Mor, Hoejde_Mor and others.
-- []{#var-mfr_mor_resultater-resultatvaerdi}**`resultatvaerdi`:** Branch on `resultattype` before parsing, same trap as mfr_barn_resultater.yaml's resultatvaerdi.
-- []{#var-mfr_mor_resultater-ansvarligregion_geo_kode}**`ansvarligregion_geo_kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's ansvarligregion_geo_kode.
-- []{#var-mfr_mor_resultater-ansvarliginstitution_kode}**`ansvarliginstitution_kode`:** SHAK before the LPR3 cutover, SOR from it, local code for paper-form results - see mfr_nyfoedte.yaml's ansvarliginstitution_kode.
+- []{#var-mfr_mor_resultater-resultatindberetningsstatus}**`resultatindberetningsstatus`:** See the note on `resultatindberetningsstatus` in MFR_BARN_RESULTATER for the resolution-priority explanation - the same rule applies here for Vaegt_Mor, Hoejde_Mor and others.
+- []{#var-mfr_mor_resultater-resultatvaerdi}**`resultatvaerdi`:** Branch on `resultattype` before parsing, same trap as `resultatvaerdi` in MFR_BARN_RESULTATER.
+- []{#var-mfr_mor_resultater-ansvarligregion_geo_kode}**`ansvarligregion_geo_kode`:** Not DST's `reg` numbering - see the note on `ansvarligregion_geo_kode` in MFR_NYFOEDTE.
+- []{#var-mfr_mor_resultater-ansvarliginstitution_kode}**`ansvarliginstitution_kode`:** SHAK before the LPR3 cutover, SOR from it, local code for paper-form results - see the note on `ansvarliginstitution_kode` in MFR_NYFOEDTE.
 - []{#var-mfr_mor_resultater-aktionsdiagnose}**`aktionsdiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_mor_resultater-icd10).]{.col-codes}
-- []{#var-mfr_mor_resultater-indberetningssystem}**`indberetningssystem`:** No `code_system` attached, same reasoning as mfr_barn_resultater.yaml's indberetningssystem.
+- []{#var-mfr_mor_resultater-indberetningssystem}**`indberetningssystem`:** No value set is listed, same reasoning as `indberetningssystem` in MFR_BARN_RESULTATER.
 - []{#var-mfr_mor_resultater-prioriteretfoedselsanmeldelse}**`prioriteretfoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
 
 </details>

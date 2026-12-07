@@ -18,7 +18,7 @@
 | `c_tilbsgh` | character | code | Return hospital code |
 | `d_tilbdto` | date | date | Return date |
 
-- []{#var-t_psyk_pas-d_passldto}**`d_passldto`:** Read as the END date, following the SLDTO=slut(end) convention confirmed on lpr_vente.yaml's/lpr_pas.yaml's matching column pairs.
+- []{#var-t_psyk_pas-d_passldto}**`d_passldto`:** Read as the END date, following the SLDTO=slut(end) convention confirmed on LPR_VENTE's/LPR_PAS's matching column pairs.
 - []{#var-t_psyk_pas-d_passtdto}**`d_passtdto`:** Read as the START date under the same SLDTO/STDTO convention as d_passldto above.
 
 </details>

@@ -9,7 +9,7 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-lpr_opr-c_opr}**`c_opr`:** ICD8-era operation code, not comparable to lpr_sksopr.yaml's SKS codes without a crosswalk - the two schemes are not simply renamed versions of each other.
+- []{#var-lpr_opr-c_opr}**`c_opr`:** ICD8-era operation code, not comparable to LPR_SKSOPR's SKS codes without a crosswalk - the two schemes are not simply renamed versions of each other.
 
 <details>
 <summary>All other columns (3)</summary>

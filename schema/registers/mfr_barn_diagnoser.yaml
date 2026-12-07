@@ -64,7 +64,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "Kolonner sheet: e.g. DZ389 (diagnosis), DVA10 (Apgar add-on) or ALCC90 (contact reason)."
     reader_note: >-
-      `code_system: icd10` fits the diagnosis case only: this column also
+      The ICD-10 link fits the diagnosis rows only: this column also
       holds non-ICD-10 SKS add-on and contact-reason codes (see
       DiagnoseType), which will not resolve against the ICD-10 lookup. Check
       DiagnoseType before assuming a value here is a diagnosis.
@@ -246,8 +246,8 @@ columns:
         IndberetningsSystem columns on Forloeb/Kontakter/Procedurer which
         DST exemplifies with only LPR2/LPR3.
     reader_note: >-
-      No `code_system` attached, same reasoning as
-      mfr_nyfoedte.yaml's IndberetningsSystem_Barn: this column also covers
+      No value set is listed, same reasoning as
+      `indberetningssystem_barn` in MFR_NYFOEDTE: this column also covers
       non-LPR paper-form sources, so it is not confirmed to share
       `lprindberetningssystem`'s exact value set. Confirm with
       `count(Indberetningssystem)` before filtering on it.

@@ -12,8 +12,8 @@ reference_timing: status_period
 one_row_per: event_from_person
 description: >-
   One row per umbilical cord blood analysis result for a birth in
-  mfr.yaml, joined via FK_MFR, with pH and base excess values alongside the
-  SKS code. Backs mfr.yaml's markoer_navlesnorsblod_analyse flag. Coverage
+  MFR, joined via FK_MFR, with pH and base excess values alongside the
+  SKS code. Backs the `markoer_navlesnorsblod_analyse` flag in MFR. Coverage
   starts 2003, several years later than most of the other marker sub-cuts.
 source_url: https://www.dst.dk/extranet/forskningvariabellister/Bestillingsliste.xlsx
 guide_section: register-reference.qmd#mfr-markers
@@ -48,7 +48,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "DST order list (Bestillingsliste.xlsx): name only, no label."
       type_inferred: true
-    reader_note: "Foreign key back to mfr.yaml, same pattern as mfrhjmfo.yaml - not confirmed to match mfr's own cpr_barn specifically."
+    reader_note: "Foreign key back to MFR, same pattern as MFRHJMFO - not confirmed to match MFR's own cpr_barn specifically."
   - id: kodetype
     name: KODETYPE
     label: {da: null, en: null}
@@ -74,7 +74,7 @@ columns:
       verified_against: "DST order list: name only, no label."
       type_inferred: true
     reader_note: >-
-      No `code_system` attached: an open SKS code space restricted to
+      No value set is listed: an open SKS code space restricted to
       cord-blood-analysis-related codes by this register's own scope, not
       documented as a specific list anywhere DST publishes.
   - id: tillaegskode
@@ -89,7 +89,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "DST order list: name only, no label."
       type_inferred: true
-    reader_note: "An SKS add-on code to SKSKODE, by the variable name (tillæg = addition) - the same +-type concept as mfr_diagnose_type.yaml's add-on codes, not confirmed to share that exact mechanism."
+    reader_note: "An SKS add-on code to SKSKODE, by the variable name (tillæg = addition) - the same +-type concept as the `mfr_diagnose_type` code system's add-on codes, not confirmed to share that exact mechanism."
   - id: ph_vaerdi
     name: PH_VAERDI
     label: {da: null, en: null}
