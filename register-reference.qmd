@@ -182,6 +182,22 @@ registers](dst-pitfalls.qmd#death-registers).
 
 {{< include _generated/dodsaars-columns.md >}}
 
+::: {.callout-warning}
+**Cause of death is split over three registers, and each names its columns
+differently.** `dodsaars` runs to 2001 (underlying cause `c_dod1`, date
+`d_dodsdto`), `dodsaasg` covers 2002-2022 (`c_dodtilgrundl_acme`,
+`d_dodsdato`) and `dodsaarsager` 2022-2024 (`doedsaarsag_tilgrundliggende`,
+`doedsdato`). Code written for one does not run on the next, and a study that
+spans more than one period needs all of them. The last two both cover 2022, so
+a death in 2022 can appear in both: keep one row per person. [The underlying
+cause of death](death-and-emigration.qmd#cause-of-death) on Death and
+emigration stacks the three registers and keeps one row per person.
+
+None of the three is the source for the **date** of death: use [DOD](#dod)
+(`doddato`). The cause coding itself is documented by the Danish Health Data
+Authority: [Dødsårsagsregisteret →](https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/doedsaarsagsregisteret).
+:::
+
 #### DODSAASG - the 2002-2022 link in the chain {#dodsaasg}
 
 ::: {.callout-note}
@@ -205,31 +221,6 @@ of Death", *Scand J Public Health* 39(Suppl 7):26-29 (pp. 27-28).
 
 {{< include _generated/dodsaarsager-columns.md >}}
 
-::: {.callout-warning}
-**Every register in the chain renames the same thing.** The cause columns are
-`c_dod1` to `c_dod4` here, `c_dod_1a` to `c_dod_1d` in **DODSAASG** from 2002,
-and `doedsaarsag_kode_1` and so on in **DODSAARSAGER** from 2022. The date column
-goes `d_dodsdto`, `d_dodsdato`, `doedsdato` - one letter between the first two.
-
-Code written for one part of the chain will not run against another, and a
-mistyped column name fails as a missing column rather than a wrong answer.
-[The underlying cause of death](death-and-emigration.qmd#cause-of-death) on
-Death and emigration takes the underlying cause from each and stacks them.
-:::
-
-::: {.callout-warning}
-**Cause of death is split across three registers, by period.** `dodsaars` runs to
-2001, **`dodsaasg`** covers 2002-2022, and **`dodsaarsager`** covers 2022-2024.
-Both `dodsaasg` and `dodsaarsager` include 2022. A study spanning more than one of
-those windows needs all the registers that overlap its period, chained together.
-A single one gives you a silently incomplete picture: causes simply stop
-appearing after its last year.
-
-None of the three is the source for the **date** of death. For that, use
-[DOD](#dod) with the column `doddato`. The cause coding itself is documented by
-the Danish Health Data Authority: [Dødsårsagsregisteret →](https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/doedsaarsagsregisteret).
-:::
-
 <details>
 <summary>Do you ever need both DOD and DODSAARS?</summary>
 
@@ -239,12 +230,17 @@ match, and note that the two registers overlap for 1970-2001 - so without the
 `distinct()` every early death is counted twice:
 
 ```r
-deaths <- bind_rows(                                          # bind_rows() needs tables in R
-  dod %>% select(pnr, death_date = doddato) %>% collect(),
-  dodsaars %>% select(pnr, death_date = d_dodsdto) %>% collect()
+library(fastreg) # read_register()
+library(dplyr)   # %>%, rename_with(), select(), collect(), bind_rows(), mutate(), distinct()
+
+deaths <- bind_rows(                          # bind_rows() needs tables in R, hence collect()
+  read_register("dod") %>% rename_with(tolower) %>%
+    select(pnr, death_date = doddato) %>% collect(),
+  read_register("dodsaars") %>% rename_with(tolower) %>%
+    select(pnr, death_date = d_dodsdto) %>% collect()
 ) %>%
-  mutate(death_date = as.Date(death_date)) %>%
-  distinct(pnr, .keep_all = TRUE) # keeps the DOD row, since it comes first
+  mutate(death_date = as.Date(death_date)) %>% # one date type for both
+  distinct(pnr, .keep_all = TRUE)              # keeps the DOD row, since it comes first
 ```
 
 </details>
@@ -254,8 +250,8 @@ deaths <- bind_rows(                                          # bind_rows() need
 One row per migration event per person.
 
 ::: {.callout-warning}
-**`VNDS` was closed in February 2026 and split into three registers**
-(`VNDS_ind`, `VNDS_ud`, `VNDS_hist`, described below). It is still documented
+**`VNDS` is closed, with data to 2024, and in February 2026 DST replaced it
+by three registers** (`VNDS_ind`, `VNDS_ud`, `VNDS_hist`, described below). It is still documented
 here because it is the only migration register many projects have: a delivery
 made before the split will not contain the replacements.
 
@@ -428,7 +424,7 @@ Join:
 `lpr_a_kontakt` **LEFT JOIN** `lpr_a_diagnose` **ON** `dw_ek_kontakt`.
 
 The "a" in `lpr_a_diagnose` does **not** mean A-type diagnoses. DST describes
-the LPR_A tables (DST's `lpr_a_*` patient-register tables), which replaced the LPR_F tables in June 2025, as an "LPR
+the LPR_A tables (DST's `lpr_a_*` patient-register tables), which replaced the LPR_F tables in July 2025, as an "LPR
 analyse model" ([Nyt om grunddata, 2nd quarter
 2025](https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-2-kvartal-2025)).
 The table contains all types: A (main) and B (secondary), plus add-on codes (G,
@@ -437,13 +433,6 @@ grundmorbus, is LPR2 only), so you still need to filter on `diag_kode_type`.
 ### lpr_a_kontakt - Contacts {#lpr-a-kontakt}
 
 {{< include _generated/lpr_a_kontakt-columns.md >}}
-
-<details>
-<summary>All confirmed columns in lpr_a_kontakt</summary>
-
-`pnr`, `dw_ek_kontakt`, `kont_starttidspunkt`, `kont_sluttidspunkt`, `kont_type`, `kont_type_tekst`, `kont_patient_type`, `kont_patient_type_tekst`, `kont_ans_hovedspec`, `kont_ans_hovedspec_shak`, `kont_ans_inst`, `kont_ans`, `kont_ans_geo_reg`, `kont_ans_geo_reg_tekst`, `kont_ans_org_reg`, `kont_ans_org_reg_tekst`, `borger_doedsdato`, `borger_foedselsdato`, `borger_koen`, `borger_alder_aar_ind`, `borger_alder_aar_ud`, `borger_bo_kom`, `borger_bo_kom_tekst`, `borger_bo_reg`, `borger_bo_reg_tekst`, `dw_sk_sygehusophold`, `dw_ek_helbredsforloeb`, `dw_ek_forloeb`, `dw_ek_borger`, `adiag`, `adiag_tekst`, `beh_starttidspunkt`, `flag_kont_afsluttet`, `kont_aarsag`, `kont_aarsag_tekst`, `kont_indb_tidspunkt`, `kont_fir_kode`, `kont_fir_tekst`, `kont_fritvalg`, `kont_fritvalg_tekst`, `kont_henv_aarsag`, `kont_henv_aarsag_tekst`, `kont_henv_instans`, `kont_henv_maade`, `kont_henv_maade_tekst`, `kont_henv_tidspunkt`, `kont_inst_ejertype`, `lprindberetningssystem`, `prioritet`, `prioritet_tekst`, `kont_lpr_entity_id`, `cprtjek`, `cprtype`, `year`
-
-</details>
 
 DST's variable list: [LPR_A_KONTAKT
 →](https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_KONTAKT%20-%20Landspatientregistret%20%28LPR3%29%20-Kontaktoplysninger%20omkring%20de%20enkelte%20kontakter.html)
@@ -510,13 +499,6 @@ medicine and medicine given during a hospital admission are not in it
 ([Pottegård et al. 2017](https://doi.org/10.1093/ije/dyw213)).
 
 {{< include _generated/lmdb-columns.md >}}
-
-<details>
-<summary>All confirmed columns in LMDB</summary>
-
-`pnr`, `eksd`, `ekst`, `atc`, `atc1`, `atc2`, `atc3`, `atc4`, `indo`, `vnr`, `apk`, `aldr`, `bald`, `eksp`, `korr`, `rinr`, `name`, `streng`, `packtext`, `volume`, `voltypecode`, `voltypetxt`, `dosform`, `strnum`, `strunit`, `packsize`, `cprtjek`, `cprtype`, `year`, `etid`, `ovnr`, `patt`, `doso`, `reca`, `abc`
-
-</details>
 
 ::: {.callout-warning}
 **Filtering on `atc2` fails silently.** The level columns are shorter than the
@@ -976,13 +958,9 @@ costs](healthcare-costs.qmd#drg-price-level).
 
 ## 9. Project-specific registers
 
-Many projects have access to registers beyond the standard list above - e.g.
-quality registers from clinical databases or pre-computed classification files.
-
-These are **project-specific** and not available in all projects on DST.
-
-Examples are clinical quality registers. Availability varies from project to
-project.
+Many projects also have registers outside DST's standard list, such as clinical
+quality registers or pre-computed classification files. They are
+project-specific, so what exists varies from project to project.
 
 ## Data resource profiles and reporting
 
