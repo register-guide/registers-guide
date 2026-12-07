@@ -4,56 +4,56 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| **`DW_EK_Nyfoedt`** | character | join key | Newborn key |
+| **`dw_ek_nyfoedt`** | character | join key | Newborn key |
 
 <details>
 <summary>All other columns (29)</summary>
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| `ForloebLabel` | character | code | Course-element label |
-| `AfslutningsMaade` | character | code | How the course element ended |
-| `ForloebReferenceMaade` | character | code | How the course element was referenced |
-| `StartDato_Forloeb` | date | date | Course-element start date |
-| `StartTidspunkt_Forloeb` | character | value | Course-element start time |
-| `SlutDato_Forloeb` | date | date | Course-element end date |
-| `SlutTidspunkt_Forloeb` | character | value | Course-element end time |
-| `HenvisningMaade` | character | code | Referral method |
-| [`HenvisningsDiagnose`](#var-mfr_barn_forloeb-henvisningsdiagnose) | character | code | Referral diagnosis |
-| `Dato_Henvisning` | date | date | Referral date |
-| `Tidspunkt_Henvisning` | character | value | Referral time |
-| [`AnsvarligRegion_Geo_Kode`](#var-mfr_barn_forloeb-ansvarligregion_geo_kode) | character | code | Geographic region of the responsible unit (code) |
-| `AnsvarligRegion_Geo_Tekst` | character | derived | Geographic region of the responsible unit (text) |
-| `AnsvarligRegion_Org_Kode` | character | code | Organisational region of the responsible unit (code) |
-| `AnsvarligRegion_Org_Tekst` | character | derived | Organisational region of the responsible unit (text) |
-| [`AnsvarligInstitution_Kode`](#var-mfr_barn_forloeb-ansvarliginstitution_kode) | character | code | Responsible institution (code) |
-| `AnsvarligInstitution_Tekst` | character | derived | Responsible institution (text) |
-| `AnsvarligInstitution_KodeType` | character | code | Code type of AnsvarligInstitution_Kode |
-| `EnhedensSpecialer` | character | value | Specialties of the responsible unit |
-| `SOR_EjerEnhedsType` | character | code | SOR owner type (public/private) of the responsible unit |
-| `SOR_EnhedsType` | character | code | SOR unit type (clinical/administrative) |
-| `SOR_SundhedsInstitution` | character | code | SOR health institution code |
-| `SOR_Enhed` | character | code | SOR unit code |
-| `SHAK_Sygehus` | character | code | SHAK hospital code (4 characters) |
-| `SHAK_Afdeling` | character | code | SHAK department code (6 characters) |
-| `SHAK_Afsnit` | character | code | SHAK ward code (7 characters) |
-| [`IndberetningsSystem`](#var-mfr_barn_forloeb-indberetningssystem) | character | code | Reporting system for the course element |
-| [`PrioriteretFoedselsanmeldelse`](#var-mfr_barn_forloeb-prioriteretfoedselsanmeldelse) | numeric | code | Priority birth-record indicator |
-| `DW_EK_Forloeb` | character | code | LPR course-element key |
+| `forloeblabel` | character | code | Course-element label |
+| `afslutningsmaade` | character | code | How the course element ended |
+| `forloebreferencemaade` | character | code | How the course element was referenced |
+| `startdato_forloeb` | date | date | Course-element start date |
+| `starttidspunkt_forloeb` | character | value | Course-element start time |
+| `slutdato_forloeb` | date | date | Course-element end date |
+| `sluttidspunkt_forloeb` | character | value | Course-element end time |
+| `henvisningmaade` | character | code | Referral method |
+| [`henvisningsdiagnose`](#var-mfr_barn_forloeb-henvisningsdiagnose) | character | code | Referral diagnosis |
+| `dato_henvisning` | date | date | Referral date |
+| `tidspunkt_henvisning` | character | value | Referral time |
+| [`ansvarligregion_geo_kode`](#var-mfr_barn_forloeb-ansvarligregion_geo_kode) | character | code | Geographic region of the responsible unit (code) |
+| `ansvarligregion_geo_tekst` | character | derived | Geographic region of the responsible unit (text) |
+| `ansvarligregion_org_kode` | character | code | Organisational region of the responsible unit (code) |
+| `ansvarligregion_org_tekst` | character | derived | Organisational region of the responsible unit (text) |
+| [`ansvarliginstitution_kode`](#var-mfr_barn_forloeb-ansvarliginstitution_kode) | character | code | Responsible institution (code) |
+| `ansvarliginstitution_tekst` | character | derived | Responsible institution (text) |
+| `ansvarliginstitution_kodetype` | character | code | Code type of AnsvarligInstitution_Kode |
+| `enhedensspecialer` | character | value | Specialties of the responsible unit |
+| `sor_ejerenhedstype` | character | code | SOR owner type (public/private) of the responsible unit |
+| `sor_enhedstype` | character | code | SOR unit type (clinical/administrative) |
+| `sor_sundhedsinstitution` | character | code | SOR health institution code |
+| `sor_enhed` | character | code | SOR unit code |
+| `shak_sygehus` | character | code | SHAK hospital code (4 characters) |
+| `shak_afdeling` | character | code | SHAK department code (6 characters) |
+| `shak_afsnit` | character | code | SHAK ward code (7 characters) |
+| [`indberetningssystem`](#var-mfr_barn_forloeb-indberetningssystem) | character | code | Reporting system for the course element |
+| [`prioriteretfoedselsanmeldelse`](#var-mfr_barn_forloeb-prioriteretfoedselsanmeldelse) | numeric | code | Priority birth-record indicator |
+| `dw_ek_forloeb` | character | code | LPR course-element key |
 
-- []{#var-mfr_barn_forloeb-henvisningsdiagnose}**`HenvisningsDiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_barn_forloeb-icd10).]{.col-codes}
-- []{#var-mfr_barn_forloeb-ansvarligregion_geo_kode}**`AnsvarligRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
-- []{#var-mfr_barn_forloeb-ansvarliginstitution_kode}**`AnsvarligInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode.
-- []{#var-mfr_barn_forloeb-indberetningssystem}**`IndberetningsSystem`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-mfr_barn_forloeb-lprindberetningssystem).]{.col-codes}
-- []{#var-mfr_barn_forloeb-prioriteretfoedselsanmeldelse}**`PrioriteretFoedselsanmeldelse`:** When a child has more than one candidate birth contact, only one is "prioritised" into Nyfoedte's own columns. Filter to `== 1` to match exactly what Nyfoedte itself reports; the other rows are real but describe contacts Sundhedsdatastyrelsen did not choose as the authoritative birth record.
+- []{#var-mfr_barn_forloeb-henvisningsdiagnose}**`henvisningsdiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_barn_forloeb-icd10).]{.col-codes}
+- []{#var-mfr_barn_forloeb-ansvarligregion_geo_kode}**`ansvarligregion_geo_kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's ansvarligregion_geo_kode.
+- []{#var-mfr_barn_forloeb-ansvarliginstitution_kode}**`ansvarliginstitution_kode`:** SHAK before the LPR3 cutover, SOR from it - see mfr_nyfoedte.yaml's ansvarliginstitution_kode.
+- []{#var-mfr_barn_forloeb-indberetningssystem}**`indberetningssystem`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-mfr_barn_forloeb-lprindberetningssystem).]{.col-codes}
+- []{#var-mfr_barn_forloeb-prioriteretfoedselsanmeldelse}**`prioriteretfoedselsanmeldelse`:** When a child has more than one candidate birth contact, only one is "prioritised" into Nyfoedte's own columns. Filter to `== 1` to match exactly what Nyfoedte itself reports; the other rows are real but describe contacts Sundhedsdatastyrelsen did not choose as the authoritative birth record.
 
 </details>
 
-**Join key:** `DW_EK_Nyfoedt`.
+**Join key:** `dw_ek_nyfoedt`.
 
 **Joins to other registers:**
 
-- `DW_EK_Nyfoedt` joins to **MFR_NYFOEDTE** (many-to-one).
+- `dw_ek_nyfoedt` joins to **MFR_NYFOEDTE** (many-to-one).
 
 <details>
 <summary>Value sets for the coded columns (2)</summary>

@@ -44,9 +44,10 @@ columns:
       verified_against: "DST variable list"
       type_source: "https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5, Format Numerisk, Laengde 10"
     reader_note: >-
-      DST's variable list calls this column PNR. Some deliveries rename it: some
-      deliveries hand it over as `v_cpr`. The name is a product of the data
-      processing, not of the register, so check your own columns and rename.
+      DST's variable list calls this column PNR. Sundhedsdatastyrelsen's own
+      documentation of LPR calls it `v_cpr`, and LPR tables that come from
+      Sundhedsdatastyrelsen rather than DST may keep that name. Check your own
+      columns and rename to pnr.
   - id: recnum
     name: recnum
     label: {da: "LPR-identnummer", en: "Contact identifier"}
@@ -62,9 +63,10 @@ columns:
       type_source: "https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5, Format Lokale Koder, Laengde 0"
     reader_note: >-
       DST's variable list calls this column RECNUM, the same name the somatic
-      lpr_adm uses. Some deliveries rename it, and not consistently: the contact
-      table can arrive as `k_recnum` and the diagnosis table as `v_recnum`.
-      Rename both to recnum before joining.
+      lpr_adm uses. Sundhedsdatastyrelsen's own documentation of LPR calls it
+      `k_recnum` in the contact table and `v_recnum` in the other tables, and
+      LPR tables that come from Sundhedsdatastyrelsen rather than DST may keep
+      those names. Rename both to recnum before joining.
   - id: c_pattype
     name: c_pattype
     label: {da: "Patienttype", en: "Contact type"}
