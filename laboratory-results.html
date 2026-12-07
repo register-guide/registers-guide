@@ -7,9 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="dcterms.date" content="2026-12-07">
-<meta name="description" content="Extract laboratory results from LAB_F (RLRR) for your cohort in R: which table you have, filtering before collect(), coverage from 2008, text values.">
+<meta name="description" content="Extract laboratory results from LAB (laboratorieproevesvar) for your cohort in R: which table you have, filtering before collect(), coverage from 2008, text values.">
 
-<title>Laboratory results (LAB_F / RLRR) – Register Guide</title>
+<title>Laboratory results (LAB, laboratorieproevesvar) – Register Guide</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -118,8 +118,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 
 
-<meta property="og:title" content="Laboratory results (LAB_F / RLRR)">
-<meta property="og:description" content="Extract laboratory results from LAB_F (RLRR) for your cohort in R: which table you have, filtering before collect(), coverage from 2008, text values.">
+<meta property="og:title" content="Laboratory results (LAB, laboratorieproevesvar)">
+<meta property="og:description" content="Extract laboratory results from LAB (laboratorieproevesvar) for your cohort in R: which table you have, filtering before collect(), coverage from 2008, text values.">
 <meta property="og:site_name" content="Register Guide">
 </head>
 
@@ -630,7 +630,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#not-a-dst-register-and-not-lpr" id="toc-not-a-dst-register-and-not-lpr" class="nav-link active" data-scroll-target="#not-a-dst-register-and-not-lpr">What the laboratory table is: LAB_F, not DST, not LPR</a></li>
+  <li><a href="#not-a-dst-register-and-not-lpr" id="toc-not-a-dst-register-and-not-lpr" class="nav-link active" data-scroll-target="#not-a-dst-register-and-not-lpr">What the laboratory table is: LAB, not DST, not LPR</a></li>
   <li><a href="#one-delivery-several-names" id="toc-one-delivery-several-names" class="nav-link" data-scroll-target="#one-delivery-several-names">Which table you have</a></li>
   <li><a href="#the-pattern" id="toc-the-pattern" class="nav-link" data-scroll-target="#the-pattern">Extract lab results for your cohort</a>
   <ul class="collapse">
@@ -654,7 +654,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div>
   <div class="description">
-    Extract laboratory results from LAB_F (RLRR) for your cohort in R: which table you have, filtering before collect(), coverage from 2008, text values.
+    Extract laboratory results from LAB (laboratorieproevesvar) for your cohort in R: which table you have, filtering before collect(), coverage from 2008, text values.
   </div>
 </div>
 
@@ -677,16 +677,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Use this page when a laboratory value is part of your study: an exposure, a covariate at baseline or an outcome (for example HbA1c (glycated haemoglobin) or creatinine). You need the list of analysis codes you want. You end with an <code>.rds</code> file of results for your cohort, one row per result, filtered to the cohort before <code>collect()</code>. The column dictionary is <a href="./register-reference.html#laboratory-results">Laboratoriedatabasens Forskertabel</a>.</p>
+<p>Use this page when a laboratory value is part of your study: an exposure, a covariate at baseline or an outcome (for example HbA1c (glycated haemoglobin) or creatinine). You need the list of analysis codes you want. You end with an <code>.rds</code> file of results for your cohort, one row per result, filtered to the cohort before <code>collect()</code>. The column dictionary is <a href="./register-reference.html#laboratory-results">Registers and variables: laboratory results</a>.</p>
 <p><strong>Before this page:</strong> <code>path/to/full_cohort.rds</code>, your cohort (<a href="./comparison-cohort.html">Comparison cohort</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group).</p>
 <section id="not-a-dst-register-and-not-lpr" class="level2">
-<h2 class="anchored" data-anchor-id="not-a-dst-register-and-not-lpr">What the laboratory table is: LAB_F, not DST, not LPR</h2>
-<p><strong>LAB_F</strong> (Laboratoriedatabasens Forskertabel) is delivered by Sundhedsdatastyrelsen (SDS, the Danish Health Data Authority) through Forskerservice, its research service. In the clinical epidemiology literature it is usually called <strong>RLRR</strong> (Register of Laboratory Results for Research). It is not on Statistics Denmark’s (DST’s) register list.</p>
+<h2 class="anchored" data-anchor-id="not-a-dst-register-and-not-lpr">What the laboratory table is: LAB, not DST, not LPR</h2>
+<p><strong>LAB</strong> (Laboratoriedatabasen, the national laboratory database) is held by Sundhedsdatastyrelsen (SDS, the Danish Health Data Authority), which becomes part of Digital Sundhed Danmark on 1 January 2027, and is delivered to research projects through Forskerservice, its research service. Its research table was earlier documented as Laboratoriedatabasens Forskertabel (LAB_F). In the clinical epidemiology literature it is usually called <strong>RLRR</strong> (Register of Laboratory Results for Research). It is not on Statistics Denmark’s (DST’s) register list.</p>
 <p>It is not LPR (the National Patient Register). LPR is hospital contacts. This table is one row per laboratory result. It is very large, so <code>semi_join()</code> and <code>filter()</code> have to run before <code>collect()</code>.</p>
 </section>
 <section id="one-delivery-several-names" class="level2">
 <h2 class="anchored" data-anchor-id="one-delivery-several-names">Which table you have</h2>
-<p>Since 3 October 2025 Sundhedsdatastyrelsen has delivered laboratory results as the table <code>laboratorieproevesvar</code>, with results from 2008 (<a href="https://sundhedsdatastyrelsen.dk/data-og-registre/forskerservice/om-forskerservice/nyheder-fra-forskerservice/2025/data_laboratoriedatabasen_031025">announcement</a>). It replaces the earlier version, documented as <code>Lab_dm_forsker</code> in Sundhedsdatastyrelsen’s <a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf">documentation, version 4</a> (December 2023), which earlier projects still have. Both cover results from 2008, so use only one. Three columns have new names:</p>
+<p>Since 3 October 2025 Sundhedsdatastyrelsen has delivered laboratory results as the table <code>laboratorieproevesvar</code>, with results from 2008 (<a href="https://web.archive.org/web/20261206065402/https://sundhedsdatastyrelsen.dk/data-og-registre/forskerservice/om-forskerservice/nyheder-fra-forskerservice/2025/data_laboratoriedatabasen_031025">announcement, archived copy</a>). It replaces the earlier version, documented as <code>Lab_dm_forsker</code> in Sundhedsdatastyrelsen’s <a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf">documentation, version 4</a> (December 2023), which earlier projects still have. Both cover results from 2008, so use only one. Three columns have new names:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -779,7 +779,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="coverage" class="level2">
 <h2 class="anchored" data-anchor-id="coverage">Coverage: from 2008, complete by region and specialty from 2010-2016</h2>
-<p>The first results are from 2008, not the 1990s. When coverage becomes complete differs by region and specialty (clinical biochemistry or clinical immunology), from the second quarter of 2010 to the fourth quarter of 2016. Sundhedsdatastyrelsen’s <a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf">documentation, version 4</a> (December 2023, page 2) gives the table of periods. In that table, KPLL (a laboratory for general practice in Copenhagen) is covered only until the fourth quarter of 2015, and clinical immunology from Region Zealand (Region Sjælland) is listed as not yet connected. To see when each laboratory in your extract started, count results per <code>laboratorium_idcode</code> and quarter, or use the <code>proevesvar_optaelling</code> table if your project has it (<a href="https://sundhedsdatastyrelsen.dk/data-og-registre/forskerservice/om-forskerservice/nyheder-fra-forskerservice/2025/data_laboratoriedatabasen_031025">announcement</a>). The 95 per cent and the consent rule above are in the same documentation. See also <a href="https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/laboratoriedatabasen/">Laboratoriedatabasen →</a>.</p>
+<p>The first results are from 2008, not the 1990s. When coverage becomes complete differs by region and specialty (clinical biochemistry or clinical immunology), from the second quarter of 2010 to the fourth quarter of 2016. Sundhedsdatastyrelsen’s <a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf">documentation, version 4</a> (December 2023, page 2) gives the table of periods. In that table, KPLL (a laboratory for general practice in Copenhagen) is covered only until the fourth quarter of 2015, and clinical immunology from Region Zealand (Region Sjælland) is listed as not yet connected. To see when each laboratory in your extract started, count results per <code>laboratorium_idcode</code> and quarter, or use the <code>proevesvar_optaelling</code> table if your project has it (<a href="https://web.archive.org/web/20261206065402/https://sundhedsdatastyrelsen.dk/data-og-registre/forskerservice/om-forskerservice/nyheder-fra-forskerservice/2025/data_laboratoriedatabasen_031025">announcement, archived copy</a>). The 95 per cent and the consent rule above are in the same documentation. See also <a href="https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/laboratoriedatabasen/">Laboratoriedatabasen →</a>.</p>
 <p>For years before 2008, projects used the separate regional database LABKA (<a href="https://doi.org/10.2147/CLEP.S245060">Arendt et al.&nbsp;2020</a>; <a href="https://doi.org/10.2147/CLEP.S17901">Grann et al. 2011</a>). Neither paper gives literal column names, so the guide gives none.</p>
 </section>
 <section id="value-is-text" class="level2">
@@ -809,7 +809,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="see-also" class="level2">
 <h2 class="anchored" data-anchor-id="see-also">See also</h2>
 <ul>
-<li><a href="./register-reference.html#laboratory-results">Registers and variables: Laboratoriedatabasens Forskertabel</a>: the column dictionary</li>
+<li><a href="./register-reference.html#laboratory-results">Registers and variables: laboratory results</a>: the column dictionary</li>
 <li><a href="./build-study-population.html">Build your study population</a>: the cohort you filter to</li>
 <li><a href="./data-manipulation.html">Assemble and prepare the dataset</a>: the next step, joining the extract onto the cohort</li>
 </ul>
