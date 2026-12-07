@@ -291,9 +291,10 @@ list.files(fmt_dir, pattern = "hoved", ignore.case = TRUE)
 
 edu_format <- read_sas(paste0(fmt_dir, "c_audd2023_hoved_l1l5_k.sas7bdat")) # (example) EDIT to the newest file
 names(edu_format) # expect START (the four-digit code) and one label column
+label_col <- setdiff(names(edu_format), "START")[1] # the label column; check it against names() above
 
 edu_lookup <- edu_format %>%
-  select(hfaudd = 1, main_area = 2) %>% # 1st column: the code; 2nd: its main area
+  select(hfaudd = START, main_area = all_of(label_col)) %>% # the code and its main area
   mutate(
     hfaudd = str_pad(trimws(as.character(hfaudd)), width = 4, pad = "0"), # "1" -> "0001"; trimws() drops padding
     main_area = as.numeric(main_area)
