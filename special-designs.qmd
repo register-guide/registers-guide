@@ -23,7 +23,13 @@ code, and the packages that do the work are linked in each section.
 happens more often in a short period right after a transient exposure than
 in the person's other time. Because it is the same person, all confounding
 that does not change over time (genes, sex, fixed SES, unmeasured lifestyle)
-disappears, without you measuring it.
+disappears, without you measuring it. Both designs use only the cases, the
+people who had the outcome: you need no cohort of non-cases. What changes over
+time within the person is not removed. In SCCS you split each person's
+observation period into age groups (and seasons, if relevant) and estimate
+their effect alongside the exposure; in a case-crossover you choose reference
+windows close in time to the hazard window, for example the same weekday in
+the same calendar month.
 
 **When.** Transient exposure and acute outcome. Classic: a drug or vaccine and
 an acute adverse event. SCCS was developed for vaccine safety ([Farrington
@@ -47,8 +53,9 @@ introduced for transient triggers of acute events such as myocardial infarction
   vaccine that is postponed or stopped after the event breaks this), and
   the event does not end the observation period. Death from unrelated
   causes does no harm, but if the outcome is death, or an event that often
-  kills, the standard method can be biased; the `SCCS` package has
-  extensions for both (`eventdepenexp()`, `eventdepenobs()`). Repeated
+  kills, the standard method can be biased. The `SCCS` package has
+  `eventdepenexp()` for when no exposure can follow the event (death) and
+  `eventdepenobs()` for an event that raises the risk of death. Repeated
   events in a person must be independent of each other; if they are not,
   analyse the first event only, which is valid when the outcome is rare
   (a risk of 10% or less over the study period).
@@ -60,7 +67,7 @@ introduced for transient triggers of acute events such as myocardial infarction
   windows before the event, as described above, means the event cannot
   affect them.
 
-**R.** The `SCCS` package (linked below) for self-controlled case series;
+**R.** The [`SCCS` package](https://CRAN.R-project.org/package=SCCS) for self-controlled case series;
 case-crossover can be done as conditional logistic regression
 (`survival::clogit` with a `strata()` per person, see
 [Regression](regression.qmd)).
@@ -70,27 +77,36 @@ case-crossover can be done as conditional logistic regression
 **Idea.** Compare siblings (or twins) within the same family. That holds
 what siblings share, such as genes and upbringing environment, constant, and
 you isolate the effect of what differs between them. Families are linked via the
-parents' personal numbers in BEF ([Statistics Denmark (DST), Nyt fra
-Forskningsservice 4/2019](https://dst.dk/ext/2940168985/0/forskning/Ekstra-Nyt-fra-Forskningsservice-4-kvartal-2019--pdf)).
+parents' personal numbers (`mor_id`, `far_id`) in BEF, the population register
+([Statistics Denmark (DST), Nyt fra
+Forskningsservice 4/2019](https://dst.dk/ext/2940168985/0/forskning/Ekstra-Nyt-fra-Forskningsservice-4-kvartal-2019--pdf),
+'News from Research Services', in Danish).
 How to build the links, and which birth cohorts they cover, is on [Family
 links](family-links.qmd).
 
 **Analysis.** Conditional logistic regression or stratified Cox on the family
 ID: the same strata idea as matched [case-control](case-control.qmd), just
-with the family as the matched set.
+with the family as the matched set. For full siblings, the mother's and the
+father's id together identify the family; see [Family
+links](family-links.qmd#siblings).
 
-**R.** `survival::clogit()` with a `strata()` per family, or `coxph()`
-stratified by family ID (see [Regression](regression.qmd)). Packages for
-pedigrees and sibling pairs (`kinship2`, `famnet`) are in [Algorithms and
-packages](packages-overview.qmd).
+**R.** `survival::clogit()` with a `strata()` per family (see
+[Regression](regression.qmd#matched-case-control-conditional-logistic-regression)),
+or `coxph()` with `strata()` on the family id (see
+[Time-to-event](time-to-event.qmd#cox-regression-hazard-ratio)). Packages for
+pedigrees and sibling pairs (`kinship2` on CRAN; `famnet`, experimental, on
+GitHub) are in [Algorithms & special packages](packages-overview.qmd).
 
 ::: {.callout-warning}
-**A sibling design only removes shared confounding.** Non-shared confounding,
-what differs between siblings (e.g. different birth weight or differences in
-upbringing over time), remains. And if the exposure is strongly correlated
-between siblings, the design can even amplify bias from remaining measurement
-error. Use it deliberately, and report both the ordinary
-and the sibling-controlled analysis.
+**A sibling design only removes shared confounding.** Confounding by factors
+that siblings share less than they share the exposure gets stronger, not
+weaker, than in the full cohort (differences in upbringing over time, for
+example): adjust for such factors where you can. Random error in measuring the
+exposure pulls the estimate towards no effect, more so the more siblings share
+the exposure. One sibling's exposure can also affect the other. With a binary
+exposure and outcome, only pairs that differ in both contribute, so confidence
+intervals are often wide. Report both the ordinary and the sibling-controlled
+analysis.
 :::
 
 ::: {.callout-tip title="Read more"}
@@ -102,9 +118,17 @@ and the sibling-controlled analysis.
 - [Frisell 2021](https://doi.org/10.1093/aje/kwaa183), "Invited Commentary:
   Sibling-Comparison Designs, Are They Worth the Effort?", *Am J Epidemiol*:
   what sibling designs can and cannot do.
+- [Mittleman & Mostofsky 2014](https://doi.org/10.1093/ije/dyu081),
+  "Exchangeability in the case-crossover design", *Int J Epidemiol*
+  43:1645-55: the case-crossover design and its biases.
 :::
 
 ## Next step
+
+For SCCS or case-crossover you need each case's exposure periods and event
+dates. The guide has no worked example of either design: build exposure
+periods from prescriptions in [Medication (ATC)](medication.qmd) and see the
+`SCCS` package's reference manual for the model.
 
 A sibling design needs each person's link to their parents:
 [Family links](family-links.qmd) shows how to build it. Then extract the variables
