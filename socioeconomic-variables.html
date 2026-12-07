@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -749,7 +749,7 @@ What SEPLINE covers, and what this page leaves out
 </tr>
 </tbody>
 </table>
-<p>For education the year before index is not a stricter choice than SEPLINE’s: UDDA holds the status on 1 October each year (Table 1), so for an index date before 1 October the index year’s value does not yet exist at index. If your index dates fall on or after 1 October, you may include the index year (see the <a href="#education">education recipe</a>).</p>
+<p>For education the year before index is not a stricter choice than SEPLINE’s: UDDA holds the status on 30 September each year (<a href="https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/hoejest-fuldfoert-uddannelse/indhold">DST’s documentation</a>; SEPLINE’s Table 1 says 1 October), so for an index date on or before 30 September the index year’s value does not yet exist at index. If your index dates fall after 30 September, you may include the index year (see the <a href="#education">education recipe</a>). This holds from 2008: DST’s files for 1980-2007 are labelled December, and DST does not say which date they are measured on.</p>
 </section>
 <section id="setup" class="level2">
 <h2 class="anchored" data-anchor-id="setup">Setup (run once)</h2>
@@ -1048,7 +1048,7 @@ Choices SEPLINE leaves open for education
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"1423"</span>, <span class="st">"1522"</span>, <span class="st">"1523"</span>, <span class="st">"1721"</span>, <span class="st">"1722"</span>, <span class="st">"1723"</span>) <span class="co"># SEPLINE Table 3, note c</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>SEPLINE says the same applies to grades 8-10 completed before 1972, with a large increase in this group for people born from 1950 on. The codes it gives for them have eight digits (<code>10201011</code>, <code>10201012</code>, <code>10301010</code>), so check how they appear in your own <code>hfaudd</code> before you use them.</p></li>
 <li><p><strong>Under 30:</strong> Many have not finished their education. SEPLINE suggests ongoing education from KOTRE, or the parents’ education, for them (Table 2). <a href="./family-links.html">Family links</a> shows how to find the parents.</p></li>
-<li><p><strong>Index date on or after 1 October:</strong> then the index year’s UDDA status already exists at index, and you may use <code>year(index_date)</code> instead of <code>year_baseline</code> in step 3 (and fetch one more year in step 2).</p></li>
+<li><p><strong>Index date after 30 September:</strong> then the index year’s UDDA status already exists at index, and you may use <code>year(index_date)</code> instead of <code>year_baseline</code> in step 3 (and fetch one more year in step 2).</p></li>
 <li><p><strong>Categories:</strong> SEPLINE’s three levels plus Missing are its recommendation, and it notes that the meaning of a given length of education differs between birth cohorts.</p></li>
 </ul>
 </details>
