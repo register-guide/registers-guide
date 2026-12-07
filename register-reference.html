@@ -1969,6 +1969,17 @@ Value sets for the coded columns (5)
 <li><strong><code>icd8</code>:</strong> <a href="https://filer.sundhedsdata.dk/sks/data/skscomplete/SGDklass_ICD8.txt">Sundhedsdatastyrelsen’s ICD-8 list (SGDklass_ICD8.txt)</a>.</li>
 </ul>
 </details>
+<div class="callout callout-style-simple callout-warning">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Cause of death is split over three registers, and each names its columns differently.</strong> <code>dodsaars</code> runs to 2001 (underlying cause <code>c_dod1</code>, date <code>d_dodsdto</code>), <code>dodsaasg</code> covers 2002-2022 (<code>c_dodtilgrundl_acme</code>, <code>d_dodsdato</code>) and <code>dodsaarsager</code> 2022-2024 (<code>doedsaarsag_tilgrundliggende</code>, <code>doedsdato</code>). Code written for one does not run on the next, and a study that spans more than one period needs all of them. The last two both cover 2022, so a death in 2022 can appear in both: keep one row per person. <a href="./death-and-emigration.html#cause-of-death">The underlying cause of death</a> on Death and emigration stacks the three registers and keeps one row per person.</p>
+<p>None of the three is the source for the <strong>date</strong> of death: use <a href="#dod">DOD</a> (<code>doddato</code>). The cause coding itself is documented by the Danish Health Data Authority: <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/doedsaarsagsregisteret">Dødsårsagsregisteret →</a>.</p>
+</div>
+</div>
+</div>
 <section id="dodsaasg" class="level4">
 <h4 class="anchored" data-anchor-id="dodsaasg">DODSAASG - the 2002-2022 link in the chain</h4>
 <div class="callout callout-style-simple callout-note">
@@ -2657,39 +2668,22 @@ Value sets for the coded columns (1)
 <li><strong><code>icd10</code>:</strong> <a href="https://icd.who.int/browse10/">WHO ICD-10 browser</a>.</li>
 </ul>
 </details>
-<div class="callout callout-style-simple callout-warning">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p><strong>Every register in the chain renames the same thing.</strong> The cause columns are <code>c_dod1</code> to <code>c_dod4</code> here, <code>c_dod_1a</code> to <code>c_dod_1d</code> in <strong>DODSAASG</strong> from 2002, and <code>doedsaarsag_kode_1</code> and so on in <strong>DODSAARSAGER</strong> from 2022. The date column goes <code>d_dodsdto</code>, <code>d_dodsdato</code>, <code>doedsdato</code> - one letter between the first two.</p>
-<p>Code written for one part of the chain will not run against another, and a mistyped column name fails as a missing column rather than a wrong answer. <a href="./death-and-emigration.html#cause-of-death">The underlying cause of death</a> on Death and emigration takes the underlying cause from each and stacks them.</p>
-</div>
-</div>
-</div>
-<div class="callout callout-style-simple callout-warning">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p><strong>Cause of death is split across three registers, by period.</strong> <code>dodsaars</code> runs to 2001, <strong><code>dodsaasg</code></strong> covers 2002-2022, and <strong><code>dodsaarsager</code></strong> covers 2022-2024. Both <code>dodsaasg</code> and <code>dodsaarsager</code> include 2022. A study spanning more than one of those windows needs all the registers that overlap its period, chained together. A single one gives you a silently incomplete picture: causes simply stop appearing after its last year.</p>
-<p>None of the three is the source for the <strong>date</strong> of death. For that, use <a href="#dod">DOD</a> with the column <code>doddato</code>. The cause coding itself is documented by the Danish Health Data Authority: <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/doedsaarsagsregisteret">Dødsårsagsregisteret →</a>.</p>
-</div>
-</div>
-</div>
 <details>
 <summary>
 Do you ever need both DOD and DODSAARS?
 </summary>
 <p>Only if your own DOD delivery does not reach back far enough for your study period. Then stack them, renaming so the date columns match, and note that the two registers overlap for 1970-2001 - so without the <code>distinct()</code> every early death is counted twice:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>deaths <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(                                          <span class="co"># bind_rows() needs tables in R</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  dod <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, <span class="at">death_date =</span> doddato) <span class="sc">%&gt;%</span> <span class="fu">collect</span>(),</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  dodsaars <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, <span class="at">death_date =</span> d_dodsdto) <span class="sc">%&gt;%</span> <span class="fu">collect</span>()</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">death_date =</span> <span class="fu">as.Date</span>(death_date)) <span class="sc">%&gt;%</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>) <span class="co"># keeps the DOD row, since it comes first</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)   <span class="co"># %&gt;%, rename_with(), select(), collect(), bind_rows(), mutate(), distinct()</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>deaths <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(                          <span class="co"># bind_rows() needs tables in R, hence collect()</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_register</span>(<span class="st">"dod"</span>) <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(pnr, <span class="at">death_date =</span> doddato) <span class="sc">%&gt;%</span> <span class="fu">collect</span>(),</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_register</span>(<span class="st">"dodsaars"</span>) <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(pnr, <span class="at">death_date =</span> d_dodsdto) <span class="sc">%&gt;%</span> <span class="fu">collect</span>()</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">death_date =</span> <span class="fu">as.Date</span>(death_date)) <span class="sc">%&gt;%</span> <span class="co"># one date type for both</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)              <span class="co"># keeps the DOD row, since it comes first</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </section>
 </section>
@@ -2702,7 +2696,7 @@ Do you ever need both DOD and DODSAARS?
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong><code>VNDS</code> was closed in February 2026 and split into three registers</strong> (<code>VNDS_ind</code>, <code>VNDS_ud</code>, <code>VNDS_hist</code>, described below). It is still documented here because it is the only migration register many projects have: a delivery made before the split will not contain the replacements.</p>
+<p><strong><code>VNDS</code> is closed, with data to 2024, and in February 2026 DST replaced it by three registers</strong> (<code>VNDS_ind</code>, <code>VNDS_ud</code>, <code>VNDS_hist</code>, described below). It is still documented here because it is the only migration register many projects have: a delivery made before the split will not contain the replacements.</p>
 <p>Check <code>colnames()</code> or your project’s register list to see which you have. If you have both, use the new ones and do not mix them with <code>VNDS</code>, or you will count the same migration twice. For emigration dates used in censoring, combine <code>VNDS_ud</code> (2005+) and <code>VNDS_hist</code> (1973-2004) in place of the old <code>VNDS</code>.</p>
 </div>
 </div>
@@ -5352,7 +5346,7 @@ Value sets for the coded columns (2)
 </div>
 </div>
 <p>Join: <code>lpr_a_kontakt</code> <strong>LEFT JOIN</strong> <code>lpr_a_diagnose</code> <strong>ON</strong> <code>dw_ek_kontakt</code>.</p>
-<p>The “a” in <code>lpr_a_diagnose</code> does <strong>not</strong> mean A-type diagnoses. DST describes the LPR_A tables (DST’s <code>lpr_a_*</code> patient-register tables), which replaced the LPR_F tables in June 2025, as an “LPR analyse model” (<a href="https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-2-kvartal-2025">Nyt om grunddata, 2nd quarter 2025</a>). The table contains all types: A (main) and B (secondary), plus add-on codes (G, grundmorbus, is LPR2 only), so you still need to filter on <code>diag_kode_type</code>.</p>
+<p>The “a” in <code>lpr_a_diagnose</code> does <strong>not</strong> mean A-type diagnoses. DST describes the LPR_A tables (DST’s <code>lpr_a_*</code> patient-register tables), which replaced the LPR_F tables in July 2025, as an “LPR analyse model” (<a href="https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-2-kvartal-2025">Nyt om grunddata, 2nd quarter 2025</a>). The table contains all types: A (main) and B (secondary), plus add-on codes (G, grundmorbus, is LPR2 only), so you still need to filter on <code>diag_kode_type</code>.</p>
 <section id="lpr-a-kontakt" class="level3">
 <h3 class="anchored" data-anchor-id="lpr-a-kontakt">lpr_a_kontakt - Contacts</h3>
 <!-- Generated from schema/registers/lpr_a_kontakt.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
@@ -5792,12 +5786,6 @@ Value sets for the coded columns (5)
 <li><strong><code>reg</code>:</strong> <a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/nuts">DST’s classification of regions, landsdele and municipalities</a> (<a href="https://www.dst.dk/klassifikationsbilag/5d18d1e0-400b-4505-92ad-6782915980a3csv_da">the code list as CSV</a>).</li>
 <li><strong><code>kom</code>:</strong> <a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/amt-kom">DST’s municipality classification</a> (<a href="https://www.dst.dk/klassifikationsbilag/e6e3c1d3-df3b-4e69-bc2b-c5d3f343833ccsv_da">the code list as CSV</a>).</li>
 </ul>
-</details>
-<details>
-<summary>
-All confirmed columns in lpr_a_kontakt
-</summary>
-<p><code>pnr</code>, <code>dw_ek_kontakt</code>, <code>kont_starttidspunkt</code>, <code>kont_sluttidspunkt</code>, <code>kont_type</code>, <code>kont_type_tekst</code>, <code>kont_patient_type</code>, <code>kont_patient_type_tekst</code>, <code>kont_ans_hovedspec</code>, <code>kont_ans_hovedspec_shak</code>, <code>kont_ans_inst</code>, <code>kont_ans</code>, <code>kont_ans_geo_reg</code>, <code>kont_ans_geo_reg_tekst</code>, <code>kont_ans_org_reg</code>, <code>kont_ans_org_reg_tekst</code>, <code>borger_doedsdato</code>, <code>borger_foedselsdato</code>, <code>borger_koen</code>, <code>borger_alder_aar_ind</code>, <code>borger_alder_aar_ud</code>, <code>borger_bo_kom</code>, <code>borger_bo_kom_tekst</code>, <code>borger_bo_reg</code>, <code>borger_bo_reg_tekst</code>, <code>dw_sk_sygehusophold</code>, <code>dw_ek_helbredsforloeb</code>, <code>dw_ek_forloeb</code>, <code>dw_ek_borger</code>, <code>adiag</code>, <code>adiag_tekst</code>, <code>beh_starttidspunkt</code>, <code>flag_kont_afsluttet</code>, <code>kont_aarsag</code>, <code>kont_aarsag_tekst</code>, <code>kont_indb_tidspunkt</code>, <code>kont_fir_kode</code>, <code>kont_fir_tekst</code>, <code>kont_fritvalg</code>, <code>kont_fritvalg_tekst</code>, <code>kont_henv_aarsag</code>, <code>kont_henv_aarsag_tekst</code>, <code>kont_henv_instans</code>, <code>kont_henv_maade</code>, <code>kont_henv_maade_tekst</code>, <code>kont_henv_tidspunkt</code>, <code>kont_inst_ejertype</code>, <code>lprindberetningssystem</code>, <code>prioritet</code>, <code>prioritet_tekst</code>, <code>kont_lpr_entity_id</code>, <code>cprtjek</code>, <code>cprtype</code>, <code>year</code></p>
 </details>
 <p>DST’s variable list: <a href="https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_KONTAKT%20-%20Landspatientregistret%20%28LPR3%29%20-Kontaktoplysninger%20omkring%20de%20enkelte%20kontakter.html">LPR_A_KONTAKT →</a> (in Danish). <code>kont_ans_hovedspec</code> holds the specialty as a name in text (for example “Medicinsk endokrinologi”), not as a code. Case and spelling may vary (the osdc package accepts both “akut medicin” and “akutmedicin”), so lowercase the column before you match on it. <a href="https://www.dst.dk/da/Statistik/dokumentation/Times/moduldata-for-sociale-forhold--sundhedsvaesen--retsvaesen/spec">DST’s specialty list →</a> (in Danish) gives the names with two-digit SHAK codes. The codes are probably the form in <code>kont_ans_hovedspec_shak</code>; check that on your delivery.</p>
 </section>
@@ -7078,12 +7066,6 @@ Value sets for the coded columns (3)
 <li><strong><code>kom</code>:</strong> <a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/amt-kom">DST’s municipality classification</a> (<a href="https://www.dst.dk/klassifikationsbilag/e6e3c1d3-df3b-4e69-bc2b-c5d3f343833ccsv_da">the code list as CSV</a>).</li>
 <li><strong><code>reg</code>:</strong> <a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/nuts">DST’s classification of regions, landsdele and municipalities</a> (<a href="https://www.dst.dk/klassifikationsbilag/5d18d1e0-400b-4505-92ad-6782915980a3csv_da">the code list as CSV</a>).</li>
 </ul>
-</details>
-<details>
-<summary>
-All confirmed columns in LMDB
-</summary>
-<p><code>pnr</code>, <code>eksd</code>, <code>ekst</code>, <code>atc</code>, <code>atc1</code>, <code>atc2</code>, <code>atc3</code>, <code>atc4</code>, <code>indo</code>, <code>vnr</code>, <code>apk</code>, <code>aldr</code>, <code>bald</code>, <code>eksp</code>, <code>korr</code>, <code>rinr</code>, <code>name</code>, <code>streng</code>, <code>packtext</code>, <code>volume</code>, <code>voltypecode</code>, <code>voltypetxt</code>, <code>dosform</code>, <code>strnum</code>, <code>strunit</code>, <code>packsize</code>, <code>cprtjek</code>, <code>cprtype</code>, <code>year</code>, <code>etid</code>, <code>ovnr</code>, <code>patt</code>, <code>doso</code>, <code>reca</code>, <code>abc</code></p>
 </details>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
@@ -19149,9 +19131,7 @@ Value sets for the coded columns (2)
 
 <section id="project-specific-registers" class="level2">
 <h2 class="anchored" data-anchor-id="project-specific-registers">9. Project-specific registers</h2>
-<p>Many projects have access to registers beyond the standard list above - e.g. quality registers from clinical databases or pre-computed classification files.</p>
-<p>These are <strong>project-specific</strong> and not available in all projects on DST.</p>
-<p>Examples are clinical quality registers. Availability varies from project to project.</p>
+<p>Many projects also have registers outside DST’s standard list, such as clinical quality registers or pre-computed classification files. They are project-specific, so what exists varies from project to project.</p>
 </section>
 <section id="data-resource-profiles-and-reporting" class="level2">
 <h2 class="anchored" data-anchor-id="data-resource-profiles-and-reporting">Data resource profiles and reporting</h2>

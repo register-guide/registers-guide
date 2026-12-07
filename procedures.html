@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-07">
 <meta name="description" content="Extract SKS procedure codes (operations, examinations, treatments) from the Danish National Patient Register in R: lpr_sksopr and lpr_sksube for LPR2, lpr_a_procregistrering for LPR3, joined to pnr and date.">
 
 <title>Procedures and operations (SKS codes) – Register Guide</title>
@@ -660,7 +660,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -676,7 +676,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>Before this page:</strong> <code>path/to/full_cohort.rds</code>, your cohort with <code>pnr</code> (the pseudonymised person ID) and <code>index_date</code> (<a href="./comparison-cohort.html">Comparison cohort</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group). If the procedure <em>defines</em> your cohort, you do not have a cohort yet: <a href="./build-study-population.html">Example A on Build your study population</a> uses the same pattern on the whole register.</p>
 <section id="sks-codes" class="level2">
 <h2 class="anchored" data-anchor-id="sks-codes">SKS codes</h2>
-<p>SKS (Sundhedsvæsenets Klassifikations System, the Danish health care classification) holds the diagnosis codes, based on ICD-10, and the codes for operations and other procedures. The operation codes are based on the Nordic NOMESCO Classification of Surgical Procedures (NCSP). Bariatric surgery, for example, is <code>KJDF10</code> (gastric bypass) and <code>KJDF40</code> (sleeve gastrectomy). Look codes up in the <a href="https://medinfo.dk/sks/brows.php">SKS browser</a> (in Danish), and check each code’s validity dates against your study period: a code that did not exist in a year cannot catch the procedures done that year.</p>
+<p>SKS (Sundhedsvæsenets Klassifikations System, the Danish health care classification) holds the diagnosis codes, based on ICD-10, and the codes for operations and other procedures. The operation codes are based on the Nordic NOMESCO Classification of Surgical Procedures (NCSP). Bariatric surgery, for example, is <code>KJDF10</code> and <code>KJDF11</code> (gastric bypass, the second laparoscopic) and <code>KJDF40</code> and <code>KJDF41</code> (sleeve gastrectomy, the second laparoscopic). Look codes up in the <a href="https://medinfo.dk/sks/brows.php">SKS browser</a> (in Danish), and check each code’s validity dates against your study period: a code that did not exist in a year cannot catch the procedures done that year.</p>
 </section>
 <section id="which-table" class="level2">
 <h2 class="anchored" data-anchor-id="which-table">Which table holds what</h2>
