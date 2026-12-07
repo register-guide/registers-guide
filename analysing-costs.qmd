@@ -221,11 +221,12 @@ library(dplyr) # filter, mutate
 
 # df from "Describe the costs first" above: one row per person
 
-excess_cost <- function(d) {
+excess_cost <- function(d, start = NULL) {             # start: optional start values for part 2
   part1 <- glm(I(cost > 0) ~ exposure + age + sex,     # part 1: Pr(any cost)
                data = d, family = binomial)
   part2 <- glm(cost ~ exposure + age + sex,             # part 2: mean cost among those with any cost
-               data = filter(d, cost > 0), family = Gamma(link = "log"))
+               data = filter(d, cost > 0), family = Gamma(link = "log"),
+               start = start)
 
   mean_cost_if <- function(e) {
     d_e <- mutate(d, exposure = e)                      # everyone exposed (1) or everyone unexposed (0)
@@ -388,7 +389,13 @@ Resample the unit that the rows depend on:
 
 ::: {.callout-note collapse="true" title="Code: bootstrap the excess cost by person"}
 ```r
-library(dplyr) # inner_join
+library(dplyr) # inner_join, filter
+
+# Start values for part 2 from the whole cohort. Without them, the gamma model
+# can fail to converge in a few bootstrap samples, and one failure stops the
+# whole replicate().
+start_part2 <- coef(glm(cost ~ exposure + age + sex,
+                        data = filter(df, cost > 0), family = Gamma(link = "log")))
 
 set.seed(2026)
 ids <- unique(df$pnr)                                    # matched sets: use match_id here and in by = below
@@ -397,7 +404,7 @@ boot <- replicate(1000, {
   draw <- data.frame(pnr = sample(ids, replace = TRUE))  # draw persons, not rows
   d_b <- inner_join(draw, df, by = "pnr",
                     relationship = "many-to-many")       # all rows of each drawn person, once per draw
-  excess_cost(d_b)                                       # the function from the two-part model above
+  excess_cost(d_b, start = start_part2)                  # the function from the two-part model above
 })
 
 quantile(boot, c(0.025, 0.975))                          # percentile 95% interval
