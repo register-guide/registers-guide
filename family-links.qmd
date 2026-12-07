@@ -230,9 +230,11 @@ MFR is the better source of the mother when:
 - you need twins and other multiple births, which MFR records
   (`barnsnummer_flerfoldsfoedsel`).
 
-DST has no MFR table for births from 1973 to 1996. For those years FTBARN's
-`mor1`, the first mother registered in CPR, is the nearest equivalent (see
-[Adoption](#adoption)).
+For births from 1973 to 1996 DST holds `lprmfrlf` (live births) and
+`lprmfrdf` (stillbirths), with the mother's number in `v_mcpr` ([DST, variable
+list](https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRLF%20-%20Levendef%C3%B8dte%20ud%20fra%20LPR.html)). The variable list documents only one version (1996), so check
+which birth years your delivery holds. FTBARN's `mor1`, the first mother
+registered in CPR, is the alternative (see [Adoption](#adoption)).
 
 Two limits:
 

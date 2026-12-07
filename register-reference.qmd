@@ -637,9 +637,12 @@ per child, so a mother of three has three rows; the register is keyed on the
 child through `cpr_barn`.
 
 ::: {.callout-important}
-**Three eras, three different data models.** 1973-1996 has no MFR table, only
-DST's fertility datasets [`ftbarn`/`ftforael`/`ftnaevn`](#ftbarn); 1997-2018 is
-the `mfr` table below, with [marker sub-cuts](#mfr-markers) and stillbirths in
+**Three eras, three different data models.** For 1973-1996 DST holds two
+closed registers, `lprmfrlf` ("Levendefødte ud fra LPR", live births) and
+`lprmfrdf` ("Dødfødte ud fra LPR", stillbirths), with their own column names
+(gestational age in weeks, `v_svlangde`), not covered on this page; the
+fertility datasets [`ftbarn`/`ftforael`/`ftnaevn`](#ftbarn) also cover these
+years. 1997-2018 is the `mfr` table below, with [marker sub-cuts](#mfr-markers) and stillbirths in
 [`mfrdfoed`](#mfrdfoed); 2019 onwards is [`mfr_nyfoedte`](#mfr-nyfoedte) plus ten
 satellite tables. The population changes in 2019 as well. What that means for
 an analysis is on [Pregnancy and birth
@@ -653,14 +656,14 @@ birth. It is not the same as the number of children currently alive. See
 
 {{< include _generated/mfr-columns.md >}}
 
-### FTBARN / FTFORAEL / FTNAEVN - fertility data from 1973, the source for births before 1997 {#ftbarn}
+### FTBARN / FTFORAEL / FTNAEVN - fertility data from 1973 {#ftbarn}
 
 Three separate DST datasets, not one register split three ways: `ftbarn`
 (one row per child), `ftforael` (one row per parent-child link, up to two
 per child), and `ftnaevn` (one row per person per year - the fertility-rate
 **denominator**, not a birth-event table at all). All three cover
-1973-2025, so they overlap with `mfr` and `mfr_nyfoedte` in time; use them
-for the years those two do not reach, 1973-1996.
+1973-2025, so they overlap in time with `lprmfrlf`/`lprmfrdf`, `mfr` and
+`mfr_nyfoedte`.
 
 ::: {.callout-warning}
 **DST's variable-list pages for these three give a short Danish label for
@@ -858,9 +861,9 @@ your own delivery before you count births.
 
 ::: {.callout-warning}
 **DST gives no label or value definition for any column here**, the same
-thinness as `MFRHJMFO`. Do not confuse this with `LPRMFRDF` ("Dødfødte ud
-fra LPR"), a separate DST register deriving stillbirth data from LPR rather
-than MFR, and not covered on this page.
+thinness as `MFRHJMFO`. Do not confuse this with `lprmfrdf` ("Dødfødte ud
+fra LPR"), DST's closed stillbirth register for 1973-1996, not covered on this
+page.
 :::
 
 {{< include _generated/mfrdfoed-columns.md >}}

@@ -13,7 +13,7 @@ Click a register to list its columns. Ctrl+F (Cmd+F on a Mac) finds a word in th
 - [`drg_kontakter`](?register=drg_kontakter#varfind): Hospital costs: the DRG (Diagnosis Related Groups) tariff of each hospital contact (2021 to 2025)
 - [`drg_sghforlob`](?register=drg_sghforlob#varfind): Hospital costs: the DRG (Diagnosis Related Groups) tariff of each hospital course (2021 to 2025)
 - [`faik`](?register=faik#varfind): Household income per family per year (1987 to 2025)
-- [`ftbarn`](?register=ftbarn#varfind): Children born from 1973, live-born or stillborn, with adoption status. The source for births before 1997 (1973 to 2025)
+- [`ftbarn`](?register=ftbarn#varfind): Children born from 1973, live-born or stillborn, with adoption status (1973 to 2025)
 - [`ftforael`](?register=ftforael#varfind): The mother and father of each child in FTBARN, with parity (1973 to 2025)
 - [`ftnaevn`](?register=ftnaevn#varfind): Time in fertile age per person per year: the denominator for fertility rates (1973 to 2025)
 - [`ind`](?register=ind#varfind): Personal income per year: wages, transfers, pensions, tax and disposable income (1980 to 2025)
