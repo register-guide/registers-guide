@@ -932,14 +932,16 @@ register**, so filter **before** you `collect()` into R. Four things to know,
 each explained on [Laboratory results](laboratory-results.qmd):
 
 - It is not a DST register but Laboratoriedatabasens Forskertabel (LAB_F,
-  Sundhedsdatastyrelsen's research table, reached through Forskerservice), and
-  the table name differs by project ([why](laboratory-results.qmd#one-delivery-several-names)).
-  The October 2025 delivery may change the names again
-  ([details](laboratory-results.qmd#the-october-2025-delivery-is-unresolved)).
-- `value` is text, not a number: `as.numeric()` silently turns words such as
-  `POSITIV` into `NA` ([how to convert](laboratory-results.qmd#value-is-text)).
-- Coverage starts in 2008 and is complete per laboratory only between 2010 and
-  2016 ([coverage](laboratory-results.qmd#coverage)).
+  Sundhedsdatastyrelsen's research table, reached through Forskerservice).
+  Since October 2025 the table is `laboratorieproevesvar`; earlier projects
+  have `lab_dm_forsker`, with three columns named differently ([which
+  table](laboratory-results.qmd#one-delivery-several-names)).
+- The result (`samplevalue`, called `value` in `lab_dm_forsker`) is text, not a
+  number: `as.numeric()` silently turns words such as `POSITIV` into `NA` ([how
+  to convert](laboratory-results.qmd#value-is-text)).
+- Coverage starts in 2008; complete coverage starts between 2010 and 2016,
+  depending on region and specialty
+  ([coverage](laboratory-results.qmd#coverage)).
 - Only NPU-coded results (Nomenclature for Properties and Units, the code
   system in `analysiscode`) and DNK-coded results reach the table ([which
   results](laboratory-results.qmd#what-reaches-the-table)).
