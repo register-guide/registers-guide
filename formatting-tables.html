@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-07">
 <meta name="description" content="Load DST’s SAS format files from E:/Formater/ in R and join them on to turn codes into labels: municipality names, SOCIO13 employment and HFAUDD education.">
 
 <title>DST format tables: translate codes to text – Register Guide</title>
@@ -666,7 +666,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -887,7 +887,7 @@ Disced/                  ← education, SAS format catalog (see note)
 </tr>
 <tr class="odd">
 <td><code>l1l5</code></td>
-<td>from level 1 (the four-digit code) to level 5 (the coarsest grouping)</td>
+<td>from the education code (level 1 in the format names) to the main area (level 5)</td>
 <td><code>l1l5</code> to go from <code>hfaudd</code> to the two-digit main area (see <a href="#disced-levels">The five levels</a>)</td>
 </tr>
 <tr class="even">
@@ -957,7 +957,7 @@ Disced/                  ← education, SAS format catalog (see note)
 </tbody>
 </table>
 <p>The same number means different things in different dimensions (<code>50</code> is MVU in <code>hoved</code> and bachelor programmes in <code>type</code>), so a code is only meaningful together with the file it came from. Record the filename in your analysis script.</p>
-<p><span id="disced-levels"><strong>The five levels.</strong></span> Within a dimension, DST groups every education in a tree with five levels. Level 1 is the four-digit code you have in <code>hfaudd</code>; each level above it is a broader group, and level 5 is the two-digit main area. The <code>l1l5</code> in a filename means “give me a level-1 code, and I return its level-5 group”. A file named <code>l1l2</code> would instead return the level just above the code, which is still very detailed. For short, medium and long education you want the two-digit main areas, so an <strong>L1 → L5</strong> file.</p>
+<p><span id="disced-levels"><strong>The five levels.</strong></span> In the Hovedområde dimension, DST arranges every education in a tree with five levels, from the two-digit main area down to the four-digit education code. (The other dimensions have fewer: Fagområde 4, Uddannelsestype 3, Uddannelsesniveau 2.) <strong>The format names count from the bottom:</strong> in DST’s format guide, level 1 is the four-digit code you have in <code>hfaudd</code> and level 5 is the main area. DST’s classification web page counts from the top, so there the main area is level 1 and the education is level 5. The <code>l1l5</code> in a filename means “give me the education code, and I return its main area”. A file named <code>l1l2</code> returns the group just above the code, which is still very detailed. For short, medium and long education you want the main areas, so an <code>l1l5</code> file.</p>
 <div class="callout callout-style-simple callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -968,49 +968,49 @@ Disced/                  ← education, SAS format catalog (see note)
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Sygeplejerske, prof.bach. (nurse, professional bachelor) in the Hovedområde (main area) dimension, from DST’s <a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/disced15-audd">DISCED-15 AUDD</a> classification:</p>
+<p>Sygeplejerske, prof.bach. (nurse, professional bachelor) in the Hovedområde (main area) dimension, from DST’s <a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/disced15-audd">DISCED-15 AUDD</a> classification, numbered as on that page:</p>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 8%">
-<col style="width: 14%">
-<col style="width: 76%">
+<col style="width: 29%">
+<col style="width: 11%">
+<col style="width: 58%">
 </colgroup>
 <thead>
 <tr class="header">
-<th>Level</th>
+<th>DST web page level</th>
 <th>Code</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><strong>L1</strong></td>
-<td><code>5166</code></td>
-<td>Sygeplejerske, prof.bach. (nurse) - the value in <code>hfaudd</code></td>
+<td><strong>1</strong> (format name L5)</td>
+<td><code>50</code></td>
+<td>Mellemlange videregående uddannelser, MVU (medium-cycle higher education)</td>
 </tr>
 <tr class="even">
-<td>L2</td>
-<td><code>50893510</code></td>
-<td>Sygepleje og sundhedspleje, MVU (nursing and health care; eight digits)</td>
+<td>2</td>
+<td><code>5089</code></td>
+<td>Sundhedsfaglig, MVU (health professions, medium-cycle; four digits)</td>
 </tr>
 <tr class="odd">
-<td>L3</td>
+<td>3</td>
 <td><code>508935</code></td>
 <td>Sygepleje og sundhedspleje, MVU (nursing and health care; six digits)</td>
 </tr>
 <tr class="even">
-<td>L4</td>
-<td><code>5089</code></td>
-<td>a broader group within MVU (four digits)</td>
+<td>4</td>
+<td><code>50893510</code></td>
+<td>Sygepleje og sundhedspleje, MVU (nursing and health care; eight digits)</td>
 </tr>
 <tr class="odd">
-<td><strong>L5</strong></td>
-<td><code>50</code></td>
-<td>Mellemlange videregående uddannelser, MVU (medium-cycle higher education)</td>
+<td><strong>5</strong> (format name L1)</td>
+<td><code>5166</code></td>
+<td>Sygeplejerske, prof.bach. (nurse) - the value in <code>hfaudd</code></td>
 </tr>
 </tbody>
 </table>
-<p>An <code>l1l5</code> file turns <code>5166</code> into <code>50</code>; an <code>l1l2</code> file would turn it into <code>50893510</code>. Note that the level-4 group has four digits, like an education code, so a four-digit value is not by itself proof that you are looking at <code>hfaudd</code>.</p>
+<p>An <code>l1l5</code> file turns <code>5166</code> into <code>50</code>. Note that the level-2 group <code>5089</code> has four digits, like an education code, and <code>5089</code> is also an education code in its own right (Global ledelse og design af produktionsnetværk (GMM), ing.prof.bach.), so a four-digit value is not by itself proof that you are looking at <code>hfaudd</code>.</p>
 </div>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r dst-only code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(haven) <span class="co"># read_sas()</span></span>
