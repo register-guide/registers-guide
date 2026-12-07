@@ -42,8 +42,8 @@ data code.
   | `left_join(other_df, by = "key")` | Joins two tables on a shared key                                                |
   | `collect()`                       | Fetches data from parquet into R's memory                                       |
 
-The order is intentional: `read_register`/`open_dataset` → `filter` → `select` →
-`collect` is the pattern that appears in almost every script.
+The order is intentional: `read_register` (or `read_parquet_dataset`) → `filter`
+→ `select` → `collect` is the pattern that appears in almost every script.
 :::
 
 ## What is a function?
@@ -154,10 +154,10 @@ online. The project uses `%>%`, but if you write `|>` that is perfectly fine.
 
 **What it does:** opens a lazy connection to a register stored as parquet. If
 the register is not stored the way fastreg expects, fastreg's
-`read_parquet_dataset("path")` gives the same table from a path.
-`open_dataset("path")` from `arrow` also opens it from a path (the other tabs
-below), but as an Arrow table, where a few verbs such as grouped `slice_max()`
-stop with an error.
+`read_parquet_dataset("path")` gives the same table from a path (second tab
+below). `open_dataset("path")` from `arrow` also opens it from a path, but as an
+Arrow table, where a few verbs such as grouped `slice_max()` stop with an error
+(see Arrow or DuckDB? below).
 
 **Analogy:** Imagine calling the library and asking them to find all books about
 cardiac surgery from 1990 to 2020. The librarian says "yes, I'll find those" -
@@ -186,17 +186,19 @@ folder with `read_parquet_dataset("full/path/to/folder")` - see [When
 `read_register()` cannot find the
 register](parquet-and-fastreg.qmd#when-read-register-fails).
 
-#### DST server (arrow)
+#### From a path (fastreg)
 
 ```r {.dst-only}
-bef <- open_dataset(
+library(fastreg)
+bef <- read_parquet_dataset(
   "E:/workdata/[projectnumber]/[your-parquet-folder]/bef/"
 ) %>%
   rename_with(tolower) # standardise column names to lowercase
 ```
 
 Replace the path with your own project's parquet folder; ask your data manager
-if you do not know it.
+if you do not know it. Without `year=` subfolders, filter on a date column, not
+on `year` ([why](parquet-and-fastreg.qmd#when-read-register-fails)).
 
 #### Local synthetic data (fiktive)
 
@@ -335,8 +337,8 @@ fixes it in one second: all names become consistent.
 bef <- open_dataset("path/to/bef") %>% rename_with(tolower) # all columns become lowercase: pnr, koen, foed_dag, ...
 ```
 
-**Important:** always call it right after `open_dataset()` or
-`read_register()`. If you forget it, `semi_join(..., by = "pnr")`
+**Important:** always call it right after `read_register()`,
+`read_parquet_dataset()` or `open_dataset()`. If you forget it, `semi_join(..., by = "pnr")`
 will fail because the column might be called `PNR`.
 
 ### `rename(new_name = old_name)`

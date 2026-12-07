@@ -22,7 +22,9 @@ the way fastreg expects, open the same register by its full path with
 calls the same function once it has found the folder, so the rest of the code
 works as written. The `year` column comes from folders named `year=2020`,
 `year=2021`, ...: if your register is not split into such folders, filter on a
-date column instead. [Set up register reading](parquet-and-fastreg.qmd) shows
+date column instead. fastreg may still show a `year` column there, but it is
+empty, and `filter(year == 2020)` then returns no rows without an error
+([details](parquet-and-fastreg.qmd#when-read-register-fails)). [Set up register reading](parquet-and-fastreg.qmd) shows
 which of the two fits your project.
 
 Reading SAS files today? Three pages change your daily work: [Your project

@@ -219,11 +219,11 @@ is how the result is laid out:
   you get a `year` column to filter on.
 - **Anything else**, such as one large parquet file: you read the register by
   its path with `read_parquet_dataset("path/to/register/")` (also from
-  fastreg; `read_parquet_file()` for a single file), and there is no `year`
-  column, so you filter on a date column instead.
-  Everything after the first line of your code is the same. The ways to open
-  parquet are compared in [Three ways to open
-  parquet](file-formats.qmd#three-ways-to-open-parquet).
+  fastreg; `read_parquet_file()` for a single file), and you filter on a date
+  column instead of `year`: depending on the fastreg version, `year` is either
+  missing or all `NA` ([why](#when-read-register-fails)). Everything else in
+  your code is the same. The ways to open parquet are compared in [Ways to
+  open parquet](file-formats.qmd#three-ways-to-open-parquet).
 
 The ways to convert, side by side:
 
@@ -342,8 +342,8 @@ open_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/my_register.parq
   )
 ```
 
-If you keep the single file instead, open it with
-`open_dataset("path/to/my_register.parquet")` and filter on a date column,
+If you keep the single file instead, open it with fastreg's
+`read_parquet_file("path/to/my_register.parquet")` and filter on a date column,
 since there is no `year` column.
 
 ::: {.callout-tip}
@@ -365,11 +365,12 @@ from the SAS file:
   CRAN): `table_to_parquet()` reads a SAS file in chunks, like fastreg (set
   `max_rows =` or `max_memory =`), and writes the chunks as several parquet
   files in one folder. It does not make year folders when it reads in chunks,
-  so you read the result with `open_dataset("path/to/folder")`.
+  so you read the result with `read_parquet_dataset("path/to/folder")`.
 - **StatTransfer**, a program on every server in the shared environment,
   converts between file formats from a menu, and parquet is one of the formats
   it writes ([its list of formats](https://stattransfer.com/overview/formats/)).
-  You read the result with `open_dataset()`.
+  You read the result with `read_parquet_dataset()` (a folder) or
+  `read_parquet_file()` (a single file).
 
 ## When `read_register()` cannot find the register {#when-read-register-fails}
 
@@ -408,13 +409,19 @@ In that case you use one of fastreg's two other reading functions:
   | `read_parquet_file("path/to/file.parquet")` | the **full path** to the file   | a single parquet file            |
 
 All three hand you a lazy **DuckDB table**, and everything after the first line
-works as after `read_register()`, with one exception: a register that does not
-sit in `year=YYYY` folders has no usable `year`. On fastreg 0.14.2 or older
-`read_parquet_dataset()` still adds a `year` column, but every value is `NA`,
-so `filter(year == 2019)` silently returns no rows; in fastreg 0.14.3 and newer
-a register without any `year=` folder has no `year` column at all. Filter on
-the register's own date column instead, as in the code below. Which kind of
-DuckDB table you get depends on the fastreg version
+works as after `read_register()`, with one exception: **a register that does
+not sit in `year=YYYY` folders has no usable `year`.** Filter on the register's
+own date column instead, as in the code below. What `year` looks like then
+depends on the layout and the fastreg version:
+
+- **In a `year=__HIVE_DEFAULT_PARTITION__` folder** (from `convert()`), on any
+  fastreg version, and **in a folder with no `year=` subfolders on fastreg
+  0.14.2 or older**: the column is there, but every value is `NA`, so
+  `filter(year == 2019)` returns no rows without an error.
+- **In a folder with no `year=` subfolders on fastreg 0.14.3 or newer**: there
+  is no `year` column, so `filter(year == 2019)` stops with an error.
+
+Which kind of DuckDB table you get also depends on the fastreg version
 ([versions](#fastreg-versions)).
 
 ::: {.callout-important}

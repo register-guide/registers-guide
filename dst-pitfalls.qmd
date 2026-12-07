@@ -146,7 +146,8 @@ the files ([fastreg: Get started](https://dp-next.github.io/fastreg/articles/fas
 and `rename_with(tolower)` then changes nothing. Parquet files made any other way
 can still have upper-case names, so keep the line.
 
-**The rule:** every `open_dataset()` or `read_register()` call ends with
+**The rule:** every `read_register()`, `read_parquet_dataset()` or
+`arrow::open_dataset()` call ends with
 `%>% rename_with(tolower)` as the first step in your pipe. See [Read a register:
 open, filter, select, collect](extraction-step-by-step.qmd) for explanation and
 example.
