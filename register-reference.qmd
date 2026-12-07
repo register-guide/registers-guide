@@ -182,6 +182,22 @@ registers](dst-pitfalls.qmd#death-registers).
 
 {{< include _generated/dodsaars-columns.md >}}
 
+::: {.callout-warning}
+**Cause of death is split over three registers, and each names its columns
+differently.** `dodsaars` runs to 2001 (underlying cause `c_dod1`, date
+`d_dodsdto`), `dodsaasg` covers 2002-2022 (`c_dodtilgrundl_acme`,
+`d_dodsdato`) and `dodsaarsager` 2022-2024 (`doedsaarsag_tilgrundliggende`,
+`doedsdato`). Code written for one does not run on the next, and a study that
+spans more than one period needs all of them. The last two both cover 2022, so
+a death in 2022 can appear in both: keep one row per person. [The underlying
+cause of death](death-and-emigration.qmd#cause-of-death) on Death and
+emigration stacks the three registers and keeps one row per person.
+
+None of the three is the source for the **date** of death: use [DOD](#dod)
+(`doddato`). The cause coding itself is documented by the Danish Health Data
+Authority: [Dødsårsagsregisteret →](https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/doedsaarsagsregisteret).
+:::
+
 #### DODSAASG - the 2002-2022 link in the chain {#dodsaasg}
 
 ::: {.callout-note}
@@ -204,31 +220,6 @@ of Death", *Scand J Public Health* 39(Suppl 7):26-29 (pp. 27-28).
 #### DODSAARSAGER - the current register (2022-2024) {#dodsaarsager}
 
 {{< include _generated/dodsaarsager-columns.md >}}
-
-::: {.callout-warning}
-**Every register in the chain renames the same thing.** The cause columns are
-`c_dod1` to `c_dod4` here, `c_dod_1a` to `c_dod_1d` in **DODSAASG** from 2002,
-and `doedsaarsag_kode_1` and so on in **DODSAARSAGER** from 2022. The date column
-goes `d_dodsdto`, `d_dodsdato`, `doedsdato` - one letter between the first two.
-
-Code written for one part of the chain will not run against another, and a
-mistyped column name fails as a missing column rather than a wrong answer.
-[The underlying cause of death](death-and-emigration.qmd#cause-of-death) on
-Death and emigration takes the underlying cause from each and stacks them.
-:::
-
-::: {.callout-warning}
-**Cause of death is split across three registers, by period.** `dodsaars` runs to
-2001, **`dodsaasg`** covers 2002-2022, and **`dodsaarsager`** covers 2022-2024.
-Both `dodsaasg` and `dodsaarsager` include 2022. A study spanning more than one of
-those windows needs all the registers that overlap its period, chained together.
-A single one gives you a silently incomplete picture: causes simply stop
-appearing after its last year.
-
-None of the three is the source for the **date** of death. For that, use
-[DOD](#dod) with the column `doddato`. The cause coding itself is documented by
-the Danish Health Data Authority: [Dødsårsagsregisteret →](https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/doedsaarsagsregisteret).
-:::
 
 <details>
 <summary>Do you ever need both DOD and DODSAARS?</summary>
