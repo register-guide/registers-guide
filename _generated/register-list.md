@@ -1,6 +1,6 @@
 <!-- Generated from schema/registers/ by tools/build-schema-tables.R. Do not edit by hand. -->
 
-::: {#all-registers .callout-note collapse="true" title="All 98 registers, with what each holds"}
+::: {#all-registers .callout-note collapse="true" title="All 99 registers, with what each holds"}
 Click a register to list its columns. Ctrl+F (Cmd+F on a Mac) finds a word in the list.
 
 - [`akm`](?register=akm#varfind): Employment status per year: employed, self-employed, student, unemployed, pensioner (1976 to 2025)
@@ -17,7 +17,8 @@ Click a register to list its columns. Ctrl+F (Cmd+F on a Mac) finds a word in th
 - [`ftforael`](?register=ftforael#varfind): The mother and father of each child in FTBARN, with parity (1973 to 2025)
 - [`ftnaevn`](?register=ftnaevn#varfind): Time in fertile age per person per year: the denominator for fertility rates (1973 to 2025)
 - [`ind`](?register=ind#varfind): Personal income per year: wages, transfers, pensions, tax and disposable income (1980 to 2025)
-- [`lab_dm_forsker`](?register=lab_dm_forsker#varfind): Laboratory results, such as HbA1c (2008 to 2025)
+- [`lab_dm_forsker`](?register=lab_dm_forsker#varfind): Laboratory results, such as HbA1c (2008 to 2025, closed)
+- [`laboratorieproevesvar`](?register=laboratorieproevesvar#varfind): Laboratory results, such as HbA1c (2008 to 2025)
 - [`lmdb`](?register=lmdb#varfind): Prescriptions dispensed at community pharmacies (1995-01 to 2025-12)
 - [`lpr_a_betalingsoplysninger`](?register=lpr_a_betalingsoplysninger#varfind): Payment agreement, payer and specialisation level for LPR3 contacts and procedures (2019 to 2025)
 - [`lpr_a_diagnose`](?register=lpr_a_diagnose#varfind): Hospital diagnoses in LPR3 (the patient register from 2019), somatic and psychiatric (2019 to 2025)

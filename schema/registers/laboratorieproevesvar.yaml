@@ -1,0 +1,290 @@
+# laboratorieproevesvar - the laboratory results table Sundhedsdatastyrelsen
+# has delivered since 2025-10-03 ("Det nye LAB erstatter den tidligere version
+# af LAB", Forskerservice announcement of that date). Held by
+# Sundhedsdatastyrelsen, not DST; a project reaches it through Forskerservice.
+#
+# It replaces the earlier version, documented as Lab_dm_forsker
+# (lab_dm_forsker.yaml). Both cover results from 2008, so a project uses one.
+#
+# Every column comes from Sundhedsdatastyrelsen's order sheet (Bestillingsark -
+# Andet databehandlingssted.xlsx, sheet LAB, table laboratorieproevesvar),
+# read on 2026-12-07: 15 columns, each with validity "2008 -". 14 are
+# orderable; labinternalproduction_id is not. The sheet gives no formats, so
+# every type is the one lab_dm_forsker.yaml gives the same column.
+#
+# Compared with Lab_dm_forsker, three columns have new names (patient_cpr is
+# cprnummer, value is samplevalue, rekvirent_idtype is rekvirent_id_type) and
+# labinternalproduction_id is new. The reader notes below say only what the
+# order sheet says about this table; where a fact is documented only for
+# Lab_dm_forsker (SDS documentation v4), the note says so.
+#
+# The same sheet lists three lookup tables, dimlaboratoriekoder, dimnpu and
+# proevesvar_optaelling. They are not in this schema.
+
+id: laboratorieproevesvar
+name: "Laboratoriedatabasen"
+scope: sds
+reference_timing: event
+one_row_per: event_from_person
+holds: "Laboratory results, such as HbA1c"
+description: >-
+  One row per laboratory result: the analysis code, the result, its unit and
+  the date the sample was taken. The table delivered since October 2025, with
+  results from 2008. Very large, so filter before collecting.
+source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Andet%20databehandlingssted.xlsx
+guide_section: register-reference.qmd#laboratory-results
+see_also:
+  - link: laboratory-results.qmd#one-delivery-several-names
+    text: "Laboratory results: which table you have"
+  - link: laboratory-results.qmd#the-pattern
+    text: "Laboratory results: extract results for your cohort"
+# From: the order sheet gives "2008 -" for every column and leaves the end
+# open. To: the year of the first delivery (October 2025), not an end date.
+coverage: {from: 2008, to: 2025}
+
+join_keys: [cprnummer]
+
+relationships:
+  - to: bef
+    key: cprnummer
+    to_key: pnr
+    cardinality: many_to_one
+
+columns:
+  - id: cprnummer
+    name: cprnummer
+    label: {da: "CPRNUMMER", en: "Personal identifier"}
+    type: character
+    role: join_key
+    key: true
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Andet%20databehandlingssted.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-07
+      verified_against: "Bestillingsark - Andet databehandlingssted, sheet LAB"
+      type_inferred: true
+    reader_note: >-
+      The person the sample was taken from. Called `patient_cpr` in
+      `lab_dm_forsker`. Rename it to `pnr` before joining to DST's registers.
+  - id: analysiscode
+    name: analysiscode
+    label: {da: "ANALYSISCODE", en: "Analyte code"}
+    type: character
+    role: code
+    key: true
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Andet%20databehandlingssted.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-07
+      verified_against: "Bestillingsark - Andet databehandlingssted, sheet LAB"
+      type_inferred: true
+    reader_note: >-
+      Which analysis was done. The lookup table `dimnpu`, which a project can
+      order with this table, describes each NPU code (Nomenclature for
+      Properties and Units). For `lab_dm_forsker`, Sundhedsdatastyrelsen's
+      documentation (version 4) says only NPU- and DNK-coded results reach the
+      table.
+  - id: samplevalue
+    name: samplevalue
+    label: {da: "SAMPLEVALUE", en: "Result"}
+    type: character
+    role: value
+    key: true
+    origin: dst
+    see_also:
+      - link: laboratory-results.qmd#value-is-text
+        text: "Laboratory results: results are text, convert with care"
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Andet%20databehandlingssted.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-07
+      verified_against: "Bestillingsark - Andet databehandlingssted, sheet LAB"
+      type_inferred: true
+    reader_note: >-
+      The result, as a number or as text: only numeric values and approved
+      text values are carried into the research table. as.numeric() turns
+      every text value into NA. Called `value` in `lab_dm_forsker`.
+  - id: unit
+    name: unit
+    label: {da: "UNIT", en: "Unit"}
+    type: character
+    role: code
+    key: true
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Andet%20databehandlingssted.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-07
+      verified_against: "Bestillingsark - Andet databehandlingssted, sheet LAB"
+      type_inferred: true
+    reader_note: >-
+      The unit of `samplevalue`. Keep it in the extract: the same analysis code
+      can be reported on a different scale by different laboratories.
+  - id: resulttype
+    name: resulttype
+    label: {da: "RESULTTYPE", en: "Result type"}
+    type: character
+    role: code
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Andet%20databehandlingssted.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-07
+      verified_against: "Bestillingsark - Andet databehandlingssted, sheet LAB"
+      type_inferred: true
+    reader_note: >-
+      Whether the result is numeric or alphanumeric. Use it to split the two
+      before converting anything.
+  - id: resultvalidation
+    name: resultvalidation
+    label: {da: "RESULTVALIDATION", en: "Result validation"}
+    type: character
+    role: code
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Andet%20databehandlingssted.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-07
+      verified_against: "Bestillingsark - Andet databehandlingssted, sheet LAB"
+      type_inferred: true
+    reader_note: >-
+      Flags the result in `samplevalue` as too high, too low or abnormal.
+  - id: referenceinterval_lowerlimit
+    name: referenceinterval_lowerlimit
+    label: {da: "REFERENCEINTERVAL_LOWERLIMIT", en: "Reference interval, lower limit"}
+    type: character
+    role: value
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Andet%20databehandlingssted.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-07
+      verified_against: "Bestillingsark - Andet databehandlingssted, sheet LAB"
+      type_inferred: true
+    reader_note: >-
+      Empty while the upper limit is filled means there is no lower limit: a
+      result is normal when it is below the upper limit.
+  - id: referenceinterval_upperlimit
+    name: referenceinterval_upperlimit
+    label: {da: "REFERENCEINTERVAL_UPPERLIMIT", en: "Reference interval, upper limit"}
+    type: character
+    role: value
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Andet%20databehandlingssted.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-07
+      verified_against: "Bestillingsark - Andet databehandlingssted, sheet LAB"
+      type_inferred: true
+    reader_note: >-
+      Empty while the lower limit is filled means there is no upper limit: a
+      result is normal when it is above the lower limit.
+  - id: operator
+    name: operator
+    label: {da: "OPERATOR", en: "Operator"}
+    type: character
+    role: code
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Andet%20databehandlingssted.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-07
+      verified_against: "Bestillingsark - Andet databehandlingssted, sheet LAB"
+      type_inferred: true
+    reader_note: >-
+      Says whether the result in `samplevalue` is "greater than" or "less
+      than" the number given. Ignoring it turns a censored value into an exact
+      one.
+  - id: samplingdate
+    name: samplingdate
+    label: {da: "SAMPLINGDATE", en: "Sampling date"}
+    type: date
+    role: date
+    key: true
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Andet%20databehandlingssted.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-07
+      verified_against: "Bestillingsark - Andet databehandlingssted, sheet LAB"
+      type_inferred: true
+    reader_note: >-
+      When the sample was taken, not when the result was reported.
+  - id: samplingtime
+    name: samplingtime
+    label: {da: "SAMPLINGTIME", en: "Sampling time"}
+    type: character
+    role: value
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Andet%20databehandlingssted.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-07
+      verified_against: "Bestillingsark - Andet databehandlingssted, sheet LAB"
+      type_inferred: true
+  - id: labinternalproduction_id
+    name: labinternalproduction_id
+    label: {da: "LABINTERNALPRODUCTION_ID", en: "Laboratory's internal reference"}
+    type: character
+    role: identifier
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Andet%20databehandlingssted.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-07
+      verified_against: "Bestillingsark - Andet databehandlingssted, sheet LAB"
+      type_inferred: true
+    reader_note: >-
+      Not orderable: the order sheet lists it but marks it as one a project
+      cannot order, so a delivery does not have it. The laboratory's own
+      reference for the event, most often the requisition ID.
+  - id: laboratorium_idcode
+    name: laboratorium_idcode
+    label: {da: "LABORATORIUM_IDCODE", en: "Laboratory identifier"}
+    type: character
+    role: code
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Andet%20databehandlingssted.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-07
+      verified_against: "Bestillingsark - Andet databehandlingssted, sheet LAB"
+      type_inferred: true
+    reader_note: >-
+      The MedCom code of the laboratory that produced the result. The lookup
+      table `dimlaboratoriekoder` gives its name, specialty and region. Count
+      results per laboratory and quarter to see when each laboratory starts in
+      your extract.
+  - id: rekvirent_id
+    name: rekvirent_id
+    label: {da: "REKVIRENT_ID", en: "Requester identifier"}
+    type: character
+    role: code
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Andet%20databehandlingssted.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-07
+      verified_against: "Bestillingsark - Andet databehandlingssted, sheet LAB"
+      type_inferred: true
+    reader_note: >-
+      Who received the result, for example a SOR code (the health-care
+      organisation register) or a provider number (ydernummer).
+      `rekvirent_id_type` says which.
+  - id: rekvirent_id_type
+    name: rekvirent_id_type
+    label: {da: "REKVIRENT_ID_TYPE", en: "Requester identifier type"}
+    type: character
+    role: code
+    origin: dst
+    provenance:
+      source_url: https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Andet%20databehandlingssted.xlsx
+      source_type: sds_documentation
+      verified_on: 2026-12-07
+      verified_against: "Bestillingsark - Andet databehandlingssted, sheet LAB"
+      type_inferred: true
+    reader_note: >-
+      The code system `rekvirent_id` uses, for example "ydernummer". Called
+      `rekvirent_idtype` in `lab_dm_forsker`.
