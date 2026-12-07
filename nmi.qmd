@@ -473,7 +473,7 @@ alone, and 2.3's joins onto `cohort` use both columns too - so if your cohort
 has repeated `pnr` (e.g. a comparison group matched with replacement),
 each occurrence keeps its own flags and its own score, not another
 occurrence's. See [comparison cohort's callout on
-it](comparison-cohort.qmd#step-4---assemble-validate-and-save) for the
+it](comparison-cohort.qmd#pnr-not-safe-key) for the
 general version of this pattern, used the same way elsewhere in the guide.
 
 ### 3. Look at and describe the score
@@ -539,7 +539,7 @@ The idea is to require that each person has resided in Denmark (and is therefore
 ```r {.fragment}
 # Conceptual - adapt to your residence data
 cohort <- cohort %>%
-  mutate(lookback_ok = as.numeric(index_date - residence_start) >= 365.25 * 5) %>%  # at least 5 years before index
+  mutate(lookback_ok = time_length(interval(residence_start, index_date), "years") >= 5) %>%  # at least 5 years before index
   filter(lookback_ok)                                                               # keep only full lookback
 ```
 

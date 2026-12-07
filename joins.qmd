@@ -261,7 +261,7 @@ library(lubridate) # time_length, interval
 cohort <- cohort %>%
   mutate(
     # Age at index in exact calendar years: 18.0 on the 18th birthday (days / 365.25
-    # gives 17.9986 that day). The same formula as on Build your study population.
+    # can give 17.9986 that day). The same formula as on Build your study population.
     age = time_length(interval(foed_dag, index_date), "years"),
 
     # The same pattern for any formula, e.g. BMI if you have height (m) and weight (kg):

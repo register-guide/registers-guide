@@ -257,7 +257,8 @@ eligible_on <- function(dates, persons, migrations) {
     mutate(
       # Exact years, calendar-based: 18.0 on the 18th birthday. Days / 365.25
       # is fine for a continuous covariate in a model, but at a cutoff such as
-      # age_at_index >= 18 it gives 17.9986 on the birthday and drops that person.
+      # age_at_index >= 18 it can give 17.9986 on the birthday (four 29 Februaries
+      # in the 18 years) and drop that person.
       age_at_index   = time_length(interval(foed_dag, index_date), "years"),
       alive          = is.na(death_date) | death_date > index_date,
       resident       = !is.na(spell_start),                            # no spell on the date = not resident
