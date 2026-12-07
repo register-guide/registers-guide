@@ -13,21 +13,24 @@
 # columns. Three have new names: patient_cpr is cprnummer, value is
 # samplevalue, rekvirent_idtype is rekvirent_id_type. The order sheet also
 # lists labinternalproduction_id (not orderable) and the lookup tables
-# dimlaboratoriekoder, dimnpu and proevesvar_optaelling. This file keeps the
-# Lab_dm_forsker names, which earlier projects still have.
+# dimlaboratoriekoder, dimnpu and proevesvar_optaelling. This file documents
+# the earlier version under its Lab_dm_forsker names; laboratorieproevesvar.yaml
+# documents the new one.
 
 id: lab_dm_forsker
 name: "Laboratoriedatabasens Forskertabel"
 scope: sds
 reference_timing: event
 one_row_per: event_from_person
+deprecated: true
+superseded_by: [laboratorieproevesvar]
 holds: "Laboratory results, such as HbA1c"
 description: >-
   One row per laboratory result attached to a request: a blood or other sample,
   its analyte code, the result and its unit. Very large - well over a billion
   rows - so filter before collecting.
 source_url: https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/laboratoriedatabasen
-guide_section: register-reference.qmd#lab-forsker
+guide_section: register-reference.qmd#laboratory-results
 see_also:
   - link: laboratory-results.qmd#the-pattern
     text: "Laboratory results: extract results for your cohort"

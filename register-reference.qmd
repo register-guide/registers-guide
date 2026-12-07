@@ -925,8 +925,9 @@ stated, and `sysi` is the table for anything at service level
 
 {{< include _generated/syst-columns.md >}}
 
-### Laboratory results - Laboratoriedatabasens Forskertabel {#lab-forsker}
+### Laboratory results - laboratorieproevesvar and lab_dm_forsker {#laboratory-results}
 
+[]{#lab-forsker}
 Laboratory and blood test results: HbA1c (glycated haemoglobin), lipids, creatinine. A **very large
 register**, so filter **before** you `collect()` into R. Four things to know,
 each explained on [Laboratory results](laboratory-results.qmd):
@@ -946,7 +947,11 @@ each explained on [Laboratory results](laboratory-results.qmd):
   system in `analysiscode`) and DNK-coded results reach the table ([which
   results](laboratory-results.qmd#what-reaches-the-table)).
 
+{{< include _generated/laboratorieproevesvar-columns.md >}}
+
+::: {.callout-note collapse="true" title="Earlier projects: lab_dm_forsker"}
 {{< include _generated/lab_dm_forsker-columns.md >}}
+:::
 
 How to extract a cohort from this table is on [Laboratory
 results](laboratory-results.qmd).

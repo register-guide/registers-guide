@@ -57,7 +57,7 @@ date of birth,foed_dag
 country of origin,opr_land
 gestational age,gestationsalder_dage
 parity,paritet
-blood test,lab_dm_forsker | analysiscode
+blood test,laboratorieproevesvar | lab_dm_forsker | analysiscode
 prescriptions,lmdb
 general practitioner,sssy | sysi
 hospital medication,smr
@@ -79,7 +79,7 @@ indlæggelse,lpr_a_kontakt | d_inddto | kont_starttidspunkt
 medicin,lmdb
 medicin forbrug,lmdb
 egen læge,sssy | sysi
-blodprøve,lab_dm_forsker | analysiscode
+blodprøve,laboratorieproevesvar | lab_dm_forsker | analysiscode
 
 # Questions and phrases
 hvornår døde personen,doddato | dod
@@ -115,7 +115,7 @@ besøg hos jordemoder under graviditet,besoeghosjordemoder
 var der obduktion,c_obduktion | c_obduktio | obduktionstype_kode
 stillborn and live-born children since 1973,ftbarn
 DRG tariffs for hospital stays,drg_kontakter | drg_sghforlob
-HbA1c results,lab_dm_forsker
+HbA1c results,laboratorieproevesvar | lab_dm_forsker
 dentist and physiotherapist services,sssy | sysi
 who left Denmark after 2005,vnds_ud
 newborns from 2019 onwards,mfr_nyfoedte
@@ -173,7 +173,7 @@ medicines given in hospital,smr
 cause of death before 2002,dodsaars
 newborns from 2019,mfr_nyfoedte
 udvandringer,vnds_ud | vnds_hist | vnds
-laboratorieundersøgelser,lab_dm_forsker
+laboratorieundersøgelser,laboratorieproevesvar | lab_dm_forsker
 praktiserende læge,ssko | sssy | sysi | syst
 waiting time for hospital treatment,lpr_vente | lpr_pas
 cost of hospital treatment,drg_kontakter | drg_sghforlob
@@ -208,7 +208,7 @@ maternal age at birth,alder_moder | MOR_ALDER | Alder_Mor | MOR_ALDER_ULT
 caesarean,markoer_kejsersnit | Kejsersnit | kejsersnit_modersoenske | mfrkjsnt
 drug classification,atc | c_atc | atc1 | atc2 | atc3 | atc4
 medicine price at the pharmacy,aup | aip | eksp | tilpris
-HbA1c,lab_dm_forsker | analysiscode | value
+HbA1c,laboratorieproevesvar | lab_dm_forsker | analysiscode | samplevalue | value
 cancer stage,c_udbred | c_tnm_m | c_tnm_n | c_tmn_t | c_aa | c_udbred_klassifikation
 hospital admission date,d_inddto | kont_starttidspunkt | SGH_OPH_STARTTIDSPUNKT | indtidspunkt_drgkontakt
 number of children,antboernf | antboernh | ANTAL_BOERN_START | ANTAL_BOERN_SLUT
@@ -287,7 +287,7 @@ hvad døde patienten af,doedsaarsag_tilgrundliggende | c_dod1 | c_dodtilgrundl_a
 censurere ved dødsdato,doddato | dod
 hvor døde patienten,doedssted_kode | c_dodssted | c_institut | hospice
 dato for indløsning af recept,eksd
-HbA1c svar fra laboratoriet,value | analysiscode | lab_dm_forsker
+HbA1c svar fra laboratoriet,samplevalue | value | analysiscode | laboratorieproevesvar | lab_dm_forsker
 hvem har udskrevet recepten,recu | reca | c_bruger_id
 hvilken operation blev udført,c_opr | proc_kode | lpr_sksopr | lpr_a_procregistrering
 ulykke i trafikken,c_etraf | c_ulyk | c_epart | c_emodpart | lpr_ulyk
@@ -307,4 +307,4 @@ medicinsk fødselsregister fra 2019 og frem,mfr_nyfoedte
 tabel med dødsårsager efter 2022,dodsaarsager
 hvor ligger recepter fra apoteket,lmdb
 which register holds hospital medication,smr
-where are blood test results stored,lab_dm_forsker
+where are blood test results stored,laboratorieproevesvar | lab_dm_forsker
