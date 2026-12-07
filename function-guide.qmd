@@ -1113,8 +1113,9 @@ as.numeric(difftime(surgery_date, foed_dag, units = "days")) # days from birth t
 ### `time_length(interval(start, end), "years")` (from `lubridate`)
 
 **What it does:** the time between two dates in exact calendar years, e.g. age.
-A person is 18.0 on their 18th birthday. Dividing days by 365.25 instead gives
-17.9986 on that day, which drops the person at a cutoff such as `>= 18`.
+A person is 18.0 on their 18th birthday. Dividing days by 365.25 instead can
+give 17.9986 on that day (when the 18 years hold four 29 Februaries), which drops
+the person at a cutoff such as `>= 18`.
 
 ```r {.fragment}
 time_length(interval(foed_dag, index_date), "years") # age at index in years
