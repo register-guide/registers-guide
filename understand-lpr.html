@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -803,7 +803,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>¹ ³ These are DST’s names. Check whether your variables have been changed during delivery or data preprocessing: in one delivery the join key arrives as <code>k_recnum</code> in <code>t_psyk_adm</code> and <code>v_recnum</code> in <code>t_psyk_diag</code>, and the person column as <code>v_cpr</code>. Check <code>colnames()</code> and rename to <code>recnum</code> and <code>pnr</code> (the pseudonymised person ID) before joining. ² datetime format - convert with <code>as.Date()</code>.</p>
+<p>¹ ³ These are DST’s names. Sundhedsdatastyrelsen’s own documentation of LPR names the same columns <code>k_recnum</code> (the key in the contact table), <code>v_recnum</code> (the key in the other tables) and <code>v_cpr</code> (the person) (<a href="https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5">esundhed.dk, Landspatientregisteret</a>, in Danish), and LPR tables that come from Sundhedsdatastyrelsen rather than DST may keep those names. Check <code>colnames()</code> and rename to <code>recnum</code> and <code>pnr</code> (the pseudonymised person ID) before joining. ² datetime format - convert with <code>as.Date()</code>.</p>
 <p>⁴ <strong>LPR2 does not hold the same kinds of contact in all years.</strong> From 1977 through 1994 it holds inpatient contacts only. Outpatient and emergency department contacts, and contacts at psychiatric departments, are in it from 1995. Some outpatient contacts were reported already in 1994, but not completely (<a href="https://doi.org/10.2147/CLEP.S91125">Schmidt et al.&nbsp;2015</a>; <a href="https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5">Sundhedsdatastyrelsen’s LPR documentation</a>). A study that counts outpatient or emergency contacts therefore cannot start before 1995.</p>
 <p>This table lists what the registers contain, not what your project was given. Run <code>colnames()</code> on your own extract before you build anything on a column here - <code>c_pattype</code> in particular is often left out (see <a href="#patienttype">Patient type</a>).</p>
 <p><span id="lpr-redelivery"></span></p>
