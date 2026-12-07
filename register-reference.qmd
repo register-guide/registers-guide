@@ -103,7 +103,7 @@ question you are asking decides where to go:
   | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
   | What are *all* the columns in this register?         | The register's section below: click its name in the overview table. Every column is there, most of them folded away, and the **Source** line above the table links to DST's own variable list                                    |
   | Does this register reach the end of my follow-up?    | [Datasafari](https://danmarksdatavindue.dk/DDVDatasafari/#/registers) - shows the latest reference date and the next expected update                                                                                                   |
-  | Which registers exist at all, and which are closed?  | [Oversigt over registre](https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html) - over a thousand, with years covered. **Luk** means closed and never extended, as `dodsaars` and `dodsaasg` both are     |
+  | Which registers exist at all, and which are closed?  | [Oversigt over registre](https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html) - about 530, with years covered. **Luk** means closed and never extended, as `dodsaars` and `dodsaasg` both are     |
   | Is there a template for the data application?        | Steno Aarhus's [register project database](https://steno-aarhus.github.io/registers-project-database/dst/registers-and-variables/) - registers, variable lists and application templates. It covers what exists; this guide covers how to code the extraction |
   | Can I even order this variable, and for which years? | [Bestillingsliste.xlsx](https://www.dst.dk/extranet/forskningvariabellister/Bestillingsliste.xlsx) - every variable in every DST register, with its period. The one to open while you are still planning                                |
   | What does code `330` mean?                           | [Klassifikationer](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer) - DISCED-15 for education, SOCIO (DST's socioeconomic classification) for employment, DISCO (DST's occupation classification) for occupation                                                                                  |
@@ -192,8 +192,9 @@ entities), the international coding standard; in 2004-2007 staff from outside
 the Board also assigned codes to clear a backlog. From 2007, certificates are
 submitted electronically and it is the certifying doctor who assigns the ICD-10
 code directly, with no central review of that classification afterwards.
-`dodsaasg` covers both halves of this change (2002-2022) with nothing in the
-data to tell them apart. See [Helweg-Larsen
+`dodsaasg` covers both halves of this change (2002-2022), and no column
+records how a cause was coded, so split on year of death (`d_dodsdato`) if
+your study spans 2007. See [Helweg-Larsen
 2011](https://doi.org/10.1177/1403494811399958), "The Danish Register of Causes
 of Death", *Scand J Public Health* 39(Suppl 7):26-29 (pp. 27-28).
 :::
@@ -308,6 +309,16 @@ outside psychiatry) and their diagnoses before the switch to LPR3 (the patient
 register from 2019) in February or March 2019, depending on the region.
 Contacts that have ended are in `lpr_adm`, their diagnoses in `lpr_diag`.
 Contacts that were still open are in `uaf_adm` and `uaf_diag`, see below.
+
+**Private hospitals are not in `lpr_adm` and `lpr_diag`.** Before 2019 most
+private hospitals and clinics reported through a separate system, MiniPas. At
+DST those contacts are in closed registers named like the LPR2 tables:
+`priv_adm`, `priv_diag`, `priv_sksopr`, `priv_sksube` and four more (DST's
+"Landspatientregistret private sygehuse", 2002 to 31 March 2019). From early
+2019 private hospitals report to LPR3 like the public ones, and MiniPas closed
+for new contacts on 28 February 2019 ([SDS, data quality report on the
+transition](https://www.digitalsundheddanmark.dk/assets-dsd/media/2m4bw30t/datakvalitetsrapport-om-lpr-2019-_-overgangen-fra-lpr2-til-lpr3.pdf),
+section 7.1.1). See [Private hospitals](extract-from-lpr.qmd#private-hospitals).
 
 The register itself is owned by the Danish Health Data Authority, whose
 documentation covers what is reported and how it changed over time:
@@ -637,9 +648,12 @@ per child, so a mother of three has three rows; the register is keyed on the
 child through `cpr_barn`.
 
 ::: {.callout-important}
-**Three eras, three different data models.** 1973-1996 has no MFR table, only
-DST's fertility datasets [`ftbarn`/`ftforael`/`ftnaevn`](#ftbarn); 1997-2018 is
-the `mfr` table below, with [marker sub-cuts](#mfr-markers) and stillbirths in
+**Three eras, three different data models.** For 1973-1996 DST holds two
+closed registers, `lprmfrlf` ("Levendefødte ud fra LPR", live births) and
+`lprmfrdf` ("Dødfødte ud fra LPR", stillbirths), with their own column names
+(gestational age in weeks, `v_svlangde`), not covered on this page; the
+fertility datasets [`ftbarn`/`ftforael`/`ftnaevn`](#ftbarn) also cover these
+years. 1997-2018 is the `mfr` table below, with [marker sub-cuts](#mfr-markers) and stillbirths in
 [`mfrdfoed`](#mfrdfoed); 2019 onwards is [`mfr_nyfoedte`](#mfr-nyfoedte) plus ten
 satellite tables. The population changes in 2019 as well. What that means for
 an analysis is on [Pregnancy and birth
@@ -653,14 +667,14 @@ birth. It is not the same as the number of children currently alive. See
 
 {{< include _generated/mfr-columns.md >}}
 
-### FTBARN / FTFORAEL / FTNAEVN - fertility data from 1973, the source for births before 1997 {#ftbarn}
+### FTBARN / FTFORAEL / FTNAEVN - fertility data from 1973 {#ftbarn}
 
 Three separate DST datasets, not one register split three ways: `ftbarn`
 (one row per child), `ftforael` (one row per parent-child link, up to two
 per child), and `ftnaevn` (one row per person per year - the fertility-rate
 **denominator**, not a birth-event table at all). All three cover
-1973-2025, so they overlap with `mfr` and `mfr_nyfoedte` in time; use them
-for the years those two do not reach, 1973-1996.
+1973-2025, so they overlap in time with `lprmfrlf`/`lprmfrdf`, `mfr` and
+`mfr_nyfoedte`.
 
 ::: {.callout-warning}
 **DST's variable-list pages for these three give a short Danish label for
@@ -719,6 +733,11 @@ via `DW_EK_Foedsel` (see the ten satellite tables below). `Nyfoedte` itself
 already carries a curated subset of medical facts (diagnosis, weight, Apgar
 score, smoking status) that Sundhedsdatastyrelsen resolves from the
 underlying LPR3 contacts.
+
+DST's update of 2 September 2026 covers 2019-2025 and also holds births from
+January to May 2026 ([DST,
+Registerhistorik](https://www.dst.dk/extranet/ForskningVariabellister/Registerhistorik/MFR_NYFOEDTE.html),
+in Danish), so restrict to full years before you compare years.
 
 Unlike the rest of this page, the 2019 tables are shown with the mixed-case
 names Sundhedsdatastyrelsen uses. After `rename_with(tolower)` they are lower
@@ -858,9 +877,9 @@ your own delivery before you count births.
 
 ::: {.callout-warning}
 **DST gives no label or value definition for any column here**, the same
-thinness as `MFRHJMFO`. Do not confuse this with `LPRMFRDF` ("Dødfødte ud
-fra LPR"), a separate DST register deriving stillbirth data from LPR rather
-than MFR, and not covered on this page.
+thinness as `MFRHJMFO`. Do not confuse this with `lprmfrdf` ("Dødfødte ud
+fra LPR"), DST's closed stillbirth register for 1973-1996, not covered on this
+page.
 :::
 
 {{< include _generated/mfrdfoed-columns.md >}}
@@ -913,14 +932,16 @@ register**, so filter **before** you `collect()` into R. Four things to know,
 each explained on [Laboratory results](laboratory-results.qmd):
 
 - It is not a DST register but Laboratoriedatabasens Forskertabel (LAB_F,
-  Sundhedsdatastyrelsen's research table, reached through Forskerservice), and
-  the table name differs by project ([why](laboratory-results.qmd#one-delivery-several-names)).
-  The October 2025 delivery may change the names again
-  ([details](laboratory-results.qmd#the-october-2025-delivery-is-unresolved)).
-- `value` is text, not a number: `as.numeric()` silently turns words such as
-  `POSITIV` into `NA` ([how to convert](laboratory-results.qmd#value-is-text)).
-- Coverage starts in 2008 and is complete per laboratory only between 2010 and
-  2016 ([coverage](laboratory-results.qmd#coverage)).
+  Sundhedsdatastyrelsen's research table, reached through Forskerservice).
+  Since October 2025 the table is `laboratorieproevesvar`; earlier projects
+  have `lab_dm_forsker`, with three columns named differently ([which
+  table](laboratory-results.qmd#one-delivery-several-names)).
+- The result (`samplevalue`, called `value` in `lab_dm_forsker`) is text, not a
+  number: `as.numeric()` silently turns words such as `POSITIV` into `NA` ([how
+  to convert](laboratory-results.qmd#value-is-text)).
+- Coverage starts in 2008; complete coverage starts between 2010 and 2016,
+  depending on region and specialty
+  ([coverage](laboratory-results.qmd#coverage)).
 - Only NPU-coded results (Nomenclature for Properties and Units, the code
   system in `analysiscode`) and DNK-coded results reach the table ([which
   results](laboratory-results.qmd#what-reaches-the-table)).
@@ -954,9 +975,8 @@ quality registers from clinical databases or pre-computed classification files.
 
 These are **project-specific** and not available in all projects on DST.
 
-Examples are **private hospitals** (`priv_adm`, `priv_diag`, `priv_skspor` -
-structured in parallel with LPR) and various clinical quality registers.
-Availability varies from project to project.
+Examples are clinical quality registers. Availability varies from project to
+project.
 
 ## Data resource profiles and reporting
 

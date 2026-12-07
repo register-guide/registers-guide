@@ -3,9 +3,9 @@
 # contact system rather than the dedicated birth register. Missed when
 # lpr_adm/lpr_diag/lpr_sksopr were first built; found by cross-checking
 # DST's full order list (Bestillingsliste.xlsx) against the schema on
-# 2026-09-12. Do not confuse with LPRMFRDF/LPRMFRLF ("stillbirths/
-# live-births ud fra LPR"), separate DST registers deriving birth outcome
-# from LPR contacts generally - not modelled in this schema.
+# 2026-09-12. Do not confuse with LPRMFRDF/LPRMFRLF ("Dødfødte/
+# Levendefødte ud fra LPR"), DST's closed registers for births 1973-1996 -
+# not modelled in this schema.
 
 id: lpr_foedsler
 hide_from_overview: true
@@ -136,8 +136,9 @@ columns:
 
 reader_note: >-
   A separate, older source of birth facts alongside the MFR family
-  (mfr.yaml for 1997-2018, ftbarn.yaml/ftforael.yaml/ftnaevn.yaml for
-  1973-1996, mfr_nyfoedte.yaml for 2019+): this table comes from the
+  (LPRMFRLF/LPRMFRDF for 1973-1996, not modelled here; mfr.yaml for
+  1997-2018; mfr_nyfoedte.yaml for 2019+; ftbarn.yaml/ftforael.yaml/
+  ftnaevn.yaml for 1973-2025): this table comes from the
   hospital contact system rather than the dedicated birth register, so its
   population and exact variable definitions are not confirmed to line up
   with any MFR-family table. Cross-tabulate rather than assume equivalence

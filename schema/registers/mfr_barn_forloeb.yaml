@@ -12,9 +12,9 @@ id: mfr_barn_forloeb
 hide_from_overview: true
 name: "Barn_Forloeb - MFR 2019+ satellite table"
 holds: "The child's courses of treatment in the first 42 days after birth"
-scope: sds
+scope: dst
 family: mfr2019
-reference_timing: event
+reference_timing: course
 one_row_per: event_from_person
 description: >-
   One row per LPR course element ("forloebselement") for the child, linked
@@ -22,7 +22,13 @@ description: >-
   mfr_nyfoedte.
 source_url: https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret
 guide_section: register-reference.qmd#mfr-forloeb
-coverage: {from: 2019, to: 2026}
+coverage: {from: 2019, to: 2025}
+dst_overview_deviation:
+  coverage.to: >-
+    DST's register overview gives 2024 for this table only, but its
+    Registerhistorik row of 2 Sep 2026 ("Opdateret med data for 2024-2025",
+    effective to 31/12/2025) is the same as for the other ten MFR 2019+
+    tables (checked 2026-12-07). The overview row is taken as lagging.
 
 join_keys: [DW_EK_Nyfoedt]
 relationships:

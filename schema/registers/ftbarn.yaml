@@ -1,10 +1,9 @@
 # FTBARN - Fertilitet: børn. One of three "Fertilitet" datasets (with
 # FTFORAEL, FTNAEVN) that together cover 1973-2025 per DST's register
-# overview, filling the gap before mfr.yaml's own coverage starts in 1997.
-# Not named "MFR" anywhere, which is why earlier searches for pre-1997 MFR
-# data under that name came up empty; NCRR's own internal era label for this
-# period is "MFR1", but that is NCRR's naming, not DST's or
-# Sundhedsdatastyrelsen's.
+# overview. For births 1973-1996 DST also holds the closed LPRMFRLF/LPRMFRDF
+# ("Levendefødte/Dødfødte ud fra LPR"), not modelled here. NCRR's own
+# internal era label for this period is "MFR1", but that is NCRR's naming,
+# not DST's or Sundhedsdatastyrelsen's.
 #
 # FTBARN explicitly incorporates Medical Birth Register content: its own
 # MFR_OPLYSNING column, and DST's change log for this register documents
@@ -26,7 +25,7 @@ name: "FTBARN - Fertilitet: børn"
 scope: dst
 reference_timing: event
 one_row_per: event_from_person
-holds: "Children born from 1973, live-born or stillborn, with adoption status. The source for births before 1997"
+holds: "Children born from 1973, live-born or stillborn, with adoption status"
 description: >-
   One row per child (live-born or stillborn), 1973-2025, including children
   born abroad (FOED_ADOP codes 31 and 32 mark them).

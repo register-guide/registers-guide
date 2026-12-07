@@ -8,9 +8,9 @@ id: mfr_barn_kontakter
 hide_from_overview: true
 name: "Barn_Kontakter - MFR 2019+ satellite table"
 holds: "The child's hospital contacts in the first 42 days after birth"
-scope: sds
+scope: dst
 family: mfr2019
-reference_timing: event
+reference_timing: course
 one_row_per: event_from_person
 description: >-
   One row per LPR contact for the child, starting within 42 days of birth.
@@ -18,7 +18,7 @@ description: >-
   lpr_a_kontakt but scoped to birth-related contacts only.
 source_url: https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret
 guide_section: register-reference.qmd#mfr-kontakter
-coverage: {from: 2019, to: 2026}
+coverage: {from: 2019, to: 2025}
 
 join_keys: [DW_EK_Nyfoedt]
 relationships:

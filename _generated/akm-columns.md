@@ -7,7 +7,7 @@
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
 | **`pnr`** | character | join key | Personal identifier |  |
-| [`socio13`](#var-akm-socio13) | integer | code | Socioeconomic classification, 2013 version | 1991 to 2024 |
+| [`socio13`](#var-akm-socio13) | integer | code | Socioeconomic classification, 2013 version | 1991 to 2025 |
 | [`socio02`](#var-akm-socio02) | integer | code | Socioeconomic classification, 2002 version | 2002 to 2013 |
 | [`socio`](#var-akm-socio) | integer | code | Socioeconomic classification, 1994-2001 version | 1994 to 2001 |
 | [`socio_gl`](#var-akm-socio_gl) | integer | code | Socioeconomic classification, 1976-1990 version | 1976 to 1990 |
@@ -26,12 +26,12 @@
 
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
-| [`beskst13`](#var-akm-beskst13) | integer | code | Main source of income | 1991 to 2024 |
-| [`disco08_alle_indk_13`](#var-akm-disco08_alle_indk_13) | character | code | Occupation code, DISCO-08 | 2010 to 2024 |
-| [`nace_db07_13`](#var-akm-nace_db07_13) | character | code | Industry, DB07 | 2007 to 2024 |
-| [`alder_ult_ink`](#var-akm-alder_ult_ink) | integer | value | Age at 31 December | 1991 to 2024 |
+| [`beskst13`](#var-akm-beskst13) | integer | code | Main source of income | 1991 to 2025 |
+| [`disco08_alle_indk_13`](#var-akm-disco08_alle_indk_13) | character | code | Occupation code, DISCO-08 | 2010 to 2025 |
+| [`nace_db07_13`](#var-akm-nace_db07_13) | character | code | Industry, DB07 | 2007 to 2025 |
+| [`alder_ult_ink`](#var-akm-alder_ult_ink) | integer | value | Age at 31 December | 1991 to 2025 |
 | `ant_ansat_arbsted` | numeric | value | Number of employees at the main workplace | 2006 to 2013 |
-| `ant_ansat_arbsted_13` | numeric | value | Number of employees at the main workplace, 2013 definition | 2010 to 2024 |
+| `ant_ansat_arbsted_13` | numeric | value | Number of employees at the main workplace, 2013 definition | 2010 to 2025 |
 | `ant_ansat_senr` | numeric | value | Number of employees in the main employment (by SE number) | 1976 to 2005 |
 | `atpsum2` | numeric | value | Employment measure based on ATP contributions | 1976 to 2010 |
 | [`beskst`](#var-akm-beskst) | numeric | code | Employment status, 1980-2001 | 1976 to 2001 |
@@ -39,34 +39,34 @@
 | [`branche_77`](#var-akm-branche_77) | character | code | Danish industry code 1977, 1977-1993 | 1980 to 1999 |
 | `brchi` | character | code | Industry code for owner | 1976 to 2002 |
 | `brchl` | character | code | Industry code for employee | 1976 to 1999 |
-| `cprtjek` | character | code | CPR check | 1991 to 2024 |
-| `cprtype` | character | code | CPR type | 1991 to 2024 |
+| `cprtjek` | character | code | CPR check | 1991 to 2025 |
+| `cprtype` | character | code | CPR type | 1991 to 2025 |
 | [`disco08_alle_indk`](#var-akm-disco08_alle_indk) | character | code | Occupation code (DISCO-08), from 2010 | 2010 to 2013 |
-| `disco08_loen_indk` | character | code | Occupation code (DISCO-08) for main employee job in the year | 2010 to 2024 |
-| `disco08_sel_indk` | character | code | Occupation code (DISCO-08) for self-employment | 2010 to 2024 |
+| `disco08_loen_indk` | character | code | Occupation code (DISCO-08) for main employee job in the year | 2010 to 2025 |
+| `disco08_sel_indk` | character | code | Occupation code (DISCO-08) for self-employment | 2010 to 2025 |
 | [`discoalle_indk`](#var-akm-discoalle_indk) | character | code | Occupation code (DISCO), 1991-2009 | 1993 to 2009 |
 | `discoloen_indk` | character | code | Occupation code (DISCO) for main employee job in the year | 1991 to 2009 |
 | `discosel_indk` | character | code | Occupation code (DISCO) for self-employment | 1991 to 2009 |
-| [`discotyp`](#var-akm-discotyp) | character | code | Source of the employee's DISCO code | 1991 to 2024 |
+| [`discotyp`](#var-akm-discotyp) | character | code | Source of the employee's DISCO code | 1991 to 2025 |
 | [`disco_alle_indk_13`](#var-akm-disco_alle_indk_13) | character | code | Occupation code (DISCO), 1991-2009, 2013 definition | 1991 to 2009 |
-| `funk_timeant` | numeric | value | Total hours worked in the year | 2008 to 2024 |
+| `funk_timeant` | numeric | value | Total hours worked in the year | 2008 to 2025 |
 | [`nace`](#var-akm-nace) | character | code | Industry of main employment, 1992-2007 | 1992 to 2007 |
 | `nacea` | character | code | Industry grouping of the workplace, 1993-2007 | 1992 to 2007 |
-| `nacea_db07` | character | code | Industry grouping of the workplace (DB07), from 2007 | 2007 to 2024 |
+| `nacea_db07` | character | code | Industry grouping of the workplace (DB07), from 2007 | 2007 to 2025 |
 | `nacei` | character | code | Industry code of the business of the self-employed or assisting spouse, 1993-2007 | 1993 to 2007 |
-| `nacei_db07` | character | code | Industry grouping for owner (self-employed or assisting spouse, DB07), from 2007 | 2007 to 2024 |
+| `nacei_db07` | character | code | Industry grouping for owner (self-employed or assisting spouse, DB07), from 2007 | 2007 to 2025 |
 | [`nace_13`](#var-akm-nace_13) | character | code | Industry of main employment, 1993-2007, 2013 definition | 1993 to 2007 |
 | [`nace_db07`](#var-akm-nace_db07) | character | code | Industry of main employment (DB07), 2008-2013 | 2007 to 2013 |
 | [`nystgr`](#var-akm-nystgr) | character | code | Occupational grouping, 1980-1995 | 1980 to 1999 |
-| [`omfang`](#var-akm-omfang) | character | code | Extent of tax liability | 1991 to 2024 |
+| [`omfang`](#var-akm-omfang) | character | code | Extent of tax liability | 1991 to 2025 |
 | `senr` | character | code | SE number (business identifier) | 1985 to 2002 |
 | `senri` | character | code | SE number of the business the person owns | 1985 to 2002 |
 | `senrl` | character | code | SE number of the employer | 1985 to 1998 |
 | `typ` | character | code | Job type | 1980 to 1999 |
-| `version` | character | code | Module data version | 1991 to 2024 |
+| `version` | character | code | Module data version | 1991 to 2025 |
 | `virkf` | numeric | value | Ownership type of the workplace with the highest earnings | 2001 to 2013 |
-| `virkfa` | numeric | value | Ownership type of the workplace with the highest wage income or hours | 2001 to 2024 |
-| `virkf_13` | numeric | value | Ownership type of the workplace with the highest earnings, 2013 definition | 2001 to 2024 |
+| `virkfa` | numeric | value | Ownership type of the workplace with the highest wage income or hours | 2001 to 2025 |
+| `virkf_13` | numeric | value | Ownership type of the workplace with the highest earnings, 2013 definition | 2001 to 2025 |
 
 - []{#var-akm-beskst13}**`beskst13`:** [Codes: [Beskaeftigelsesstatus, 2002 onwards (AKM/Indkomst)](#cs-akm-beskst02).]{.col-codes} A different question from socio13: where the money came from, rather than what the person's labour market position was. A source does now exist (https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/ dokumentation-af-data/hoejkvalitetsvariable/ Personers-tilknytning-til-arbejdsmarkedet-set-over-hele-aaret--AKM-/BESKST13, checked 2026-09-09), a large classification with its own PDF supplement for edge cases, linked rather than transcribed. beskst13 differs from beskst02 in named ways (net rather than gross income for the self-employed, price-adjusted thresholds), which DST calls a difference rather than a break: see `beskst02`'s reader_note for the sharper break, between beskst02 and the older `beskst`.
 - []{#var-akm-disco08_alle_indk_13}**`disco08_alle_indk_13`:** [Codes: [DISCO-08 fagklassifikation (occupation)](#cs-akm-disco08).]{.col-codes} Occupation, not socioeconomic position. DISCO-08 only starts in 2010; 1991-2009 uses the older disco_alle_indk_13 with a different code set, so an occupation series across 2010 is not continuous.

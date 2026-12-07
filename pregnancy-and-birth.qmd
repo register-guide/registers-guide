@@ -26,9 +26,11 @@ guide makes it: `ref`, the cut-off weights from the growth chart you choose
 ## Which table holds what {#tables}
 
 The MFR has three eras (1973-1996, 1997-2018 and 2019 onwards), and the
-variable names differ between them. DST has no MFR table for the first era
-(see [Family links](family-links.qmd#mfr)), so the table below shows the
-other two ([Bliddal et al.
+variable names differ between them. For the first era DST holds `lprmfrlf`
+(live births) and `lprmfrdf` (stillbirths), with gestational age in weeks
+(`v_svlangde`) and birth weight in grams (`v_vagt`) ([DST, variable
+list](https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRLF%20-%20Levendef%C3%B8dte%20ud%20fra%20LPR.html); see [Family links](family-links.qmd#mfr)). The table below shows
+the other two eras ([Bliddal et al.
 2018](https://doi.org/10.1007/s10654-018-0356-1);
 [Danish Health Data Authority (Sundhedsdatastyrelsen, SDS), register page](https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret)).
 
@@ -52,9 +54,9 @@ Both gestational age columns are in **days**, so divide by 7 for weeks. SDS
 gives the example 283 days for 40 weeks and 3 days ([SDS, documentation from
 2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx)).
 
-Before 1997 DST has no MFR table, and its fertility datasets (`ftbarn`,
-`ftforael`) do not hold gestational age. See [the pre-1997
-period](register-reference.qmd#ftbarn).
+Before 1997 gestational age is in `lprmfrlf`/`lprmfrdf` in weeks
+(`v_svlangde`), not days. The fertility datasets ([`ftbarn`,
+`ftforael`](register-reference.qmd#ftbarn)) do not hold it.
 
 **Two things change in 2019.**
 

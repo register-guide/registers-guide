@@ -5,17 +5,17 @@
 # er nu tilgængeligt i grunddata", DST, Nyt om grunddata, 1st quarter 2025).
 #
 # This is the THIRD of three MFR eras, each with its own data model:
-# 1973-1996 (paper forms; the ORIGINAL source rows are not a digital MFR
-# table, but DST's own ftbarn/ftforael/ftnaevn datasets, coverage 1973-2025
-# per DST's register overview, incorporate MFR content back through this
-# whole period - see the note under `mfr.yaml`), 1997-2018 (DST's wide
+# 1973-1996 (DST's closed LPRMFRLF/LPRMFRDF, "Levendefødte/Dødfødte ud fra
+# LPR"; DST's ftbarn/ftforael/ftnaevn datasets also cover 1973-2025 - see
+# the note under `mfr.yaml`), 1997-2018 (DST's wide
 # "Levendefødte" table, see mfr.yaml, deprecated, plus mfrhjmfo.yaml for the
 # home-birth subset's extra detail), and 2019+ (this file, plus ten
 # satellite tables: mfr_barn_forloeb/kontakter/diagnoser/procedurer/
 # resultater.yaml and the same five mfr_mor_*.yaml). mfr.yaml's
 # `superseded_by: null` predates this file: DST's own register overview
-# never named a successor because the successor is an SDS, not a DST,
-# delivery.
+# names no successor. The register is SDS's; DST delivers it as grunddata
+# (DST, Nyt om grunddata, 1st quarter 2025). DST's Registerhistorik row of
+# 2 Sep 2026 adds 2024-2025 and says the tables also hold January-May 2026.
 #
 # Two structural changes from the old wide table, not just a rename:
 # 1. Population: 1973-2018 required the MOTHER to have a Danish CPR-number.
@@ -30,9 +30,9 @@
 
 id: mfr_nyfoedte
 name: "Nyfoedte - Medicinsk Foedselsregister 2019+"
-scope: sds
+scope: dst
 family: mfr2019
-reference_timing: event
+reference_timing: course
 one_row_per: event_from_person
 holds: "Births from 2019: the newborn, mother and father, with medical facts about the birth"
 description: >-
@@ -49,7 +49,7 @@ often_used: [Gestationsalder, Paritet, Vaegt_Barn]
 see_also:
   - link: pregnancy-and-birth.qmd#tables
     text: "Pregnancy and birth: which table holds what"
-coverage: {from: 2019, to: 2026}
+coverage: {from: 2019, to: 2025}
 
 join_keys: [CPRnummer_Barn]
 relationships:

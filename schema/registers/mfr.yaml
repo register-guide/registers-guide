@@ -1,7 +1,7 @@
 # MFR - Levendefoedte, one of several datasets DST cuts from the Medicinske
 # Foedselsregister. This is the MIDDLE of three eras with three different
-# data models: 1973-1996 (paper forms; not a digital MFR table under any
-# name, but NOT undocumented either - see below), 1997-2018 (this file,
+# data models: 1973-1996 (DST's closed LPRMFRLF "Levendefødte ud fra LPR"
+# and LPRMFRDF "Dødfødte ud fra LPR", not modelled here), 1997-2018 (this file,
 # DST's wide "Levendefødte" table), and 2019+ (see mfr_nyfoedte.yaml, a full
 # restructuring into a main table plus ten LPR3-style satellite tables -
 # Barn_Forloeb/Kontakter/Diagnoser/Procedurer/Resultater and the same five
@@ -9,9 +9,12 @@
 # at before the real 2019+ documentation was found on
 # sundhedsdatastyrelsen.dk).
 #
-# Pre-1997 IS available at DST, just not under an "MFR" name: see
-# ftbarn.yaml, ftforael.yaml and ftnaevn.yaml (Fertilitet - børn/forælder/
-# Nævner), which cover 1973-2025 per DST's register overview. FTBARN
+# Pre-1997 births are at DST in LPRMFRLF/LPRMFRDF (1973-1996, closed, per
+# DST's register overview; the variable list documents one version, 1996,
+# with birth-form columns such as V_SVLANGDE, gestational age in weeks).
+# The fertility datasets ftbarn.yaml, ftforael.yaml and ftnaevn.yaml
+# (Fertilitet - børn/forælder/Nævner) also cover 1973-2025 per the same
+# overview. FTBARN
 # explicitly incorporates MFR content (weight/length columns documented as
 # matching MFR, plus its own MFR_OPLYSNING column). These are demography/
 # fertility datasets (parity, birth spacing, fertility-rate denominators),

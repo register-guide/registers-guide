@@ -5,9 +5,9 @@
 # mfr.yaml's population, the same relationship mfrhjmfo.yaml has for home
 # births. mfr.yaml's own LEVENDE_ELLER_DOEDFOEDT already flags stillbirths;
 # this is the extra clinical detail for that subset, joined via FK_MFR.
-# Also confirmed as an independent source: DST's LPRMFRDF/LPRMFRLF registers
-# ("stillbirths/live-births ud fra LPR") are a third angle on birth data,
-# derived from LPR rather than MFR - not modelled here, a separate register.
+# Not to be confused with DST's LPRMFRDF/LPRMFRLF ("Dødfødte/Levendefødte
+# ud fra LPR"), the closed registers for births 1973-1996 - not modelled
+# here.
 
 id: mfrdfoed
 hide_from_overview: true
@@ -293,6 +293,5 @@ columns:
 reader_note: >-
   DST's variable-list page for this register gives no label or value
   definition for any column, the same thinness as mfrhjmfo.yaml. Do not
-  confuse this with LPRMFRDF ("Dødfødte ud fra LPR"), a separate DST
-  register deriving stillbirth data from LPR rather than MFR - not modelled
-  in this schema.
+  confuse this with LPRMFRDF ("Dødfødte ud fra LPR"), DST's closed
+  stillbirth register for 1973-1996, not modelled in this schema.

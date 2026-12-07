@@ -6,15 +6,15 @@
 
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
-| **[`pnr`](#var-lmdb-pnr)** | character | join key | Personal identifier | 1995-Q2 to 2025-Q2 |
-| [`eksd`](#var-lmdb-eksd) | date | date | Dispensing date | 1995-Q2 to 2025-Q2 |
-| [`atc`](#var-lmdb-atc) | character | code | ATC code, full 7 characters | 1995-Q2 to 2025-Q2 |
-| [`atc1`](#var-lmdb-atc1) | character | code | ATC level 1 (1 character) | 1995-Q2 to 2025-Q2 |
-| [`atc2`](#var-lmdb-atc2) | character | code | ATC level 2 (3 characters) | 1995-Q2 to 2025-Q2 |
-| [`atc3`](#var-lmdb-atc3) | character | code | ATC level 3 (4 characters) | 1995-Q2 to 2025-Q2 |
-| [`atc4`](#var-lmdb-atc4) | character | code | ATC level 4 (5 characters) | 1995-Q2 to 2025-Q2 |
-| [`vnr`](#var-lmdb-vnr) | character | code | Item number (product key) | 1995-Q2 to 2025-Q2 |
-| [`apk`](#var-lmdb-apk) | numeric | value | Number of packages | 1995-Q2 to 2025-Q2 |
+| **[`pnr`](#var-lmdb-pnr)** | character | join key | Personal identifier | 1995 to 2025 |
+| [`eksd`](#var-lmdb-eksd) | date | date | Dispensing date | 1995 to 2025 |
+| [`atc`](#var-lmdb-atc) | character | code | ATC code, full 7 characters | 1995 to 2025 |
+| [`atc1`](#var-lmdb-atc1) | character | code | ATC level 1 (1 character) | 1995 to 2025 |
+| [`atc2`](#var-lmdb-atc2) | character | code | ATC level 2 (3 characters) | 1995 to 2025 |
+| [`atc3`](#var-lmdb-atc3) | character | code | ATC level 3 (4 characters) | 1995 to 2025 |
+| [`atc4`](#var-lmdb-atc4) | character | code | ATC level 4 (5 characters) | 1995 to 2025 |
+| [`vnr`](#var-lmdb-vnr) | character | code | Item number (product key) | 1995 to 2025 |
+| [`apk`](#var-lmdb-apk) | numeric | value | Number of packages | 1995 to 2025 |
 | [`year`](#var-lmdb-year) | integer | date | Dispensing year |  |
 
 **Worth knowing about the columns above:**
@@ -35,10 +35,10 @@
 
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
-| [`indo`](#var-lmdb-indo) | character | code | Indication code | 2004-Q2 to 2025-Q2 |
-| `packsize` | numeric | value | Package size | 1995-Q2 to 2025-Q2 |
-| `strnum` | numeric | value | Strength, numeric | 1995-Q2 to 2025-Q2 |
-| `strunit` | character | value | Unit for the numeric strength | 1995-Q2 to 2025-Q2 |
+| [`indo`](#var-lmdb-indo) | character | code | Indication code | 2004 to 2025 |
+| `packsize` | numeric | value | Package size | 1995 to 2025 |
+| `strnum` | numeric | value | Strength, numeric | 1995 to 2025 |
+| `strunit` | character | value | Unit for the numeric strength | 1995 to 2025 |
 | [`aldr`](#var-lmdb-aldr) | numeric | value | Age at dispensing | 1995 to 2025 |
 | `abc` | character | code | ABC code (price rank within substitution group) | 2007 to 2025 |
 | `aip` | numeric | value | Pharmacy purchase price per package | 1995 to 2025 |
