@@ -2,7 +2,7 @@
 
 | Register | Holds | Join key | Period | Often used |
 | --- | --- | --- | --- | --- |
-| [AKM](register-reference.qmd#akm) | Employment status per year: employed, self-employed, student, unemployed, pensioner | `pnr` | 1976 to 2024 | [`socio13`](register-reference.qmd#var-akm-socio13), [`socio02`](register-reference.qmd#var-akm-socio02), [`socio`](register-reference.qmd#var-akm-socio) |
+| [AKM](register-reference.qmd#akm) | Employment status per year: employed, self-employed, student, unemployed, pensioner | `pnr` | 1976 to 2025 | [`socio13`](register-reference.qmd#var-akm-socio13), [`socio02`](register-reference.qmd#var-akm-socio02), [`socio`](register-reference.qmd#var-akm-socio) |
 | [BEF](register-reference.qmd#bef) | Date of birth, sex, municipality, family, parents and country of origin | `pnr` | 1985-12 to 2026-09 | [`koen`](register-reference.qmd#var-bef-koen), [`foed_dag`](register-reference.qmd#var-bef-foed_dag), [`familie_id`](register-reference.qmd#var-bef-familie_id) |
 | [CANCER](register-reference.qmd#cancer) | Incident cancer diagnoses, one row per tumour | `k_cprnr` | 1943 to 2024 | [`c_icd10`](register-reference.qmd#var-cancer-c_icd10), [`c_morfo03`](register-reference.qmd#var-cancer-c_morfo03), [`c_topo3`](register-reference.qmd#var-cancer-c_topo3) |
 | [DOD](register-reference.qmd#dod) | Date of death | `pnr` | 1970 to 2025 | [`doddato`](register-reference.qmd#var-dod-doddato) |

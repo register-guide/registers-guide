@@ -3,7 +3,7 @@
 ::: {#all-registers .callout-note collapse="true" title="All 98 registers, with what each holds"}
 Click a register to list its columns. Ctrl+F (Cmd+F on a Mac) finds a word in the list.
 
-- [`akm`](?register=akm#varfind): Employment status per year: employed, self-employed, student, unemployed, pensioner (1976 to 2024)
+- [`akm`](?register=akm#varfind): Employment status per year: employed, self-employed, student, unemployed, pensioner (1976 to 2025)
 - [`bef`](?register=bef#varfind): Date of birth, sex, municipality, family, parents and country of origin (1985-12 to 2026-09)
 - [`cancer`](?register=cancer#varfind): Incident cancer diagnoses, one row per tumour (1943 to 2024)
 - [`dod`](?register=dod#varfind): Date of death (1970 to 2025)
