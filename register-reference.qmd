@@ -376,12 +376,15 @@ and remain in the cohort as false negatives.
 
 ### t_psyk_adm - Psychiatric contacts {#t-psyk-adm}
 
-**The key and person columns may be renamed in your delivery.** DST's variable
-list gives both psychiatric tables `RECNUM` and `PNR`, the same names the somatic
-registers use. Several deliveries hand them over renamed: one has `k_recnum`
-and `v_cpr` here, and `v_recnum` in the diagnosis table, so one key ends up with
-three names. That is data processing, not the register. Run `colnames()` first,
-and rename to `recnum` and `pnr` (the pseudonymised person ID) if yours differ:
+**The key and person columns depend on who delivered the table.** DST's
+variable list gives both psychiatric tables `RECNUM` and `PNR`, the same names
+the somatic registers use. Sundhedsdatastyrelsen's own documentation of LPR
+names them `v_cpr` (the person), `k_recnum` (the key in the contact table) and
+`v_recnum` (the key in the other tables) ([esundhed.dk,
+Landspatientregisteret](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5), in Danish), and LPR tables that come from
+Sundhedsdatastyrelsen rather than DST may keep those names. Run `colnames()`
+first, and rename to `recnum` and `pnr` (the pseudonymised person ID) if yours
+differ:
 
 ```r
 library(fastreg) # read_register()

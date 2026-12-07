@@ -64,9 +64,11 @@ A study period that crosses early 2019 needs both systems, combined.
   | **Diagnosis type**     | `c_diagtype`                    | `c_diagtype`             | `diag_kode_type`                     |
   | **Contact type**       | `c_pattype` (`"0"` = inpatient) | `c_pattype`              | `kont_type` (`"ALCA00"` = physical attendance) |
 
-¹ ³ These are DST's names. Check whether your variables have been changed during
-delivery or data preprocessing: in one delivery the join key arrives as `k_recnum` in
-`t_psyk_adm` and `v_recnum` in `t_psyk_diag`, and the person column as `v_cpr`.
+¹ ³ These are DST's names. Sundhedsdatastyrelsen's own documentation of LPR
+names the same columns `k_recnum` (the key in the contact table), `v_recnum`
+(the key in the other tables) and `v_cpr` (the person) ([esundhed.dk,
+Landspatientregisteret](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5), in Danish), and LPR tables that come from
+Sundhedsdatastyrelsen rather than DST may keep those names.
 Check `colnames()` and rename to `recnum` and `pnr` (the pseudonymised person ID) before joining. ² datetime
 format - convert with `as.Date()`.
 
