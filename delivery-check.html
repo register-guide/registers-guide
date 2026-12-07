@@ -687,7 +687,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p>All the code reads registers with <code>read_register()</code> from fastreg. If your registers are not stored the way fastreg expects, use <code>read_parquet_dataset("path/to/&lt;register&gt;/")</code> instead; the rest is the same. To list the columns, the code fetches zero rows and reads their names, because <code>colnames()</code> on a lazy arrow table after <code>rename_with()</code> can come back empty (see <a href="./inspect-data.html#the-shape">Inspect your data</a>).</p>
+<p>All the code reads registers with <code>read_register()</code> from fastreg. If your registers are not stored the way fastreg expects, use <code>read_parquet_dataset("path/to/&lt;register&gt;/")</code> instead; the rest is the same. To list the columns, the code fetches zero rows and reads their names (<code>head(0) %&gt;% collect() %&gt;% names()</code>), which gives the same answer on every kind of lazy table (<a href="./inspect-data.html#the-shape">Inspect your data</a>).</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register(): opens a parquet register by name</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># summarise, count, filter, collect and the pipe</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <section id="check-coverage" class="level2">

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-07">
 <meta name="description" content="A guide in R for research with Danish registers on the Statistics Denmark (DST) server, from planning and data extraction to analysis and export.">
 
 <title>Register-based research at Statistics Denmark – Register Guide</title>
@@ -624,7 +624,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -638,7 +638,7 @@ ul.task-list li input[type="checkbox"] {
 
 <p>This guide is for researchers who do register-based studies on the Statistics Denmark (DST) research servers and do the data work themselves in R.</p>
 <p>It assumes that your project already has access to DST and that your registers have been delivered. It does not cover how to apply for data, and it does not teach statistical methods: the analysis pages show which R tools fit a register study and point to courses and books for the theory.</p>
-<p>One assumption runs through almost all the code: your project’s registers are stored as parquet files. The examples open a register by name with the R package fastreg, as in <code>read_register("bef")</code>. If your registers are not stored the way fastreg expects, open the same register by its full path with <code>read_parquet_dataset("path/to/bef/")</code> (also from fastreg): <code>read_register()</code> calls the same function once it has found the folder, so the rest of the code works as written. The <code>year</code> column comes from folders named <code>year=2020</code>, <code>year=2021</code>, …: if your register is not split into such folders, filter on a date column instead. <a href="./parquet-and-fastreg.html">Set up register reading</a> shows which of the two fits your project.</p>
+<p>One assumption runs through almost all the code: your project’s registers are stored as parquet files. The examples open a register by name with the R package fastreg, as in <code>read_register("bef")</code>. If your registers are not stored the way fastreg expects, open the same register by its full path with <code>read_parquet_dataset("path/to/bef/")</code> (also from fastreg): <code>read_register()</code> calls the same function once it has found the folder, so the rest of the code works as written. The <code>year</code> column comes from folders named <code>year=2020</code>, <code>year=2021</code>, …: if your register is not split into such folders, filter on a date column instead. fastreg may still show a <code>year</code> column there, but it is empty, and <code>filter(year == 2020)</code> then returns no rows without an error (<a href="./parquet-and-fastreg.html#when-read-register-fails">details</a>). <a href="./parquet-and-fastreg.html">Set up register reading</a> shows which of the two fits your project.</p>
 <p>Reading SAS files today? Three pages change your daily work: <a href="./file-formats.html">Your project folder and its file types</a>, <a href="./parquet-and-fastreg.html">Set up register reading</a>, and <a href="./extraction-step-by-step.html">Read a register</a>.</p>
 <section id="the-rest" class="level2">
 <h2 class="anchored" data-anchor-id="the-rest">Already working on DST? Go to what you need</h2>

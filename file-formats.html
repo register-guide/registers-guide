@@ -634,7 +634,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#lazy-vs-full" id="toc-lazy-vs-full" class="nav-link" data-scroll-target="#lazy-vs-full">Lazy or full loading: parquet is lazy, everything else is not</a></li>
   <li><a href="#which-function" id="toc-which-function" class="nav-link" data-scroll-target="#which-function">Which function opens which file type</a>
   <ul class="collapse">
-  <li><a href="#three-ways-to-open-parquet" id="toc-three-ways-to-open-parquet" class="nav-link" data-scroll-target="#three-ways-to-open-parquet">Three ways to open parquet</a></li>
+  <li><a href="#three-ways-to-open-parquet" id="toc-three-ways-to-open-parquet" class="nav-link" data-scroll-target="#three-ways-to-open-parquet">Ways to open parquet</a></li>
   </ul></li>
   <li><a href="#year-column" id="toc-year-column" class="nav-link" data-scroll-target="#year-column">Reading a register that is split by year</a></li>
   <li><a href="#rds" id="toc-rds" class="nav-link" data-scroll-target="#rds">RDS: the format you write yourself</a></li>
@@ -740,7 +740,7 @@ E:/workdata/[projectnumber]/
 <tr class="odd">
 <td><code>.parquet</code> / parquet folder</td>
 <td><code>fastreg</code>, <code>arrow</code> or <code>duckplyr</code></td>
-<td><code>read_register("name")</code>, <code>open_dataset("path/")</code> or <code>read_parquet_duckdb("path/")</code></td>
+<td><code>read_register("name")</code>, <code>read_parquet_dataset("path/")</code>, <code>open_dataset("path/")</code> or <code>read_parquet_duckdb("path/")</code></td>
 <td><strong>Lazy</strong> - nothing in RAM until <code>collect()</code></td>
 </tr>
 <tr class="even">
@@ -770,15 +770,16 @@ E:/workdata/[projectnumber]/
 </tbody>
 </table>
 <section id="three-ways-to-open-parquet" class="level3">
-<h3 class="anchored" data-anchor-id="three-ways-to-open-parquet">Three ways to open parquet</h3>
-<p>Use <code>read_register()</code> unless one of the other two fits better: it is what the examples in this guide use.</p>
+<h3 class="anchored" data-anchor-id="three-ways-to-open-parquet">Ways to open parquet</h3>
+<p>Use <code>read_register()</code> unless one of the others fits better: it is what the examples in this guide use.</p>
 <ul>
 <li><strong><code>read_register()</code> (fastreg):</strong> you write only the register name, e.g. <code>read_register("bef")</code>, because you have told fastreg once where the parquet lives (see <a href="./parquet-and-fastreg.html#fastreg-paths">Point fastreg at your registers</a>; every <code>read_register()</code> example in this guide assumes that call has been made). It hands you a DuckDB-backed table, so more dplyr functions work without an extra <code>to_duckdb()</code> step. It requires the registers to be stored one folder per year, the layout fastreg writes (<a href="./parquet-and-fastreg.html#choose-a-converter">Choose a way to convert</a>). What it returns depends on the fastreg version (<a href="./parquet-and-fastreg.html#fastreg-versions">versions</a>).</li>
-<li><strong><code>open_dataset()</code> (arrow):</strong> you write the path to the parquet folder, e.g. <code>open_dataset("path/to/bef/")</code>. It works on any parquet, on any project, so use it for parquet that is not in fastreg’s layout, such as your own saved extracts.</li>
+<li><strong><code>read_parquet_dataset("path/to/folder/")</code> (fastreg):</strong> the same table as <code>read_register()</code>, but you give the path to the folder. Use it for parquet that is not in fastreg’s layout, such as a register without <code>year=</code> subfolders or your own saved extracts (a single file: <code>read_parquet_file("path/to/file.parquet")</code>). Without <code>year=</code> subfolders, filter on a date column, not on <code>year</code> (<a href="./parquet-and-fastreg.html#when-read-register-fails">why</a>).</li>
+<li><strong><code>open_dataset()</code> (arrow):</strong> you write the path, e.g. <code>open_dataset("path/to/bef/")</code>. It works on any parquet without fastreg, but a grouped <code>slice_max()</code> or <code>slice_min()</code> needs <code>to_duckdb()</code> first (see below), and years with different columns need <code>unify_schemas = TRUE</code>.</li>
 <li><strong><code>read_parquet_duckdb()</code> (duckplyr):</strong> you write the path, like <code>open_dataset()</code>, but you get a DuckDB-backed table straight away, without the arrow-to-DuckDB step (<code>to_duckdb()</code>). It needs an up-to-date <code>duckplyr</code> and <code>duckdb</code> (<a href="./log-in-dst.html#update-duckplyr">reinstall them at the start of each session</a>).</li>
 </ul>
-<p>A datetime column such as <code>kont_starttidspunkt</code> is not safe to filter with a date, whichever of the three you use (<a href="./dst-pitfalls.html#4-date-columns-are-not-always-in-date-format">pitfall 4</a>).</p>
-<p>Whichever you pick, <code>filter()</code>, <code>select()</code> and <code>collect()</code> are written the same way. One exception: on an <code>open_dataset()</code> table (arrow), a grouped <code>slice_max()</code> or <code>slice_min()</code> stops with an error, so add <code>to_duckdb()</code> after <code>open_dataset()</code> before you use them. For a register that is not stored the way fastreg expects, fastreg’s <code>read_parquet_dataset("path/")</code> avoids this: it gives the same DuckDB table as <code>read_register()</code>.</p>
+<p>A datetime column such as <code>kont_starttidspunkt</code> is not safe to filter with a date, whichever of these you use (<a href="./dst-pitfalls.html#4-date-columns-are-not-always-in-date-format">pitfall 4</a>).</p>
+<p>Whichever you pick, <code>filter()</code>, <code>select()</code> and <code>collect()</code> are written the same way. One exception: on an <code>open_dataset()</code> table (arrow), a grouped <code>slice_max()</code> or <code>slice_min()</code> stops with an error, so add <code>to_duckdb()</code> after <code>open_dataset()</code> before you use them.</p>
 <p>The exact path depends on your project and server. Column names for each register are in <a href="./register-reference.html#overview">Registers and variables</a>.</p>
 <div class="callout callout-style-simple callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
@@ -807,7 +808,7 @@ E:/workdata/[projectnumber]/
 <li><strong>A column appears in a later year:</strong> no error. The columns are taken from the first file, so the new column is silently left out.</li>
 <li><strong><code>open_dataset()</code> (arrow) never stops here:</strong> it also takes the columns from the first file, so a new column is left out and a dropped one is <code>NA</code>-filled. Add <code>unify_schemas = TRUE</code> to get every column.</li>
 </ul>
-<p>A column that changes type (for example from integer to text) stops every reader except DuckDB with <code>union_by_name = TRUE</code>.</p>
+<p>A column that changes type behaves the same way. From integer to text stops every reader except DuckDB with <code>union_by_name = TRUE</code>. From integer to decimal is worse: without the option, <code>read_parquet_duckdb()</code> reads the later years as integers and rounds 3.5 to 4 without an error. arrow stops with “truncated converting to int32”.</p>
 <p>You only need it for a folder of several files with differing columns. A single file, or a register whose years all match, does not need it.</p>
 <p>fastreg’s <code>read_register()</code> and <code>read_parquet_dataset()</code> already combine the years by column name (in fastreg 0.14.2 or older they call <code>open_dataset(..., unify_schemas = TRUE)</code>; 0.14.3 and newer: <code>read_parquet_duckdb()</code> with <code>union_by_name = TRUE</code>), so with them you get every column, <code>NA</code>-filled where a year lacks it.</p>
 <p>Once a register reads without an error, a change in structure shows up as a column that is <code>NA</code> for whole years or is missing altogether. Check which columns each year has before you analyse it (<a href="./inspect-data.html">inspect what you got back</a>).</p>

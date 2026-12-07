@@ -866,7 +866,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Any tool that writes parquet will do. What matters for the rest of this guide is how the result is laid out:</p>
 <ul>
 <li><strong>One folder per year</strong> (<code>&lt;register&gt;/year=2019/part-0.parquet</code>, <code>year=2020/...</code>): <code>read_register("name")</code> finds the register by name, and you get a <code>year</code> column to filter on.</li>
-<li><strong>Anything else</strong>, such as one large parquet file: you read the register by its path with <code>read_parquet_dataset("path/to/register/")</code> (also from fastreg; <code>read_parquet_file()</code> for a single file), and there is no <code>year</code> column, so you filter on a date column instead. Everything after the first line of your code is the same. The ways to open parquet are compared in <a href="./file-formats.html#three-ways-to-open-parquet">Three ways to open parquet</a>.</li>
+<li><strong>Anything else</strong>, such as one large parquet file: you read the register by its path with <code>read_parquet_dataset("path/to/register/")</code> (also from fastreg; <code>read_parquet_file()</code> for a single file), and you filter on a date column instead of <code>year</code>: depending on the fastreg version, <code>year</code> is either missing or all <code>NA</code> (<a href="#when-read-register-fails">why</a>). Everything else in your code is the same. The ways to open parquet are compared in <a href="./file-formats.html#three-ways-to-open-parquet">Ways to open parquet</a>.</li>
 </ul>
 <p>The ways to convert, side by side:</p>
 <table class="caption-top table">
@@ -967,7 +967,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"E:/workdata/[projectnumber]/[your-parquet-folder]/my_register/"</span>,</span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">partitioning =</span> <span class="st">"year"</span></span>
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>If you keep the single file instead, open it with <code>open_dataset("path/to/my_register.parquet")</code> and filter on a date column, since there is no <code>year</code> column.</p>
+<p>If you keep the single file instead, open it with fastreg’s <code>read_parquet_file("path/to/my_register.parquet")</code> and filter on a date column, since there is no <code>year</code> column.</p>
 <div class="callout callout-style-simple callout-tip">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -986,8 +986,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="other-converters" class="level3">
 <h3 class="anchored" data-anchor-id="other-converters">Other tools</h3>
 <ul>
-<li><strong><a href="https://ddotta.github.io/parquetize/">parquetize</a></strong> (an R package on CRAN): <code>table_to_parquet()</code> reads a SAS file in chunks, like fastreg (set <code>max_rows =</code> or <code>max_memory =</code>), and writes the chunks as several parquet files in one folder. It does not make year folders when it reads in chunks, so you read the result with <code>open_dataset("path/to/folder")</code>.</li>
-<li><strong>StatTransfer</strong>, a program on every server in the shared environment, converts between file formats from a menu, and parquet is one of the formats it writes (<a href="https://stattransfer.com/overview/formats/">its list of formats</a>). You read the result with <code>open_dataset()</code>.</li>
+<li><strong><a href="https://ddotta.github.io/parquetize/">parquetize</a></strong> (an R package on CRAN): <code>table_to_parquet()</code> reads a SAS file in chunks, like fastreg (set <code>max_rows =</code> or <code>max_memory =</code>), and writes the chunks as several parquet files in one folder. It does not make year folders when it reads in chunks, so you read the result with <code>read_parquet_dataset("path/to/folder")</code>.</li>
+<li><strong>StatTransfer</strong>, a program on every server in the shared environment, converts between file formats from a menu, and parquet is one of the formats it writes (<a href="https://stattransfer.com/overview/formats/">its list of formats</a>). You read the result with <code>read_parquet_dataset()</code> (a folder) or <code>read_parquet_file()</code> (a single file).</li>
 </ul>
 </section>
 </section>
@@ -1030,7 +1030,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>All three hand you a lazy <strong>DuckDB table</strong>, and everything after the first line works as after <code>read_register()</code>, with one exception: a register that does not sit in <code>year=YYYY</code> folders has no usable <code>year</code>. On fastreg 0.14.2 or older <code>read_parquet_dataset()</code> still adds a <code>year</code> column, but every value is <code>NA</code>, so <code>filter(year == 2019)</code> silently returns no rows; in fastreg 0.14.3 and newer a register without any <code>year=</code> folder has no <code>year</code> column at all. Filter on the register’s own date column instead, as in the code below. Which kind of DuckDB table you get depends on the fastreg version (<a href="#fastreg-versions">versions</a>).</p>
+<p>All three hand you a lazy <strong>DuckDB table</strong>, and everything after the first line works as after <code>read_register()</code>, with one exception: <strong>a register that does not sit in <code>year=YYYY</code> folders has no usable <code>year</code>.</strong> Filter on the register’s own date column instead, as in the code below. What <code>year</code> looks like then depends on the layout and the fastreg version:</p>
+<ul>
+<li><strong>In a <code>year=__HIVE_DEFAULT_PARTITION__</code> folder</strong> (from <code>convert()</code>), on any fastreg version, and <strong>in a folder with no <code>year=</code> subfolders on fastreg 0.14.2 or older</strong>: the column is there, but every value is <code>NA</code>, so <code>filter(year == 2019)</code> returns no rows without an error.</li>
+<li><strong>In a folder with no <code>year=</code> subfolders on fastreg 0.14.3 or newer</strong>: there is no <code>year</code> column, so <code>filter(year == 2019)</code> stops with an error.</li>
+</ul>
+<p>Which kind of DuckDB table you get also depends on the fastreg version (<a href="#fastreg-versions">versions</a>).</p>
 <div class="callout callout-style-simple callout-important">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
