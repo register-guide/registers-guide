@@ -1,6 +1,6 @@
 <!-- Generated from schema/registers/mfr_mor_forloeb.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
-**Source:** [MFR_MOR_FORLOEB in Sundhedsdatastyrelsen's documentation](https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret)
+**Source:** [MFR_MOR_FORLOEB in documentation on digitalsundheddanmark.dk](https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/)
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |

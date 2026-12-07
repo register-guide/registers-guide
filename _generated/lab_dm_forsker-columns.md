@@ -1,6 +1,6 @@
 <!-- Generated from schema/registers/lab_dm_forsker.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
-**Source:** [LAB_DM_FORSKER in Sundhedsdatastyrelsen's documentation](https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/laboratoriedatabasen)
+**Source:** [LAB_DM_FORSKER in documentation on digitalsundheddanmark.dk](https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/laboratoriedatabasen/)
 
 **More in this guide:** [Laboratory results: extract results for your cohort](laboratory-results.qmd#the-pattern).
 
