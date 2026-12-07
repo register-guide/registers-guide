@@ -8,7 +8,7 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-mfrigang-fk_mfr}**`fk_mfr`:** By its name, a foreign key back to mfr.yaml, the same pattern as mfrhjmfo.yaml's own fk_mfr - not confirmed to match the same column on mfr's side (assumed cpr_barn).
+- []{#var-mfrigang-fk_mfr}**`fk_mfr`:** By its name, a foreign key back to MFR, the same pattern as `fk_mfr` in MFRHJMFO - not confirmed to match the same column on MFR's side (assumed cpr_barn).
 
 <details>
 <summary>All other columns (2)</summary>
@@ -19,7 +19,7 @@
 | [`skskode`](#var-mfrigang-skskode) | character | code |  |
 
 - []{#var-mfrigang-kodetype}**`kodetype`:** Type of the skskode value on this row (e.g. diagnosis vs procedure), by the variable name. No values documented anywhere DST publishes.
-- []{#var-mfrigang-skskode}**`skskode`:** No `code_system` attached: an open SKS code space restricted (by the register's own name and its correspondence to mfr.yaml's markoer_igangsaettelse) to codes relevant to labour induction, but the exact restriction is not documented by DST - same reasoning as mfr_nyfoedte.yaml's Kejsersnit column.
+- []{#var-mfrigang-skskode}**`skskode`:** No value set is listed: these are codes from the open SKS catalogue, restricted (going by the register's name and its match to `markoer_igangsaettelse` in MFR) to codes relevant to labour induction, but DST does not document the exact restriction. Same reasoning as the note on `kejsersnit` in MFR_NYFOEDTE.
 
 </details>
 

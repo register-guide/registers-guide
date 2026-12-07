@@ -12,8 +12,8 @@ scope: dst
 reference_timing: status_period
 one_row_per: event_from_person
 description: >-
-  One row per SKS-coded finding of cardiomyopathy for a birth in mfr.yaml,
-  joined via FK_MFR. Backs mfr.yaml's markoer_cardiomyopati flag.
+  One row per SKS-coded finding of cardiomyopathy for a birth in MFR,
+  joined via FK_MFR. Backs the `markoer_cardiomyopati` flag in MFR.
 source_url: https://www.dst.dk/extranet/forskningvariabellister/Bestillingsliste.xlsx
 guide_section: register-reference.qmd#mfr-markers
 coverage: {from: 1997, to: 2018}
@@ -42,7 +42,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "DST order list (Bestillingsliste.xlsx): name only, no label."
       type_inferred: true
-    reader_note: "By its name, a foreign key back to mfr.yaml, the same pattern as mfrhjmfo.yaml's own FK_MFR - not confirmed to match the same column on mfr's side (assumed cpr_barn)."
+    reader_note: "By its name, a foreign key back to MFR, the same pattern as `fk_mfr` in MFRHJMFO - not confirmed to match the same column on MFR's side (assumed cpr_barn)."
   - id: kodetype
     name: KODETYPE
     label: {da: null, en: null}
@@ -70,10 +70,7 @@ columns:
       verified_against: "DST order list (Bestillingsliste.xlsx): name only, no label."
       type_inferred: true
     reader_note: >-
-      No `code_system` attached: an open SKS code space restricted (by the
-      register's own name and its correspondence to mfr.yaml's markoer_cardiomyopati) to codes
-      relevant to cardiomyopathy, but the exact restriction is not documented by DST -
-      same reasoning as mfr_nyfoedte.yaml's Kejsersnit column.
+      No value set is listed: these are codes from the open SKS catalogue, restricted (going by the register's name and its match to `markoer_cardiomyopati` in MFR) to codes relevant to cardiomyopathy, but DST does not document the exact restriction. Same reasoning as the note on `kejsersnit` in MFR_NYFOEDTE.
 
 reader_note: >-
   DST's variable-list page for this register gives no label or value

@@ -24,7 +24,7 @@
 | `v_ominut` | numeric | value | Procedure time, minutes |
 | `v_otime` | numeric | value | Procedure time, hour |
 
-- []{#var-t_psyk_sksopr-c_oprart}**`c_oprart`:** '+' marks a supplementary code held in c_tilopr, the same add-on mechanism as lpr_diag.yaml's diagnosis add-on codes.
+- []{#var-t_psyk_sksopr-c_oprart}**`c_oprart`:** '+' marks a supplementary code held in c_tilopr, the same add-on mechanism as LPR_DIAG's diagnosis add-on codes.
 - []{#var-t_psyk_sksopr-c_tilopr}**`c_tilopr`:** [Codes: [SKS procedure codes](#cs-t_psyk_sksopr-sks).]{.col-codes}
 
 </details>

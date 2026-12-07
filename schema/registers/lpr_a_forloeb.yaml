@@ -205,7 +205,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "DST order list: name only, no label."
       type_inferred: true
-    reader_note: "SKS course-element label, the general-population equivalent of mfr_barn_forloeb.yaml's ForloebLabel."
+    reader_note: "SKS course-element label, the general-population equivalent of `forloeblabel` in MFR_BARN_FORLOEB."
   - id: forl_label_tekst
     name: FORL_LABEL_TEKST
     label: {da: null, en: "Course label, text"}
@@ -230,7 +230,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "DST order list: name only, no label."
       type_inferred: true
-    reader_note: "How the course element was referenced, the general-population equivalent of mfr_barn_forloeb.yaml's ForloebReferenceMaade."
+    reader_note: "How the course element was referenced, the general-population equivalent of `forloebreferencemaade` in MFR_BARN_FORLOEB."
   - id: forl_ref_type_tekst
     name: FORL_REF_TYPE_TEKST
     label: {da: null, en: "Course reference type, text"}
@@ -258,7 +258,7 @@ columns:
         "Ingen label" rather than omitting one - checked directly, not just
         inferred from the order list's blank field.
       type_inferred: true
-    reader_note: "How the course element ended, the general-population equivalent of mfr_barn_forloeb.yaml's AfslutningsMaade."
+    reader_note: "How the course element ended, the general-population equivalent of `afslutningsmaade` in MFR_BARN_FORLOEB."
   - id: forl_afslut_maade_tekst
     name: FORL_AFSLUT_MAADE_TEKST
     label: {da: null, en: "Course end method, text"}
@@ -296,7 +296,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "DST order list: name only, no label."
       type_inferred: true
-    reader_note: "Referral method, the general-population equivalent of mfr_barn_forloeb.yaml's HenvisningMaade."
+    reader_note: "Referral method, the general-population equivalent of `henvisningmaade` in MFR_BARN_FORLOEB."
   - id: forl_henv_maade_tekst
     name: FORL_HENV_MAADE_TEKST
     label: {da: null, en: "Referral method, text"}
@@ -322,7 +322,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "DST order list: name only, no label."
       type_inferred: true
-    reader_note: "Referral diagnosis (aarsag = reason), the general-population equivalent of mfr_barn_forloeb.yaml's HenvisningsDiagnose."
+    reader_note: "Referral diagnosis (aarsag = reason), the general-population equivalent of `henvisningsdiagnose` in MFR_BARN_FORLOEB."
   - id: forl_henv_aarsag_tekst
     name: FORL_HENV_AARSAG_TEKST
     label: {da: null, en: "Referral reason, text"}
@@ -365,7 +365,7 @@ columns:
       name. LPR2 had its own dedicated table for the same concept,
       LPR_FRITVALG, covering only 2004-2008 (extended free choice,
       treatment at a private hospital under the waiting-time guarantee) -
-      not modelled as a separate register here. A study spanning both eras
+      not covered in this guide. A study spanning both eras
       needs to check whether the underlying scheme/eligibility rules were
       the same across the gap between 2008 and this column's own coverage,
       not just whether a similarly-named column exists on both sides.
@@ -393,7 +393,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "DST order list: name only, no label."
       type_inferred: true
-    reader_note: "Responsible (ansvarlig) unit code, the general-population equivalent of mfr_barn_forloeb.yaml's AnsvarligInstitution_Kode."
+    reader_note: "Responsible (ansvarlig) unit code, the general-population equivalent of `ansvarliginstitution_kode` in MFR_BARN_FORLOEB."
   - id: forl_ans_inst
     name: FORL_ANS_INST
     label: {da: null, en: "Responsible institution code"}
@@ -418,7 +418,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "DST order list: name only, no label."
       type_inferred: true
-    reader_note: "Owner type (ejertype) of the responsible institution - public/private, the general-population equivalent of mfr_barn_forloeb.yaml's SOR_EjerEnhedsType."
+    reader_note: "Owner type (ejertype) of the responsible institution - public/private, the general-population equivalent of `sor_ejerenhedstype` in MFR_BARN_FORLOEB."
   - id: forl_ans_geo_reg
     name: FORL_ANS_GEO_REG
     label: {da: null, en: "Responsible region code (geographic)"}
@@ -431,7 +431,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "DST order list: name only, no label."
       type_inferred: true
-    reader_note: "Not confirmed to share DST's own `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode for the same caution on an analogous column."
+    reader_note: "Not confirmed to share DST's own `reg` numbering - see the note on `ansvarligregion_geo_kode` in MFR_NYFOEDTE for the same caution on an analogous column."
   - id: forl_ans_geo_reg_tekst
     name: FORL_ANS_GEO_REG_TEKST
     label: {da: null, en: "Responsible region, text"}

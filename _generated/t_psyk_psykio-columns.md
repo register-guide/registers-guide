@@ -20,7 +20,7 @@
 | [`c_udtil`](#var-t_psyk_psykio-c_udtil) | character | code | Discharged to code |
 
 - []{#var-t_psyk_psykio-c_indfra}**`c_indfra`:** ind fra = admitted from, by the variable name - not confirmed by any DST label.
-- []{#var-t_psyk_psykio-c_udtil}**`c_udtil`:** ud til = discharged to, by the variable name - a different concept from t_psyk_udtilsgh.yaml's own hospital/department transfer destination, which is facility-coded rather than category-coded.
+- []{#var-t_psyk_psykio-c_udtil}**`c_udtil`:** ud til = discharged to, by the variable name - a different concept from T_PSYK_UDTILSGH's own hospital/department transfer destination, which is facility-coded rather than category-coded.
 
 </details>
 

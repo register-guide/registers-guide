@@ -219,10 +219,8 @@ columns:
         priority order across 15 specific KMCA* variants when more than one
         is reported within +/-90 days of the birth date.
     reader_note: >-
-      An open SKS procedure code space, not a small enumerated set: no
-      `code_system` is attached here because the underlying classification
-      is the general SKS procedure catalogue (see kont_type.yaml's own
-      reader_note on the same issue), not a birth-specific value list. A
+      An open SKS procedure code space, not a small enumerated set: no value set is listed here because the underlying classification
+      is the general SKS procedure catalogue, not a birth-specific value list. A
       non-missing value means a caesarean happened; treat the specific
       KMCA* variant as a procedure detail, not a category to enumerate.
   - id: igangsaettelse_medicinsk
@@ -765,7 +763,7 @@ columns:
         Kolonner sheet gives only examples ("fx LPR3 eller Blanket -
         Hjemmefødsel"), not an exhaustive value list.
     reader_note: >-
-      No `code_system` attached: unlike `lprindberetningssystem` on the LPR3
+      No value set is listed: unlike `lprindberetningssystem` on the LPR3
       tables, Sundhedsdatastyrelsen's own documentation gives only two
       examples here, not a closed list, and this column's values are not
       confirmed to be identical to lprindberetningssystem's ("LPR3",
@@ -999,7 +997,7 @@ columns:
       verified_against: "Kolonner sheet."
     reader_note: >-
       "9 = Uoplyst" (unknown paternity) is a real, common value here, not a
-      data-quality problem to filter out - see mfr_kilde_forael.yaml.
+      data-quality problem to filter out - see the `mfr_kilde_forael` code system.
 
 reader_note: >-
   This table alone does not give you the mother's or child's diagnoses,

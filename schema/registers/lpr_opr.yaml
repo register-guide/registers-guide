@@ -21,7 +21,7 @@ one_row_per: expand_from_parent
 description: >-
   One row per operation coded under the pre-1996 (ICD8-era) classification.
   Carries no pnr: join to lpr_adm on recnum to reach the person. Use
-  lpr_sksopr.yaml instead for operations under the modern SKS coding used
+  LPR_SKSOPR instead for operations under the modern SKS coding used
   from 1996 onwards.
 source_url: https://www.dst.dk/extranet/ForskningVariabellister/LPR_OPR%20-%20Landspatientregistret%20-%20operationer%20efter%20ICD8%20klassifikationen.html
 coverage: {from: 1977, to: 2019}
@@ -80,7 +80,7 @@ columns:
       source_type: dst_variable_list
       verified_on: 2026-09-12
       verified_against: "DST's dedicated page: label 'Operationskode', confirmed by direct fetch on 2026-09-12."
-    reader_note: "ICD8-era operation code, not comparable to lpr_sksopr.yaml's SKS codes without a crosswalk - the two schemes are not simply renamed versions of each other."
+    reader_note: "ICD8-era operation code, not comparable to LPR_SKSOPR's SKS codes without a crosswalk - the two schemes are not simply renamed versions of each other."
   - id: c_osgh
     name: c_osgh
     label: {da: "Operationssygehus", en: "Operating hospital"}

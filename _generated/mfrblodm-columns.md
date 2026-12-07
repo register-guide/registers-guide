@@ -8,7 +8,7 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-mfrblodm-fk_mfr}**`fk_mfr`:** Foreign key back to mfr.yaml, same pattern as mfrhjmfo.yaml - not confirmed to match mfr's own cpr_barn specifically.
+- []{#var-mfrblodm-fk_mfr}**`fk_mfr`:** Foreign key back to MFR, same pattern as MFRHJMFO - not confirmed to match MFR's own cpr_barn specifically.
 
 <details>
 <summary>All other columns (3)</summary>
@@ -19,8 +19,8 @@
 | [`skskode`](#var-mfrblodm-skskode) | character | code |  |  |
 | [`blodmaengde`](#var-mfrblodm-blodmaengde) | numeric | value |  | 2009 to 2018 |
 
-- []{#var-mfrblodm-skskode}**`skskode`:** No `code_system` attached: an open SKS code space restricted to postpartum-bleeding-related codes by this register's own scope, not documented as a specific list anywhere DST publishes.
-- []{#var-mfrblodm-blodmaengde}**`blodmaengde`:** Only from 2009, while the rest of the register runs from 1997. The measured blood-loss quantity, by the variable name ("blodmængde" = blood amount). Unit (ml presumably) is not documented by DST anywhere this schema found.
+- []{#var-mfrblodm-skskode}**`skskode`:** No value set is listed: an open SKS code space restricted to postpartum-bleeding-related codes by this register's own scope, not documented as a specific list anywhere DST publishes.
+- []{#var-mfrblodm-blodmaengde}**`blodmaengde`:** Only from 2009, while the rest of the register runs from 1997. The measured blood-loss quantity, by the variable name ("blodmængde" = blood amount). The unit (presumably ml) is not documented in any DST source we have found.
 
 </details>
 

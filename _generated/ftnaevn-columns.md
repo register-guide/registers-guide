@@ -30,7 +30,7 @@
 | `cprtype` | character | code | CPR type |
 | `version` | character | value | Module data version |
 
-- []{#var-ftnaevn-koen}**`koen`:** Not confirmed against either `koen` (DST's numeric 1/2/9) or `mfr_koen` (SDS's letter K/M/Ukendt) - see ftbarn.yaml's own koen column for the same unresolved question.
+- []{#var-ftnaevn-koen}**`koen`:** Not confirmed against either `koen` (DST's numeric 1/2/9) or `mfr_koen` (SDS's letter K/M/Ukendt) - see the note on `koen` in FTBARN for the same unresolved question.
 - []{#var-ftnaevn-alder_start}**`alder_start`:** Age at the start of the reference year, by the variable name.
 - []{#var-ftnaevn-alder_slut}**`alder_slut`:** Age at the end of the reference year, by the variable name.
 - []{#var-ftnaevn-andel}**`andel`:** The proportion of the year this person spent within the fertile age range - the core denominator quantity this register exists to supply. Exact age bounds for "fertile age" are not given on DST's variable-list page.

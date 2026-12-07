@@ -16,7 +16,7 @@ one_row_per: event_from_person
 description: >-
   One row per reported clinical result for the child, tied to a contact or
   course element within 42 days of birth. `ResultatVaerdi` is polymorphic:
-  the actual data type it holds depends on `ResultatType` (see reader_note).
+  the actual data type it holds depends on `ResultatType` (see the note on `resultatvaerdi`).
 source_url: https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret
 guide_section: register-reference.qmd#mfr-resultater
 coverage: {from: 2019, to: 2025}
@@ -100,10 +100,10 @@ columns:
         abdominal circumference and placental weight, RDA39/40 weight/
         length, RDA41 birthplace).
     reader_note: >-
-      No `code_system` attached: this is an open SKS result-type catalogue,
-      not a small enumerated set, the same reasoning as ProcedureKode. Each
+      No value set is listed: this is an open SKS result-type catalogue,
+      not a small enumerated set, the same reasoning as `procedurekode` in MFR_BARN_PROCEDURER. Each
       RDAnn value determines both what ResultatVaerdi means and what data
-      type it holds - see that column's reader_note.
+      type it holds - see the note on that column.
   - id: resultatvaerdi
     name: ResultatVaerdi
     label: {da: null, en: "Result value (polymorphic)"}
@@ -161,7 +161,7 @@ columns:
       source_type: sds_documentation
       verified_on: 2026-09-12
       verified_against: "Kolonner sheet."
-    reader_note: "Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode."
+    reader_note: "Not DST's `reg` numbering - see the note on `ansvarligregion_geo_kode` in MFR_NYFOEDTE."
   - id: ansvarligregion_geo_tekst
     name: AnsvarligRegion_Geo_Tekst
     label: {da: null, en: "Geographic region of the responsible unit (text)"}
@@ -209,7 +209,7 @@ columns:
         Kolonner sheet: SHAK/SOR for LPR-reported results, but a LOCAL code
         for results from the home/clinic-birth paper form - a third code
         type this column's siblings on other tables do not carry.
-    reader_note: "SHAK before the LPR3 cutover, SOR from it, local code for paper-form results - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode for the SHAK/SOR half."
+    reader_note: "SHAK before the LPR3 cutover, SOR from it, local code for paper-form results - see the note on `ansvarliginstitution_kode` in MFR_NYFOEDTE for the SHAK/SOR half."
   - id: ansvarliginstitution_tekst
     name: AnsvarligInstitution_Tekst
     label: {da: null, en: "Responsible institution (text)"}
@@ -399,7 +399,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "Kolonner sheet: examples 'fx LPR3 eller Blanket - Hjemmefødsel'."
     reader_note: >-
-      No `code_system` attached, same reasoning as the diagnosis tables'
+      No value set is listed, same reasoning as the diagnosis tables'
       IndberetningsSystem: this column includes paper-form sources, unlike
       Forloeb/Kontakter/Procedurer's version which only exemplifies LPR2/LPR3.
   - id: prioriteretfoedselsanmeldelse

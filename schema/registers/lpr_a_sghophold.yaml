@@ -66,7 +66,7 @@ columns:
       verified_on: 2026-12-07
       verified_against: "DST variable list: name only, 'Ingen label'."
       type_inferred: true
-    reader_note: "A surrogate key distinct from DW_EK_SYGEHUSOPHOLD - the SK/EK distinction is not documented, matching mfr_nyfoedte.yaml's own dw_sk_sygehusophold column on lpr_a_kontakt."
+    reader_note: "A surrogate key distinct from DW_EK_SYGEHUSOPHOLD - the SK/EK distinction is not documented; LPR_A_KONTAKT carries a column of the same name, `dw_sk_sygehusophold`."
   - id: pnr
     name: PNR
     label: {da: null, en: "Personal identification number"}
@@ -297,7 +297,7 @@ columns:
       verified_on: 2026-12-07
       verified_against: "DST variable list: name only, 'Ingen label'."
       type_inferred: true
-    reader_note: "Private facility indicator - together with the two columns above this distinguishes public/private hospital/non-hospital care in one stay, the same distinction the newly found PRIV_* register family (not in this schema) covers in full for private hospitals specifically."
+    reader_note: "Private facility indicator - together with the two columns above this distinguishes public/private hospital/non-hospital care in one stay, the same distinction the PRIV_* register family (not covered in this guide) covers in full for private hospitals specifically."
   - id: flag_sgh_oph_finansiering_off
     name: FLAG_SGH_OPH_FINANSIERING_OFF
     label: {da: null, en: "Public financing flag"}

@@ -387,6 +387,19 @@ check_style <- function() {
     }
   }
 
+  # Schema mechanics in the generated register tables. A note there is read by
+  # a researcher, who has never seen the YAML files, so "mfr.yaml's FK_MFR" or
+  # "no `code_system` attached" means nothing to them. Line 1 is the
+  # "Generated from ..." comment, which is not shown.
+  for (f in list.files(file.path(ROOT, "_generated"), pattern = "\\.md$", full.names = TRUE)) {
+    lines <- readLines(f, warn = FALSE)
+    hits <- setdiff(grep("reader_note|code_system|\\.yaml", lines), 1L)
+    for (i in hits) {
+      n <- n + 1L
+      fail(rel(f), ":", i, " - schema wording in a generated table (reader_note, code_system or .yaml). Rewrite the note in schema/.")
+    }
+  }
+
   # Retired wording (.config/retired-wording.txt): old page titles and menu
   # names that must not survive in running text. Each file is searched as one
   # long line, so words that are split over a line break are found too; an

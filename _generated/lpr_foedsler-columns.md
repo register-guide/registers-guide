@@ -24,8 +24,8 @@
 | `v_spbes` | numeric | value | Number of specialist doctor visits |
 | `v_vagt` | numeric | value | Newborn weight, grams |
 
-- []{#var-lpr_foedsler-d_smendto}**`d_smendto`:** Used to estimate gestational age - a self-reported/clinically-estimated date, not confirmed against any independent source in this schema.
-- []{#var-lpr_foedsler-v_flernr}**`v_flernr`:** Letter-coded (a-f), not numeric - the same multiple-birth concept as mfrhjmfo.yaml/mfrdfoed.yaml's own BARNSNUMMER_FLERFOLDSFOEDSEL, but with a different value encoding.
+- []{#var-lpr_foedsler-d_smendto}**`d_smendto`:** Used to estimate gestational age - a self-reported/clinically-estimated date, not confirmed against any independent source.
+- []{#var-lpr_foedsler-v_flernr}**`v_flernr`:** Letter-coded (a-f), not numeric - the same multiple-birth concept as `barnsnummer_flerfoldsfoedsel` in MFRHJMFO and MFRDFOED, but with a different value encoding.
 
 </details>
 

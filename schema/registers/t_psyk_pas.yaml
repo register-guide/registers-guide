@@ -19,7 +19,7 @@ description: >-
   with a reason, its start/end dates, and which department/hospital the
   patient returned to when active treatment resumed. Carries no pnr: join
   to t_psyk_adm on recnum to reach the person. Structurally identical to
-  lpr_pas.yaml, its somatic counterpart.
+  LPR_PAS, its somatic counterpart.
 source_url: https://www.dst.dk/extranet/ForskningVariabellister/Datasaetlister/PSYK_PAS%20-%20Landspatientregistret%20psykiatri%20-%20oplysninger%20om%20passiv%20ventetid.html
 coverage: {from: 1995, to: 2019}
 
@@ -67,7 +67,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "DST order list: name only, no label."
       type_inferred: true
-    reader_note: "Read as the END date, following the SLDTO=slut(end) convention confirmed on lpr_vente.yaml's/lpr_pas.yaml's matching column pairs."
+    reader_note: "Read as the END date, following the SLDTO=slut(end) convention confirmed on LPR_VENTE's/LPR_PAS's matching column pairs."
   - id: d_passtdto
     name: d_passtdto
     label: {da: null, en: "Passive waiting time start date"}

@@ -8,7 +8,7 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-mfrhjmfo-fk_mfr}**`fk_mfr`:** By its name, a foreign key back to mfr.yaml's own row for this birth. The exact column it matches on mfr.yaml's side (assumed here to be cpr_barn, mfr.yaml's own join_keys) is not confirmed by either variable list, since neither page documents the join.
+- []{#var-mfrhjmfo-fk_mfr}**`fk_mfr`:** By its name, a foreign key back to MFR's own row for this birth. The exact column it matches on MFR's side (assumed here to be cpr_barn, MFR's own join_keys) is not confirmed by either variable list, since neither page documents the join.
 
 <details>
 <summary>All other columns (31)</summary>
@@ -56,7 +56,7 @@
 - []{#var-mfrhjmfo-tegn_paa_asphxi}**`tegn_paa_asphxi`:** Signs of asphyxia (birth asphyxia), by the variable name.
 - []{#var-mfrhjmfo-fosterpraesentation}**`fosterpraesentation`:** Fetal presentation for home births specifically. Not confirmed to share `mfr_fosterpraesentation`'s DUP*/RGAD* SKS coding: this register predates the 2019+ restructuring entirely.
 - []{#var-mfrhjmfo-misdannelser}**`misdannelser`:** Congenital malformations, by the variable name.
-- []{#var-mfrhjmfo-amnitomi_under_foedsel_hsp}**`amnitomi_under_foedsel_hsp`:** Membrane rupture during labour (HSP), by the variable name - the same induction method mfr_nyfoedte.yaml's Igangsaettelse_HSP describes for the 2019+ era.
+- []{#var-mfrhjmfo-amnitomi_under_foedsel_hsp}**`amnitomi_under_foedsel_hsp`:** Membrane rupture during labour (HSP), by the variable name - the same induction method `igangsaettelse_hsp` in MFR_NYFOEDTE describes for the 2019+ era.
 - []{#var-mfrhjmfo-foedselskoder}**`foedselskoder`:** Plural in name; likely holds more than one delivery-related code per row rather than a single simple value, but this is not confirmed.
 - []{#var-mfrhjmfo-besoeghosjordemoder}**`besoeghosjordemoder`:** Visit(s) to a midwife, by the variable name.
 - []{#var-mfrhjmfo-besoeghoslaege}**`besoeghoslaege`:** Visit(s) to a doctor (general practitioner), by the variable name.

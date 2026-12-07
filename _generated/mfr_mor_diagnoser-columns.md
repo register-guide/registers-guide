@@ -10,7 +10,7 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-mfr_mor_diagnoser-diagnosekode}**`diagnosekode`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_mor_diagnoser-icd10).]{.col-codes} Same caveat as mfr_barn_diagnoser.yaml's diagnosekode: `code_system: icd10` fits only the diagnosis case. Check diagnosetype first.
+- []{#var-mfr_mor_diagnoser-diagnosekode}**`diagnosekode`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_mor_diagnoser-icd10).]{.col-codes} Same caveat as `diagnosekode` in MFR_BARN_DIAGNOSER: the ICD-10 link fits only the diagnosis rows. Check diagnosetype first.
 - []{#var-mfr_mor_diagnoser-diagnosetype}**`diagnosetype`:** [Codes: [DiagnoseType (MFR 2019+ satellite tables)](#cs-mfr_mor_diagnoser-mfr_diagnose_type).]{.col-codes}
 
 <details>
@@ -38,9 +38,9 @@
 | `dw_id_doed` | character | code | Stillbirth paper-form key |
 
 - []{#var-mfr_mor_diagnoser-diagnosekode_parent}**`diagnosekode_parent`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_mor_diagnoser-icd10).]{.col-codes}
-- []{#var-mfr_mor_diagnoser-diagnosetype_parent}**`diagnosetype_parent`:** [Codes: [DiagnoseType (MFR 2019+ satellite tables)](#cs-mfr_mor_diagnoser-mfr_diagnose_type).]{.col-codes} Narrower set (A/B/C/G/H/M only), same as mfr_barn_diagnoser.yaml's diagnosetype_parent.
+- []{#var-mfr_mor_diagnoser-diagnosetype_parent}**`diagnosetype_parent`:** [Codes: [DiagnoseType (MFR 2019+ satellite tables)](#cs-mfr_mor_diagnoser-mfr_diagnose_type).]{.col-codes} Narrower set (A/B/C/G/H/M only), same as `diagnosetype_parent` in MFR_BARN_DIAGNOSER.
 - []{#var-mfr_mor_diagnoser-aktionsdiagnose}**`aktionsdiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_mor_diagnoser-icd10).]{.col-codes}
-- []{#var-mfr_mor_diagnoser-indberetningssystem}**`indberetningssystem`:** No `code_system` attached, same reasoning as mfr_barn_diagnoser.yaml's indberetningssystem.
+- []{#var-mfr_mor_diagnoser-indberetningssystem}**`indberetningssystem`:** No value set is listed, same reasoning as `indberetningssystem` in MFR_BARN_DIAGNOSER.
 - []{#var-mfr_mor_diagnoser-prioriteretfoedselsanmeldelse}**`prioriteretfoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
 
 </details>

@@ -63,7 +63,7 @@ columns:
       source_type: sds_documentation
       verified_on: 2026-09-12
       verified_against: "Kolonner sheet: e.g. UXUD86B, VPH0170 or KZYM00."
-    reader_note: "No `code_system` attached, same reasoning as mfr_barn_procedurer.yaml's ProcedureKode."
+    reader_note: "No value set is listed, same reasoning as `procedurekode` in MFR_BARN_PROCEDURER."
   - id: proceduretype
     name: ProcedureType
     label: {da: null, en: "Procedure role"}
@@ -111,7 +111,7 @@ columns:
       source_type: sds_documentation
       verified_on: 2026-09-12
       verified_against: "Kolonner sheet: only relevant when ProcedureType = '+'."
-    reader_note: "Narrower set, same as mfr_barn_procedurer.yaml's ProcedureType_Parent."
+    reader_note: "Narrower set, same as `proceduretype_parent` in MFR_BARN_PROCEDURER."
   - id: proceduretype_parent_tekst
     name: ProcedureType_Parent_Tekst
     label: {da: null, en: "Role of the parent procedure, text (when ProcedureType = +)"}
@@ -178,7 +178,7 @@ columns:
       source_type: sds_documentation
       verified_on: 2026-09-12
       verified_against: "Kolonner sheet."
-    reader_note: "Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode."
+    reader_note: "Not DST's `reg` numbering - see the note on `ansvarligregion_geo_kode` in MFR_NYFOEDTE."
   - id: producerenderegion_geo_tekst
     name: ProducerendeRegion_Geo_Tekst
     label: {da: null, en: "Geographic region of the producing unit (text)"}
@@ -225,7 +225,7 @@ columns:
       verified_against: >-
         Kolonner sheet: SHAK/SOR for LPR-reported procedures, but a LOCAL
         code for procedures from the home/clinic-birth paper form.
-    reader_note: "SHAK before the LPR3 cutover, SOR from it, local code for paper-form procedures - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode for the SHAK/SOR half."
+    reader_note: "SHAK before the LPR3 cutover, SOR from it, local code for paper-form procedures - see the note on `ansvarliginstitution_kode` in MFR_NYFOEDTE for the SHAK/SOR half."
   - id: producerendeinstitution_tekst
     name: ProducerendeInstitution_Tekst
     label: {da: null, en: "Producing institution (text)"}
@@ -415,9 +415,8 @@ columns:
       verified_on: 2026-09-12
       verified_against: "Kolonner sheet: examples 'fx LPR3 eller Blanket - Hjemmefødsel'."
     reader_note: >-
-      Unlike mfr_barn_procedurer.yaml's IndberetningsSystem (examples only
-      LPR2/LPR3), this column's examples include paper-form sources, so no
-      `code_system` is attached - not confirmed to share
+      Unlike `indberetningssystem` in MFR_BARN_PROCEDURER (examples only
+      LPR2/LPR3), this column's examples include paper-form sources, so no value set is listed - not confirmed to share
       `lprindberetningssystem`'s exact value set.
   - id: prioriteretfoedselsanmeldelse
     name: PrioriteretFoedselsanmeldelse

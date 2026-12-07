@@ -31,10 +31,10 @@
 - []{#var-lpr_a_mor_barn_relation-borger_koen_barn}**`borger_koen_barn`:** The child's sex. Not confirmed to share `koen`'s numeric or `mfr_koen`'s letter encoding - DST gives no value definition here.
 - []{#var-lpr_a_mor_barn_relation-dw_ek_forloeb_barn}**`dw_ek_forloeb_barn`:** The child's LPR3 course-element key - joins to lpr_a_kontakt's own course-element references.
 - []{#var-lpr_a_mor_barn_relation-dw_ek_forloeb_mor}**`dw_ek_forloeb_mor`:** The mother's LPR3 course-element key.
-- []{#var-lpr_a_mor_barn_relation-forl_label_barn}**`forl_label_barn`:** An SKS course-label code for the child's course element, the same concept as mfr_barn_forloeb.yaml's own ForloebLabel.
-- []{#var-lpr_a_mor_barn_relation-forl_label_barn_tekst}**`forl_label_barn_tekst`:** The text label for forl_label_barn - this _TEKST-suffix pattern (a code column plus its own derived-text sibling) recurs across most other columns in this register and the rest of the LPR_A_* family newly found in this same pass.
-- []{#var-lpr_a_mor_barn_relation-forl_ref_type_barn}**`forl_ref_type_barn`:** How the child's course element is referenced, the same concept as mfr_barn_forloeb.yaml's own ForloebReferenceMaade.
-- []{#var-lpr_a_mor_barn_relation-cprtjek}**`cprtjek`:** Same name as ftbarn.yaml's own cprtjek - not confirmed to share its meaning or values, DST documents neither.
+- []{#var-lpr_a_mor_barn_relation-forl_label_barn}**`forl_label_barn`:** An SKS course-label code for the child's course element, the same concept as `forloeblabel` in MFR_BARN_FORLOEB.
+- []{#var-lpr_a_mor_barn_relation-forl_label_barn_tekst}**`forl_label_barn_tekst`:** The text label for forl_label_barn - this _TEKST-suffix pattern (a code column plus its own derived-text sibling) recurs across most other columns in this register and in the other LPR_A_* tables.
+- []{#var-lpr_a_mor_barn_relation-forl_ref_type_barn}**`forl_ref_type_barn`:** How the child's course element is referenced, the same concept as `forloebreferencemaade` in MFR_BARN_FORLOEB.
+- []{#var-lpr_a_mor_barn_relation-cprtjek}**`cprtjek`:** Same name as `cprtjek` in FTBARN - not confirmed to share its meaning or values, DST documents neither.
 
 </details>
 

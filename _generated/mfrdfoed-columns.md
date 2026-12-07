@@ -9,7 +9,7 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-mfrdfoed-fk_mfr}**`fk_mfr`:** Foreign key back to mfr.yaml, same pattern as mfrhjmfo.yaml - not confirmed to match mfr's own cpr_barn specifically.
+- []{#var-mfrdfoed-fk_mfr}**`fk_mfr`:** Foreign key back to MFR, same pattern as MFRHJMFO - not confirmed to match MFR's own cpr_barn specifically.
 - []{#var-mfrdfoed-levende_eller_doedfoedt}**`levende_eller_doedfoedt`:** Present here too even though this register is specifically the stillbirth detail table - presumably always "stillbirth" for every row, but not confirmed as a constant by DST's documentation.
 
 <details>
@@ -35,11 +35,11 @@
 | [`sygehus`](#var-mfrdfoed-sygehus) | character | code |  |
 | [`bemaerkning`](#var-mfrdfoed-bemaerkning) | character | value |  |
 
-- []{#var-mfrdfoed-cpr_fader}**`cpr_fader`:** The father's CPR-number - a column mfr.yaml and mfrhjmfo.yaml do not carry, specific to this stillbirth-detail table.
+- []{#var-mfrdfoed-cpr_fader}**`cpr_fader`:** The father's CPR-number - a column MFR and MFRHJMFO do not carry, specific to this stillbirth-detail table.
 - []{#var-mfrdfoed-koen_barn}**`koen_barn`:** Value codes not given by DST's page - not confirmed to share `koen` or `mfr_koen`'s encoding.
-- []{#var-mfrdfoed-barnsnummer_flerfoldsfoedsel}**`barnsnummer_flerfoldsfoedsel`:** The child's number within a multiple birth, by the variable name - matching mfrhjmfo.yaml's own barnsnummer_flerfoldsfoedsel.
-- []{#var-mfrdfoed-fosterpraesentation}**`fosterpraesentation`:** Not confirmed to share mfr_fosterpraesentation.yaml's DUP*/RGAD* SKS coding - this register predates the 2019+ restructuring entirely.
-- []{#var-mfrdfoed-misdannelser}**`misdannelser`:** Congenital malformations, by the variable name - matching mfrhjmfo.yaml's own misdannelser.
+- []{#var-mfrdfoed-barnsnummer_flerfoldsfoedsel}**`barnsnummer_flerfoldsfoedsel`:** The child's number within a multiple birth, by the variable name - matching `barnsnummer_flerfoldsfoedsel` in MFRHJMFO.
+- []{#var-mfrdfoed-fosterpraesentation}**`fosterpraesentation`:** Not confirmed to share the `mfr_fosterpraesentation` code system's DUP*/RGAD* SKS coding - this register predates the 2019+ restructuring entirely.
+- []{#var-mfrdfoed-misdannelser}**`misdannelser`:** Congenital malformations, by the variable name - matching `misdannelser` in MFRHJMFO.
 - []{#var-mfrdfoed-sygehus}**`sygehus`:** A hospital identifier, unencoded by name - not confirmed whether this is a SHAK code or something else, DST's page does not say.
 - []{#var-mfrdfoed-bemaerkning}**`bemaerkning`:** A free-text remark field, by the variable name (bemærkning = remark/comment).
 

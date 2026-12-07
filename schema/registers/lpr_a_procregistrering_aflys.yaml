@@ -104,7 +104,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "DST order list: name only, no label."
       type_inferred: true
-    reader_note: "Same surrogate-key pattern as lpr_a_procregistrering.yaml's own dw_sk_sygehusophold and lpr_a_sghophold.yaml's own key pair."
+    reader_note: "Same surrogate-key pattern as `dw_sk_sygehusophold` in LPR_A_PROCREGISTRERING and LPR_A_SGHOPHOLD's own key pair."
   - id: flag_proc_uden_kont
     name: FLAG_PROC_UDEN_KONT
     label: {da: null, en: "Procedure without a contact"}
@@ -117,7 +117,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "DST order list: name only, no label."
       type_inferred: true
-    reader_note: "Same concept as lpr_a_procregistrering.yaml's own flag_proc_uden_kont: flags a row with no contact attached, so a plain inner join to lpr_a_kontakt drops it silently."
+    reader_note: "Same concept as `flag_proc_uden_kont` in LPR_A_PROCREGISTRERING: flags a row with no contact attached, so a plain inner join to lpr_a_kontakt drops it silently."
   - id: lprindberetningssystem
     name: LPRINDBERETNINGSSYSTEM
     label: {da: null, en: "Reporting system"}
@@ -181,7 +181,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "DST order list: name only, no label."
       type_inferred: true
-    reader_note: "Same 'P' (procedure) vs '+' (add-on code) distinction documented on lpr_a_procregistrering.yaml's own proc_kode_type - not independently confirmed here since DST gives no label."
+    reader_note: "Same 'P' (procedure) vs '+' (add-on code) distinction documented on `proc_kode_type` in LPR_A_PROCREGISTRERING - not independently confirmed here since DST gives no label."
   - id: proc_kode_type_tekst
     name: PROC_KODE_TYPE_TEKST
     label: {da: null, en: "Procedure code type, text"}
@@ -207,7 +207,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "DST order list: name only, no label."
       type_inferred: true
-    reader_note: "An add-on code points at the procedure it belongs to, same nesting pattern as lpr_a_procregistrering.yaml."
+    reader_note: "An add-on code points at the procedure it belongs to, same nesting pattern as LPR_A_PROCREGISTRERING."
   - id: proc_parent_kode_tekst
     name: PROC_PARENT_KODE_TEKST
     label: {da: null, en: "Parent procedure code, text"}

@@ -18,7 +18,7 @@ one_row_per: expand_from_parent
 description: >-
   One row per psychiatric operation coded under the pre-1996 (ICD8-era)
   classification. Carries no pnr: join to t_psyk_adm on recnum to reach
-  the person. Structurally identical to lpr_opr.yaml, its somatic
+  the person. Structurally identical to LPR_OPR, its somatic
   counterpart.
 source_url: https://www.dst.dk/extranet/ForskningVariabellister/PSYK_OPR%20-%20Landspatientregistret%20psykiatri%20-%20operationer%20efter%20ICD8%20klassifikationen.html
 coverage: {from: 1995, to: 2019}
@@ -53,7 +53,7 @@ columns:
       source_type: dst_variable_list
       verified_on: 2026-09-12
       verified_against: "DST's dedicated page: label 'Kombination', confirmed by direct fetch on 2026-09-12."
-    reader_note: "Same bare label as lpr_opr.yaml's own c_komb - DST does not define what is being combined."
+    reader_note: "Same bare label as `c_komb` in LPR_OPR - DST does not define what is being combined."
   - id: c_oafd
     name: c_oafd
     label: {da: "Operationsafdeling", en: "Operating department"}
@@ -77,7 +77,7 @@ columns:
       source_type: dst_variable_list
       verified_on: 2026-09-12
       verified_against: "DST's dedicated page: label 'Operationskode', confirmed by direct fetch on 2026-09-12."
-    reader_note: "ICD8-era operation code, not comparable to t_psyk_sksopr.yaml's SKS codes without a crosswalk."
+    reader_note: "ICD8-era operation code, not comparable to T_PSYK_SKSOPR's SKS codes without a crosswalk."
   - id: c_osgh
     name: c_osgh
     label: {da: "Operationssygehus", en: "Operating hospital"}

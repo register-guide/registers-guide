@@ -19,7 +19,7 @@
 | [`c_art`](#var-t_psyk_ulyk-c_art) | character | code | Supplementary code indicator |
 | `c_tilulyk` | character | code | Supplementary accident code |
 
-- []{#var-t_psyk_ulyk-c_art}**`c_art`:** Same add-on mechanism as lpr_ulyk.yaml's c_art: flags that c_tilulyk holds a supplementary code.
+- []{#var-t_psyk_ulyk-c_art}**`c_art`:** Same add-on mechanism as `c_art` in LPR_ULYK: flags that c_tilulyk holds a supplementary code.
 
 </details>
 

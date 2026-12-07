@@ -19,7 +19,7 @@ one_row_per: event_from_person
 description: >-
   Clinical detail on stillbirths from the 1997-2018 Medical Birth Register,
   with the key FK_MFR. DST's documentation does not say whether every row here
-  also has a row in mfr.yaml: check in your own delivery.
+  also has a row in MFR: check in your own delivery.
 source_url: https://www.dst.dk/extranet/forskningvariabellister/Bestillingsliste.xlsx
 guide_section: register-reference.qmd#mfrdfoed
 coverage: {from: 1997, to: 2018}
@@ -58,7 +58,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "DST order list (Bestillingsliste.xlsx): name only, no label."
       type_inferred: true
-    reader_note: "Foreign key back to mfr.yaml, same pattern as mfrhjmfo.yaml - not confirmed to match mfr's own cpr_barn specifically."
+    reader_note: "Foreign key back to MFR, same pattern as MFRHJMFO - not confirmed to match MFR's own cpr_barn specifically."
   - id: cpr_moder
     name: CPR_MODER
     label: {da: null, en: null}
@@ -84,7 +84,7 @@ columns:
       verified_against: "DST order list: name only, no label."
       type_inferred: true
     reader_note: >-
-      The father's CPR-number - a column mfr.yaml and mfrhjmfo.yaml do not
+      The father's CPR-number - a column MFR and MFRHJMFO do not
       carry, specific to this stillbirth-detail table.
   - id: foedselsdato
     name: FOEDSELSDATO
@@ -152,7 +152,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "DST order list: name only, no label."
       type_inferred: true
-    reader_note: "The child's number within a multiple birth, by the variable name - matching mfrhjmfo.yaml's own BARNSNUMMER_FLERFOLDSFOEDSEL."
+    reader_note: "The child's number within a multiple birth, by the variable name - matching `barnsnummer_flerfoldsfoedsel` in MFRHJMFO."
   - id: gestationsalder_uger
     name: GESTATIONSALDER_UGER
     label: {da: null, en: null}
@@ -189,7 +189,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "DST order list: name only, no label."
       type_inferred: true
-    reader_note: "Not confirmed to share mfr_fosterpraesentation.yaml's DUP*/RGAD* SKS coding - this register predates the 2019+ restructuring entirely."
+    reader_note: "Not confirmed to share the `mfr_fosterpraesentation` code system's DUP*/RGAD* SKS coding - this register predates the 2019+ restructuring entirely."
   - id: vaegt_barn
     name: VAEGT_BARN
     label: {da: null, en: null}
@@ -262,7 +262,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "DST order list: name only, no label."
       type_inferred: true
-    reader_note: "Congenital malformations, by the variable name - matching mfrhjmfo.yaml's own MISDANNELSER."
+    reader_note: "Congenital malformations, by the variable name - matching `misdannelser` in MFRHJMFO."
   - id: sygehus
     name: SYGEHUS
     label: {da: null, en: null}

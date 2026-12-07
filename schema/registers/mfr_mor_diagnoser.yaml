@@ -62,8 +62,7 @@ columns:
       verified_on: 2026-09-12
       verified_against: "Kolonner sheet: e.g. DZ340 (diagnosis), DUT00 (smoking add-on) or ALCC90 (contact reason)."
     reader_note: >-
-      Same caveat as mfr_barn_diagnoser.yaml's DiagnoseKode: `code_system:
-      icd10` fits only the diagnosis case. Check DiagnoseType first.
+      Same caveat as `diagnosekode` in MFR_BARN_DIAGNOSER: the ICD-10 link fits only the diagnosis rows. Check DiagnoseType first.
   - id: diagnosetype
     name: DiagnoseType
     label: {da: null, en: "Diagnosis role"}
@@ -123,7 +122,7 @@ columns:
       source_type: sds_documentation
       verified_on: 2026-09-12
       verified_against: "Kolonner sheet: only relevant when DiagnoseType = '+'."
-    reader_note: "Narrower set (A/B/C/G/H/M only), same as mfr_barn_diagnoser.yaml's DiagnoseType_Parent."
+    reader_note: "Narrower set (A/B/C/G/H/M only), same as `diagnosetype_parent` in MFR_BARN_DIAGNOSER."
   - id: diagnosetype_parent_tekst
     name: DiagnoseType_Parent_Tekst
     label: {da: null, en: "Role of the parent diagnosis, text (when DiagnoseType = +)"}
@@ -224,7 +223,7 @@ columns:
       source_type: sds_documentation
       verified_on: 2026-09-12
       verified_against: "Kolonner sheet, examples include paper-form sources."
-    reader_note: "No `code_system` attached, same reasoning as mfr_barn_diagnoser.yaml's Indberetningssystem."
+    reader_note: "No value set is listed, same reasoning as `indberetningssystem` in MFR_BARN_DIAGNOSER."
   - id: prioriteretfoedselsanmeldelse
     name: PrioriteretFoedselsanmeldelse
     label: {da: null, en: "Priority birth-record indicator"}
