@@ -9,8 +9,12 @@ description: "How the Danish National Patient Register (LPR) is built: LPR2 vs L
 The National Patient Register (Landspatientregisteret, LPR) is where hospital
 diagnoses, contacts and procedures come from. It holds inpatient contacts from
 1977, and outpatient, emergency department and psychiatric contacts from 1995.
-Private hospitals and clinics report through a separate system, see [Private
-hospitals](extract-from-lpr.qmd#private-hospitals).
+Before 2019, most private hospitals and clinics reported through a separate
+system (MiniPas), see [Private hospitals](extract-from-lpr.qmd#private-hospitals).
+From early 2019 they report to LPR3 like the public hospitals, and MiniPas
+closed for new contacts on 28 February 2019 ([data quality report on the
+transition](https://www.digitalsundheddanmark.dk/assets-dsd/media/2m4bw30t/datakvalitetsrapport-om-lpr-2019-_-overgangen-fra-lpr2-til-lpr3.pdf)
+from Sundhedsdatastyrelsen, the Danish Health Data Authority, section 7.1.1).
 
 Read this page before you write code against LPR. It explains how the register
 is laid out: the two periods (LPR2 up to 2019 and LPR3 from 2019), which tables hold what, how the
@@ -211,7 +215,8 @@ You access LPR3 through the LPR_A files (`lpr_a_kontakt`, `lpr_a_diagnose`).
    The filter can also drop real contacts: if your project's `lpr_adm` ends
    before DST's own LPR2 files do (31 March 2019), the `LPR2`-tagged rows are
    the only copy of the contacts in between. And private-hospital contacts
-   (MiniPAS) need a register of their own. Both are explained, with a check
+   reported to MiniPas before 2019 are in DST's separate `priv_*` registers
+   (2002 to 31 March 2019). Both are explained, with a check
    to run on your own delivery, in [Extract from
    LPR](extract-from-lpr.qmd#lpr3-filter-caveat). Read that before you trust
    a count that spans 2019.
