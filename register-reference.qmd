@@ -124,7 +124,8 @@ delivered. Confirm against your own files with `colnames()`.
 
 ### BEF - Population Register: date of birth, sex and municipality {#bef}
 
-Who each person is: date of birth (`foed_dag`), sex (`koen`), municipality
+Who each person is, keyed on `pnr` (the pseudonymised person ID): date of
+birth (`foed_dag`), sex (`koen`), municipality
 (`kom`), family and parents.
 
 Status register - one snapshot per person per reference time point. Delivered
@@ -302,8 +303,9 @@ direction back itself.
 ## 2. LPR2 - Somatic hospital contacts and diagnoses (up to March 2019) {#lpr2-somatic}
 
 Somatic hospital contacts (inpatient, outpatient and emergency, everything
-outside psychiatry) and their diagnoses before the switch to LPR3 (the patient
-register from 2019) in February or March 2019, depending on the region.
+outside psychiatry) and their diagnoses in LPR2 (the patient register's format
+before 2019), up to the switch to LPR3 (the patient register from 2019) in
+February or March 2019, depending on the region.
 Contacts that have ended are in `lpr_adm`, their diagnoses in `lpr_diag`.
 Contacts that were still open are in `uaf_adm` and `uaf_diag`, see below.
 
@@ -444,10 +446,10 @@ DST's variable list: [LPR_A_KONTAKT
 →](https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_KONTAKT%20-%20Landspatientregistret%20%28LPR3%29%20-Kontaktoplysninger%20omkring%20de%20enkelte%20kontakter.html)
 (in Danish). `kont_ans_hovedspec` holds the specialty as a name in text
 (for example "Medicinsk endokrinologi"), not as a code. Case and spelling
-may vary (the osdc package accepts both "akut medicin" and "akutmedicin"),
+may vary (the osdc package, the Open Source Diabetes Classifier for R, accepts both "akut medicin" and "akutmedicin"),
 so lowercase the column before you match on it. [DST's specialty list
 →](https://www.dst.dk/da/Statistik/dokumentation/Times/moduldata-for-sociale-forhold--sundhedsvaesen--retsvaesen/spec)
-(in Danish) gives the names with two-digit SHAK codes. The codes are
+(in Danish) gives the names with their two-digit specialty codes. The codes are
 probably the form in `kont_ans_hovedspec_shak`; check that on your delivery.
 
 ### lpr_a_diagnose - Diagnoses {#lpr-a-diagnose}
@@ -713,8 +715,8 @@ guesses from the Danish variable names alone, not sourced facts.
 
 ### Nyfoedte - Medical Birth Register, 2019 onwards {#mfr-nyfoedte}
 
-The current MFR, delivered by DST as grunddata ([Nyt om grunddata, 1st quarter
-2025](https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-1-kvartal-2025),
+The current MFR, delivered by DST as grunddata (DST's standard research data;
+[Nyt om grunddata, 1st quarter 2025](https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-1-kvartal-2025),
 in Danish). One row per newborn, live-born or stillborn, in one table
 (for 1997-2018 DST delivers two datasets, see [`MFRDFOED`](#mfrdfoed)).
 Join `Barn_*` satellite tables via `DW_EK_Nyfoedt`, `Mor_*` satellite tables
@@ -933,7 +935,8 @@ each explained on [Laboratory results](laboratory-results.qmd):
   depending on region and specialty
   ([coverage](laboratory-results.qmd#coverage)).
 - Only NPU-coded results (Nomenclature for Properties and Units, the code
-  system in `analysiscode`) and DNK-coded results reach the table ([which
+  system in `analysiscode`) and DNK-coded results (codes for local Danish use, kept in the same NPU
+  database) reach the table ([which
   results](laboratory-results.qmd#what-reaches-the-table)).
 
 {{< include _generated/laboratorieproevesvar-columns.md >}}
