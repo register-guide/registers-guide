@@ -77,8 +77,8 @@ dimension:
   | **Income**     | The mean of "the three calendar years preceding the year of index" (Table 8)                    | the year before index and the two years before that              |
 
 For education the year before index is not a stricter choice than SEPLINE's:
-UDDA holds the status on 30 September each year ([DST's
-documentation](https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/hoejest-fuldfoert-uddannelse/indhold);
+UDDA holds the status on 30 September each year ([documentation from DST
+(Statistics Denmark)](https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/hoejest-fuldfoert-uddannelse/indhold);
 SEPLINE's Table 1 says 1 October), so for an index date on or before 30
 September the index year's value does not yet exist at index. If your index
 dates fall after 30 September, you may include the index year (see the
@@ -215,6 +215,11 @@ DISCED-15 classification every code in the hierarchy starts with its main
 area. How to read the file names is in [What a code means: DST's format
 tables](formatting-tables.qmd#education-level).
 
+This recipe uses UDDA, the yearly status, which is the case SEPLINE's Table 2
+is written for. UDDF holds the same education as dated spells (`hf_vfra` to
+`hf_vtil`); use it if you need the education on the exact index date ([UDDF in
+Registers and variables](register-reference.qmd#uddf)).
+
 ::: {.callout-warning}
 **Do not take the level from the first two digits of `hfaudd`** (`substr(hfaudd, 1, 2)`).
 They look like the main-area codes but almost never are: in [DST's DISCED-15
@@ -235,7 +240,8 @@ The categories (SEPLINE Table 3):
   | **Missing**     | `90` unknown, no record, any main area not listed above, born 1920 or earlier (if not excluded from your cohort), and imputed records ([if you can see them](#imputed-education)) |
 
 SEPLINE counts `40` as long education on purpose, to match the international
-classification (ISCED 5, short-cycle tertiary).
+classification (ISCED, the International Standard Classification of
+Education: level 5, short-cycle tertiary, partly also level 6).
 
 ```r
 # 1. Open the register
@@ -484,7 +490,9 @@ stopifnot(nrow(education_ses_sensitivity) == nrow(cohort))
   gives for them have eight digits (`10201011`, `10201012`, `10301010`), so
   check how they appear in your own `hfaudd` before you use them.
 - **Under 30:** Many have not finished their education. SEPLINE suggests
-  ongoing education from KOTRE, or the parents' education, for them (Table 2).
+  ongoing education from KOTRE (DST's student register, *komprimeret
+  elevregister*, which holds each person's education spells), or the
+  parents' education, for them (Table 2).
   [Family links](family-links.qmd) shows how to find the parents.
 - **Index date after 30 September:** then the index year's UDDA status
   already exists at index, and you may use `year(index_date)` instead of
@@ -613,9 +621,11 @@ year's counts with a neighbouring year before you trust it:
   pension with it, since both are coded `321`.
 - **Flex jobs:** they are inside `330` (C1) in `socio13`. IDA (the Integrated Database for Labour Market Research) and DREAM classify them
   separately, if you need them as "working under special conditions".
-- **Students before 2012:** in the older classification (socio02), students
-  earning more than 60,000 DKK (Danish kroner) were counted as employees; `socio13` counts
-  them as students, so the share of students rises from 2012 (Table 4).
+- **Students and socio02:** in the older classification (socio02), students
+  earning more than 60,000 DKK (Danish kroner) were counted as employees;
+  `socio13` counts them as students (Table 4). DST's variable list has
+  `socio13` for every year from 1991, so use it throughout; switching from
+  socio02 to `socio13` at 2012 would create a jump in the share of students.
 
 </details>
 
@@ -658,12 +668,16 @@ attachment to the labour market) and report it as your own choice.
 What SEPLINE recommends (Tables 7-9):
 
 - **Measure:** equivalised disposable household income,
-  `famaekvivadisp_13`, as the default. Personal income (`perindkialt_13`, in the personal income register IND) is
+  `famaekvivadisp_13`, as the default. Equivalised means the family's
+  disposable income divided by a weight for family size: the first person
+  over 14 counts 1.0, every other person over 14 0.5 and every child under 15
+  0.3 (the OECD modified scale, [DST's
+  documentation](https://www.dst.dk/da/Statistik/dokumentation/Times/familieindkomst/famaekvivadisp-13)). Personal income (`perindkialt_13`, in the personal income register IND) is
   an alternative when the research question needs it; this recipe implements
   the household measure.
 - **Time:** the mean of the three calendar years before the index year. If
   one year is missing, the mean of the other two; if two, the one that exists;
-  if all three, missing.
+  if all three, missing (SEPLINE also allows imputing it).
 - **Standardisation:** quintiles of the general population with the same
   sex and 5-year age group, not of your own cohort. The cutpoints are also
   computed per calendar year: SEPLINE's text describes income "calculated
@@ -865,7 +879,7 @@ snapshot. That is the one to use: DST assigns FAIK income to the family a
 person belongs to on 31 December of the income year ([DST's documentation of
 `FAMAEKVIVADISP_13`](https://www.dst.dk/da/Statistik/dokumentation/Times/familieindkomst/famaekvivadisp-13)).
 So here the date is fixed by FAIK, not by the index date. The general rule for
-a status on a date is in [DST pitfalls 5](dst-pitfalls.qmd#bef-row-at-date).
+a status on a date is in [DST pitfall 5](dst-pitfalls.qmd#bef-row-at-date).
 Step 1 filters on BEF's column for the reference time (`referencetid` in DST's
 variable list). Check its name and type in your files with `colnames(bef)` and
 `head(bef)`, and change step 1 if yours differs. Steps 5 and 8 stop with an
@@ -883,11 +897,14 @@ error if BEF still has repeated rows; step 7 does not.
   computed, and the same limit in step 8.
 - **Young adults often carry their parents' income:** DST counts children
   under 25 living at home as part of the family.
-- **Inflation:** SEPLINE says income should account for inflation, and names
-  quintiles by calendar year as one way. That is what the recipe does: the
-  cohort and the population are compared within the same year and window, so
-  a price index would change nothing. It matters only if you use income as a
-  continuous value across years.
+- **Inflation:** SEPLINE says income values "should be re-calculated
+  according to inflation levels during the study period", points to its own
+  approach (quintiles by calendar year) and names a consumer price index as an
+  alternative. The recipe compares the cohort and the population within the
+  same year and window, so a price index changes very little here: it only
+  reweights the three years inside each person's mean, which can move someone
+  whose income rose or fell sharply, or who misses a year, across a cutpoint.
+  It matters fully if you use income as a continuous value across years.
 - **Continuous income:** SEPLINE warns that a linear term is biased and
   recommends splines or fractional polynomials.
 - **A different reference population** (for example a comparator arm with
@@ -921,7 +938,7 @@ error if BEF still has repeated rows; step 7 does not.
 
 </details>
 
-## Assemble all SES variables onto the cohort {#assemble}
+## Assemble the socioeconomic variables onto the cohort {#assemble}
 
 Each recipe ended with one table keyed on `row_id`. Join the ones you ran,
 and delete the `left_join()` line and the column in `select()` for any recipe
@@ -967,4 +984,4 @@ You now have socioeconomic covariates in `extract_ses.rds`. Immigrant status
 and country of origin are on [Immigrants and
 descendants](immigrants-and-descendants.qmd). Extract any other
 variables you need ([Extract variables](extract-variables.qmd)), then join them
-onto the cohort in [Assemble and prepare the dataset](data-manipulation.qmd).
+onto the cohort in [Join extracts and define follow-up](joins.qmd).
