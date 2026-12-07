@@ -40,10 +40,25 @@ introduced for transient triggers of acute events such as myocardial infarction
 
 **Assumptions** (otherwise the estimate is biased):
 
-- the exposure is transient (not permanent);
-- the event does not affect the probability of future exposure (and
-  preferably not the length of follow-up either, e.g. if the outcome is death);
-- the outcome is acute and well-defined in time.
+- Both designs: the outcome has a well-defined onset date, and the exposure
+  changes over time within the person (a drug taken continuously gives
+  nothing to compare).
+- SCCS: the event does not change the chance of later exposure (a drug or
+  vaccine that is postponed or stopped after the event breaks this), and
+  the event does not end the observation period. Death from unrelated
+  causes does no harm, but if the outcome is death, or an event that often
+  kills, the standard method can be biased; the `SCCS` package has
+  extensions for both (`eventdepenexp()`, `eventdepenobs()`). Repeated
+  events in a person must be independent of each other; if they are not,
+  analyse the first event only, which is valid when the outcome is rare
+  (a risk of 10% or less over the study period).
+- Case-crossover: the exposure is brief and its effect short-lived; the
+  reference windows lie far enough from the hazard window that exposure
+  in one does not carry over into the other; and the chance of being
+  exposed does not drift over time (a drug that is becoming more common
+  makes the hazard window look exposed more often). Taking the reference
+  windows before the event, as described above, means the event cannot
+  affect them.
 
 **R.** The `SCCS` package (linked below) for self-controlled case series;
 case-crossover can be done as conditional logistic regression
