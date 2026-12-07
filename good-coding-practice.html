@@ -958,15 +958,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>A concrete example - a function that computes age at a given date:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Function: age in whole years at a given date</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="co"># interval() counts calendar years, so the birthday itself is counted correctly</span></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="co"># (dividing days by 365.25 is off by one on many birthdays)</span></span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>compute_age <span class="ot">&lt;-</span> <span class="cf">function</span>(birth_date, index_date) {</span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  lubridate<span class="sc">::</span><span class="fu">interval</span>(birth_date, index_date) <span class="sc">%/%</span> lubridate<span class="sc">::</span><span class="fu">years</span>(<span class="dv">1</span>)</span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Use it</span></span>
-<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="fu">compute_age</span>(<span class="fu">as.Date</span>(<span class="st">"1950-03-01"</span>), <span class="fu">as.Date</span>(<span class="st">"2020-01-01"</span>)) <span class="co"># 69</span></span>
-<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="fu">compute_age</span>(<span class="fu">as.Date</span>(<span class="st">"1953-03-01"</span>), <span class="fu">as.Date</span>(<span class="st">"2023-03-01"</span>)) <span class="co"># 70: the 70th birthday</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="co"># time_length() counts calendar years, so the birthday itself is counted correctly</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="co"># (dividing days by 365.25 is off by one on many birthdays). The same formula as</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="co"># age_at_index on Build your study population, rounded down to whole years.</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>compute_age <span class="ot">&lt;-</span> <span class="cf">function</span>(birth_date, index_date) {</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">floor</span>(lubridate<span class="sc">::</span><span class="fu">time_length</span>(lubridate<span class="sc">::</span><span class="fu">interval</span>(birth_date, index_date), <span class="st">"years"</span>))</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Use it</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="fu">compute_age</span>(<span class="fu">as.Date</span>(<span class="st">"1950-03-01"</span>), <span class="fu">as.Date</span>(<span class="st">"2020-01-01"</span>)) <span class="co"># 69</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="fu">compute_age</span>(<span class="fu">as.Date</span>(<span class="st">"1953-03-01"</span>), <span class="fu">as.Date</span>(<span class="st">"2023-03-01"</span>)) <span class="co"># 70: the 70th birthday</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>You can read more about writing functions - arguments, default values and when they pay off - in <a href="https://www.epirhandbook.com/en/new_pages/writing_functions.html">Writing functions</a> in <em>The Epidemiologist R Handbook</em>.</p>
 </section>
 <section id="functions-file" class="level3">
