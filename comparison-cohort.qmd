@@ -363,7 +363,7 @@ index, and a control is one who is *not yet* exposed at the case's index.
 `riskSetMatch()` is the internal engine under both.)
 
 First we combine the exposed and the pool into ONE table (`all_persons`) in the
-format `exposureMatch()` needs: an `event` indicator (1/0), a `case.index` date
+format `exposureMatch()` needs: a 1/0 case indicator (`case_flag`), a `case.index` date
 and an `end.followup` date. `exposureMatch()` gives each row one continuous
 at-risk interval, so the table has one row per person and residence spell (a
 person who emigrated and came back has two rows). This prepares the match pool;
@@ -392,39 +392,39 @@ all_persons <- pool %>%
     # strict <: a control on their 18th birthday is then eligible, as the exposed are.
     eligible_from = pmax(add_with_rollback(foed_dag,    years(18), roll_to_first = TRUE),    # 18th birthday (adapt)
                          add_with_rollback(spell_start, years(5),  roll_to_first = TRUE)) - 1,  # 5 years in this spell
-    # event = 1 only on the exposed person's spell that contains the index date (resident
-    # ON index). Their earlier spells stay in as event = 0, so they can be
+    # case_flag = 1 only on the exposed person's spell that contains the index date (resident
+    # ON index). Their earlier spells stay in as case_flag = 0, so they can be
     # controls for earlier cases while they lived here.
-    event = as.integer(!is.na(index_date) & spell_start <= index_date &
+    case_flag = as.integer(!is.na(index_date) & spell_start <= index_date &
                          (is.na(spell_end) | spell_end > index_date))
   ) %>%
   transmute(
     spell_id,                                      # row id for exposureMatch (one per spell)
     pnr,                                           # person id (kept)
-    event,                                         # 1 = case (exposed), 0 = potential control
+    case_flag,                                     # 1 = case (exposed), 0 = potential control
     sex, birth_year,                               # matching variables (kept)
-    case_index = if_else(event == 1L, index_date, as.Date(NA)),  # the case index = exposure date; NA for controls
+    case_index = if_else(case_flag == 1L, index_date, as.Date(NA)),  # the case index = exposure date; NA for controls
     # end_fu = the date this row can no longer be selected as a control: the EARLIEST of the
     # end of the spell (emigration), death, own exposure (= crossover), outcome or study end.
     # pmin = smallest/earliest. A case row stops at the case's own index (exposureMatch does that).
     end_fu     = pmin(spell_end, death_date, exposure_date,
                       first_outcome_date, STUDY_END, na.rm = TRUE),  # na.rm: ignore missing dates
-    eligible_from = if_else(event == 1L,
+    eligible_from = if_else(case_flag == 1L,
                             pmin(eligible_from, index_date - 1),     # met in Step 4; strictly before index, as date.terms compare with <
                             eligible_from)
   ) %>%
-  filter(event == 1L | eligible_from < end_fu) %>%  # drop spells in which the person is never at risk
+  filter(case_flag == 1L | eligible_from < end_fu) %>%  # drop spells in which the person is never at risk
   mutate(sex = as.factor(sex), birth_year = as.factor(birth_year))  # 'terms' MUST be factor/character
 
 # Every exposed person must have exactly one case row (the spell that contains the index date)
-stopifnot(sum(all_persons$event) == nrow(exposed))
+stopifnot(sum(all_persons$case_flag) == nrow(exposed))
 
 # The matching itself: call exposureMatch() ------------------------------------
 # In the call below: the name LEFT of = is the function's ARGUMENT (fixed, defined by exposureMatch);
 # the value on the RIGHT is what WE set it to (usually the name of a column in 'all_persons', in quotes).
 matched <- exposureMatch(
   ptid         = "spell_id",             # argument 'ptid'  <- the row-id column (must be unique)
-  event        = "event",                # argument 'event' <- the column that is 1 for case, 0 for control
+  event        = "case_flag",            # argument 'event' <- the column that is 1 for case, 0 for control
   terms        = c("sex", "birth_year"), # argument 'terms' <- columns to match exactly on
   data         = all_persons,            # argument 'data'  <- the dataset itself (not in quotes)
   n.controls   = RATIO,                  # argument 'n.controls' <- controls per case
@@ -443,7 +443,7 @@ cohort <- as_tibble(matched) %>%
   transmute(
     pnr,
     index_date = case_index,                 # the case's index date, also on its controls
-    exposed    = as.integer(event),          # 1 = exposed (the case), 0 = comparison person
+    exposed    = as.integer(case_flag),      # 1 = exposed (the case), 0 = comparison person
     match_id   = case.id,                    # the matched set
     sex        = as.character(sex)           # back from factor to text
   ) %>%
@@ -480,9 +480,9 @@ Only quite unusual criteria require the manual loop.
 
 **Arguments.** Each argument is explained in the code comments of the
 `exposureMatch()` call; `?exposureMatch` shows the full help. Note the
-difference between `transmute(event = ...)` (here we *create* a column called
-`event`) and `exposureMatch(event = "event")` (here we *point* the function's
-argument at that column). What an argument is, and how to read a help page, is
+difference between `mutate(case_flag = ...)` (here we *create* a column
+called `case_flag`) and `exposureMatch(event = "case_flag")` (here we *point*
+the function's argument `event` at that column). What an argument is, and how to read a help page, is
 in the [Function guide](function-guide.qmd). The design choice behind matching
 is in [Plan your study - the comparison cohort](plan-your-study.qmd#comparator-cohort).
 
