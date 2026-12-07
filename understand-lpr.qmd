@@ -471,8 +471,9 @@ filtering trick recovers them: you have to ask DST to add them to the delivery.
 Check the column names and codes below against your own extract with
 `arrow::schema()` or `colnames()`, and look them up in [LPR3 in Registers and
 variables](register-reference.qmd#lpr3): the column names in LPR_A may differ from
-the example. The pattern is adapted from [the Plana-Ripoll group's code on
-OSF (Open Science Framework)](https://osf.io/zhfyp/overview).
+the example. The LPR2 code and the LPR3 duration fallback below are adapted
+from [the Plana-Ripoll group's code on OSF (Open Science
+Framework)](https://osf.io/zhfyp/overview).
 
 ### Patient type in LPR2: `c_pattype` {#patienttype-lpr2}
 
@@ -547,8 +548,12 @@ admission. The other contact types are `ALCA01` home or outreach visit,
 `ALCA03` virtual contact, `ALCA10` death and `ALCA20` a pseudo-contact for
 reporting diagnoses only (Sundhedsdatastyrelsen, [LPR reporting guide, Bilag
 1](https://www.digitalsundheddanmark.dk/assets-dsd/media/rnbj0tsm/bilag1_model_og_regler_v51.pdf)).
-The `prioritet` (priority) code `ATA1` means acute. An acute contact shorter
-than 8 hours is then the closest you get to an emergency-room visit:
+The `prioritet` (priority) code `ATA1` means acute. [The Plana-Ripoll group's
+code on OSF (Open Science Framework)](https://osf.io/zhfyp/overview), which this
+rule is adapted from, also requires the responsible unit to be an emergency
+room. DST's `lpr_a_kontakt` and `lpr_a_kontaktlokation` have no column for the
+type of unit, so the rule below leaves that condition out: an acute contact
+shorter than 8 hours is the closest you get to an emergency-room visit:
 
 ```r
 library(dplyr) # filter, mutate, case_when
