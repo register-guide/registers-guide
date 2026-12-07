@@ -24,7 +24,9 @@ ALLOWED_SOURCE_TYPES <- c("dst_variable_list", "dst_documentation", "sds_documen
 # is never dst_documentation, which keeps the two types from mixing again.
 # Digital Sundhed Danmark takes over Sundhedsdatastyrelsen on 1 January 2027 and
 # already hosts the same documents, so its site counts as an SDS host too.
-SDS_URL_PATTERN <- "^https?://(sundhedsdatastyrelsen\\.dk|www\\.esundhed\\.dk|cdn1\\.gopublic\\.dk/sundhedsdatastyrelsen|www\\.digitalsundheddanmark\\.dk)"
+# cdn.sundhedsdatastyrelsen.dk serves SDS's PDFs and filer.sundhedsdata.dk its
+# order sheets and SKS files.
+SDS_URL_PATTERN <- "^https?://(sundhedsdatastyrelsen\\.dk|cdn\\.sundhedsdatastyrelsen\\.dk|filer\\.sundhedsdata\\.dk|www\\.esundhed\\.dk|cdn1\\.gopublic\\.dk/sundhedsdatastyrelsen|www\\.digitalsundheddanmark\\.dk)"
 ALLOWED_ORIGINS <- c("dst", "tooling")
 # "sds" is a register held by Sundhedsdatastyrelsen rather than DST. It reaches
 # a project through Forskerservice, so the documentation, the naming and the
