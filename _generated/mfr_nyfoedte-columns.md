@@ -1,6 +1,6 @@
 <!-- Generated from schema/registers/mfr_nyfoedte.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
-**Source:** [MFR_NYFOEDTE in Sundhedsdatastyrelsen's documentation](https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret)
+**Source:** [MFR_NYFOEDTE in documentation on digitalsundheddanmark.dk](https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/)
 
 **More in this guide:** [Pregnancy and birth: which table holds what](pregnancy-and-birth.qmd#tables).
 

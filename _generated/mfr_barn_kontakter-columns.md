@@ -1,6 +1,6 @@
 <!-- Generated from schema/registers/mfr_barn_kontakter.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
-**Source:** [MFR_BARN_KONTAKTER in Sundhedsdatastyrelsen's documentation](https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret)
+**Source:** [MFR_BARN_KONTAKTER in documentation on digitalsundheddanmark.dk](https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/)
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
