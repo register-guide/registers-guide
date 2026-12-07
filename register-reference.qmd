@@ -184,14 +184,17 @@ registers](dst-pitfalls.qmd#death-registers).
 #### DODSAASG - the 2002-2022 link in the chain {#dodsaasg}
 
 ::: {.callout-note}
-**Coding of the underlying cause changed again in 2007, mid-register.** Until
-then, trained coders at the National Board of Health interpreted each death
-certificate. From 2007, certificates are submitted electronically and it is the
-certifying doctor who assigns the ICD-10 code directly, with no central review
-of that classification afterwards. `dodsaasg` covers both halves of this change
-(2002-2022) with nothing in the data to tell them apart. See [Helweg-Larsen
+**Coding of the underlying cause changed again in 2007, mid-register.** From
+2002, the National Board of Health still coded each death centrally, but from
+scanned death certificates with ACME (automated classification of medical
+entities), the international coding standard; in 2004-2007 staff from outside
+the Board also assigned codes to clear a backlog. From 2007, certificates are
+submitted electronically and it is the certifying doctor who assigns the ICD-10
+code directly, with no central review of that classification afterwards.
+`dodsaasg` covers both halves of this change (2002-2022) with nothing in the
+data to tell them apart. See [Helweg-Larsen
 2011](https://doi.org/10.1177/1403494811399958), "The Danish Register of Causes
-of Death", *Scand J Public Health* 39(Suppl 7):26-29.
+of Death", *Scand J Public Health* 39(Suppl 7):26-29 (pp. 27-28).
 :::
 
 {{< include _generated/dodsaasg-columns.md >}}
