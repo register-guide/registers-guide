@@ -383,10 +383,11 @@ A concrete example - a function that computes age at a given date:
 
 ```r
 # Function: age in whole years at a given date
-# interval() counts calendar years, so the birthday itself is counted correctly
-# (dividing days by 365.25 is off by one on many birthdays)
+# time_length() counts calendar years, so the birthday itself is counted correctly
+# (dividing days by 365.25 is off by one on many birthdays). The same formula as
+# age_at_index on Build your study population, rounded down to whole years.
 compute_age <- function(birth_date, index_date) {
-  lubridate::interval(birth_date, index_date) %/% lubridate::years(1)
+  floor(lubridate::time_length(lubridate::interval(birth_date, index_date), "years"))
 }
 
 # Use it
