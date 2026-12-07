@@ -153,13 +153,21 @@ with.
 Patients who declined consent are absent from the table. That absence is not a
 coded value, so there is no code to filter on.
 
-## Coverage: from 2008, complete per laboratory by 2010-2016 {#coverage}
+## Coverage: from 2008, complete by region and specialty from 2010-2016 {#coverage}
 
-Coverage starts in 2008, not the 1990s. Complete coverage arrives per
-laboratory between 2010 and 2016. The start year, the table of periods per
-region and laboratory, the 95 per cent and the consent rule above are all in
-Sundhedsdatastyrelsen's [documentation of the research
-table](https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf).
+The first results are from 2008, not the 1990s. When coverage becomes complete
+differs by region and specialty (clinical biochemistry or clinical
+immunology), from the second quarter of 2010 to the fourth quarter of 2016.
+Sundhedsdatastyrelsen's [documentation, version
+4](https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf)
+(December 2023, page 2) gives the table of periods. In that table, KPLL (a
+laboratory for general practice in Copenhagen) is covered only until the
+fourth quarter of 2015, and clinical immunology from Region Zealand (Region
+Sjælland) is listed as not yet connected. To see when each laboratory in your
+extract started, count results per `laboratorium_idcode` and quarter, or use
+the `proevesvar_optaelling` table if your project has it
+([announcement](https://sundhedsdatastyrelsen.dk/data-og-registre/forskerservice/om-forskerservice/nyheder-fra-forskerservice/2025/data_laboratoriedatabasen_031025)).
+The 95 per cent and the consent rule above are in the same documentation.
 See also [Laboratoriedatabasen
 →](https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/laboratoriedatabasen).
 
