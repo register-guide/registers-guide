@@ -326,9 +326,11 @@ wrong values for those years ([DST, FTBARN register history](https://www.dst.dk/
 column in your delivery.
 :::
 
-The code below sorts each parent into DST's groups. Codes 31 to 39, 99 and a
-missing value all become "unknown": a child in those groups is not
-non-biological, it is a child the registers cannot say anything about.
+The code below sorts each parent into DST's groups. Code 35 (born abroad or
+before 1973 and adopted afterwards) gets its own group: DST puts it in 30 to
+39, but it marks an adoption. Codes 31, 32, 33, 39, 99 and a missing value
+become "unknown": for those children the registers do not say whether the
+relation is biological. Code 0 means there is no parent in that slot.
 
 ```r
 # Step 2: adoption markers for the cohort (FTBARN) ------------------------------
@@ -344,8 +346,9 @@ foed_adop_group <- function(code) {
   case_when(
     code %in% 21:23 ~ "presumed biological",
     code %in% 11:18 ~ "presumed non-biological",
+    code == 35      ~ "adopted, born abroad or before 1973", # DST groups 35 under 30-39, but it marks an adoption
     code == 0       ~ "no parent",
-    .default        = "unknown"   # 31-39, 99 (2019-2023) and missing;
+    .default        = "unknown"   # 31-33, 39, 99 (2019-2023) and missing;
                                   # for fathers, probably most children born before 1991
   )
 }
@@ -384,7 +387,10 @@ cohort, and run the rule from Step 1 for them too.
 
 If your design needs biological siblings, use the groups from Step 2 to decide
 which children to keep, for example only children whose mother and father are
-both "presumed biological", and say so in your methods.
+both "presumed biological", and say so in your methods. A child with code
+11-18 or 35 for a parent is presumed not to be that parent's biological child
+(code 12 may concern the other parent), so do not count it as a biological
+sibling through that parent, even if you keep the "unknown" group.
 
 ```r
 # Step 3: sibling pairs and their type ----------------------------------------
