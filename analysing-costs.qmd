@@ -245,6 +245,13 @@ is for the whole cohort. To get it for the exposed only, average over the
 exposed rows. The function returns a single number, so the confidence interval
 comes from the bootstrap below.
 
+We checked the sketch on data simulated from a two-part model with a known
+excess cost: the estimate was within 2% of the truth on average, and the
+bootstrap interval below covered it in 94-95% of simulated data sets
+([`tools/check-two-part-model.R`](https://github.com/register-guide/registers-guide/blob/main/tools/check-two-part-model.R)).
+The data came from the same model, so this shows that the code computes what
+it should, not that the model fits your costs.
+
 The sketch assumes that everyone is followed to the end of the horizon or to
 death. If some people emigrate or your data end before the horizon, their
 summed cost is too low and the excess cost is biased. Use the methods under
