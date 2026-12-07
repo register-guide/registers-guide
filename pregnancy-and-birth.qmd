@@ -36,11 +36,11 @@ the other two eras ([Bliddal et al.
 
 | Variable                | 1997-2018 (`mfr`)                    | 2019 onwards (`mfr_nyfoedte`)       |
 | ----------------------- | ------------------------------------ | ----------------------------------- |
-| Gestational age         | `gestationsalder_dage` (days)        | `Gestationsalder` (days), `GestationsalderUger` (full weeks) |
-| Birth weight (g)        | `vaegt_barn`                         | `Vaegt_Barn`                        |
-| Parity                  | `paritet`                            | `Paritet`                           |
-| Multiple births         | `flerfoldsfoedsel_beregnet`, `barnsnummer_flerfoldsfoedsel` (child's number) | `AntalBoernIFoedslen` (children in the birth), `BarnsNummerIFoedslen` (child's number) |
-| Birth serial number     | `foedselsloebenummer`                | `DW_EK_Foedsel` (birth event key)   |
+| Gestational age         | `gestationsalder_dage` (days)        | `gestationsalder` (days), `gestationsalderuger` (full weeks) |
+| Birth weight (g)        | `vaegt_barn`                         | `vaegt_barn`                        |
+| Parity                  | `paritet`                            | `paritet`                           |
+| Multiple births         | `flerfoldsfoedsel_beregnet`, `barnsnummer_flerfoldsfoedsel` (child's number) | `antalboernifoedslen` (children in the birth), `barnsnummerifoedslen` (child's number) |
+| Birth serial number     | `foedselsloebenummer`                | `dw_ek_foedsel` (birth event key)   |
 
 Stillbirths from 1997 to 2018 are in a separate dataset, `mfrdfoed`, with
 gestational age in `gestationsalder_uger` and
@@ -64,8 +64,8 @@ Before 1997 gestational age is in `lprmfrlf`/`lprmfrdf` in weeks
   mothers with a Danish CPR (the Civil Registration System) number. From 2019 it holds births in Denmark
   whether or not the mother has one, so a study that crosses 2019 compares two
   populations ([Family links](family-links.qmd#mfr)).
-- **Missing values.** In the 2019 table numeric fields such as `Vaegt_Barn`
-  and `Paritet` use -1 for "not stated", not `NA`. Recode -1 to `NA` before you
+- **Missing values.** In the 2019 table numeric fields such as `vaegt_barn`
+  and `paritet` use -1 for "not stated", not `NA`. Recode -1 to `NA` before you
   compute anything, or a mean is pulled down ([the Nyfoedte
   section](register-reference.qmd#mfr-nyfoedte) lists the fields).
 
@@ -292,7 +292,7 @@ MFR ([Multiple births](#multiples-records)), so twins born either side of
 midnight, or days apart, stay together. It also gives each delivery an id, `delivery_id`, which the
 [multiple-births code](#multiples-approaches) uses.
 
-In the 2019 table `DW_EK_Foedsel` is the key of the birth event, shared by the
+In the 2019 table `dw_ek_foedsel` is the key of the birth event, shared by the
 children of one delivery ([the Nyfoedte
 section](register-reference.qmd#mfr-nyfoedte)). In the 1997-2018 table SDS
 describes `foedselsloebenummer` only as the birth serial number, so check with
@@ -413,8 +413,8 @@ You can identify them in three ways. Use the column names as your delivery spell
 
 | Source | Column | Note |
 | ------ | ------ | ---- |
-| Number of children | `AntalBoernIFoedslen` (2019 onwards) | Number of children in the birth: 1, 2, 3 ([SDS, documentation from 2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx)). For 1997-2018, count the rows per mother and birth date. |
-| Child's order | `flerfoldsfoedsel_beregnet`, `barnsnummer_flerfoldsfoedsel` (1997-2018), `BarnsNummerIFoedslen` (2019 onwards) | The child's number within the birth ([SDS, documentation 1997-2018](https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx)). |
+| Number of children | `antalboernifoedslen` (2019 onwards) | Number of children in the birth: 1, 2, 3 ([SDS, documentation from 2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx)). For 1997-2018, count the rows per mother and birth date. |
+| Child's order | `flerfoldsfoedsel_beregnet`, `barnsnummer_flerfoldsfoedsel` (1997-2018), `barnsnummerifoedslen` (2019 onwards) | The child's number within the birth ([SDS, documentation 1997-2018](https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx)). |
 | Diagnosis | `flerfoldsgraviditet` | An ICD-10 code. O30 is multiple gestation: O30.0 twin, O30.1 triplet, O30.2 quadruplet, O30.8 other, O30.9 unspecified ([WHO ICD-10](https://icd.who.int/browse10/2019/en#/O30)). Check how the code is written in your delivery with `count()`. |
 
 Use two of them and check that they agree. In the fertility data, `flerfold` in

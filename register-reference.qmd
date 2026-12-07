@@ -676,16 +676,16 @@ columns are defined on DST's own documentation pages instead:
 FLERFOLD](https://www.dst.dk/da/Statistik/dokumentation/Times/fertilitetsdatabasen/flerfold)),
 and `paritet` and `medicinsk_paritet` in `ftforael` ([Pregnancy and
 birth](pregnancy-and-birth.qmd#parity-ftforael)). For the other coded columns
-(`KOEN`, `LEVENDE_ELLER_DOEDFOEDT`, `CPRTYPE`, `MOR_FAR`, and more) no source
+(`koen`, `levende_eller_doedfoedt`, `cprtype`, `mor_far`, and more) no source
 defines the values, so there is no lookup here. Confirm actual values with
 `count()`/`table()` on real data before writing code that filters or recodes
 on any of them.
 :::
 
 `ftforael`'s four parity/spacing variants
-(`DEMOGRAFISK_`/`ENKELT_`/`FAMILIE_`/`MEDICINSK_PARITET`, and the matching
-`_SPACING` columns) are not further defined by DST relative to each other or
-to the simpler `PARITET` column. Read the notes on these columns in [the
+(`demografisk_`/`enkelt_`/`familie_`/`medicinsk_paritet`, and the matching
+`_spacing` columns) are not further defined by DST relative to each other or
+to the simpler `paritet` column. Read the notes on these columns in [the
 schema file for
 `ftforael`](https://github.com/register-guide/registers-guide/blob/main/schema/registers/ftforael.yaml)
 before you pick one for an analysis.
@@ -699,8 +699,8 @@ before you pick one for an analysis.
 ### MFRHJMFO - home births, 1997-2018 {#mfrhjmfo}
 
 Supplementary clinical detail for the home-birth subset of `mfr`, joined via
-`FK_MFR` - **not** a separate population: `mfr` already includes home
-births, flagged via its own `FOEDESTED` and `MARKOER_HJEMMEFOEDSEL_BEREGNET`
+`fk_mfr` - **not** a separate population: `mfr` already includes home
+births, flagged via its own `foedested` and `markoer_hjemmefoedsel_beregnet`
 columns.
 
 ::: {.callout-warning}
@@ -718,8 +718,8 @@ The current MFR, delivered by DST as grunddata (DST's standard research data;
 [Nyt om grunddata, 1st quarter 2025](https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-1-kvartal-2025),
 in Danish). One row per newborn, live-born or stillborn, in one table
 (for 1997-2018 DST delivers two datasets, see [`MFRDFOED`](#mfrdfoed)).
-Join `Barn_*` satellite tables via `DW_EK_Nyfoedt`, `Mor_*` satellite tables
-via `DW_EK_Foedsel` (see the ten satellite tables below). `Nyfoedte` itself
+Join `Barn_*` satellite tables via `dw_ek_nyfoedt`, `Mor_*` satellite tables
+via `dw_ek_foedsel` (see the ten satellite tables below). `Nyfoedte` itself
 already carries a curated subset of medical facts (diagnosis, weight, Apgar
 score, smoking status) that Sundhedsdatastyrelsen resolves from the
 underlying LPR3 contacts.
@@ -729,25 +729,25 @@ January to May 2026 ([DST,
 Registerhistorik](https://www.dst.dk/extranet/ForskningVariabellister/Registerhistorik/MFR_NYFOEDTE.html),
 in Danish), so restrict to full years before you compare years.
 
-Unlike the rest of this page, the 2019 tables are shown with the mixed-case
-names Sundhedsdatastyrelsen uses. After `rename_with(tolower)` they are lower
-case: `Vaegt_Barn` becomes `vaegt_barn`.
+Sundhedsdatastyrelsen spells the 2019 column names in mixed case
+(`Vaegt_Barn`). This page shows them in lower case, as they are after
+`rename_with(tolower)`.
 
 ::: {.callout-warning}
-**Numeric fields use -1 as "not stated", not `NA`.** `Vaegt_Barn`,
-`Laengde_Barn`, `Hovedomfang`, `Abdominalomfang`, `Placentavaegt`, `Paritet`,
-`Apgarscore` and `BMI_Mor` (as `-1.0`) all use this sentinel. A mean computed
+**Numeric fields use -1 as "not stated", not `NA`.** `vaegt_barn`,
+`laengde_barn`, `hovedomfang`, `abdominalomfang`, `placentavaegt`, `paritet`,
+`apgarscore` and `bmi_mor` (as `-1.0`) all use this sentinel. A mean computed
 without recoding it first will be pulled sharply downward. Every stillbirth
-also gets `Apgarscore = 0` by definition, not `-1` - filter on
-`LevendefoedtDoedfoedt` before summarising Apgar scores.
+also gets `apgarscore = 0` by definition, not `-1` - filter on
+`levendefoedtdoedfoedt` before summarising Apgar scores.
 :::
 
 ::: {.callout-tip}
-**Mother's smoking status (`Tobaksforbrug`) uses two SKS code families for
+**Mother's smoking status (`tobaksforbrug`) uses two SKS code families for
 the same nine categories.** `DUT*` before the LPR3 cutover (Feb/March 2019),
 `RGAB*` from it onwards - `DUT20` and `RGAB20` mean the same thing. See [the
 schema file for
-`Tobaksforbrug`](https://github.com/register-guide/registers-guide/blob/main/schema/code-systems/tobaksforbrug.yaml)
+`tobaksforbrug`](https://github.com/register-guide/registers-guide/blob/main/schema/code-systems/tobaksforbrug.yaml)
 for the full mapping (resolved via the `sksr` package,
 since Sundhedsdatastyrelsen's own documentation names both prefixes but not
 the per-code labels).
@@ -760,8 +760,8 @@ the per-code labels).
 
 Same idea as `lpr_a_kontakt`/`lpr_a_diagnose`/`lpr_a_procregistrering`, just
 scoped to birth-related contacts and split by child (`Barn_*`) vs mother
-(`Mor_*`). Join `Barn_*` tables to `Nyfoedte` via `DW_EK_Nyfoedt`, `Mor_*`
-tables via `DW_EK_Foedsel`.
+(`Mor_*`). Join `Barn_*` tables to `Nyfoedte` via `dw_ek_nyfoedt`, `Mor_*`
+tables via `dw_ek_foedsel`.
 
 #### Barn_Forloeb / Mor_Forloeb - course elements {#mfr-forloeb}
 
@@ -790,11 +790,11 @@ tables via `DW_EK_Foedsel`.
 #### Barn_Resultater / Mor_Resultater - results {#mfr-resultater}
 
 ::: {.callout-warning}
-**`ResultatVaerdi` is polymorphic.** Depending on `ResultatType`, it holds an
+**`resultatvaerdi` is polymorphic.** Depending on `resultattype`, it holds an
 SKS code, an integer, a boolean, a decimal, a datetime, or a text string.
-`Nyfoedte`'s own resolved columns (`Vaegt_Barn`, `Apgarscore`,
-`Tobaksforbrug`'s `RGAB*` half, and more) are all built from rows in these
-two tables. Branch on `ResultatType` before parsing `ResultatVaerdi`.
+`Nyfoedte`'s own resolved columns (`vaegt_barn`, `apgarscore`,
+`tobaksforbrug`'s `RGAB*` half, and more) are all built from rows in these
+two tables. Branch on `resultattype` before parsing `resultatvaerdi`.
 :::
 
 {{< include _generated/mfr_barn_resultater-columns.md >}}
@@ -805,9 +805,9 @@ two tables. Branch on `ResultatType` before parsing `ResultatVaerdi`.
 
 ### MFR marker sub-cuts - the detail behind the flags {#mfr-markers}
 
-Nineteen of `mfr`'s own `MARKOER_*` columns above are flags only - the actual
+Nineteen of `mfr`'s own `markoer_*` columns above are flags only - the actual
 SKS-coded finding behind each one is published as its own separate DST
-dataset, joined back to `mfr` via `FK_MFR`, the same way `MFRHJMFO` is (see
+dataset, joined back to `mfr` via `fk_mfr`, the same way `MFRHJMFO` is (see
 above). The list is from DST's order list (Bestillingsliste.xlsx), read on 12
 September 2026.
 
@@ -844,7 +844,7 @@ foreign key back to `mfr`.
 | `MFRVESTM` | `markoer_vestimulation` | Labour stimulation (oxytocin) | 1999-2018 |
 | `MFRYVEND` | `markoer_ydre_vending` | External cephalic version | 1997-2018 |
 
-Every row joins to `mfr` via `FK_MFR`. Full column-by-column detail for each
+Every row joins to `mfr` via `fk_mfr`. Full column-by-column detail for each
 is in [the schema](https://github.com/register-guide/registers-guide/tree/main/schema/registers)
 (`mfraccre.yaml` and so on) and searchable on
 [Find a variable](find-a-variable.qmd); it is not repeated here as 19
@@ -859,8 +859,8 @@ For 1997-2018 DST delivers two datasets from the Medical Birth Register:
 births), and `mfrdfoed`, titled "Dødsfødsler fra det medicinske
 fødselsregister" (stillbirths) ([DST's register
 overview](https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html)).
-Both have a column `LEVENDE_ELLER_DOEDFOEDT`, for which DST gives no values,
-and `mfrdfoed` has the key `FK_MFR`, same as the marker sub-cuts above. DST's
+Both have a column `levende_eller_doedfoedt`, for which DST gives no values,
+and `mfrdfoed` has the key `fk_mfr`, same as the marker sub-cuts above. DST's
 documentation does not say whether stillborn children also have rows in `mfr`,
 or whether every row in `mfrdfoed` has a matching row in `mfr`. Check both in
 your own delivery before you count births.
