@@ -200,9 +200,9 @@ errors: under the Poisson model the pieces "may therefore be treated as if they
 come from separate individuals" ([Plummer & Carstensen 2011](https://doi.org/10.18637/jss.v038.i05)).
 
 This is a standard move in register epidemiology, but it needs a bit more
-machinery than this page covers. Use `survival::survSplit()`,
-`Epi::splitLexis()` (Lexis objects) or `popEpi::splitMulti()`; `popEpi` also
-computes rates and SIRs/SMRs. See [Read more](#read-more).
+machinery than this page covers. Use `survival::survSplit()`, or
+`Epi::splitLexis()` or `popEpi::splitMulti()` (both on Lexis objects); `popEpi`
+also computes rates and SIRs/SMRs. See [Read more](#read-more).
 
 ::: {.callout-note}
 **SMR (standardised mortality ratio) and SIR.** If you want to compare your
@@ -212,8 +212,8 @@ mortality/incidence ratio (SMR/SIR) is observed events divided by expected
 events. The expected number is the cohort's person-years in each stratum (e.g.
 sex, age band, calendar period) times the reference rate in that stratum, summed
 over strata. `popEpi::sir()` does this and gives confidence intervals; the
-cohort and reference data must be aggregated by the same strata, with the same
-column names. `Epi` has no SMR function. Without `popEpi`, put observed and
+variables you adjust for must have the same names in the cohort and the
+reference data. `Epi` has no SMR function. Without `popEpi`, put observed and
 expected per stratum in a data frame `d` and fit
 `glm(observed ~ 1, offset = log(expected), family = poisson, data = d)`: the
 exponentiated intercept is the SMR. An SMR compares your cohort with the
