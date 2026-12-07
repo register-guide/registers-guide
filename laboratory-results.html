@@ -749,7 +749,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The table stays one row per result. Collapse to one row per person only when your definition needs that, the same way as in <a href="./long-wide.html">Long and wide format</a>.</p>
 <section id="synthetic-data-on-your-own-computer" class="level3">
 <h3 class="anchored" data-anchor-id="synthetic-data-on-your-own-computer">Synthetic data, on your own computer</h3>
-<p><a href="https://github.com/sara-schwartz/fiktive"><code>fiktive</code></a> can build a <code>lab_dm_forsker</code> table for local practice. It is not on DST. This synthetic table has not been run against a DST delivery, so do not treat it as a check that the pipeline works on the server.</p>
+<p><a href="https://github.com/sara-schwartz/fiktive"><code>fiktive</code></a> can build a <code>laboratorieproevesvar</code> table for local practice. It is not on DST. This synthetic table has not been run against a DST delivery, so do not treat it as a check that the pipeline works on the server.</p>
 <p>Install once with <code>remotes::install_github("sara-schwartz/fiktive")</code>, as in <a href="./first-extraction.html#preparation-install-fiktive-and-generate-synthetic-data">Practice run on synthetic data</a>. To use real IFCC/NPU terms, set <code>options(fiktive.labterm_fetch_ifcc = TRUE)</code> before generating. That option downloads and caches a public IFCC code list. <code>FIKTIVE_LABTERM</code> (or <code>options(fiktive.labterm)</code>) is the other route: a LabTerm or IFCC file you already have, not a download. Without one of those, <code>fiktive</code> does not invent NPU codes. Do not take column names from <code>fiktive</code>’s <code>labka</code> generator. That is a different database (LABKA, see <a href="#coverage">Coverage</a>).</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># remotes::install_github("sara-schwartz/fiktive")</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">fiktive.labterm_fetch_ifcc =</span> <span class="cn">TRUE</span>) <span class="co"># or set FIKTIVE_LABTERM to a file you have</span></span>
@@ -760,7 +760,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>schema <span class="ot">&lt;-</span> <span class="fu">load_registers_schema</span>()</span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>pop <span class="ot">&lt;-</span> <span class="fu">generate_background_population</span>(<span class="at">n =</span> <span class="dv">60</span>, <span class="at">seed =</span> <span class="dv">1</span>, <span class="at">schema =</span> schema)</span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>tables <span class="ot">&lt;-</span> <span class="fu">generate_registers</span>(</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">registers =</span> <span class="fu">c</span>(<span class="st">"lab_dm_forsker"</span>),</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">registers =</span> <span class="fu">c</span>(<span class="st">"laboratorieproevesvar"</span>),</span>
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">population =</span> pop,</span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">schema =</span> schema,</span>
 <span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">from =</span> <span class="fu">as.Date</span>(<span class="st">"2015-01-01"</span>),</span>
@@ -768,8 +768,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">1</span></span>
 <span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Then the same steps as above on tables$lab_dm_forsker instead of</span></span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="co"># read_register(), with rename(pnr = patient_cpr): fiktive builds lab_dm_forsker.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Then the same steps as above on tables$laboratorieproevesvar instead of</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="co"># read_register().</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 </section>
 <section id="what-reaches-the-table" class="level2">
