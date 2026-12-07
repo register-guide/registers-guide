@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-07">
 <meta name="description" content="Comorbidity as a covariate in Danish register studies: individual diagnoses or a combined measure, defined from LPR diagnoses, LMDB prescriptions or both.">
 
 <title>Comorbidity in Danish register studies – Register Guide</title>
@@ -661,7 +661,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -757,7 +757,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="charlson" class="level2">
 <h2 class="anchored" data-anchor-id="charlson">Charlson Comorbidity Index from LPR</h2>
 <p>Two packages on DST (Statistics Denmark) compute the Charlson Comorbidity Index from LPR diagnoses: <code>heaven::charlsonIndex()</code> and <code>EpiForsk::charlson_score()</code> (see <a href="./packages-overview.html">Algorithms &amp; special packages</a>). The example below uses <code>charlson_score()</code>. You extract the lookback yourself (often 5 years before the index date) and give the function every diagnosis in that window, not a code list: the function matches the codes to Charlson categories itself. Which diagnosis types to include is your choice; the example keeps types A, B and G (see <a href="./understand-lpr.html">Understand LPR</a> for what each type means). Keep the D-prefix: EpiForsk expects codes in the form <code>DG30</code>, and a code without it (<code>G30</code>) is not matched.</p>
-<p><code>charlson_score()</code> returns three scores, and they are not interchangeable. Use <code>CCI_Christiensen</code> (the package’s spelling of <a href="https://doi.org/10.2147/CLEP.S20247">Christensen et al. 2011</a>, which covers ICD-8 and ICD-10). Do not use <code>CCI_Quan</code>: in EpiForsk’s code its cancer group leaves out C00-C19 (for example oesophagus, stomach and colon) and C60-C69 (for example prostate, kidney and bladder), which Quan’s own list includes. The package source shows this in <a href="https://github.com/Laksafoss/EpiForsk/blob/master/R/aso_charlson_score.R"><code>R/aso_charlson_score.R</code></a>, version 0.2.3. All three scores use Charlson’s original weights.</p>
+<p><code>charlson_score()</code> returns three scores, and they are not interchangeable. Use <code>CCI_Christiensen</code> (the package’s spelling of <a href="https://doi.org/10.2147/CLEP.S20247">Christensen et al. 2011</a>, which covers ICD-8 and ICD-10). Do not use <code>CCI_Quan</code>: in EpiForsk’s code its cancer group leaves out C00-C19 (for example oesophagus, stomach and colon) and C60-C69 (for example prostate, kidney and bladder), which Quan’s own list includes. The package source shows this in <a href="https://github.com/Laksafoss/EpiForsk/blob/master/R/aso_charlson_score.R"><code>R/aso_charlson_score.R</code></a>, version 0.2.3. <code>CCI_Quan</code> and <code>CCI_Christiensen</code> use Charlson’s original weights, as tabulated in Christensen et al.&nbsp;2011 (Appendix Table A). <code>CCI_Charlson_Deyo</code> uses the weights of <a href="https://doi.org/10.1016/j.jclinepi.2004.03.012">Sundararajan et al. 2004</a> (Table 1), which give metastatic cancer 3 points instead of 6. All three scores count any tumour, leukaemia and lymphoma as one cancer group worth 2 points, as Sundararajan’s table does; Christensen’s table lists them as three conditions worth 2 points each.</p>
 <p>The lookback reads LPR2 (somatic and psychiatric) and LPR3 (the patient register from 2019), because LPR2 ends in March 2019 and an index date after that would otherwise miss most diagnoses. The LPR3 tables are filtered with <code>lprindberetningssystem == "LPR3"</code> as on Extract from LPR; read <a href="./extract-from-lpr.html#lpr3-filter-caveat">the warning about that filter</a> before you use it. The window here runs up to, but not including, the index date; the general pattern above keeps the index date itself. Pick one and use it for every covariate. The lookback leaves out LPR2’s open contacts (<code>uaf_adm</code>, <code>uaf_diag</code>), which <code>get_lpr_diagnoses()</code> reads by default, so the two routes on this page start from slightly different data. Add them as a fourth source if you want them, but read <a href="./understand-lpr.html#lpr2-diagnosis-date">why their dates are early</a> first.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg)  <span class="co"># read_register()</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-07">
 <meta name="description" content="Sample controls for a nested case-control study in Danish registers with incidence-density sampling, using heaven::incidenceMatch() or Epi::ccwc() in R.">
 
 <title>Nested case-control in Danish registers – Register Guide</title>
@@ -663,7 +663,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -715,11 +715,11 @@ Classic case-control vs.&nbsp;nested case-control: what is the difference?
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"00_population.R"</span>)  <span class="co"># persons, migrations, residence_spells() (Build your study population, Step 1)</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>diagnoses <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/outcome_diagnoses.rds"</span>) <span class="co"># outcome contacts for everyone (Step 3 there)</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>OUTCOME_CODES <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"S72"</span>)  <span class="co"># the same outcome codes as on Build your study population, Step 3</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>OUTCOME_REGEX <span class="ot">&lt;-</span> <span class="st">"^D(S720|S721|S722)"</span>  <span class="co"># the same outcome codes as on Build your study population, Step 3: starts with D, then S720, S721 or S722</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># First outcome date per person</span></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>first_outcome <span class="ot">&lt;-</span> diagnoses <span class="sc">%&gt;%</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(icd3 <span class="sc">%in%</span> OUTCOME_CODES) <span class="sc">%&gt;%</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">grepl</span>(OUTCOME_REGEX, c_diag)) <span class="sc">%&gt;%</span> <span class="co"># match on c_diag, not icd3 (only 3 characters): see Extract from LPR</span></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_min</span>(date_contact, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span>   <span class="co"># earliest outcome contact per person</span></span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>

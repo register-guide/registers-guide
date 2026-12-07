@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-07">
 <meta name="description" content="Write reproducible R code for register research: one script per step, run top to bottom, clear names, functions, early data checks and RAM use on DST.">
 
 <title>Good R code practice for register research – Register Guide</title>
@@ -677,7 +677,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -980,7 +980,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co"># This file must contain ONLY definitions - nothing that runs on its own.</span></span>
 <span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Constants the functions depend on - they have to live here too, see below</span></span>
-<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>hip_fracture_icd3 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"S72"</span>) <span class="co"># fracture of femur (ICD-10)</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>hip_fracture_codes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"S720"</span>, <span class="st">"S721"</span>, <span class="st">"S722"</span>) <span class="co"># hip fracture (ICD-10 S72.0-S72.2)</span></span>
 <span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>n_controls_per_case <span class="ot">&lt;-</span> <span class="dv">5</span>L</span>
 <span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>get_prior_hip_fracture_pnrs <span class="ot">&lt;-</span> <span class="cf">function</span>(pnr_vector, before_date) {</span>
@@ -999,14 +999,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"00_functions.R"</span>)</span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="fu">exists</span>(<span class="st">"get_earliest_hip_fracture_dates"</span>) <span class="co"># must be TRUE</span></span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>hip_fracture_icd3 <span class="co"># must print "S72"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>hip_fracture_codes <span class="co"># must print "S720" "S721" "S722"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Move the constants too.</strong> <code>get_prior_hip_fracture_pnrs()</code> uses <code>hip_fracture_icd3</code>. If you move the function but leave the constant behind in the old script, the function does not fail when you source it - it fails <strong>later</strong>, at a random point deep inside a run, with <code>object 'hip_fracture_icd3' not found</code>. Anything a function refers to but does not take as an argument has to move with it.</p>
+<p><strong>Move the constants too.</strong> <code>get_prior_hip_fracture_pnrs()</code> uses <code>hip_fracture_codes</code>. If you move the function but leave the constant behind in the old script, the function does not fail when you source it - it fails <strong>later</strong>, at a random point deep inside a run, with <code>object 'hip_fracture_codes' not found</code>. Anything a function refers to but does not take as an argument has to move with it.</p>
 </div>
 </div>
 </div>

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-07">
 <meta name="description" content="Build a matched comparison cohort from Danish registers: risk-set matching on the index date with BEF data and heaven::exposureMatch() or a manual loop in R.">
 
 <title>Matched comparison cohort in Danish registers – Register Guide</title>
@@ -682,7 +682,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -855,14 +855,14 @@ Which variables to match on, and how many comparison persons per exposed
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract eligibility dates for the WHOLE population ---------------------------</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>OUTCOME_CODES <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"S72"</span>)   <span class="co"># the same outcome codes as on Build your study population, Step 3</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>OUTCOME_REGEX <span class="ot">&lt;-</span> <span class="st">"^D(S720|S721|S722)"</span>   <span class="co"># the same outcome codes as on Build your study population, Step 3: starts with D, then S720, S721 or S722</span></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 2.1 First outcome date for EVERYONE ------------------------------------------</span></span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># outcome_diagnoses.rds is from Build your study population, Step 3 (see the note above): outcome contacts for everyone in BEF.</span></span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Filter on the outcome codes -&gt; all persons with the diagnosis, regardless of exposure.</span></span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>diagnoses <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/outcome_diagnoses.rds"</span>)</span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>outcome <span class="ot">&lt;-</span> diagnoses <span class="sc">%&gt;%</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(icd3 <span class="sc">%in%</span> OUTCOME_CODES) <span class="sc">%&gt;%</span>                <span class="co"># the same outcome codes you used to exclude prevalent cases</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">grepl</span>(OUTCOME_REGEX, c_diag)) <span class="sc">%&gt;%</span>           <span class="co"># the same outcome codes you used to exclude prevalent cases (on c_diag: icd3 is only 3 characters)</span></span>
 <span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
 <span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(date_contact) <span class="sc">%&gt;%</span></span>
 <span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">%&gt;%</span>                                       <span class="co"># earliest outcome contact per person</span></span>

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-07">
 <meta name="description" content="Extract the date of the first outcome event after index from LPR hospital diagnoses, filtered to your cohort, for time-to-event register studies.">
 
 <title>Outcome dates from hospital diagnoses in Danish registers – Register Guide</title>
@@ -660,7 +660,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -678,8 +678,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <summary>
 Why you need death and emigration dates as well as the outcome
 </summary>
-<p>In a time-to-event study you follow each person from the index date until the outcome occurs, or until the outcome can no longer be observed. A person who dies or emigrates disappears from the Danish registers, and you cannot know whether they later developed the outcome. So you censor them on the death or emigration date. Follow-up then ends at the earliest of outcome, death, emigration and end of study.</p>
-<p>If a competing event (for example death) precludes your outcome rather than just ending follow-up, it is a competing risk. That is handled in the analysis, see <a href="./time-to-event.html#competing-risks">Competing risks</a>.</p>
+<p>In a time-to-event study you follow each person from the index date until the outcome occurs, or until the outcome can no longer be observed. A person who emigrates disappears from the Danish registers, and you cannot know whether they later developed the outcome, so you censor them on the emigration date. A person who dies can no longer develop the outcome. Follow-up ends at the earliest of outcome, death, emigration and end of study.</p>
+<p>Death is therefore a competing event for any outcome other than death from all causes. Ending follow-up at death is fine when you estimate a cause-specific hazard ratio (does the exposure change the rate of the outcome?). But one minus Kaplan-Meier then overestimates the absolute risk, so for risks use the cumulative incidence. See <a href="./time-to-event.html#competing-risks">Competing risks</a>.</p>
 </details>
 <section id="the-pattern" class="level2">
 <h2 class="anchored" data-anchor-id="the-pattern">Extract the first outcome event after index</h2>
@@ -688,22 +688,24 @@ Why you need death and emigration dates as well as the outcome
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;%, inner_join(), filter(), slice()</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>) <span class="co"># your cohort, saved on Comparison cohort: pnr + index_date</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>CODES <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"S72"</span>) <span class="co"># hip fracture (example study) - change to your outcome</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Example: first hip fracture diagnosis after index (outcome)</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># lpr_diag has no pnr - pnr and contact date live in lpr_adm (join key recnum).</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># get_lpr_diagnoses() from Extract from LPR does that join for LPR2 and LPR3</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># and keeps ONLY your cohort; define it first (the code is on that page).</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>outcome <span class="ot">&lt;-</span> <span class="fu">get_lpr_diagnoses</span>(<span class="fu">unique</span>(cohort<span class="sc">$</span>pnr), <span class="at">icd_codes =</span> CODES) <span class="sc">%&gt;%</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(cohort <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, index_date), <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(date_contact <span class="sc">&gt;</span> index_date) <span class="sc">%&gt;%</span> <span class="co"># AFTER index only = outcome</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr, index_date) <span class="sc">%&gt;%</span> <span class="co"># pnr + index_date: a person matched with replacement has several index dates</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(date_contact) <span class="sc">%&gt;%</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span> <span class="co"># keep only first event per person and index date</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, index_date, <span class="at">event_date =</span> date_contact)</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(outcome, <span class="st">"path/to/extract_hip_fracture.rds"</span>) <span class="co"># read again in Join extracts and define follow-up</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>CODES <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"S720"</span>, <span class="st">"S721"</span>, <span class="st">"S722"</span>) <span class="co"># hip fracture (example study): ICD-10 S72.0-S72.2 - change to your outcome</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># get_lpr_diagnoses() keeps the diagnoses that start with D + one of these codes</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># (DS720, DS721, DS722); 3-character codes such as "E11" work the same way.</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Example: first hip fracture diagnosis after index (outcome)</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># lpr_diag has no pnr - pnr and contact date live in lpr_adm (join key recnum).</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># get_lpr_diagnoses() from Extract from LPR does that join for LPR2 and LPR3</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># and keeps ONLY your cohort; define it first (the code is on that page).</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>outcome <span class="ot">&lt;-</span> <span class="fu">get_lpr_diagnoses</span>(<span class="fu">unique</span>(cohort<span class="sc">$</span>pnr), <span class="at">icd_codes =</span> CODES) <span class="sc">%&gt;%</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(cohort <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, index_date), <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(date_contact <span class="sc">&gt;</span> index_date) <span class="sc">%&gt;%</span> <span class="co"># AFTER index only = outcome</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr, index_date) <span class="sc">%&gt;%</span> <span class="co"># pnr + index_date: a person matched with replacement has several index dates</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(date_contact) <span class="sc">%&gt;%</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span> <span class="co"># keep only first event per person and index date</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, index_date, <span class="at">event_date =</span> date_contact)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(outcome, <span class="st">"path/to/extract_hip_fracture.rds"</span>) <span class="co"># read again in Join extracts and define follow-up</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>group_by(pnr, index_date)</code>, <code>arrange()</code> and <code>slice(1)</code> keep only the first event per person and index date, which is what most outcome definitions need. Grouping on <code>pnr</code> alone would give a person who is in the cohort with several index dates (matched with replacement) the first event after any of them, also at an index date that comes after that event. The pattern is explained in <a href="./long-wide.html">Long ↔︎ wide format</a>.</p>
 <p>The join inside <code>get_lpr_diagnoses()</code> assembles one extract: it puts LPR’s contact and diagnosis tables together so that <code>pnr</code>, date and diagnosis sit in one table. Linking the finished extract onto your cohort is a separate step that comes later, in <a href="./joins.html">Join extracts and define follow-up</a>, once all your extractions are done.</p>
 </section>
