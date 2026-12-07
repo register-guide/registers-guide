@@ -103,8 +103,8 @@ Ratio (e.g. 1:5): more comparison persons give more precision, but with diminish
 
 </details>
 
-For a thorough review of sampling strategies for comparison cohorts, see
-[Heide-Jørgensen et al. 2018](https://doi.org/10.2147/CLEP.S164456), *Clinical Epidemiology*.
+For a comparison of sampling strategies for comparison cohorts, tested in
+Danish registers, see [Heide-Jørgensen et al. 2018](https://doi.org/10.2147/CLEP.S164456), *Clinical Epidemiology*.
 
 ### With or without replacement
 
@@ -112,18 +112,23 @@ When you sample comparison persons, decide whether the same person may be used
 more than once. The choice affects both the matching and the analysis
 afterwards, so decide it before you match.
 
-- **Default: sample with replacement (risk-set sampling).** A person can be
-  matched to several exposed (and themselves become exposed/a case later). In
+- **Default: sample with replacement.** A person can be matched to several
+  exposed (and can themselves become exposed later). In
   [Heide-Jørgensen et al. 2018](https://doi.org/10.2147/CLEP.S164456),
-  sampling with replacement did not bias the comparators' outcome risk, whereas
-  5:1 sampling without replacement biased it in older, high-risk cohorts,
-  and chronological sampling without replacement failed to fill the matching
-  ratio. `exposureMatch()` and the manual loop below both sample with
-  replacement by default.
-- **Without replacement** (each person used at most once) is not recommended
-  even when the pool is large. If you have a specific reason to use it, the
-  manual loop has a `WITHOUT_REPLACEMENT` switch - then check the match rate in
-  Step 4, and expect bias in older or high-risk cohorts.
+  sampling with replacement did not bias the comparison group's outcome rates.
+  When the exposed were over 50 (a high outcome risk) and 5 comparison persons
+  were sampled per exposed, sampling without replacement did: in random order
+  it inflated the comparison group's outcome rates, and in chronological order
+  (earliest index date first) it could not find enough comparison persons.
+  `exposureMatch()` always samples with replacement; the manual loop below
+  does so by default.
+- **Without replacement** (each person used at most once) made little
+  difference in the paper when the outcome risk was low and the comparison
+  group was small compared with the population it was drawn from. When the
+  outcome is common among comparison persons, the paper suggests sampling with
+  replacement, or 1:1 matching. If you use it, the manual loop has a
+  `WITHOUT_REPLACEMENT` switch: it already samples in chronological order, so
+  check the match rate in Step 4.
 
 ::: {.callout-important}
 **With replacement, use clustered standard errors in the analysis.** Standard
@@ -331,9 +336,7 @@ separate step but a rule: all inclusion and exclusion criteria (age, residency,
 prevalent outcome) must be applied to BOTH the exposed and the pool, each
 relative to its own/assigned index date, BEFORE you sample. Excluding after
 matching changes the population the exposed are matched to and introduces
-selection bias. See [Heide-Jørgensen et al.
-2018](https://doi.org/10.2147/CLEP.S164456) on correct comparison-cohort
-sampling.
+selection bias.
 :::
 
 ## Step 3 - Match the comparison group {.step-heading}
