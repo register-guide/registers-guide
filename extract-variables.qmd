@@ -55,7 +55,7 @@ register <- read_register("registername") %>% # not in fastreg's layout: read_pa
   | **Medication given in hospital**                   | [Hospital medication (SMR)](hospital-medication.qmd)   | SMR, held by the Danish Health Data Authority, not DST (Statistics Denmark) |
   | **Primary care contacts** (general practice, practising specialists) | [Primary care](primary-care.qmd) | sysi/sssy (the Health Insurance Register) |
   | **Healthcare costs**                               | [Healthcare costs](healthcare-costs.qmd)               | DRG_KONTAKTER and DRG_SGHFORLOB (DRG-priced hospital contacts), sysi/sssy (primary sector fees), LMDB |
-  | **Laboratory results** (one row per result)        | [Laboratory results](laboratory-results.qmd)           | LAB_F, the research table of the national laboratory database (Laboratoriedatabasens Forskertabel) |
+  | **Laboratory results** (one row per result)        | [Laboratory results](laboratory-results.qmd)           | LAB (Laboratoriedatabasen), table `laboratorieproevesvar` |
   | **Pregnancy and birth** (gestational age, SGA, parity, twins) | [Pregnancy and birth variables](pregnancy-and-birth.qmd) | MFR (Medical Birth Register), FTBARN and FTFORAEL (DST's fertility data) |
   | **Demographics** (age, sex)                        | read from BEF when you [define the source population](build-study-population.qmd#step-1); recoding is shown in [Practice run on synthetic data](first-extraction.qmd) | BEF (population)                                     |
 

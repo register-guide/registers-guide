@@ -59,9 +59,11 @@ which names every variable in every DST register with its period. The health
 registers - LPR (the National Patient Register), LMDB (the prescription register), the death registers, the cancer register - are documented
 by Sundhedsdatastyrelsen (the Danish Health Data Authority) on [esundhed.dk](https://www.esundhed.dk/Dokumentation)
 instead, which is also the only source that publishes data types.
-On 1 January 2027 Sundhedsdatastyrelsen becomes part of Digital Sundhed Danmark
-and sundhedsdatastyrelsen.dk closes
-([announcement](https://web.archive.org/web/20260719041225/https://sundhedsdatastyrelsen.dk/om-os/organisation/digital-sundhed-danmark));
+On 1 January 2027 most of Sundhedsdatastyrelsen becomes part of Digital
+Sundhed Danmark
+([announcement](https://web.archive.org/web/20260719041225/https://sundhedsdatastyrelsen.dk/om-os/organisation/digital-sundhed-danmark)),
+and sundhedsdatastyrelsen.dk closes that day ([notice on the
+site](https://web.archive.org/web/20261206065402/https://sundhedsdatastyrelsen.dk/data-og-registre/forskerservice/om-forskerservice/nyheder-fra-forskerservice/2025/data_laboratoriedatabasen_031025));
 its documents and register pages are now on
 [digitalsundheddanmark.dk](https://www.digitalsundheddanmark.dk/). The register
 documentation stays on esundhed.dk for now.
@@ -928,8 +930,9 @@ Laboratory and blood test results: HbA1c (glycated haemoglobin), lipids, creatin
 register**, so filter **before** you `collect()` into R. Four things to know,
 each explained on [Laboratory results](laboratory-results.qmd):
 
-- It is not a DST register but Laboratoriedatabasens Forskertabel (LAB_F,
-  Sundhedsdatastyrelsen's research table, reached through Forskerservice).
+- It is not a DST register but LAB (Laboratoriedatabasen), held by
+  Sundhedsdatastyrelsen and reached through Forskerservice; its research table
+  was earlier documented as Laboratoriedatabasens Forskertabel (LAB_F).
   Since October 2025 the table is `laboratorieproevesvar`; earlier projects
   have `lab_dm_forsker`, with three columns named differently ([which
   table](laboratory-results.qmd#one-delivery-several-names)).

@@ -2,26 +2,28 @@
 title: "Laboratory results"
 subtitle: "Extract laboratory results for your cohort from the national laboratory table, one row per result"
 date: last-modified
-pagetitle: "Laboratory results (LAB_F / RLRR)"
-description: "Extract laboratory results from LAB_F (RLRR) for your cohort in R: which table you have, filtering before collect(), coverage from 2008, text values."
+pagetitle: "Laboratory results (LAB, laboratorieproevesvar)"
+description: "Extract laboratory results from LAB (laboratorieproevesvar) for your cohort in R: which table you have, filtering before collect(), coverage from 2008, text values."
 ---
 
 Use this page when a laboratory value is part of your study: an exposure,
 a covariate at baseline or an outcome (for example HbA1c (glycated haemoglobin) or creatinine). You
 need the list of analysis codes you want. You end with an `.rds` file of results
 for your cohort, one row per result, filtered to the cohort before `collect()`.
-The column dictionary is [Laboratoriedatabasens
-Forskertabel](register-reference.qmd#laboratory-results).
+The column dictionary is [Registers and variables: laboratory
+results](register-reference.qmd#laboratory-results).
 
 **Before this page:** `path/to/full_cohort.rds`, your cohort ([Comparison cohort](comparison-cohort.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group).
 
-## What the laboratory table is: LAB_F, not DST, not LPR {#not-a-dst-register-and-not-lpr}
+## What the laboratory table is: LAB, not DST, not LPR {#not-a-dst-register-and-not-lpr}
 
-**LAB_F** (Laboratoriedatabasens Forskertabel) is delivered by
-Sundhedsdatastyrelsen (SDS, the Danish Health Data Authority) through
-Forskerservice, its research service. In the clinical
-epidemiology literature it is usually called **RLRR** (Register of Laboratory
-Results for Research). It is not on Statistics Denmark's (DST's) register list.
+**LAB** (Laboratoriedatabasen, the national laboratory database) is held by
+Sundhedsdatastyrelsen (SDS, the Danish Health Data Authority), which becomes
+part of Digital Sundhed Danmark on 1 January 2027, and is delivered to research
+projects through Forskerservice, its research service. Its research table was
+earlier documented as Laboratoriedatabasens Forskertabel (LAB_F). In the
+clinical epidemiology literature it is usually called **RLRR** (Register of
+Laboratory Results for Research). It is not on Statistics Denmark's (DST's) register list.
 
 It is not LPR (the National Patient Register). LPR is hospital contacts. This table is one row per laboratory
 result. It is very large, so `semi_join()` and
@@ -31,7 +33,7 @@ result. It is very large, so `semi_join()` and
 
 Since 3 October 2025 Sundhedsdatastyrelsen has delivered laboratory results as
 the table `laboratorieproevesvar`, with results from 2008
-([announcement](https://sundhedsdatastyrelsen.dk/data-og-registre/forskerservice/om-forskerservice/nyheder-fra-forskerservice/2025/data_laboratoriedatabasen_031025)).
+([announcement, archived copy](https://web.archive.org/web/20261206065402/https://sundhedsdatastyrelsen.dk/data-og-registre/forskerservice/om-forskerservice/nyheder-fra-forskerservice/2025/data_laboratoriedatabasen_031025)).
 It replaces the earlier version, documented as `Lab_dm_forsker` in
 Sundhedsdatastyrelsen's [documentation, version 4](https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf)
 (December 2023), which earlier projects still have. Both cover results from
@@ -165,7 +167,7 @@ fourth quarter of 2015, and clinical immunology from Region Zealand (Region
 Sjælland) is listed as not yet connected. To see when each laboratory in your
 extract started, count results per `laboratorium_idcode` and quarter, or use
 the `proevesvar_optaelling` table if your project has it
-([announcement](https://sundhedsdatastyrelsen.dk/data-og-registre/forskerservice/om-forskerservice/nyheder-fra-forskerservice/2025/data_laboratoriedatabasen_031025)).
+([announcement, archived copy](https://web.archive.org/web/20261206065402/https://sundhedsdatastyrelsen.dk/data-og-registre/forskerservice/om-forskerservice/nyheder-fra-forskerservice/2025/data_laboratoriedatabasen_031025)).
 The 95 per cent and the consent rule above are in the same documentation.
 See also [Laboratoriedatabasen
 →](https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/laboratoriedatabasen/).
@@ -223,8 +225,8 @@ time. Keep `unit` in the extract.
 
 ## See also
 
-- [Registers and variables: Laboratoriedatabasens
-  Forskertabel](register-reference.qmd#laboratory-results): the column dictionary
+- [Registers and variables: laboratory
+  results](register-reference.qmd#laboratory-results): the column dictionary
 - [Build your study population](build-study-population.qmd): the
   cohort you filter to
 - [Assemble and prepare the dataset](data-manipulation.qmd): the
