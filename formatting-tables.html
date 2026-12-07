@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -678,7 +678,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Use this page when a register column holds codes and you need to know what they mean: municipality numbers, employment codes, education codes. It shows where Statistics Denmark’s (DST’s) format tables are on the server, how to load one into R and join it onto your data, and how to pick the right file among the many with similar names. You need it when you build covariates and when you label a finished table. The join itself is explained in <a href="./data-manipulation.html">Assemble and prepare the dataset</a>.</p>
+<p>Use this page when a register column holds codes and you need to know what they mean: municipality numbers, employment codes, education codes. It shows where Statistics Denmark’s (DST’s) format tables are on the server, how to load one into R and join it onto your data, and how to pick the right file among the many with similar names. You need it when you build covariates and when you label a finished table.</p>
+<p><strong>Before this page:</strong> a register opened as a table in R (see <a href="./parquet-and-fastreg.html">Set up register reading</a>). The code calls it <code>bef</code>, <code>akm</code> or <code>udda</code>.</p>
 <div class="callout callout-style-simple callout-important">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -686,7 +687,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="callout-body-container">
 <p><strong>The format tables on the server are the authority, not this page.</strong> The examples and code lists here are a starting point. DST updates the format catalogue without this guide knowing, and a code can change meaning while keeping its number. Load the current table from <code>E:/Formater/</code> and check the values in your own delivered data before you rely on a mapping.</p>
-<p>Several of the same code lists are also published outside DST, as <a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer">classifications with a CSV download</a>, which is the version <a href="./find-a-variable.html">Find a variable</a> shows.</p>
+<p>Several of the same code lists are also published outside DST, as <a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer">classifications with a CSV download</a>, which is the version shown by <a href="./find-a-variable.html">Find a variable</a>, this guide’s search across every documented register column.</p>
 </div>
 </div>
 </div>
@@ -735,11 +736,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The Star (<code>*</code>) on the Windows desktop inside the DST server opens an HTML guide for finding the right table. DST’s written guides sit here:</p>
 <pre><code>E:/Formater/SAS formater i Danmarks Statistik/Vejledning mv/</code></pre>
 <p>The one worth reading is <strong><code>Brugen af SAS formater i Danmarks Statistik.pdf</code></strong> (~2 MB, DST Consulting). It explains the naming systematics used below and has a section per topic - Uddannelserne, Brancherne, DISCO (DST’s occupation classification), Sundhed, Geokoder, DREAM (a register of public benefits, week by week). The same folder holds dated older editions (2012-2019) and a set of <code>Allokering af formatbibliotek (*).sas</code> scripts for pointing SAS at the format catalog - those are for SAS users and are not needed from R.</p>
-<p>Two more folders one level up are worth knowing:</p>
+<p>Two more folders next to <code>SAS_datasaet/</code> are worth knowing:</p>
 <pre><code>E:/Formater/SAS formater i Danmarks Statistik/HTML_oversigter/   ← browsable code lists
 E:/Formater/SAS formater i Danmarks Statistik/PDF_lister/        ← the same as PDF</code></pre>
 <p>They let you look up what a code means without loading anything into R - useful when you just need to check a single value.</p>
-<p>Subfolders are organised by topic - including:</p>
+<p>The subfolders of <code>SAS_datasaet/</code> are organised by topic, including:</p>
 <pre><code>Geokoder/                ← municipalities, regions
 Times_personstatistik/   ← employment (socio13)
 Uddannelser/             ← education (hfaudd)
@@ -753,7 +754,7 @@ Disced/                  ← education, SAS format catalog (see note)
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Education sits in two places, and the naming is confusing.</strong> DST’s guide says the formats for the current classification, <strong>DISCED-15</strong> (used from 2015), are in the format catalog called <strong><code>DISCED</code></strong>, while the catalog called <strong><code>Uddannelser</code></strong> holds the older classifications it replaced (Forspalte, ISCED1997 and DUN). Look in both <code>SAS_datasaet/Disced/</code> and <code>SAS_datasaet/Uddannelser/</code> before you pick a file; see <a href="#education-level">Education level</a> for how to tell them apart by name.</p>
+<p><strong>Education sits in two places, and the naming is confusing.</strong> DST’s guide says the formats for the current classification, <strong>DISCED-15</strong> (DST’s education classification, linked to the international ISCED; used from 2015), are in the format catalog called <strong><code>DISCED</code></strong>, while the catalog called <strong><code>Uddannelser</code></strong> holds the older classifications it replaced (Forspalte, ISCED1997 and DUN). Look in both <code>SAS_datasaet/Disced/</code> and <code>SAS_datasaet/Uddannelser/</code> before you pick a file; see <a href="#education-level">Education level</a> for how to tell them apart by name.</p>
 </div>
 </div>
 </div>
@@ -793,12 +794,12 @@ Disced/                  ← education, SAS format catalog (see note)
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Two of these lookups already exist in R.</strong> The <a href="./packages-overview.html#heaven---danish-register-data-toolkit"><code>heaven</code></a> package ships them as data, so you do not have to read a SAS format file at all:</p>
+<p><strong>Two of these lookups already exist in R.</strong> The <a href="./packages-overview.html#heaven---danish-register-data-toolkit"><code>heaven</code></a> package ships them as data, which is handy for testing outside DST:</p>
 <ul>
-<li><strong><code>data(edu_code)</code>:</strong> education codes with <code>hfaudd</code> mapped to categories in English and Danish, a 5-level grouping and ISCED codes.</li>
-<li><strong><code>kommuneRegion(kommune)</code>:</strong> converts a numeric 3-digit municipality code straight to one of the five regions (valid from 2007). It gives you the <em>region</em>, not the municipality name - for the name you still need the format table below.</li>
+<li><strong><code>data(edu_code)</code>:</strong> education codes with <code>hfaudd</code> mapped to main area (<code>number</code>), a 5-level grouping and ISCED codes, in English and Danish. It is a copy of the classification made at one point in time, so it lacks newer codes and can differ from DST’s current grouping. Its <code>hfaudd</code> is an integer, so pad it to four characters before joining. On DST, use the current format file below.</li>
+<li><strong><code>kommuneRegion(kommune)</code>:</strong> converts a 3-digit municipality code, as a number, straight to one of the five regions (valid from 2007): <code>kommuneRegion(as.integer(kom))</code>. A character <code>kom</code> gives an error. It gives you the <em>region</em>, not the municipality name - for the name you still need the format table below.</li>
 </ul>
-<p><code>heaven</code> is pre-installed on DST (<code>library(heaven)</code> tells you if it is on your machine), and elsewhere it installs from GitHub with <code>pak::pak("tagteam/heaven")</code> (it is not on the Comprehensive R Archive Network, where R packages are published, CRAN, so <code>install.packages()</code> will not find it). The format tables below are still the route for every code <code>heaven</code> does not cover, and they are what DST itself publishes.</p>
+<p><code>heaven</code> is pre-installed on DST. The format tables below are still the route for every code <code>heaven</code> does not cover, and they are what DST itself publishes.</p>
 </div>
 </div>
 </div>
@@ -813,7 +814,7 @@ Disced/                  ← education, SAS format catalog (see note)
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Columns: START (municipality number), KOM_V4_T (municipality name)</span></span>
 <span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Use for years after the 2007 municipal reform (V4)</span></span>
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>bef_with_mun <span class="ot">&lt;-</span> bef_data <span class="sc">%&gt;%</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>bef_with_mun <span class="ot">&lt;-</span> bef <span class="sc">%&gt;%</span></span>
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span> <span class="co"># collect BEFORE joining with SAS file</span></span>
 <span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">kom =</span> <span class="fu">as.character</span>(kom)) <span class="sc">%&gt;%</span> <span class="co"># c_ file: START is character, kom is often numeric</span></span>
 <span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(mun_table, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"kom"</span> <span class="ot">=</span> <span class="st">"START"</span>)) <span class="co"># attach municipality name via the kom code</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -826,15 +827,18 @@ Disced/                  ← education, SAS format catalog (see note)
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"E:/Formater/SAS formater i Danmarks Statistik/SAS_datasaet/Times_personstatistik/n_socio13_kt.sas7bdat"</span></span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Columns: START (socio13 code), N_SOCIO13_KT (label)</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>akm_with_labels <span class="ot">&lt;-</span> akm_data <span class="sc">%&gt;%</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span> <span class="co"># collect BEFORE joining with SAS file</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(socio13_table, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"socio13"</span> <span class="ot">=</span> <span class="st">"START"</span>)) <span class="co"># attach label per code</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>For analysis you usually want SEPLINE’s (the national guideline on socioeconomic position in register research) four main groups rather than DST’s labels. The grouping, with the subgroups, is in <a href="./socioeconomic-variables.html#employment">Socioeconomic variables</a>.</p>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co"># _kt: code and text together, for looking at the data; use _k for analysis</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co"># (see "Which variant to pick")</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>akm_with_labels <span class="ot">&lt;-</span> akm <span class="sc">%&gt;%</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span> <span class="co"># collect BEFORE joining with SAS file</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(socio13_table, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"socio13"</span> <span class="ot">=</span> <span class="st">"START"</span>)) <span class="co"># attach label per code</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>For analysis you usually want the four main groups of SEPLINE (the national guideline on socioeconomic position in register research) rather than DST’s labels. The grouping, with the subgroups, is in <a href="./socioeconomic-variables.html#employment">Socioeconomic variables</a>.</p>
 </section>
 <section id="education-level" class="level3">
 <h3 class="anchored" data-anchor-id="education-level">Education level (hfaudd)</h3>
 <p><code>hfaudd</code>, from the education register UDDA, is the four-digit code for the <strong>specific education</strong>. Its level - the thing almost every analysis actually needs - lives in a separate lookup, and the filename tells you exactly which lookup you are getting.</p>
+<p>You cannot read the level off the digits. <code>4272</code> is an electrician (Elektriker, installationsteknik): its first two digits, <code>42</code>, are not a main area at all, and its main area is <code>30</code> (vocational). Only the lookup gives the right answer.</p>
 <div class="callout callout-style-simple callout-note">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -909,7 +913,7 @@ Disced/                  ← education, SAS format catalog (see note)
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><span id="audd-vs-udd"><strong><code>hfaudd</code> is a <em>completed</em> education, so you want an <code>audd</code> file, not a <code>udd</code> one.</strong></span> DISCED-15 distinguishes between the code for an <strong>ongoing or interrupted</strong> education (<a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/disced15-udd"><code>UDD</code></a>) and for a <strong>completed</strong> one (<a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/disced15-audd"><code>AUDD</code></a>) - DST documents the two separately - and there are format files for both. The name gives it away: <code>hfaudd</code> is <em>højest fuldførte AUDD (DST’s education code)</em>, the highest completed education. A <code>udd</code> lookup joined to <code>hfaudd</code> will match some rows, miss others, and never tell you.</p>
+<p><span id="audd-vs-udd"><strong><code>hfaudd</code> is a <em>completed</em> education, so you want an <code>audd</code> file, not a <code>udd</code> one.</strong></span> DISCED-15 distinguishes between the code for an <strong>ongoing or interrupted</strong> education (<a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/disced15-udd"><code>UDD</code></a>) and for a <strong>completed</strong> one (<a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/disced15-audd"><code>AUDD</code></a>) - DST documents the two separately - and there are format files for both. The name gives it away: <code>hfaudd</code> is <em>højest fuldførte AUDD</em>, the highest completed (AUDD) education. A <code>udd</code> lookup joined to <code>hfaudd</code> will match some rows, miss others, and never tell you.</p>
 </div>
 </div>
 </div>
@@ -925,7 +929,7 @@ Disced/                  ← education, SAS format catalog (see note)
 <tr class="header">
 <th>Dimension (Danish)</th>
 <th>Groups education by</th>
-<th>Top level, for example</th>
+<th>Top level, selected codes</th>
 <th>Use it for</th>
 </tr>
 </thead>
@@ -1032,11 +1036,13 @@ Disced/                  ← education, SAS format catalog (see note)
 <span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(udda_level)</span>
 <span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Join it on, then check how many found no match</span></span>
-<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>udda_data <span class="ot">&lt;-</span> udda_data <span class="sc">%&gt;%</span></span>
-<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">hfaudd =</span> <span class="fu">str_pad</span>(<span class="fu">as.character</span>(hfaudd), <span class="at">width =</span> <span class="dv">4</span>, <span class="at">pad =</span> <span class="st">"0"</span>)) <span class="sc">%&gt;%</span> <span class="co"># four-character text with leading zeros, as in the c_ file (NA stays NA)</span></span>
-<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(udda_level, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"hfaudd"</span> <span class="ot">=</span> <span class="st">"START"</span>))</span>
-<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>udda_data <span class="sc">%&gt;%</span> <span class="fu">summarise</span>(<span class="at">unmatched =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(.data[[<span class="fu">names</span>(udda_level)[<span class="dv">2</span>]]])), <span class="at">total =</span> <span class="fu">n</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>udda_with_level <span class="ot">&lt;-</span> udda <span class="sc">%&gt;%</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span> <span class="co"># collect BEFORE joining with SAS file</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">hfaudd =</span> <span class="fu">str_pad</span>(<span class="fu">as.character</span>(hfaudd), <span class="at">width =</span> <span class="dv">4</span>, <span class="at">pad =</span> <span class="st">"0"</span>)) <span class="sc">%&gt;%</span> <span class="co"># four-character text with leading zeros, as in the c_ file (NA stays NA)</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(udda_level, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"hfaudd"</span> <span class="ot">=</span> <span class="st">"START"</span>))</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>label_col <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(<span class="fu">names</span>(udda_level), <span class="st">"START"</span>)[<span class="dv">1</span>] <span class="co"># the column the join adds; check it against names() above</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>udda_with_level <span class="sc">%&gt;%</span> <span class="fu">summarise</span>(<span class="at">unmatched =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(.data[[label_col]])), <span class="at">total =</span> <span class="fu">n</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -1063,7 +1069,7 @@ Disced/                  ← education, SAS format catalog (see note)
 </div>
 </div>
 </div>
-<p>Why the level has to be looked up at all - and what it costs to guess it from the digits - is in <a href="./register-reference.html#udda">Registers and variables</a>. The full extraction, from opening UDDA to a categorised variable, is in <a href="./socioeconomic-variables.html#education">Socioeconomic variables</a>, which also covers the <code>heaven</code> shortcut.</p>
+<p>The full extraction, from opening UDDA to a categorised variable, is in <a href="./socioeconomic-variables.html#education">Socioeconomic variables</a>, which also covers the <code>heaven</code> shortcut.</p>
 </section>
 </section>
 <section id="which-variant" class="level2">
