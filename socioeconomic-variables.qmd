@@ -829,9 +829,16 @@ stopifnot(max(income_mean$n_years) <= 3)
 income_mean %>% summarise(n_negative = sum(mean_income < 0, na.rm = TRUE), total = n())
 ```
 
-**Negative means: count them, then decide.** They are mostly the
-self-employed, and often wealthy (Table 8). SEPLINE suggests excluding them,
-or two sensitivity analyses with them counted as Low and as High. As written,
+**Negative means: count them, then decide.** Negative income values are
+possible, especially for the self-employed (Table 8), but they are rare: in
+2022, 0.3% of the population had a negative income, most often from interest
+expenses (45%), losses from self-employment (27%) or losses on investments
+(19%), and negative income goes with high wealth. A row's 3-year mean is
+negative only when its negative years outweigh the others. SEPLINE suggests
+excluding rows with a negative mean, or two sensitivity analyses with them
+counted as Low and as High. Because they are rare, it expects minimal impact
+on the estimates, but says this should be tested in your own study (Table
+8). As written,
 the recipe does neither: it keeps them, they count in the population
 cutpoints in step 7, and step 8 classifies a negative mean like any other
 mean, which in practice puts it in Low unless its group's 20th percentile is
