@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-07">
 <meta name="description" content="How the Danish National Patient Register (LPR) is built: LPR2 vs LPR3 from 2019, the D-prefix on ICD codes, the diagnosis types, and patient type.">
 
 <title>LPR: Danish National Patient Register – Register Guide</title>
@@ -652,7 +652,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#patienttype" id="toc-patienttype" class="nav-link" data-scroll-target="#patienttype">Patient type: inpatient, outpatient or emergency</a>
   <ul class="collapse">
   <li><a href="#patienttype-lpr2" id="toc-patienttype-lpr2" class="nav-link" data-scroll-target="#patienttype-lpr2">Patient type in LPR2: <code>c_pattype</code></a></li>
-  <li><a href="#patient-type-in-lpr3-derived-from-duration" id="toc-patient-type-in-lpr3-derived-from-duration" class="nav-link" data-scroll-target="#patient-type-in-lpr3-derived-from-duration">Patient type in LPR3: derived from duration</a></li>
+  <li><a href="#patienttype-lpr3" id="toc-patienttype-lpr3" class="nav-link" data-scroll-target="#patienttype-lpr3">Patient type in LPR3: the hospital stay (<code>lpr_a_sghophold</code>)</a></li>
   </ul></li>
   <li><a href="#retracted-diagnoses" id="toc-retracted-diagnoses" class="nav-link" data-scroll-target="#retracted-diagnoses">Retracted diagnoses in LPR3 (<code>senere_afkraeftet</code>)</a></li>
   <li><a href="#lpr3-spike" id="toc-lpr3-spike" class="nav-link" data-scroll-target="#lpr3-spike">Diagnosis counts jump around 2019-2020</a>
@@ -686,7 +686,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -698,7 +698,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>The National Patient Register (Landspatientregisteret, LPR) is where hospital diagnoses, contacts and procedures come from. It holds inpatient contacts from 1977, and outpatient, emergency department and psychiatric contacts from 1995. Private hospitals and clinics report through a separate system, see <a href="./extract-from-lpr.html#private-hospitals">Private hospitals</a>.</p>
+<p>The National Patient Register (Landspatientregisteret, LPR) is where hospital diagnoses, contacts and procedures come from. It holds inpatient contacts from 1977, and outpatient, emergency department and psychiatric contacts from 1995. Before 2019, most private hospitals and clinics reported through a separate system (MiniPas), see <a href="./extract-from-lpr.html#private-hospitals">Private hospitals</a>. From early 2019 they report to LPR3 like the public hospitals, and MiniPas closed for new contacts on 28 February 2019 (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/2m4bw30t/datakvalitetsrapport-om-lpr-2019-_-overgangen-fra-lpr2-til-lpr3.pdf">data quality report on the transition</a> from Sundhedsdatastyrelsen, the Danish Health Data Authority, section 7.1.1).</p>
 <p>Read this page before you write code against LPR. It explains how the register is laid out: the two periods (LPR2 up to 2019 and LPR3 from 2019), which tables hold what, how the diagnosis codes and diagnosis types work, and the breaks in 1994, 1995 and 2019 that change what a count means. When you are done you know which tables your study period needs and which filters to apply.</p>
 <p>Looking for the R code that extracts diagnoses from LPR2 and LPR3? That is on <a href="./extract-from-lpr.html">Extract from LPR</a>.</p>
 <div class="callout callout-style-simple callout-tip">
@@ -871,7 +871,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ol type="1">
 <li><p><strong>LPR_A, not LPR_F.</strong> LPR3 has been delivered as two sets of tables: the older LPR_F (<code>kontakter</code>, <code>diagnoser</code>, <code>forloeb</code>) and the current LPR_A (<code>lpr_a_kontakt</code>, <code>lpr_a_diagnose</code>). DST released LPR_A in June 2025 and has closed LPR_F for ordering. DST writes that the LPR_A tables largely correspond to the LPR_F tables but hold considerably more variables (LPR_A has 12 tables, LPR_F had 14), and that LPR_A, unlike LPR_F, also holds LPR2 rows from 2017-2019 (<a href="https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-2-kvartal-2025">DST, Nyt om grunddata, 2nd quarter 2025</a>). Every example on this site uses <code>lpr_a_*</code>. An older project may have both sets in its folder. They hold the same LPR3 contacts, so use one of them: stacking both gives you duplicated rows.</p></li>
 <li><p><strong>LPR_A holds four reporting systems in one table.</strong> Besides LPR3 contacts, <code>lpr_a_kontakt</code> and <code>lpr_a_diagnose</code> hold contacts from the older systems that ended in 2017 or later. Every row is tagged by <code>lprindberetningssystem</code> (reporting system): <code>LPR1</code>, <code>LPR2</code>, <code>MiniPAS</code> (records from private hospitals) and <code>LPR3</code>. DST says so in its <a href="https://www.dst.dk/extranet/ForskningVariabellister/Bemaerkning/LPR_A_KONTAKT%20-%20Landspatientregistret%20%28LPR3%29%20-Kontaktoplysninger%20omkring%20de%20enkelte%20kontakter.html">remark on LPR_A_KONTAKT</a>. That is why the files reach back to 2017, before LPR3 reporting began in early 2019: “LPR3” as a period and “LPR_A” as a file are two different things. Filter both <code>lpr_a_kontakt</code> and <code>lpr_a_diagnose</code> with <code>lprindberetningssystem == "LPR3"</code>, or a contact already counted from <code>lpr_adm</code> gets counted again from its <code>LPR2</code>-tagged copy in here. The join key does not carry the reporting system, so filtering the contact table alone leaves the diagnosis rows unchecked.</p>
-<p>The filter can also drop real contacts: if your project’s <code>lpr_adm</code> ends before DST’s own LPR2 files do (31 March 2019), the <code>LPR2</code>-tagged rows are the only copy of the contacts in between. And private-hospital contacts (MiniPAS) need a register of their own. Both are explained, with a check to run on your own delivery, in <a href="./extract-from-lpr.html#lpr3-filter-caveat">Extract from LPR</a>. Read that before you trust a count that spans 2019.</p></li>
+<p>The filter can also drop real contacts: if your project’s <code>lpr_adm</code> ends before DST’s own LPR2 files do (31 March 2019), the <code>LPR2</code>-tagged rows are the only copy of the contacts in between. And private-hospital contacts reported to MiniPas before 2019 are in DST’s separate <code>priv_*</code> registers (2002 to 31 March 2019). Both are explained, with a check to run on your own delivery, in <a href="./extract-from-lpr.html#lpr3-filter-caveat">Extract from LPR</a>. Read that before you trust a count that spans 2019.</p></li>
 </ol>
 <p><em>(The LPR_F data model is documented in <a href="https://sundhedsdatastyrelsen.dk/media/16364/Vejledning%20til%20LPR3_F.pdf">Vejledning til LPR3_F</a> if you have inherited a project that used it. LPR_A documentation is still incomplete.)</em></p>
 </div>
@@ -971,7 +971,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>LPR2 starts in 1977, and Denmark did not move to ICD-10 until 1994 (<a href="https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5">Sundhedsdatastyrelsen’s LPR documentation</a>). The early years hold ICD-8. Most codes are digits with no decimal point, so 446.30 is stored as <code>44630</code>. <a href="https://filer.sundhedsdata.dk/sks/data/skscomplete/SGDklass_ICD8.txt">Sundhedsdatastyrelsen’s ICD-8 list</a> also has codes that start with E (external causes of injury) or Y (examinations and observations). None starts with D, as the ICD-10 codes in LPR do.</p>
 <p>You get no error or warning from this. An ICD-10 code list matches no rows before 1994, and <code>substr(c_diag, 2, 4)</code> on <code>"44630"</code> returns <code>"463"</code>, which is not a code in any classification. A study whose period starts before 1994 reads two classifications out of one column and needs a code list for each.</p>
 <p>The same applies to <code>dodsaars</code>, which runs from 1970 and changes over in the same year.</p>
-<p><strong>Is 1994 itself ICD-8 or ICD-10?</strong> <a href="https://doi.org/10.2147/CLEP.S91125">Schmidt et al. 2015</a> say ICD-8 was used until the end of 1993, and this guide follows that. Sundhedsdatastyrelsen’s LPR documentation agrees in one sentence (“before 1994”), but another sentence says contacts discharged after 31 December 1994 were reported in ICD-10, which would leave 1994 in doubt. If your study includes 1994, check the contacts discharged that year for codes that do not start with D:</p>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Is 1994 itself ICD-8 or ICD-10? Only if your study includes 1994
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><a href="https://doi.org/10.2147/CLEP.S91125">Schmidt et al. 2015</a> say ICD-8 was used until the end of 1993, and this guide follows that. Sundhedsdatastyrelsen’s LPR documentation agrees in one sentence (“before 1994”), but another sentence says contacts discharged after 31 December 1994 were reported in ICD-10, which would leave 1994 in doubt. If your study includes 1994, check the contacts discharged that year for codes that do not start with D:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># filter, select, inner_join, mutate, count</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>lpr_adm <span class="sc">%&gt;%</span> <span class="co"># your lpr_adm extract, fetched into R with collect()</span></span>
@@ -982,6 +994,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">starts_with_d =</span> <span class="fu">grepl</span>(<span class="st">"^D"</span>, c_diag)) <span class="sc">%&gt;%</span> <span class="co"># ICD-10 in LPR starts with D, ICD-8 never does</span></span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(starts_with_d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>If the 1994 switch holds, every row is <code>TRUE</code>. If you find ICD-8 codes in 1994, or know the answer for certain, please tell us through the feedback box on this page.</p>
+</div>
+</div>
+</div>
 </section>
 </section>
 <section id="diagtype" class="level2">
@@ -1064,7 +1079,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="patienttype" class="level2">
 <h2 class="anchored" data-anchor-id="patienttype">Patient type: inpatient, outpatient or emergency</h2>
-<p>Some studies need to tell inpatient contacts apart from outpatient and emergency-room visits, for example to count only admissions as an outcome. LPR2 has a field for it, LPR3 does not, so you derive patient type differently in the two.</p>
+<p>Some studies need to tell inpatient contacts apart from outpatient and emergency-room visits, for example to count only admissions as an outcome. LPR2 has a field for it on the contact. In LPR3 it is on the hospital stay, in a table of its own, so you derive patient type differently in the two.</p>
 <div class="callout callout-style-simple callout-important">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -1076,7 +1091,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p>Check the column names and codes below against your own extract with <code>arrow::schema()</code> or <code>colnames()</code>, and look them up in <a href="./register-reference.html#lpr3">LPR3 in Registers and variables</a>: the column names in LPR_A may differ from the example. The pattern is adapted from <a href="https://osf.io/zhfyp/overview">the Plana-Ripoll group’s code on OSF (Open Science Framework)</a>.</p>
+<p>Check the column names and codes below against your own extract with <code>arrow::schema()</code> or <code>colnames()</code>, and look them up in <a href="./register-reference.html#lpr3">LPR3 in Registers and variables</a>: the column names in LPR_A may differ from the example. The LPR2 code and the LPR3 duration fallback below are adapted from <a href="https://osf.io/zhfyp/overview">the Plana-Ripoll group’s code on OSF (Open Science Framework)</a>.</p>
 <section id="patienttype-lpr2" class="level3">
 <h3 class="anchored" data-anchor-id="patienttype-lpr2">Patient type in LPR2: <code>c_pattype</code></h3>
 <p>Patient type is in <code>c_pattype</code>, but the coding changed twice (<a href="https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5">Sundhedsdatastyrelsen’s LPR documentation</a>, under “Kendte databrud/ændringer”, known data breaks):</p>
@@ -1097,30 +1112,59 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    )</span>
 <span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
-<section id="patient-type-in-lpr3-derived-from-duration" class="level3">
-<h3 class="anchored" data-anchor-id="patient-type-in-lpr3-derived-from-duration">Patient type in LPR3: derived from duration</h3>
-<p>LPR3 has no <code>c_pattype</code>. The <code>kont_type</code> code <code>ALCA00</code> means physical attendance (not admission): the patient came in, whether for an outpatient visit or an admission. The other contact types are <code>ALCA01</code> home or outreach visit, <code>ALCA03</code> virtual contact, <code>ALCA10</code> death and <code>ALCA20</code> a pseudo-contact for reporting diagnoses only (Sundhedsdatastyrelsen, <a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/rnbj0tsm/bilag1_model_og_regler_v51.pdf">LPR reporting guide, Bilag 1</a>). The <code>prioritet</code> (priority) code <code>ATA1</code> means acute. The example below derives patient type from the contact’s duration and its priority. DST’s <code>lpr_a_kontakt</code> has no column for the type of unit, so an acute contact shorter than 8 hours is the closest it gets to an emergency-room visit:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># filter, mutate, case_when</span></span>
+<section id="patienttype-lpr3" class="level3">
+<h3 class="anchored" data-anchor-id="patienttype-lpr3">Patient type in LPR3: the hospital stay (<code>lpr_a_sghophold</code>)</h3>
+<p>LPR3 has no <code>c_pattype</code> on the contact. DST writes that <code>lpr_a_kontakt</code> tells acute from planned contacts (<code>prioritet</code>), but has no direct way to tell an emergency or outpatient course from an admission. Patient type is on the hospital stay instead. <code>lpr_a_sghophold</code> has one row per stay (its column names, <code>antal_kont_sgh_oph</code>, <code>dw_ek_kontakt_foerste</code> and <code>dw_ek_kontakt_sidste</code>, suggest that one stay can cover several contacts). Its <code>sgh_oph_type</code> tells outpatient from admission (“Ambulant” vs “Indlæggelse”), and <code>sgh_oph_prioritet</code> tells planned from acute. Join it to <code>lpr_a_kontakt</code> on <code>dw_sk_sygehusophold</code> (<a href="https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-2-kvartal-2025">DST, Nyt om grunddata, 2nd quarter 2025</a>). It is a separate table, so your project has to have ordered it.</p>
+<p>DST publishes no labels or value lists for these columns. Look at what your delivery holds before you use them:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r no-check code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># count, filter, select, left_join</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>lpr3_type <span class="ot">&lt;-</span> lpr3_k <span class="sc">%&gt;%</span> <span class="co"># your lpr_a_kontakt extract, already fetched into R with collect() - datetime arithmetic is not reliable on a lazy table</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(kont_type <span class="sc">==</span> <span class="st">"ALCA00"</span>) <span class="sc">%&gt;%</span> <span class="co"># physical attendances only; drops home visits, virtual, death and diagnosis-only contacts</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">duration_hours =</span> <span class="fu">as.numeric</span>(</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>      <span class="fu">difftime</span>(kont_sluttidspunkt, kont_starttidspunkt, <span class="at">units =</span> <span class="st">"hours"</span>) <span class="co"># verify the end-time column name</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">patienttype =</span> <span class="fu">case_when</span>(</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>      duration_hours <span class="sc">&gt;=</span> <span class="dv">8</span> <span class="sc">~</span> <span class="st">"inpatient"</span>, <span class="co"># &gt;= 8 hours ~ admission</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>      prioritet <span class="sc">==</span> <span class="st">"ATA1"</span> <span class="sc">~</span> <span class="st">"emergency"</span>, <span class="co"># acute and shorter than 8 hours</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">"outpatient"</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>The 8-hour cut-off is a heuristic, not an official definition.</strong> LPR3 has no “inpatient” field. Other cut-offs are in use: DST’s hospital statistics report stays under and over 12 hours (<a href="https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/sygehusbenyttelse/statistisk-behandling">DST, documentation of the hospital utilisation statistics</a>). Pick a threshold, write it in your methods, and clarify it with your data manager.</p>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>lpr_a_sghophold <span class="sc">%&gt;%</span> <span class="fu">count</span>(sgh_oph_type, sgh_oph_prioritet) <span class="co"># which codes your delivery uses</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>lpr_a_sghophold <span class="sc">%&gt;%</span> <span class="fu">count</span>(dw_sk_sygehusophold) <span class="sc">%&gt;%</span> <span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">1</span>) <span class="co"># should be empty: one row per stay</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>lpr3_type <span class="ot">&lt;-</span> lpr3_k <span class="sc">%&gt;%</span> <span class="co"># your lpr_a_kontakt extract</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    lpr_a_sghophold <span class="sc">%&gt;%</span> <span class="fu">select</span>(dw_sk_sygehusophold, sgh_oph_type, sgh_oph_prioritet),</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"dw_sk_sygehusophold"</span> <span class="co"># the link DST documents from contact to stay</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>lpr_a_kontakt</code> also has a column <code>kont_patient_type</code> (with <code>kont_patient_type_tekst</code>). DST lists it with no label or description, so check what it holds with <code>count(kont_patient_type, kont_patient_type_tekst)</code> before you rely on it.</p>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>No lpr_a_sghophold in your delivery? Duration as a fallback
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Without the stay table you can approximate patient type from the contact’s duration and priority. The <code>kont_type</code> code <code>ALCA00</code> means physical attendance (not admission): the patient came in, whether for an outpatient visit or an admission. The other contact types are <code>ALCA01</code> home or outreach visit, <code>ALCA03</code> virtual contact, <code>ALCA10</code> death and <code>ALCA20</code> a pseudo-contact for reporting diagnoses only (Sundhedsdatastyrelsen, <a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/rnbj0tsm/bilag1_model_og_regler_v51.pdf">LPR reporting guide, Bilag 1</a>). The <code>prioritet</code> (priority) code <code>ATA1</code> means acute. <a href="https://osf.io/zhfyp/overview">The Plana-Ripoll group’s code on OSF (Open Science Framework)</a>, which this rule is adapted from, also requires the responsible unit to be an emergency room. DST’s <code>lpr_a_kontakt</code> and <code>lpr_a_kontaktlokation</code> have no column for the type of unit, so the rule below leaves that condition out: an acute contact shorter than 8 hours is the closest you get to an emergency-room visit:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># filter, mutate, case_when</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>lpr3_type <span class="ot">&lt;-</span> lpr3_k <span class="sc">%&gt;%</span> <span class="co"># your lpr_a_kontakt extract, already fetched into R with collect() - datetime arithmetic is not reliable on a lazy table</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(kont_type <span class="sc">==</span> <span class="st">"ALCA00"</span>) <span class="sc">%&gt;%</span> <span class="co"># physical attendances only; drops home visits, virtual, death and diagnosis-only contacts</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">duration_hours =</span> <span class="fu">as.numeric</span>(</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>      <span class="fu">difftime</span>(kont_sluttidspunkt, kont_starttidspunkt, <span class="at">units =</span> <span class="st">"hours"</span>) <span class="co"># verify the end-time column name</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">patienttype =</span> <span class="fu">case_when</span>(</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>      <span class="fu">is.na</span>(duration_hours) <span class="sc">~</span> <span class="cn">NA_character_</span>, <span class="co"># contact not ended: duration unknown</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>      duration_hours <span class="sc">&gt;=</span> <span class="dv">8</span> <span class="sc">~</span> <span class="st">"inpatient"</span>, <span class="co"># &gt;= 8 hours ~ admission</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>      prioritet <span class="sc">==</span> <span class="st">"ATA1"</span> <span class="sc">~</span> <span class="st">"emergency"</span>, <span class="co"># acute and shorter than 8 hours</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">"outpatient"</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>The 8-hour cut-off is a heuristic, not an official definition.</strong> It is applied to one contact, and one admission can span several contacts, so it can label part of an admission as a short visit. DST’s hospital statistics split stays (not contacts) at 12 hours (<a href="https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/sygehusbenyttelse/statistisk-behandling">DST, documentation of the hospital utilisation statistics</a>). Pick a threshold, write it in your methods, and clarify it with your data manager.</p>
+</div>
+</div>
+</div>
 </section>
 </section>
 <section id="retracted-diagnoses" class="level2">
 <h2 class="anchored" data-anchor-id="retracted-diagnoses">Retracted diagnoses in LPR3 (<code>senere_afkraeftet</code>)</h2>
 <p>LPR3 flags diagnoses that were later retracted in the column <code>senere_afkraeftet</code> (“later disproved”). The filter used on this site:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">filter</span>(<span class="fu">is.na</span>(senere_afkraeftet) <span class="sc">|</span> senere_afkraeftet <span class="sc">!=</span> <span class="st">"Ja"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">filter</span>(<span class="fu">is.na</span>(senere_afkraeftet) <span class="sc">|</span> senere_afkraeftet <span class="sc">!=</span> <span class="st">"Ja"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The <code>is.na()</code> part is needed. In R, <code>NA != "Ja"</code> returns <code>NA</code>, not <code>TRUE</code>, and <code>filter()</code> drops rows where the condition is <code>NA</code>. <code>filter(senere_afkraeftet != "Ja")</code> alone would therefore remove every diagnosis with an empty flag. With <code>is.na(...)</code> in front, the row is kept if the flag is empty or is not <code>"Ja"</code>. The filter thus assumes that a diagnosis with an empty flag was not retracted.</p>
 </section>
 <section id="lpr3-spike" class="level2">
@@ -1134,8 +1178,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="callout-body-container">
 <p><strong>Count-based analyses are clearly affected.</strong> Number of contacts or diagnoses per person per year, healthcare utilisation or recurrence measures, episode counts, or anything comparing volume before and after 2019: the same clinical course can turn into many more registrations, and the apparent “spike” is a registration artifact, not a real change in disease incidence.</p>
-<p><strong>For first- or last-diagnosis dates, part of the answer is documented.</strong> In principle, fragmentation alone should not change a “first diagnosis of X” date - the earliest matching row is still the earliest row, whether the underlying course produced one registration or ten. For courses that ran across the transition, Sundhedsdatastyrelsen documents the following. About 27% of the 8.2 million forløbselementer (course elements) that the public hospitals reported to LPR3 for 2019 are marked as transferred from LPR2. A transferred course element starts at the time of the transition, and the LPR2 contact it continues was closed at that time (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/2m4bw30t/datakvalitetsrapport-om-lpr-2019-_-overgangen-fra-lpr2-til-lpr3.pdf">data quality report on the transition</a>, section 6.1.2). So in LPR3 the course starts in 2019, and its earlier history is on the LPR2 contact, which ended in 2019 and is in <code>lpr_adm</code>. The report marks such contacts with the code <code>M</code>, “afsluttet til LPR3” (closed to LPR3). The guide’s <a href="./register-reference.html#lpr-adm">code list for <code>c_udm</code></a>, taken from Sundhedsdatastyrelsen’s code sheet, has no <code>M</code>, so check with <code>count(c_udm)</code> on your 2019 <code>lpr_adm</code> before you filter on it. A first-diagnosis date taken across LPR2 and LPR3 comes from that LPR2 contact, as long as it is in your extract. Contacts that were never closed are a separate case, see <a href="#lpr2-open-contacts">Open contacts</a>.</p>
-<p>Sundhedsdatastyrelsen could link only about 58% of the transferred course elements back to an LPR2 contact (81% if the hour is left out of the match), and some course elements were marked as transferred without being so (same report). <strong>Test this on your own data before relying on it</strong>: check whether a first- or last-diagnosis date you compute shows any jump or shift around 2019-2020, the same way you check counts below.</p>
+<p><strong>For first- or last-diagnosis dates, part of the answer is documented.</strong> In principle, fragmentation alone should not change a “first diagnosis of X” date - the earliest matching row is still the earliest row, whether the underlying course produced one registration or ten. For courses that ran across the transition, the earlier history is on an LPR2 contact, but Sundhedsdatastyrelsen could not link all of them (details, and a <code>c_udm</code> check if you filter on how contacts ended, in the note below). <strong>Test this on your own data before relying on it</strong>: check whether a first- or last-diagnosis date you compute shows any jump or shift around 2019-2020, the same way you check counts below.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Courses that ran across the 2019 transition: what Sundhedsdatastyrelsen documents
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>About 27% of the 8.2 million forløbselementer (course elements) that the public hospitals reported to LPR3 for 2019 are marked as transferred from LPR2. A transferred course element starts at the time of the transition, and the LPR2 contact it continues was closed at that time (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/2m4bw30t/datakvalitetsrapport-om-lpr-2019-_-overgangen-fra-lpr2-til-lpr3.pdf">data quality report on the transition</a>, section 6.1.2). So in LPR3 the course starts in 2019, and its earlier history is on the LPR2 contact, which ended in 2019 and is in <code>lpr_adm</code>. The report marks such contacts with the code <code>M</code>, “afsluttet til LPR3” (closed to LPR3). The guide’s <a href="./register-reference.html#lpr-adm">code list for <code>c_udm</code></a>, taken from Sundhedsdatastyrelsen’s code sheet, has no <code>M</code>, so check with <code>count(c_udm)</code> on your 2019 <code>lpr_adm</code> before you filter on it. A first-diagnosis date taken across LPR2 and LPR3 comes from that LPR2 contact, as long as it is in your extract. Contacts that were never closed are a separate case, see <a href="#lpr2-open-contacts">Open contacts</a>.</p>
+<p>Sundhedsdatastyrelsen could link only about 58% of the transferred course elements back to an LPR2 contact (81% if the hour is left out of the match), and some course elements were marked as transferred without being so (same report).</p>
 </div>
 </div>
 </div>
@@ -1143,15 +1203,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="check-your-own-diagnoses-across-the-transition" class="level3">
 <h3 class="anchored" data-anchor-id="check-your-own-diagnoses-across-the-transition">Check your own diagnoses across the transition</h3>
 <p>There is no single agreed fix, and the problem is largest for analyses that rely only on hospital diagnoses. Count the diagnoses used in your study per calendar year (<code>all_dx</code> from <a href="./extract-from-lpr.html#several-outcomes">Extract from LPR</a>) and look at the result:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)     <span class="co"># mutate, count, arrange</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate) <span class="co"># year</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>all_dx <span class="sc">%&gt;%</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># not `year`: that name belongs to the parquet partition column, and</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># assigning to it would overwrite it</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">contact_year =</span> lubridate<span class="sc">::</span><span class="fu">year</span>(date_contact)) <span class="sc">%&gt;%</span> <span class="co"># date_contact from your extract</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(contact_year) <span class="sc">%&gt;%</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(contact_year)</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co"># plot n against contact_year and look for a jump around 2019-2020</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)     <span class="co"># mutate, count, arrange</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate) <span class="co"># year</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>all_dx <span class="sc">%&gt;%</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># not `year`: that name belongs to the parquet partition column, and</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># assigning to it would overwrite it</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">contact_year =</span> lubridate<span class="sc">::</span><span class="fu">year</span>(date_contact)) <span class="sc">%&gt;%</span> <span class="co"># date_contact from your extract</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(contact_year) <span class="sc">%&gt;%</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(contact_year)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co"># plot n against contact_year and look for a jump around 2019-2020</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Most diagnoses show the spike. A few are stable across the transition (type 1 diabetes, for example) and make a useful sanity check: if even a stable diagnosis jumps in your data, something else is wrong.</p>
 <p>For inspiration and for evaluating diagnostic stability across the transition, see <a href="https://github.com/Aarhus-Psychiatry-Research/diagnostic-stability-lpr2-lpr3">Aarhus-Psychiatry-Research/diagnostic-stability-lpr2-lpr3</a> (methodological inspiration, not code for reuse).</p>
 </section>
@@ -1168,7 +1228,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><a href="./dst-pitfalls.html">DST pitfalls</a>: known issues with LPR on DST</li>
 </ul>
 <p><strong>Looking up a code:</strong> <a href="https://medinfo.dk/sks/brows.php">the SKS browser</a> for ICD diagnosis and SKS procedure codes, and esundhed.dk’s <a href="https://www.esundhed.dk/Dokumentation/-/media/Files/Dokumentation/Landspatientregisteret/5_Kodeark_LPR---pdf.ashx">LPR code sheet (PDF)</a>. Both in Danish.</p>
-<p><strong>Going deeper on the 2019 transition:</strong> Sundhedsdatastyrelsen’s <a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/z5teuoec/udtrek-fra-landspatientregisteret.pdf">extraction guide (PDF)</a> covers the contact-based LPR_A format. Danish only.</p>
+<p><strong>Going deeper on the 2019 transition:</strong> Sundhedsdatastyrelsen’s <a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/2m4bw30t/datakvalitetsrapport-om-lpr-2019-_-overgangen-fra-lpr2-til-lpr3.pdf">data quality report on the transition from LPR2 to LPR3</a>, and DST’s <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-2-kvartal-2025">description of the LPR_A tables</a>. For LPR2, Sundhedsdatastyrelsen’s <a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/z5teuoec/udtrek-fra-landspatientregisteret.pdf">extraction guide (PDF)</a>. All in Danish.</p>
 
 
 </section>
