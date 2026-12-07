@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-07">
 <meta name="description" content="R recipes for education (UDDA, HFAUDD), employment (AKM, SOCIO13) and income (FAIK via BEF) following the SEPLINE guideline for Danish register research.">
 
 <title>Socioeconomic variables in Danish registers – Register Guide</title>
@@ -672,7 +672,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -840,7 +840,7 @@ What SEPLINE covers, and what this page leaves out
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Do not take the level from the first two digits of <code>hfaudd</code></strong> (<code>substr(hfaudd, 1, 2)</code>). They look like the main-area codes but are wrong for roughly 4 codes in 10, without any error. Why is in <a href="./register-reference.html#udda">Registers and variables</a>.</p>
+<p><strong>Do not take the level from the first two digits of <code>hfaudd</code></strong> (<code>substr(hfaudd, 1, 2)</code>). They look like the main-area codes but almost never are: in <a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/disced15-audd">DST’s DISCED-15 classification</a> (v1:2026), the first two digits match the main area for 104 of its 5,398 education codes (about 2 in 100). <code>4272</code> (electrician) is in main area <code>30</code>, not <code>42</code>, and nothing warns you. Why is in <a href="./register-reference.html#udda">Registers and variables</a>.</p>
 </div>
 </div>
 </div>
