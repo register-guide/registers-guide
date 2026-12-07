@@ -201,17 +201,21 @@ come from separate individuals" ([Plummer & Carstensen 2011](https://doi.org/10.
 
 This is a standard move in register epidemiology, but it needs a bit more
 machinery than this page covers. Use `survival::survSplit()` or
-`Epi::splitLexis()` (Lexis objects), or the `popEpi` package, which is built for
-exactly rates, person-time and standardisation on register data. See [Read
-more](#read-more).
+`Epi::splitLexis()` (Lexis objects), or the `popEpi` package, which splits and
+aggregates `Lexis` objects and computes rates and SIRs/SMRs against a reference
+population. See [Read more](#read-more).
 
 ::: {.callout-note}
 **SMR (standardised mortality ratio) and SIR.** If you want to compare your population's rate with a
 **reference population** (e.g. the rates for all of Denmark from Statistics
-Denmark), you use **indirect standardisation**: the standardized
+Denmark), you use **indirect standardisation**: the standardised
 mortality/incidence ratio (SMR/SIR) is observed events divided by those you
-would expect from the reference rates. `Epi` and `popEpi` have ready-made
-functions. It is a descriptive standardisation, not an adjusted regression, so
+would expect from the reference rates. `popEpi::sir()` computes SIRs and SMRs
+with confidence intervals from your cohort's events and person-years and the
+reference population's rates. `Epi` has no SMR function; without `popEpi`, the
+SMR is the exponentiated intercept of a Poisson model with the expected number
+of events as offset:
+`glm(observed ~ 1, offset = log(expected), family = poisson)`. It is a descriptive standardisation, not an adjusted regression, so
 choose according to your question.
 :::
 
@@ -222,7 +226,7 @@ choose according to your question.
 - [The `Epi` package](https://CRAN.R-project.org/package=Epi): person-time,
   Lexis objects and rates on register data.
 - [The `popEpi` package](https://CRAN.R-project.org/package=popEpi): rates,
-  SIR/SMR and standardisation, built for register data.
+  SIR/SMR and relative survival, using reference population data.
 - [Bendix Carstensen's course material](https://bendixcarstensen.com/)
   (Statistical Practice in Epidemiology) - a thorough walkthrough of
   person-time, age/period splitting and Poisson rates.
