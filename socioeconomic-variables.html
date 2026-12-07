@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -918,13 +918,14 @@ What SEPLINE covers, and what this page leaves out
 <span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>edu_format <span class="ot">&lt;-</span> <span class="fu">read_sas</span>(<span class="fu">paste0</span>(fmt_dir, <span class="st">"c_audd2023_hoved_l1l5_k.sas7bdat"</span>)) <span class="co"># (example) EDIT to the newest file</span></span>
 <span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(edu_format) <span class="co"># expect START (the four-digit code) and one label column</span></span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>edu_lookup <span class="ot">&lt;-</span> edu_format <span class="sc">%&gt;%</span></span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="at">hfaudd =</span> <span class="dv">1</span>, <span class="at">main_area =</span> <span class="dv">2</span>) <span class="sc">%&gt;%</span> <span class="co"># 1st column: the code; 2nd: its main area</span></span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">hfaudd =</span> <span class="fu">str_pad</span>(<span class="fu">trimws</span>(<span class="fu">as.character</span>(hfaudd)), <span class="at">width =</span> <span class="dv">4</span>, <span class="at">pad =</span> <span class="st">"0"</span>), <span class="co"># "1" -&gt; "0001"; trimws() drops padding</span></span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">main_area =</span> <span class="fu">as.numeric</span>(main_area)</span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>label_col <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(<span class="fu">names</span>(edu_format), <span class="st">"START"</span>)[<span class="dv">1</span>] <span class="co"># the label column; check it against names() above</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>edu_lookup <span class="ot">&lt;-</span> edu_format <span class="sc">%&gt;%</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="at">hfaudd =</span> START, <span class="at">main_area =</span> <span class="fu">all_of</span>(label_col)) <span class="sc">%&gt;%</span> <span class="co"># the code and its main area</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">hfaudd =</span> <span class="fu">str_pad</span>(<span class="fu">trimws</span>(<span class="fu">as.character</span>(hfaudd)), <span class="at">width =</span> <span class="dv">4</span>, <span class="at">pad =</span> <span class="st">"0"</span>), <span class="co"># "1" -&gt; "0001"; trimws() drops padding</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">main_area =</span> <span class="fu">as.numeric</span>(main_area)</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. The lookup, from heaven (for testing outside DST)</span></span>
