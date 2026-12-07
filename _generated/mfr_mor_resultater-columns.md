@@ -4,67 +4,67 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| **`DW_EK_Foedsel`** | character | join key | Birth event key |
-| [`ResultatType`](#var-mfr_mor_resultater-resultattype) | character | code | Result type |
+| **`dw_ek_foedsel`** | character | join key | Birth event key |
+| [`resultattype`](#var-mfr_mor_resultater-resultattype) | character | code | Result type |
 
 **Worth knowing about the columns above:**
 
-- []{#var-mfr_mor_resultater-resultattype}**`ResultatType`:** No `code_system` attached, same reasoning as mfr_barn_resultater.yaml's ResultatType.
+- []{#var-mfr_mor_resultater-resultattype}**`resultattype`:** No `code_system` attached, same reasoning as mfr_barn_resultater.yaml's resultattype.
 
 <details>
 <summary>All other columns (31)</summary>
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| `ResultatIndberetningsType` | character | code | Result-report type |
-| [`ResultatIndberetningsStatus`](#var-mfr_mor_resultater-resultatindberetningsstatus) | character | code | Result-report status (complete/incomplete) |
-| [`ResultatVaerdi`](#var-mfr_mor_resultater-resultatvaerdi) | character | value | Result value (polymorphic) |
-| `Dato_Resultat` | date | date | Result date |
-| `Tidspunkt_Resultat` | character | value | Result time |
-| [`AnsvarligRegion_Geo_Kode`](#var-mfr_mor_resultater-ansvarligregion_geo_kode) | character | code | Geographic region of the responsible unit (code) |
-| `AnsvarligRegion_Geo_Tekst` | character | derived | Geographic region of the responsible unit (text) |
-| `AnsvarligRegion_Org_Kode` | character | code | Organisational region of the responsible unit (code) |
-| `AnsvarligRegion_Org_Tekst` | character | derived | Organisational region of the responsible unit (text) |
-| [`AnsvarligInstitution_Kode`](#var-mfr_mor_resultater-ansvarliginstitution_kode) | character | code | Responsible institution (code) |
-| `AnsvarligInstitution_Tekst` | character | derived | Responsible institution (text) |
-| `AnsvarligInstitution_KodeType` | character | code | Code type of AnsvarligInstitution_Kode |
-| `EnhedensSpecialer` | character | value | Specialties of the responsible unit |
-| `SOR_EjerEnhedsType` | character | code | SOR owner type (public/private) of the responsible unit |
-| `SOR_EnhedsType` | character | code | SOR unit type (clinical/administrative) |
-| `SOR_SundhedsInstitution` | character | code | SOR health institution code |
-| `SOR_Enhed` | character | code | SOR unit code |
-| `SHAK_Sygehus` | character | code | SHAK hospital code (4 characters) |
-| `SHAK_Afdeling` | character | code | SHAK department code (6 characters) |
-| `SHAK_Afsnit` | character | code | SHAK ward code (7 characters) |
-| [`AktionsDiagnose`](#var-mfr_mor_resultater-aktionsdiagnose) | character | code | Action diagnosis of the contact this result belongs to |
-| `StartDato_Kontakt` | date | date | Start date of the contact this result belongs to |
-| `SlutDato_Kontakt` | date | date | End date of the contact this result belongs to |
-| `ForloebLabel` | character | code | Course-element label |
-| `StartDato_Forloeb` | date | date | Start date of the course element |
-| `SlutDato_Forloeb` | date | date | End date of the course element |
-| [`IndberetningsSystem`](#var-mfr_mor_resultater-indberetningssystem) | character | code | Reporting system for the result |
-| [`PrioriteretFoedselsanmeldelse`](#var-mfr_mor_resultater-prioriteretfoedselsanmeldelse) | numeric | code | Priority birth-record indicator |
-| `DW_EK_Kontakt` | character | code | LPR contact key |
-| `DW_EK_Forloeb` | character | code | LPR course-element key |
-| `DW_ID_Hjem` | character | code | Home/clinic birth paper-form key |
+| `resultatindberetningstype` | character | code | Result-report type |
+| [`resultatindberetningsstatus`](#var-mfr_mor_resultater-resultatindberetningsstatus) | character | code | Result-report status (complete/incomplete) |
+| [`resultatvaerdi`](#var-mfr_mor_resultater-resultatvaerdi) | character | value | Result value (polymorphic) |
+| `dato_resultat` | date | date | Result date |
+| `tidspunkt_resultat` | character | value | Result time |
+| [`ansvarligregion_geo_kode`](#var-mfr_mor_resultater-ansvarligregion_geo_kode) | character | code | Geographic region of the responsible unit (code) |
+| `ansvarligregion_geo_tekst` | character | derived | Geographic region of the responsible unit (text) |
+| `ansvarligregion_org_kode` | character | code | Organisational region of the responsible unit (code) |
+| `ansvarligregion_org_tekst` | character | derived | Organisational region of the responsible unit (text) |
+| [`ansvarliginstitution_kode`](#var-mfr_mor_resultater-ansvarliginstitution_kode) | character | code | Responsible institution (code) |
+| `ansvarliginstitution_tekst` | character | derived | Responsible institution (text) |
+| `ansvarliginstitution_kodetype` | character | code | Code type of AnsvarligInstitution_Kode |
+| `enhedensspecialer` | character | value | Specialties of the responsible unit |
+| `sor_ejerenhedstype` | character | code | SOR owner type (public/private) of the responsible unit |
+| `sor_enhedstype` | character | code | SOR unit type (clinical/administrative) |
+| `sor_sundhedsinstitution` | character | code | SOR health institution code |
+| `sor_enhed` | character | code | SOR unit code |
+| `shak_sygehus` | character | code | SHAK hospital code (4 characters) |
+| `shak_afdeling` | character | code | SHAK department code (6 characters) |
+| `shak_afsnit` | character | code | SHAK ward code (7 characters) |
+| [`aktionsdiagnose`](#var-mfr_mor_resultater-aktionsdiagnose) | character | code | Action diagnosis of the contact this result belongs to |
+| `startdato_kontakt` | date | date | Start date of the contact this result belongs to |
+| `slutdato_kontakt` | date | date | End date of the contact this result belongs to |
+| `forloeblabel` | character | code | Course-element label |
+| `startdato_forloeb` | date | date | Start date of the course element |
+| `slutdato_forloeb` | date | date | End date of the course element |
+| [`indberetningssystem`](#var-mfr_mor_resultater-indberetningssystem) | character | code | Reporting system for the result |
+| [`prioriteretfoedselsanmeldelse`](#var-mfr_mor_resultater-prioriteretfoedselsanmeldelse) | numeric | code | Priority birth-record indicator |
+| `dw_ek_kontakt` | character | code | LPR contact key |
+| `dw_ek_forloeb` | character | code | LPR course-element key |
+| `dw_id_hjem` | character | code | Home/clinic birth paper-form key |
 
-- []{#var-mfr_mor_resultater-resultatindberetningsstatus}**`ResultatIndberetningsStatus`:** See mfr_barn_resultater.yaml's ResultatIndberetningsStatus for the resolution-priority explanation - the same rule applies here for Vaegt_Mor, Hoejde_Mor and others.
-- []{#var-mfr_mor_resultater-resultatvaerdi}**`ResultatVaerdi`:** Branch on `ResultatType` before parsing, same trap as mfr_barn_resultater.yaml's ResultatVaerdi.
-- []{#var-mfr_mor_resultater-ansvarligregion_geo_kode}**`AnsvarligRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
-- []{#var-mfr_mor_resultater-ansvarliginstitution_kode}**`AnsvarligInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it, local code for paper-form results - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode.
-- []{#var-mfr_mor_resultater-aktionsdiagnose}**`AktionsDiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_mor_resultater-icd10).]{.col-codes}
-- []{#var-mfr_mor_resultater-indberetningssystem}**`IndberetningsSystem`:** No `code_system` attached, same reasoning as mfr_barn_resultater.yaml's IndberetningsSystem.
-- []{#var-mfr_mor_resultater-prioriteretfoedselsanmeldelse}**`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
+- []{#var-mfr_mor_resultater-resultatindberetningsstatus}**`resultatindberetningsstatus`:** See mfr_barn_resultater.yaml's resultatindberetningsstatus for the resolution-priority explanation - the same rule applies here for Vaegt_Mor, Hoejde_Mor and others.
+- []{#var-mfr_mor_resultater-resultatvaerdi}**`resultatvaerdi`:** Branch on `resultattype` before parsing, same trap as mfr_barn_resultater.yaml's resultatvaerdi.
+- []{#var-mfr_mor_resultater-ansvarligregion_geo_kode}**`ansvarligregion_geo_kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's ansvarligregion_geo_kode.
+- []{#var-mfr_mor_resultater-ansvarliginstitution_kode}**`ansvarliginstitution_kode`:** SHAK before the LPR3 cutover, SOR from it, local code for paper-form results - see mfr_nyfoedte.yaml's ansvarliginstitution_kode.
+- []{#var-mfr_mor_resultater-aktionsdiagnose}**`aktionsdiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_mor_resultater-icd10).]{.col-codes}
+- []{#var-mfr_mor_resultater-indberetningssystem}**`indberetningssystem`:** No `code_system` attached, same reasoning as mfr_barn_resultater.yaml's indberetningssystem.
+- []{#var-mfr_mor_resultater-prioriteretfoedselsanmeldelse}**`prioriteretfoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
 
 </details>
 
-**Join key:** `DW_EK_Foedsel`.
+**Join key:** `dw_ek_foedsel`.
 
 **Joins to other registers:**
 
-- `DW_EK_Foedsel` joins to **MFR_NYFOEDTE** (many-to-one).
-- `DW_EK_Kontakt` joins to **MFR_MOR_KONTAKTER** (many-to-one).
-- `DW_EK_Forloeb` joins to **MFR_MOR_FORLOEB** (many-to-one).
+- `dw_ek_foedsel` joins to **MFR_NYFOEDTE** (many-to-one).
+- `dw_ek_kontakt` joins to **MFR_MOR_KONTAKTER** (many-to-one).
+- `dw_ek_forloeb` joins to **MFR_MOR_FORLOEB** (many-to-one).
 
 <details>
 <summary>Value sets for the coded columns (1)</summary>

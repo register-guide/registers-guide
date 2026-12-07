@@ -31,10 +31,32 @@ md_table <- function(df, align = NULL) {
   c(head, rule, body)
 }
 
+# The guide shows every column name in lower case, because its code reads with
+# rename_with(tolower). The schema keeps DST's own spelling.
+shown <- function(nm) tolower(nm)
+
+# The same for a register's own column names in its notes. A name changes only
+# where it is spelled exactly as in that register's YAML, and never inside a
+# URL. TIMES is left alone: it is also the name of DST's documentation system.
+lower_names <- function(txt, reg_id, schema) {
+  if (is.null(txt) || !nzchar(txt)) return(txt)
+  nms <- vapply(schema$registers[[reg_id]]$columns, `[[`, "", "name")
+  nms <- setdiff(nms[nms != tolower(nms)], "TIMES")
+  if (!length(nms)) return(txt)
+  url <- "https?://[^ )>]+"
+  keep <- regmatches(txt, gregexpr(url, txt))[[1]]
+  rest <- strsplit(txt, url, perl = TRUE)[[1]]
+  for (nm in nms)
+    rest <- gsub(paste0("(?<![A-Za-z0-9_])", nm, "(?![A-Za-z0-9_])"), tolower(nm), rest, perl = TRUE)
+  out <- rest[1]
+  for (i in seq_along(keep)) out <- paste0(out, keep[i], if (i + 1 <= length(rest)) rest[i + 1] else "")
+  out
+}
+
 # A join key is what a reader looks for first, so mark it. A column with a note
 # links to it, so a link in the table means "there is more to read on this one".
 col_name <- function(x, reg_id = NULL) {
-  nm <- paste0("`", x$name, "`")
+  nm <- paste0("`", shown(x$name), "`")
   if (!is.null(reg_id) && has_note(x))
     nm <- paste0("[", nm, "](#", note_id(reg_id, x$name), ")")
   if (identical(x$role, "join_key")) paste0("**", nm, "**") else nm
@@ -122,12 +144,13 @@ note_line <- function(reg_id, x, schema) {
                   "finds nothing in those years.")
   }
   if (!is.null(x$reader_note)) {
-    txt <- paste0(txt, if (nzchar(txt)) " " else "", gsub("\\s+", " ", x$reader_note))
+    txt <- paste0(txt, if (nzchar(txt)) " " else "",
+                  lower_names(gsub("\\s+", " ", x$reader_note), reg_id, schema))
   }
   if (length(x$see_also)) {
     txt <- paste0(txt, if (nzchar(txt)) " " else "", "See: ", see_also_links(x$see_also), ".")
   }
-  paste0("- []{#", note_id(reg_id, x$name), "}**`", x$name, "`:** ", txt)
+  paste0("- []{#", note_id(reg_id, x$name), "}**`", shown(x$name), "`:** ", txt)
 }
 
 # Build one register -----------------------------------------------------------
@@ -231,12 +254,12 @@ build_register <- function(id, schema = load_schema()) {
   # 2. joins - this is what "Household key - join to FAIK" used to say in a cell
   if (length(reg$join_keys)) {
     out <- c(out, paste0("**Join key:** ",
-                         paste0("`", unlist(reg$join_keys), "`", collapse = ", "), "."), "")
+                         paste0("`", shown(unlist(reg$join_keys)), "`", collapse = ", "), "."), "")
   }
   if (length(reg$relationships)) {
     lines <- vapply(reg$relationships, function(r) {
       card <- gsub("_", "-", r$cardinality %||% "")
-      paste0("- `", r$key, "` joins to **", toupper(r$to), "**",
+      paste0("- `", shown(r$key), "` joins to **", toupper(r$to), "**",
              if (nzchar(card)) paste0(" (", card, ")") else "", ".")
     }, character(1))
     out <- c(out, "**Joins to other registers:**", "", lines, "")
@@ -299,13 +322,13 @@ build_register <- function(id, schema = load_schema()) {
   derived <- Filter(function(x) !is.null(x$derivation), reg$columns)
   if (length(derived)) {
     lines <- unlist(lapply(derived, function(x) {
-      d <- gsub("\\s+", " ", x$derivation)
+      d <- lower_names(gsub("\\s+", " ", x$derivation), id, schema)
       # A long formula in inline code cannot wrap, so it runs off the page and
       # under the sidebar. Give it a fenced block, which scrolls on its own.
-      if (nchar(d) > 70) c(paste0("**`", x$name, "`**"), "", "```", d, "```")
+      if (nchar(d) > 70) c(paste0("**`", shown(x$name), "`**"), "", "```", d, "```")
       # The source may state the formula with the variable name already in it.
       else if (grepl("=", d, fixed = TRUE)) paste0("- `", d, "`")
-      else paste0("- **`", x$name, "`** = ", d)
+      else paste0("- **`", shown(x$name), "`** = ", d)
     }))
     out <- c(out, "**How it is computed:**", "", lines, "")
   }
@@ -360,7 +383,7 @@ build_overview <- function(schema = load_schema()) {
                     startsWith(r$guide_section, "register-reference.qmd"))
         paste0("register-reference.qmd#", note_id(id, x$name))
       else r$guide_section
-      if (is.null(target)) paste0("`", x$name, "`") else paste0("[`", x$name, "`](", target, ")")
+      if (is.null(target)) paste0("`", shown(x$name), "`") else paste0("[`", shown(x$name), "`](", target, ")")
     }, character(1))
     # The name leads to the guide's own section on the register, which has the
     # columns, the caveats and a link on to DST's documentation. Linking straight
@@ -377,7 +400,7 @@ build_overview <- function(schema = load_schema()) {
     data.frame(
       Register = nm,
       Holds = r$holds,
-      `Join key` = paste0("`", paste(unlist(r$join_keys), collapse = "`, `"), "`"),
+      `Join key` = paste0("`", paste(shown(unlist(r$join_keys)), collapse = "`, `"), "`"),
       Period = per,
       `Often used` = paste(keys, collapse = ", "),
       check.names = FALSE, stringsAsFactors = FALSE
@@ -483,7 +506,7 @@ build_variable_index <- function(schema = load_schema()) {
       }
       rows <- c(rows, paste0(
         "{", paste(c(
-          paste0('"name":', json_string(cl$name)),
+          paste0('"name":', json_string(shown(cl$name))),
           paste0('"register":', json_string(id)),
           paste0('"register_name":', json_string(r$name)),
           paste0('"label":', json_string(cl$label$en %||% cl$label$da)),
@@ -501,7 +524,7 @@ build_variable_index <- function(schema = load_schema()) {
           paste0('"coverage":', cov),
           paste0('"code_system":', json_string(cl$code_system)),
           paste0('"note":', json_string(if (is.null(cl$reader_note)) NULL
-                                        else gsub("\\s+", " ", cl$reader_note))),
+                                        else lower_names(gsub("\\s+", " ", cl$reader_note), id, schema))),
           paste0('"derivation":', json_string(if (is.null(cl$derivation)) NULL
                                               else gsub("\\s+", " ", cl$derivation))),
           paste0('"derivation_source":', json_string(cl$derivation_source)),

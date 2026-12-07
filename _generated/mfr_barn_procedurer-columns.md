@@ -4,72 +4,72 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| **`DW_EK_Nyfoedt`** | character | join key | Newborn key |
-| [`ProcedureKode`](#var-mfr_barn_procedurer-procedurekode) | character | code | Procedure, add-on, or indication code |
-| [`ProcedureType`](#var-mfr_barn_procedurer-proceduretype) | character | code | Procedure role |
+| **`dw_ek_nyfoedt`** | character | join key | Newborn key |
+| [`procedurekode`](#var-mfr_barn_procedurer-procedurekode) | character | code | Procedure, add-on, or indication code |
+| [`proceduretype`](#var-mfr_barn_procedurer-proceduretype) | character | code | Procedure role |
 
 **Worth knowing about the columns above:**
 
-- []{#var-mfr_barn_procedurer-procedurekode}**`ProcedureKode`:** No `code_system` attached: the SKS procedure catalogue is an open space, the same reasoning as mfr_nyfoedte.yaml's Kejsersnit column and kont_type.yaml's own reader_note on the same issue.
-- []{#var-mfr_barn_procedurer-proceduretype}**`ProcedureType`:** [Codes: [ProcedureType (MFR 2019+ satellite tables)](#cs-mfr_barn_procedurer-mfr_procedure_type).]{.col-codes}
+- []{#var-mfr_barn_procedurer-procedurekode}**`procedurekode`:** No `code_system` attached: the SKS procedure catalogue is an open space, the same reasoning as mfr_nyfoedte.yaml's Kejsersnit column and kont_type.yaml's own reader_note on the same issue.
+- []{#var-mfr_barn_procedurer-proceduretype}**`proceduretype`:** [Codes: [ProcedureType (MFR 2019+ satellite tables)](#cs-mfr_barn_procedurer-mfr_procedure_type).]{.col-codes}
 
 <details>
 <summary>All other columns (34)</summary>
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| `ProcedureType_Tekst` | character | derived | Procedure role (text) |
-| `ProcedureKode_Parent` | character | code | Parent procedure code (when ProcedureType = +) |
-| [`ProcedureType_Parent`](#var-mfr_barn_procedurer-proceduretype_parent) | character | code | Role of the parent procedure (when ProcedureType = +) |
-| `ProcedureType_Parent_Tekst` | character | derived | Role of the parent procedure, text (when ProcedureType = +) |
-| `StartDato_Procedure` | date | date | Procedure start date |
-| `StartTidspunkt_Procedure` | character | value | Procedure start time |
-| `SlutDato_Procedure` | date | date | Procedure end date |
-| `SlutTidspunkt_Procedure` | character | value | Procedure end time |
-| [`ProducerendeRegion_Kode`](#var-mfr_barn_procedurer-producerenderegion_kode) | character | code | Geographic region of the producing unit (code, legacy duplicate) |
-| [`ProducerendeRegion_Geo_Kode`](#var-mfr_barn_procedurer-producerenderegion_geo_kode) | character | code | Geographic region of the producing unit (code) |
-| `ProducerendeRegion_Geo_Tekst` | character | derived | Geographic region of the producing unit (text) |
-| `ProducerendeRegion_Org_Kode` | character | code | Organisational region of the producing unit (code) |
-| `ProducerendeRegion_Org_Tekst` | character | derived | Organisational region of the producing unit (text) |
-| [`ProducerendeInstitution_Kode`](#var-mfr_barn_procedurer-producerendeinstitution_kode) | character | code | Producing institution (code) |
-| `ProducerendeInstitution_Tekst` | character | derived | Producing institution (text) |
-| `ProducerendeInstitution_KodeType` | character | code | Code type of ProducerendeInstitution_Kode |
-| `EnhedensSpecialer` | character | value | Specialties of the producing unit |
-| `SOR_EjerEnhedsType` | character | code | SOR owner type (public/private) of the producing unit |
-| `SOR_EnhedsType` | character | code | SOR unit type (clinical/administrative) |
-| `SOR_SundhedsInstitution` | character | code | SOR health institution code |
-| `SOR_Enhed` | character | code | SOR unit code |
-| `SHAK_Sygehus` | character | code | SHAK hospital code (4 characters) |
-| `SHAK_Afdeling` | character | code | SHAK department code (6 characters) |
-| `SHAK_Afsnit` | character | code | SHAK ward code (7 characters) |
-| [`AktionsDiagnose`](#var-mfr_barn_procedurer-aktionsdiagnose) | character | code | Action diagnosis of the contact this procedure belongs to |
-| `StartDato_Kontakt` | date | date | Start date of the contact this procedure belongs to |
-| `SlutDato_Kontakt` | date | date | End date of the contact this procedure belongs to |
-| `ForloebLabel` | character | code | Course-element label |
-| `StartDato_Forloeb` | date | date | Start date of the course element |
-| `SlutDato_Forloeb` | date | date | End date of the course element |
-| [`IndberetningsSystem`](#var-mfr_barn_procedurer-indberetningssystem) | character | code | Reporting system for the procedure |
-| [`PrioriteretFoedselsanmeldelse`](#var-mfr_barn_procedurer-prioriteretfoedselsanmeldelse) | numeric | code | Priority birth-record indicator |
-| `DW_EK_Kontakt` | character | code | LPR contact key |
-| `DW_EK_Forloeb` | character | code | LPR course-element key |
+| `proceduretype_tekst` | character | derived | Procedure role (text) |
+| `procedurekode_parent` | character | code | Parent procedure code (when ProcedureType = +) |
+| [`proceduretype_parent`](#var-mfr_barn_procedurer-proceduretype_parent) | character | code | Role of the parent procedure (when ProcedureType = +) |
+| `proceduretype_parent_tekst` | character | derived | Role of the parent procedure, text (when ProcedureType = +) |
+| `startdato_procedure` | date | date | Procedure start date |
+| `starttidspunkt_procedure` | character | value | Procedure start time |
+| `slutdato_procedure` | date | date | Procedure end date |
+| `sluttidspunkt_procedure` | character | value | Procedure end time |
+| [`producerenderegion_kode`](#var-mfr_barn_procedurer-producerenderegion_kode) | character | code | Geographic region of the producing unit (code, legacy duplicate) |
+| [`producerenderegion_geo_kode`](#var-mfr_barn_procedurer-producerenderegion_geo_kode) | character | code | Geographic region of the producing unit (code) |
+| `producerenderegion_geo_tekst` | character | derived | Geographic region of the producing unit (text) |
+| `producerenderegion_org_kode` | character | code | Organisational region of the producing unit (code) |
+| `producerenderegion_org_tekst` | character | derived | Organisational region of the producing unit (text) |
+| [`producerendeinstitution_kode`](#var-mfr_barn_procedurer-producerendeinstitution_kode) | character | code | Producing institution (code) |
+| `producerendeinstitution_tekst` | character | derived | Producing institution (text) |
+| `producerendeinstitution_kodetype` | character | code | Code type of ProducerendeInstitution_Kode |
+| `enhedensspecialer` | character | value | Specialties of the producing unit |
+| `sor_ejerenhedstype` | character | code | SOR owner type (public/private) of the producing unit |
+| `sor_enhedstype` | character | code | SOR unit type (clinical/administrative) |
+| `sor_sundhedsinstitution` | character | code | SOR health institution code |
+| `sor_enhed` | character | code | SOR unit code |
+| `shak_sygehus` | character | code | SHAK hospital code (4 characters) |
+| `shak_afdeling` | character | code | SHAK department code (6 characters) |
+| `shak_afsnit` | character | code | SHAK ward code (7 characters) |
+| [`aktionsdiagnose`](#var-mfr_barn_procedurer-aktionsdiagnose) | character | code | Action diagnosis of the contact this procedure belongs to |
+| `startdato_kontakt` | date | date | Start date of the contact this procedure belongs to |
+| `slutdato_kontakt` | date | date | End date of the contact this procedure belongs to |
+| `forloeblabel` | character | code | Course-element label |
+| `startdato_forloeb` | date | date | Start date of the course element |
+| `slutdato_forloeb` | date | date | End date of the course element |
+| [`indberetningssystem`](#var-mfr_barn_procedurer-indberetningssystem) | character | code | Reporting system for the procedure |
+| [`prioriteretfoedselsanmeldelse`](#var-mfr_barn_procedurer-prioriteretfoedselsanmeldelse) | numeric | code | Priority birth-record indicator |
+| `dw_ek_kontakt` | character | code | LPR contact key |
+| `dw_ek_forloeb` | character | code | LPR course-element key |
 
-- []{#var-mfr_barn_procedurer-proceduretype_parent}**`ProcedureType_Parent`:** [Codes: [ProcedureType (MFR 2019+ satellite tables)](#cs-mfr_barn_procedurer-mfr_procedure_type).]{.col-codes} Narrower than the full mfr_procedure_type lookup: after the LPR3 cutover only "P" is valid here (not "I"), before it only D/P/V - an add-on cannot itself be another add-on or, post-cutover, an indication.
-- []{#var-mfr_barn_procedurer-producerenderegion_kode}**`ProducerendeRegion_Kode`:** Appears to duplicate ProducerendeRegion_Geo_Kode exactly. Check both against `colnames()` on your own delivery before assuming which one to use.
-- []{#var-mfr_barn_procedurer-producerenderegion_geo_kode}**`ProducerendeRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
-- []{#var-mfr_barn_procedurer-producerendeinstitution_kode}**`ProducerendeInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode.
-- []{#var-mfr_barn_procedurer-aktionsdiagnose}**`AktionsDiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_barn_procedurer-icd10).]{.col-codes}
-- []{#var-mfr_barn_procedurer-indberetningssystem}**`IndberetningsSystem`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-mfr_barn_procedurer-lprindberetningssystem).]{.col-codes}
-- []{#var-mfr_barn_procedurer-prioriteretfoedselsanmeldelse}**`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
+- []{#var-mfr_barn_procedurer-proceduretype_parent}**`proceduretype_parent`:** [Codes: [ProcedureType (MFR 2019+ satellite tables)](#cs-mfr_barn_procedurer-mfr_procedure_type).]{.col-codes} Narrower than the full mfr_procedure_type lookup: after the LPR3 cutover only "P" is valid here (not "I"), before it only D/P/V - an add-on cannot itself be another add-on or, post-cutover, an indication.
+- []{#var-mfr_barn_procedurer-producerenderegion_kode}**`producerenderegion_kode`:** Appears to duplicate producerenderegion_geo_kode exactly. Check both against `colnames()` on your own delivery before assuming which one to use.
+- []{#var-mfr_barn_procedurer-producerenderegion_geo_kode}**`producerenderegion_geo_kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
+- []{#var-mfr_barn_procedurer-producerendeinstitution_kode}**`producerendeinstitution_kode`:** SHAK before the LPR3 cutover, SOR from it - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode.
+- []{#var-mfr_barn_procedurer-aktionsdiagnose}**`aktionsdiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_barn_procedurer-icd10).]{.col-codes}
+- []{#var-mfr_barn_procedurer-indberetningssystem}**`indberetningssystem`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-mfr_barn_procedurer-lprindberetningssystem).]{.col-codes}
+- []{#var-mfr_barn_procedurer-prioriteretfoedselsanmeldelse}**`prioriteretfoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
 
 </details>
 
-**Join key:** `DW_EK_Nyfoedt`.
+**Join key:** `dw_ek_nyfoedt`.
 
 **Joins to other registers:**
 
-- `DW_EK_Nyfoedt` joins to **MFR_NYFOEDTE** (many-to-one).
-- `DW_EK_Kontakt` joins to **MFR_BARN_KONTAKTER** (many-to-one).
-- `DW_EK_Forloeb` joins to **MFR_BARN_FORLOEB** (many-to-one).
+- `dw_ek_nyfoedt` joins to **MFR_NYFOEDTE** (many-to-one).
+- `dw_ek_kontakt` joins to **MFR_BARN_KONTAKTER** (many-to-one).
+- `dw_ek_forloeb` joins to **MFR_BARN_FORLOEB** (many-to-one).
 
 <details>
 <summary>Value sets for the coded columns (3)</summary>

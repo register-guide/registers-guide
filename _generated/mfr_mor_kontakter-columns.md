@@ -4,68 +4,68 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| **[`DW_EK_Foedsel`](#var-mfr_mor_kontakter-dw_ek_foedsel)** | character | join key | Birth event key |
-| `StartDato_Kontakt` | date | date | Contact start date |
+| **[`dw_ek_foedsel`](#var-mfr_mor_kontakter-dw_ek_foedsel)** | character | join key | Birth event key |
+| `startdato_kontakt` | date | date | Contact start date |
 
 **Worth knowing about the columns above:**
 
-- []{#var-mfr_mor_kontakter-dw_ek_foedsel}**`DW_EK_Foedsel`:** Filter mfr_nyfoedte to `Foedsel == 1` before joining onward for multiples, same as mfr_mor_forloeb.yaml.
+- []{#var-mfr_mor_kontakter-dw_ek_foedsel}**`dw_ek_foedsel`:** Filter mfr_nyfoedte to `Foedsel == 1` before joining onward for multiples, same as mfr_mor_forloeb.yaml.
 
 <details>
 <summary>All other columns (33)</summary>
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| [`AktionsDiagnose`](#var-mfr_mor_kontakter-aktionsdiagnose) | character | code | Action diagnosis |
-| `KontaktAarsag` | character | code | Contact reason |
-| `Prioritet` | character | code | Priority (acute/planned) |
-| [`KontaktType`](#var-mfr_mor_kontakter-kontakttype) | character | code | Contact type |
-| `StartTidspunkt_Kontakt` | character | value | Contact start time |
-| `SlutDato_Kontakt` | date | date | Contact end date |
-| `SlutTidspunkt_Kontakt` | character | value | Contact end time |
-| `HenvisningsMaade` | character | code | Referral method |
-| [`HenvisningsDiagnose`](#var-mfr_mor_kontakter-henvisningsdiagnose) | character | code | Referral diagnosis |
-| `Dato_Henvisning` | date | date | Referral date |
-| `Tidspunkt_Henvisning` | character | value | Referral time |
-| [`AnsvarligRegion_Geo_Kode`](#var-mfr_mor_kontakter-ansvarligregion_geo_kode) | character | code | Geographic region of the responsible unit (code) |
-| `AnsvarligRegion_Geo_Tekst` | character | derived | Geographic region of the responsible unit (text) |
-| `AnsvarligRegion_Org_Kode` | character | code | Organisational region of the responsible unit (code) |
-| `AnsvarligRegion_Org_Tekst` | character | derived | Organisational region of the responsible unit (text) |
-| [`AnsvarligInstitution_Kode`](#var-mfr_mor_kontakter-ansvarliginstitution_kode) | character | code | Responsible institution (code) |
-| `AnsvarligInstitution_Tekst` | character | derived | Responsible institution (text) |
-| `AnsvarligInstitution_KodeType` | character | code | Code type of AnsvarligInstitution_Kode |
-| `EnhedensSpecialer` | character | value | Specialties of the responsible unit |
-| `SOR_EjerEnhedsType` | character | code | SOR owner type (public/private) of the responsible unit |
-| `SOR_EnhedsType` | character | code | SOR unit type (clinical/administrative) |
-| `SOR_SundhedsInstitution` | character | code | SOR health institution code |
-| `SOR_Enhed` | character | code | SOR unit code |
-| `SHAK_Sygehus` | character | code | SHAK hospital code (4 characters) |
-| `SHAK_Afdeling` | character | code | SHAK department code (6 characters) |
-| `SHAK_Afsnit` | character | code | SHAK ward code (7 characters) |
-| `ForloebLabel` | character | code | Course-element label the contact belongs to |
-| `StartDato_Forloeb` | date | date | Start date of the course element the contact belongs to |
-| `SlutDato_Forloeb` | date | date | End date of the course element the contact belongs to |
-| [`IndberetningsSystem`](#var-mfr_mor_kontakter-indberetningssystem) | character | code | Reporting system for the contact |
-| [`PrioriteretFoedselsanmeldelse`](#var-mfr_mor_kontakter-prioriteretfoedselsanmeldelse) | numeric | code | Priority birth-record indicator |
-| **`DW_EK_Kontakt`** | character | join key | LPR contact key |
-| `DW_EK_Forloeb` | character | code | LPR course-element key this contact belongs to |
+| [`aktionsdiagnose`](#var-mfr_mor_kontakter-aktionsdiagnose) | character | code | Action diagnosis |
+| `kontaktaarsag` | character | code | Contact reason |
+| `prioritet` | character | code | Priority (acute/planned) |
+| [`kontakttype`](#var-mfr_mor_kontakter-kontakttype) | character | code | Contact type |
+| `starttidspunkt_kontakt` | character | value | Contact start time |
+| `slutdato_kontakt` | date | date | Contact end date |
+| `sluttidspunkt_kontakt` | character | value | Contact end time |
+| `henvisningsmaade` | character | code | Referral method |
+| [`henvisningsdiagnose`](#var-mfr_mor_kontakter-henvisningsdiagnose) | character | code | Referral diagnosis |
+| `dato_henvisning` | date | date | Referral date |
+| `tidspunkt_henvisning` | character | value | Referral time |
+| [`ansvarligregion_geo_kode`](#var-mfr_mor_kontakter-ansvarligregion_geo_kode) | character | code | Geographic region of the responsible unit (code) |
+| `ansvarligregion_geo_tekst` | character | derived | Geographic region of the responsible unit (text) |
+| `ansvarligregion_org_kode` | character | code | Organisational region of the responsible unit (code) |
+| `ansvarligregion_org_tekst` | character | derived | Organisational region of the responsible unit (text) |
+| [`ansvarliginstitution_kode`](#var-mfr_mor_kontakter-ansvarliginstitution_kode) | character | code | Responsible institution (code) |
+| `ansvarliginstitution_tekst` | character | derived | Responsible institution (text) |
+| `ansvarliginstitution_kodetype` | character | code | Code type of AnsvarligInstitution_Kode |
+| `enhedensspecialer` | character | value | Specialties of the responsible unit |
+| `sor_ejerenhedstype` | character | code | SOR owner type (public/private) of the responsible unit |
+| `sor_enhedstype` | character | code | SOR unit type (clinical/administrative) |
+| `sor_sundhedsinstitution` | character | code | SOR health institution code |
+| `sor_enhed` | character | code | SOR unit code |
+| `shak_sygehus` | character | code | SHAK hospital code (4 characters) |
+| `shak_afdeling` | character | code | SHAK department code (6 characters) |
+| `shak_afsnit` | character | code | SHAK ward code (7 characters) |
+| `forloeblabel` | character | code | Course-element label the contact belongs to |
+| `startdato_forloeb` | date | date | Start date of the course element the contact belongs to |
+| `slutdato_forloeb` | date | date | End date of the course element the contact belongs to |
+| [`indberetningssystem`](#var-mfr_mor_kontakter-indberetningssystem) | character | code | Reporting system for the contact |
+| [`prioriteretfoedselsanmeldelse`](#var-mfr_mor_kontakter-prioriteretfoedselsanmeldelse) | numeric | code | Priority birth-record indicator |
+| **`dw_ek_kontakt`** | character | join key | LPR contact key |
+| `dw_ek_forloeb` | character | code | LPR course-element key this contact belongs to |
 
-- []{#var-mfr_mor_kontakter-aktionsdiagnose}**`AktionsDiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_mor_kontakter-icd10).]{.col-codes}
-- []{#var-mfr_mor_kontakter-kontakttype}**`KontaktType`:** [Codes: [Contact type (LPR3 kont_type)](#cs-mfr_mor_kontakter-kont_type).]{.col-codes}
-- []{#var-mfr_mor_kontakter-henvisningsdiagnose}**`HenvisningsDiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_mor_kontakter-icd10).]{.col-codes}
-- []{#var-mfr_mor_kontakter-ansvarligregion_geo_kode}**`AnsvarligRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
-- []{#var-mfr_mor_kontakter-ansvarliginstitution_kode}**`AnsvarligInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode.
-- []{#var-mfr_mor_kontakter-indberetningssystem}**`IndberetningsSystem`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-mfr_mor_kontakter-lprindberetningssystem).]{.col-codes}
-- []{#var-mfr_mor_kontakter-prioriteretfoedselsanmeldelse}**`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
+- []{#var-mfr_mor_kontakter-aktionsdiagnose}**`aktionsdiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_mor_kontakter-icd10).]{.col-codes}
+- []{#var-mfr_mor_kontakter-kontakttype}**`kontakttype`:** [Codes: [Contact type (LPR3 kont_type)](#cs-mfr_mor_kontakter-kont_type).]{.col-codes}
+- []{#var-mfr_mor_kontakter-henvisningsdiagnose}**`henvisningsdiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_mor_kontakter-icd10).]{.col-codes}
+- []{#var-mfr_mor_kontakter-ansvarligregion_geo_kode}**`ansvarligregion_geo_kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's ansvarligregion_geo_kode.
+- []{#var-mfr_mor_kontakter-ansvarliginstitution_kode}**`ansvarliginstitution_kode`:** SHAK before the LPR3 cutover, SOR from it - see mfr_nyfoedte.yaml's ansvarliginstitution_kode.
+- []{#var-mfr_mor_kontakter-indberetningssystem}**`indberetningssystem`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-mfr_mor_kontakter-lprindberetningssystem).]{.col-codes}
+- []{#var-mfr_mor_kontakter-prioriteretfoedselsanmeldelse}**`prioriteretfoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice, same logic as the other satellite tables.
 
 </details>
 
-**Join key:** `DW_EK_Foedsel`.
+**Join key:** `dw_ek_foedsel`.
 
 **Joins to other registers:**
 
-- `DW_EK_Foedsel` joins to **MFR_NYFOEDTE** (many-to-one).
-- `DW_EK_Forloeb` joins to **MFR_MOR_FORLOEB** (many-to-one).
+- `dw_ek_foedsel` joins to **MFR_NYFOEDTE** (many-to-one).
+- `dw_ek_forloeb` joins to **MFR_MOR_FORLOEB** (many-to-one).
 
 <details>
 <summary>Value sets for the coded columns (3)</summary>

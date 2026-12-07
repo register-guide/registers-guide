@@ -4,42 +4,42 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| **[`DW_EK_FORLOEB`](#var-lpr_a_forloebsmarkoer-dw_ek_forloeb)** | character | join key | Course identifier |
-| [`MARKOER`](#var-lpr_a_forloebsmarkoer-markoer) | character | code | Marker code |
+| **[`dw_ek_forloeb`](#var-lpr_a_forloebsmarkoer-dw_ek_forloeb)** | character | join key | Course identifier |
+| [`markoer`](#var-lpr_a_forloebsmarkoer-markoer) | character | code | Marker code |
 
 **Worth knowing about the columns above:**
 
-- []{#var-lpr_a_forloebsmarkoer-dw_ek_forloeb}**`DW_EK_FORLOEB`:** No unique key exists for this table (Sundhedsdatastyrelsen's LPR3_F guidance, section 3.9): every row hangs off the course it was registered on.
-- []{#var-lpr_a_forloebsmarkoer-markoer}**`MARKOER`:** Three logical kinds share this one column, distinguished only by which code fires: a single-event marker (e.g. informed consent given), a period-start marker (e.g. referred for workup), or a period-end marker (e.g. cancer pathway ended). Not every period has both a start and an end marker: some periods hand off to the next with only a start.
+- []{#var-lpr_a_forloebsmarkoer-dw_ek_forloeb}**`dw_ek_forloeb`:** No unique key exists for this table (Sundhedsdatastyrelsen's LPR3_F guidance, section 3.9): every row hangs off the course it was registered on.
+- []{#var-lpr_a_forloebsmarkoer-markoer}**`markoer`:** Three logical kinds share this one column, distinguished only by which code fires: a single-event marker (e.g. informed consent given), a period-start marker (e.g. referred for workup), or a period-end marker (e.g. cancer pathway ended). Not every period has both a start and an end marker: some periods hand off to the next with only a start.
 
 <details>
 <summary>All other columns (7)</summary>
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| [`DW_EK_HELBREDSFORLOEB`](#var-lpr_a_forloebsmarkoer-dw_ek_helbredsforloeb) | character | code | Health course identifier |
-| `DW_EK_MARKOERREGISTRERING` | character | identifier | Marker registration identifier |
-| [`LPRINDBERETNINGSSYSTEM`](#var-lpr_a_forloebsmarkoer-lprindberetningssystem) | character | code | Reporting system |
-| [`MARKOER_INDB_TIDSPUNKT`](#var-lpr_a_forloebsmarkoer-markoer_indb_tidspunkt) | datetime | date | Marker reporting time |
-| `MARKOER_SKS_TYPE` | character | code | Marker SKS code type |
-| [`MARKOER_TEKST`](#var-lpr_a_forloebsmarkoer-markoer_tekst) | character | derived | Marker, text |
-| [`MARKOER_TIDSPUNKT`](#var-lpr_a_forloebsmarkoer-markoer_tidspunkt) | datetime | date | Marker event time |
+| [`dw_ek_helbredsforloeb`](#var-lpr_a_forloebsmarkoer-dw_ek_helbredsforloeb) | character | code | Health course identifier |
+| `dw_ek_markoerregistrering` | character | identifier | Marker registration identifier |
+| [`lprindberetningssystem`](#var-lpr_a_forloebsmarkoer-lprindberetningssystem) | character | code | Reporting system |
+| [`markoer_indb_tidspunkt`](#var-lpr_a_forloebsmarkoer-markoer_indb_tidspunkt) | datetime | date | Marker reporting time |
+| `markoer_sks_type` | character | code | Marker SKS code type |
+| [`markoer_tekst`](#var-lpr_a_forloebsmarkoer-markoer_tekst) | character | derived | Marker, text |
+| [`markoer_tidspunkt`](#var-lpr_a_forloebsmarkoer-markoer_tidspunkt) | datetime | date | Marker event time |
 
-- []{#var-lpr_a_forloebsmarkoer-dw_ek_helbredsforloeb}**`DW_EK_HELBREDSFORLOEB`:** A level above dw_ek_forloeb, not documented anywhere else in this schema - a helbredsforloeb can group several forloeb rows. Not confirmed to match any single row in lpr_a_forloeb.yaml one-to-one.
-- []{#var-lpr_a_forloebsmarkoer-lprindberetningssystem}**`LPRINDBERETNINGSSYSTEM`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-lpr_a_forloebsmarkoer-lprindberetningssystem).]{.col-codes} Filter to 'LPR3' when combining with LPR2, or the same marker risks being counted under both systems.
-- []{#var-lpr_a_forloebsmarkoer-markoer_indb_tidspunkt}**`MARKOER_INDB_TIDSPUNKT`:** When the marker was reported to LPR3, not necessarily when the event happened - see markoer_tidspunkt for that.
-- []{#var-lpr_a_forloebsmarkoer-markoer_tekst}**`MARKOER_TEKST`:** The text label for markoer - the practical way to read this column without a SKS browser lookup.
-- []{#var-lpr_a_forloebsmarkoer-markoer_tidspunkt}**`MARKOER_TIDSPUNKT`:** By LPR3_F's own definition (section 3.9) a marker IS its timestamp - this is the actual event time, distinct from markoer_indb_tidspunkt (when it was reported).
+- []{#var-lpr_a_forloebsmarkoer-dw_ek_helbredsforloeb}**`dw_ek_helbredsforloeb`:** A level above dw_ek_forloeb, not documented anywhere else in this schema - a helbredsforloeb can group several forloeb rows. Not confirmed to match any single row in lpr_a_forloeb.yaml one-to-one.
+- []{#var-lpr_a_forloebsmarkoer-lprindberetningssystem}**`lprindberetningssystem`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-lpr_a_forloebsmarkoer-lprindberetningssystem).]{.col-codes} Filter to 'LPR3' when combining with LPR2, or the same marker risks being counted under both systems.
+- []{#var-lpr_a_forloebsmarkoer-markoer_indb_tidspunkt}**`markoer_indb_tidspunkt`:** When the marker was reported to LPR3, not necessarily when the event happened - see markoer_tidspunkt for that.
+- []{#var-lpr_a_forloebsmarkoer-markoer_tekst}**`markoer_tekst`:** The text label for markoer - the practical way to read this column without a SKS browser lookup.
+- []{#var-lpr_a_forloebsmarkoer-markoer_tidspunkt}**`markoer_tidspunkt`:** By LPR3_F's own definition (section 3.9) a marker IS its timestamp - this is the actual event time, distinct from markoer_indb_tidspunkt (when it was reported).
 
 </details>
 
 *No published source gives a data type for 7 of these 9 columns, so the Type column is our own assumption. Check with `sapply(class)` on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.*
 
-**Join key:** `DW_EK_FORLOEB`.
+**Join key:** `dw_ek_forloeb`.
 
 **Joins to other registers:**
 
-- `DW_EK_FORLOEB` joins to **LPR_A_FORLOEB** (many-to-one).
+- `dw_ek_forloeb` joins to **LPR_A_FORLOEB** (many-to-one).
 
 <details>
 <summary>Value sets for the coded columns (1)</summary>

@@ -4,35 +4,35 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| [`HENV_AARSAG_TILL`](#var-lpr_a_henvisning_tillaeg-henv_aarsag_till) | character | code | Referral reason addendum code |
+| [`henv_aarsag_till`](#var-lpr_a_henvisning_tillaeg-henv_aarsag_till) | character | code | Referral reason addendum code |
 
 **Worth knowing about the columns above:**
 
-- []{#var-lpr_a_henvisning_tillaeg-henv_aarsag_till}**`HENV_AARSAG_TILL`:** An add-on code (tillaegskode) to the referral reason on a contact or course. Recording a referral reason is generally voluntary, and Sundhedsdatastyrelsen found no contact with one when it wrote its guidance in March 2022, so expect this table to be sparse or empty.
+- []{#var-lpr_a_henvisning_tillaeg-henv_aarsag_till}**`henv_aarsag_till`:** An add-on code (tillaegskode) to the referral reason on a contact or course. Recording a referral reason is generally voluntary, and Sundhedsdatastyrelsen found no contact with one when it wrote its guidance in March 2022, so expect this table to be sparse or empty.
 
 <details>
 <summary>All other columns (4)</summary>
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| **`DW_EK_FORLOEB`** | character | join key | Course identifier |
-| **[`DW_EK_KONTAKT`](#var-lpr_a_henvisning_tillaeg-dw_ek_kontakt)** | character | join key | Contact identifier |
-| `HENV_AARSAG_TILL_TEKST` | character | derived | Referral reason addendum, text |
-| [`LPRINDBERETNINGSSYSTEM`](#var-lpr_a_henvisning_tillaeg-lprindberetningssystem) | character | code | Reporting system |
+| **`dw_ek_forloeb`** | character | join key | Course identifier |
+| **[`dw_ek_kontakt`](#var-lpr_a_henvisning_tillaeg-dw_ek_kontakt)** | character | join key | Contact identifier |
+| `henv_aarsag_till_tekst` | character | derived | Referral reason addendum, text |
+| [`lprindberetningssystem`](#var-lpr_a_henvisning_tillaeg-lprindberetningssystem) | character | code | Reporting system |
 
-- []{#var-lpr_a_henvisning_tillaeg-dw_ek_kontakt}**`DW_EK_KONTAKT`:** A referral reason can be registered on a course OR a contact (Sundhedsdatastyrelsen's LPR3_F guidance, section 3.10): a row here may have one of dw_ek_forloeb/dw_ek_kontakt populated and the other empty, not necessarily both.
-- []{#var-lpr_a_henvisning_tillaeg-lprindberetningssystem}**`LPRINDBERETNINGSSYSTEM`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-lpr_a_henvisning_tillaeg-lprindberetningssystem).]{.col-codes}
+- []{#var-lpr_a_henvisning_tillaeg-dw_ek_kontakt}**`dw_ek_kontakt`:** A referral reason can be registered on a course OR a contact (Sundhedsdatastyrelsen's LPR3_F guidance, section 3.10): a row here may have one of dw_ek_forloeb/dw_ek_kontakt populated and the other empty, not necessarily both.
+- []{#var-lpr_a_henvisning_tillaeg-lprindberetningssystem}**`lprindberetningssystem`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-lpr_a_henvisning_tillaeg-lprindberetningssystem).]{.col-codes}
 
 </details>
 
 *No published source gives a data type for 5 of these 5 columns, so the Type column is our own assumption. Check with `sapply(class)` on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.*
 
-**Join key:** `DW_EK_FORLOEB`, `DW_EK_KONTAKT`.
+**Join key:** `dw_ek_forloeb`, `dw_ek_kontakt`.
 
 **Joins to other registers:**
 
-- `DW_EK_FORLOEB` joins to **LPR_A_FORLOEB** (many-to-one).
-- `DW_EK_KONTAKT` joins to **LPR_A_KONTAKT** (many-to-one).
+- `dw_ek_forloeb` joins to **LPR_A_FORLOEB** (many-to-one).
+- `dw_ek_kontakt` joins to **LPR_A_KONTAKT** (many-to-one).
 
 <details>
 <summary>Value sets for the coded columns (1)</summary>

@@ -4,69 +4,69 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| **`DW_EK_Nyfoedt`** | character | join key | Newborn key |
-| `StartDato_Kontakt` | date | date | Contact start date |
+| **`dw_ek_nyfoedt`** | character | join key | Newborn key |
+| `startdato_kontakt` | date | date | Contact start date |
 
 <details>
 <summary>All other columns (37)</summary>
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| [`AktionsDiagnose`](#var-mfr_barn_kontakter-aktionsdiagnose) | character | code | Action diagnosis |
-| `KontaktAarsag` | character | code | Contact reason |
-| `Prioritet` | character | code | Priority (acute/planned) |
-| [`KontaktType`](#var-mfr_barn_kontakter-kontakttype) | character | code | Contact type |
-| `StartTidspunkt_Kontakt` | character | value | Contact start time |
-| `SlutDato_Kontakt` | date | date | Contact end date |
-| `SlutTidspunkt_Kontakt` | character | value | Contact end time |
-| `Alder_Ind_Aar` | numeric | value | Child's age in years at contact start |
-| `Alder_Ind_Dage` | numeric | value | Child's age in days at contact start |
-| `Alder_Ud_Aar` | numeric | value | Child's age in years at contact end |
-| `Alder_Ud_Dage` | numeric | value | Child's age in days at contact end |
-| `HenvisningsMaade` | character | code | Referral method |
-| [`HenvisningsDiagnose`](#var-mfr_barn_kontakter-henvisningsdiagnose) | character | code | Referral diagnosis |
-| `Dato_Henvisning` | date | date | Referral date |
-| `Tidspunkt_Henvisning` | character | value | Referral time |
-| [`AnsvarligRegion_Geo_Kode`](#var-mfr_barn_kontakter-ansvarligregion_geo_kode) | character | code | Geographic region of the responsible unit (code) |
-| `AnsvarligRegion_Geo_Tekst` | character | derived | Geographic region of the responsible unit (text) |
-| `AnsvarligRegion_Org_Kode` | character | code | Organisational region of the responsible unit (code) |
-| `AnsvarligRegion_Org_Tekst` | character | derived | Organisational region of the responsible unit (text) |
-| [`AnsvarligInstitution_Kode`](#var-mfr_barn_kontakter-ansvarliginstitution_kode) | character | code | Responsible institution (code) |
-| `AnsvarligInstitution_Tekst` | character | derived | Responsible institution (text) |
-| `AnsvarligInstitution_KodeType` | character | code | Code type of AnsvarligInstitution_Kode |
-| `EnhedensSpecialer` | character | value | Specialties of the responsible unit |
-| `SOR_EjerEnhedsType` | character | code | SOR owner type (public/private) of the responsible unit |
-| `SOR_EnhedsType` | character | code | SOR unit type (clinical/administrative) |
-| `SOR_SundhedsInstitution` | character | code | SOR health institution code |
-| `SOR_Enhed` | character | code | SOR unit code |
-| `SHAK_Sygehus` | character | code | SHAK hospital code (4 characters) |
-| `SHAK_Afdeling` | character | code | SHAK department code (6 characters) |
-| `SHAK_Afsnit` | character | code | SHAK ward code (7 characters) |
-| `ForloebLabel` | character | code | Course-element label the contact belongs to |
-| `StartDato_Forloeb` | date | date | Start date of the course element the contact belongs to |
-| `SlutDato_Forloeb` | date | date | End date of the course element the contact belongs to |
-| [`IndberetningsSystem`](#var-mfr_barn_kontakter-indberetningssystem) | character | code | Reporting system for the contact |
-| [`PrioriteretFoedselsanmeldelse`](#var-mfr_barn_kontakter-prioriteretfoedselsanmeldelse) | numeric | code | Priority birth-record indicator |
-| **[`DW_EK_Kontakt`](#var-mfr_barn_kontakter-dw_ek_kontakt)** | character | join key | LPR contact key |
-| `DW_EK_Forloeb` | character | code | LPR course-element key this contact belongs to |
+| [`aktionsdiagnose`](#var-mfr_barn_kontakter-aktionsdiagnose) | character | code | Action diagnosis |
+| `kontaktaarsag` | character | code | Contact reason |
+| `prioritet` | character | code | Priority (acute/planned) |
+| [`kontakttype`](#var-mfr_barn_kontakter-kontakttype) | character | code | Contact type |
+| `starttidspunkt_kontakt` | character | value | Contact start time |
+| `slutdato_kontakt` | date | date | Contact end date |
+| `sluttidspunkt_kontakt` | character | value | Contact end time |
+| `alder_ind_aar` | numeric | value | Child's age in years at contact start |
+| `alder_ind_dage` | numeric | value | Child's age in days at contact start |
+| `alder_ud_aar` | numeric | value | Child's age in years at contact end |
+| `alder_ud_dage` | numeric | value | Child's age in days at contact end |
+| `henvisningsmaade` | character | code | Referral method |
+| [`henvisningsdiagnose`](#var-mfr_barn_kontakter-henvisningsdiagnose) | character | code | Referral diagnosis |
+| `dato_henvisning` | date | date | Referral date |
+| `tidspunkt_henvisning` | character | value | Referral time |
+| [`ansvarligregion_geo_kode`](#var-mfr_barn_kontakter-ansvarligregion_geo_kode) | character | code | Geographic region of the responsible unit (code) |
+| `ansvarligregion_geo_tekst` | character | derived | Geographic region of the responsible unit (text) |
+| `ansvarligregion_org_kode` | character | code | Organisational region of the responsible unit (code) |
+| `ansvarligregion_org_tekst` | character | derived | Organisational region of the responsible unit (text) |
+| [`ansvarliginstitution_kode`](#var-mfr_barn_kontakter-ansvarliginstitution_kode) | character | code | Responsible institution (code) |
+| `ansvarliginstitution_tekst` | character | derived | Responsible institution (text) |
+| `ansvarliginstitution_kodetype` | character | code | Code type of AnsvarligInstitution_Kode |
+| `enhedensspecialer` | character | value | Specialties of the responsible unit |
+| `sor_ejerenhedstype` | character | code | SOR owner type (public/private) of the responsible unit |
+| `sor_enhedstype` | character | code | SOR unit type (clinical/administrative) |
+| `sor_sundhedsinstitution` | character | code | SOR health institution code |
+| `sor_enhed` | character | code | SOR unit code |
+| `shak_sygehus` | character | code | SHAK hospital code (4 characters) |
+| `shak_afdeling` | character | code | SHAK department code (6 characters) |
+| `shak_afsnit` | character | code | SHAK ward code (7 characters) |
+| `forloeblabel` | character | code | Course-element label the contact belongs to |
+| `startdato_forloeb` | date | date | Start date of the course element the contact belongs to |
+| `slutdato_forloeb` | date | date | End date of the course element the contact belongs to |
+| [`indberetningssystem`](#var-mfr_barn_kontakter-indberetningssystem) | character | code | Reporting system for the contact |
+| [`prioriteretfoedselsanmeldelse`](#var-mfr_barn_kontakter-prioriteretfoedselsanmeldelse) | numeric | code | Priority birth-record indicator |
+| **[`dw_ek_kontakt`](#var-mfr_barn_kontakter-dw_ek_kontakt)** | character | join key | LPR contact key |
+| `dw_ek_forloeb` | character | code | LPR course-element key this contact belongs to |
 
-- []{#var-mfr_barn_kontakter-aktionsdiagnose}**`AktionsDiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_barn_kontakter-icd10).]{.col-codes}
-- []{#var-mfr_barn_kontakter-kontakttype}**`KontaktType`:** [Codes: [Contact type (LPR3 kont_type)](#cs-mfr_barn_kontakter-kont_type).]{.col-codes}
-- []{#var-mfr_barn_kontakter-henvisningsdiagnose}**`HenvisningsDiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_barn_kontakter-icd10).]{.col-codes}
-- []{#var-mfr_barn_kontakter-ansvarligregion_geo_kode}**`AnsvarligRegion_Geo_Kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's AnsvarligRegion_Geo_Kode.
-- []{#var-mfr_barn_kontakter-ansvarliginstitution_kode}**`AnsvarligInstitution_Kode`:** SHAK before the LPR3 cutover, SOR from it - see mfr_nyfoedte.yaml's AnsvarligInstitution_Kode.
-- []{#var-mfr_barn_kontakter-indberetningssystem}**`IndberetningsSystem`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-mfr_barn_kontakter-lprindberetningssystem).]{.col-codes}
-- []{#var-mfr_barn_kontakter-prioriteretfoedselsanmeldelse}**`PrioriteretFoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice of birth contact when a child has more than one candidate. Same logic as mfr_barn_forloeb.yaml's column of the same name.
-- []{#var-mfr_barn_kontakter-dw_ek_kontakt}**`DW_EK_Kontakt`:** Same key space as lpr_a_kontakt's dw_ek_kontakt: a birth-related contact found here should also be findable there, if you need LPR detail this satellite table does not carry.
+- []{#var-mfr_barn_kontakter-aktionsdiagnose}**`aktionsdiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_barn_kontakter-icd10).]{.col-codes}
+- []{#var-mfr_barn_kontakter-kontakttype}**`kontakttype`:** [Codes: [Contact type (LPR3 kont_type)](#cs-mfr_barn_kontakter-kont_type).]{.col-codes}
+- []{#var-mfr_barn_kontakter-henvisningsdiagnose}**`henvisningsdiagnose`:** [Codes: [ICD-10 (WHO form)](#cs-mfr_barn_kontakter-icd10).]{.col-codes}
+- []{#var-mfr_barn_kontakter-ansvarligregion_geo_kode}**`ansvarligregion_geo_kode`:** Not DST's `reg` numbering - see mfr_nyfoedte.yaml's ansvarligregion_geo_kode.
+- []{#var-mfr_barn_kontakter-ansvarliginstitution_kode}**`ansvarliginstitution_kode`:** SHAK before the LPR3 cutover, SOR from it - see mfr_nyfoedte.yaml's ansvarliginstitution_kode.
+- []{#var-mfr_barn_kontakter-indberetningssystem}**`indberetningssystem`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-mfr_barn_kontakter-lprindberetningssystem).]{.col-codes}
+- []{#var-mfr_barn_kontakter-prioriteretfoedselsanmeldelse}**`prioriteretfoedselsanmeldelse`:** Filter to `== 1` to reproduce Nyfoedte's own choice of birth contact when a child has more than one candidate. Same logic as mfr_barn_forloeb.yaml's column of the same name.
+- []{#var-mfr_barn_kontakter-dw_ek_kontakt}**`dw_ek_kontakt`:** Same key space as lpr_a_kontakt's dw_ek_kontakt: a birth-related contact found here should also be findable there, if you need LPR detail this satellite table does not carry.
 
 </details>
 
-**Join key:** `DW_EK_Nyfoedt`.
+**Join key:** `dw_ek_nyfoedt`.
 
 **Joins to other registers:**
 
-- `DW_EK_Nyfoedt` joins to **MFR_NYFOEDTE** (many-to-one).
-- `DW_EK_Forloeb` joins to **MFR_BARN_FORLOEB** (many-to-one).
+- `dw_ek_nyfoedt` joins to **MFR_NYFOEDTE** (many-to-one).
+- `dw_ek_forloeb` joins to **MFR_BARN_FORLOEB** (many-to-one).
 
 <details>
 <summary>Value sets for the coded columns (3)</summary>

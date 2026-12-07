@@ -4,56 +4,56 @@
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| [`PROC_KODE`](#var-lpr_a_procregistrering_aflys-proc_kode) | character | code | Procedure code |
+| [`proc_kode`](#var-lpr_a_procregistrering_aflys-proc_kode) | character | code | Procedure code |
 
 **Worth knowing about the columns above:**
 
-- []{#var-lpr_a_procregistrering_aflys-proc_kode}**`PROC_KODE`:** [Codes: [SKS procedure codes](#cs-lpr_a_procregistrering_aflys-sks).]{.col-codes}
+- []{#var-lpr_a_procregistrering_aflys-proc_kode}**`proc_kode`:** [Codes: [SKS procedure codes](#cs-lpr_a_procregistrering_aflys-sks).]{.col-codes}
 
 <details>
 <summary>All other columns (18)</summary>
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
-| **`DW_EK_FORLOEB`** | character | join key | Course identifier |
-| **`DW_EK_KONTAKT`** | character | join key | Contact identifier |
-| [`DW_EK_PROCEDUREREGISTRERING`](#var-lpr_a_procregistrering_aflys-dw_ek_procedureregistrering) | character | identifier | Procedure registration identifier |
-| **[`DW_SK_SYGEHUSOPHOLD`](#var-lpr_a_procregistrering_aflys-dw_sk_sygehusophold)** | character | join key | Hospital stay identifier |
-| [`FLAG_PROC_UDEN_KONT`](#var-lpr_a_procregistrering_aflys-flag_proc_uden_kont) | character | code | Procedure without a contact |
-| [`LPRINDBERETNINGSSYSTEM`](#var-lpr_a_procregistrering_aflys-lprindberetningssystem) | character | code | Reporting system |
-| `PROC_INDB_TIDSPUNKT` | datetime | date | Procedure reporting time |
-| `PROC_KODE_TEKST` | character | derived | Procedure code, text |
-| [`PROC_KODE_TYPE`](#var-lpr_a_procregistrering_aflys-proc_kode_type) | character | code | Procedure code type |
-| `PROC_KODE_TYPE_TEKST` | character | derived | Procedure code type, text |
-| [`PROC_PARENT_KODE`](#var-lpr_a_procregistrering_aflys-proc_parent_kode) | character | code | Parent procedure code |
-| `PROC_PARENT_KODE_TEKST` | character | derived | Parent procedure code, text |
-| `PROC_PARENT_KODE_TYPE` | character | code | Parent procedure code type |
-| `PROC_PARENT_KODE_TYPE_TEKST` | character | derived | Parent procedure code type, text |
-| [`PROC_SLUTTIDSPUNKT`](#var-lpr_a_procregistrering_aflys-proc_sluttidspunkt) | datetime | date | Procedure end |
-| [`PROC_STARTTIDSPUNKT`](#var-lpr_a_procregistrering_aflys-proc_starttidspunkt) | datetime | date | Procedure start |
-| `PROD_ENH` | character | code | Producing unit code |
-| `PROD_INST` | character | code | Producing institution code |
+| **`dw_ek_forloeb`** | character | join key | Course identifier |
+| **`dw_ek_kontakt`** | character | join key | Contact identifier |
+| [`dw_ek_procedureregistrering`](#var-lpr_a_procregistrering_aflys-dw_ek_procedureregistrering) | character | identifier | Procedure registration identifier |
+| **[`dw_sk_sygehusophold`](#var-lpr_a_procregistrering_aflys-dw_sk_sygehusophold)** | character | join key | Hospital stay identifier |
+| [`flag_proc_uden_kont`](#var-lpr_a_procregistrering_aflys-flag_proc_uden_kont) | character | code | Procedure without a contact |
+| [`lprindberetningssystem`](#var-lpr_a_procregistrering_aflys-lprindberetningssystem) | character | code | Reporting system |
+| `proc_indb_tidspunkt` | datetime | date | Procedure reporting time |
+| `proc_kode_tekst` | character | derived | Procedure code, text |
+| [`proc_kode_type`](#var-lpr_a_procregistrering_aflys-proc_kode_type) | character | code | Procedure code type |
+| `proc_kode_type_tekst` | character | derived | Procedure code type, text |
+| [`proc_parent_kode`](#var-lpr_a_procregistrering_aflys-proc_parent_kode) | character | code | Parent procedure code |
+| `proc_parent_kode_tekst` | character | derived | Parent procedure code, text |
+| `proc_parent_kode_type` | character | code | Parent procedure code type |
+| `proc_parent_kode_type_tekst` | character | derived | Parent procedure code type, text |
+| [`proc_sluttidspunkt`](#var-lpr_a_procregistrering_aflys-proc_sluttidspunkt) | datetime | date | Procedure end |
+| [`proc_starttidspunkt`](#var-lpr_a_procregistrering_aflys-proc_starttidspunkt) | datetime | date | Procedure start |
+| `prod_enh` | character | code | Producing unit code |
+| `prod_inst` | character | code | Producing institution code |
 
-- []{#var-lpr_a_procregistrering_aflys-dw_ek_procedureregistrering}**`DW_EK_PROCEDUREREGISTRERING`:** Not confirmed to share lpr_a_procregistrering's own key space, even though the column is named identically.
-- []{#var-lpr_a_procregistrering_aflys-dw_sk_sygehusophold}**`DW_SK_SYGEHUSOPHOLD`:** Same surrogate-key pattern as lpr_a_procregistrering.yaml's own dw_sk_sygehusophold and lpr_a_sghophold.yaml's own key pair.
-- []{#var-lpr_a_procregistrering_aflys-flag_proc_uden_kont}**`FLAG_PROC_UDEN_KONT`:** Same concept as lpr_a_procregistrering.yaml's own flag_proc_uden_kont: flags a row with no contact attached, so a plain inner join to lpr_a_kontakt drops it silently.
-- []{#var-lpr_a_procregistrering_aflys-lprindberetningssystem}**`LPRINDBERETNINGSSYSTEM`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-lpr_a_procregistrering_aflys-lprindberetningssystem).]{.col-codes}
-- []{#var-lpr_a_procregistrering_aflys-proc_kode_type}**`PROC_KODE_TYPE`:** Same 'P' (procedure) vs '+' (add-on code) distinction documented on lpr_a_procregistrering.yaml's own proc_kode_type - not independently confirmed here since DST gives no label.
-- []{#var-lpr_a_procregistrering_aflys-proc_parent_kode}**`PROC_PARENT_KODE`:** [Codes: [SKS procedure codes](#cs-lpr_a_procregistrering_aflys-sks).]{.col-codes} An add-on code points at the procedure it belongs to, same nesting pattern as lpr_a_procregistrering.yaml.
-- []{#var-lpr_a_procregistrering_aflys-proc_sluttidspunkt}**`PROC_SLUTTIDSPUNKT`:** For a cancelled registration, likely the planned rather than actual end - not confirmed by any documentation found.
-- []{#var-lpr_a_procregistrering_aflys-proc_starttidspunkt}**`PROC_STARTTIDSPUNKT`:** Likely the planned rather than actual start, for the same reason as proc_sluttidspunkt - not confirmed.
+- []{#var-lpr_a_procregistrering_aflys-dw_ek_procedureregistrering}**`dw_ek_procedureregistrering`:** Not confirmed to share lpr_a_procregistrering's own key space, even though the column is named identically.
+- []{#var-lpr_a_procregistrering_aflys-dw_sk_sygehusophold}**`dw_sk_sygehusophold`:** Same surrogate-key pattern as lpr_a_procregistrering.yaml's own dw_sk_sygehusophold and lpr_a_sghophold.yaml's own key pair.
+- []{#var-lpr_a_procregistrering_aflys-flag_proc_uden_kont}**`flag_proc_uden_kont`:** Same concept as lpr_a_procregistrering.yaml's own flag_proc_uden_kont: flags a row with no contact attached, so a plain inner join to lpr_a_kontakt drops it silently.
+- []{#var-lpr_a_procregistrering_aflys-lprindberetningssystem}**`lprindberetningssystem`:** [Codes: [Reporting system (LPR_A lprindberetningssystem)](#cs-lpr_a_procregistrering_aflys-lprindberetningssystem).]{.col-codes}
+- []{#var-lpr_a_procregistrering_aflys-proc_kode_type}**`proc_kode_type`:** Same 'P' (procedure) vs '+' (add-on code) distinction documented on lpr_a_procregistrering.yaml's own proc_kode_type - not independently confirmed here since DST gives no label.
+- []{#var-lpr_a_procregistrering_aflys-proc_parent_kode}**`proc_parent_kode`:** [Codes: [SKS procedure codes](#cs-lpr_a_procregistrering_aflys-sks).]{.col-codes} An add-on code points at the procedure it belongs to, same nesting pattern as lpr_a_procregistrering.yaml.
+- []{#var-lpr_a_procregistrering_aflys-proc_sluttidspunkt}**`proc_sluttidspunkt`:** For a cancelled registration, likely the planned rather than actual end - not confirmed by any documentation found.
+- []{#var-lpr_a_procregistrering_aflys-proc_starttidspunkt}**`proc_starttidspunkt`:** Likely the planned rather than actual start, for the same reason as proc_sluttidspunkt - not confirmed.
 
 </details>
 
 *No published source gives a data type for 19 of these 19 columns, so the Type column is our own assumption. Check with `sapply(class)` on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.*
 
-**Join key:** `DW_EK_FORLOEB`, `DW_EK_KONTAKT`.
+**Join key:** `dw_ek_forloeb`, `dw_ek_kontakt`.
 
 **Joins to other registers:**
 
-- `DW_EK_FORLOEB` joins to **LPR_A_FORLOEB** (many-to-one).
-- `DW_EK_KONTAKT` joins to **LPR_A_KONTAKT** (many-to-one).
-- `DW_SK_SYGEHUSOPHOLD` joins to **LPR_A_SGHOPHOLD** (many-to-one).
+- `dw_ek_forloeb` joins to **LPR_A_FORLOEB** (many-to-one).
+- `dw_ek_kontakt` joins to **LPR_A_KONTAKT** (many-to-one).
+- `dw_sk_sygehusophold` joins to **LPR_A_SGHOPHOLD** (many-to-one).
 
 <details>
 <summary>Value sets for the coded columns (2)</summary>
