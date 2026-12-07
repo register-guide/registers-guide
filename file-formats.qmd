@@ -125,9 +125,12 @@ A datetime column such as `kont_starttidspunkt` is not safe to filter with a
 date, whichever of the three you use ([pitfall
 4](dst-pitfalls.qmd#4-date-columns-are-not-always-in-date-format)).
 
-Whichever you pick, the rest of your code is the same: `filter()`, `select()`
-and `collect()` are written the same way, and you do not need to rewrite
-existing scripts to use a different one.
+Whichever you pick, `filter()`, `select()` and `collect()` are written the same
+way. One exception: on an `open_dataset()` table (arrow), a grouped
+`slice_max()` or `slice_min()` stops with an error, so add `to_duckdb()` after
+`open_dataset()` before you use them. For a register that is not stored the
+way fastreg expects, fastreg's `read_parquet_dataset("path/")` avoids this: it
+gives the same DuckDB table as `read_register()`.
 
 The exact path depends on your project and server. Column names for each
 register are in [Registers and variables](register-reference.qmd#overview).

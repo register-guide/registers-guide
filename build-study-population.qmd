@@ -176,8 +176,9 @@ in place of 1.2 before you save the file.
 
 ```r
 # Step 1: the person table, migrations and residence ---------------------------
-library(fastreg) # read_register()
-library(dplyr)   # the verbs are translated to SQL and run in DuckDB
+library(fastreg)   # read_register()
+library(dplyr)     # the verbs are translated to SQL and run in DuckDB
+library(lubridate) # interval(), time_length() - exact age in years
 
 # 1.1 The person table: one row per person (lazy - nothing is read in yet) -----
 # BEF can correct a birth date (or sex) between snapshots, so take each person's
@@ -254,10 +255,13 @@ eligible_on <- function(dates, persons, migrations) {
     left_join(people, by = "pnr") %>%
     left_join(spells, join_by(pnr, index_date >= spell_start, index_date < spell_end)) %>%   # the spell the date falls in
     mutate(
-      age_at_index   = as.numeric(index_date - foed_dag) / 365.25,
+      # Exact years, calendar-based: 18.0 on the 18th birthday. Days / 365.25
+      # is fine for a continuous covariate in a model, but at a cutoff such as
+      # age_at_index >= 18 it gives 17.9986 on the birthday and drops that person.
+      age_at_index   = time_length(interval(foed_dag, index_date), "years"),
       alive          = is.na(death_date) | death_date > index_date,
       resident       = !is.na(spell_start),                            # no spell on the date = not resident
-      years_resident = as.numeric(index_date - spell_start) / 365.25   # continuous residence; NA if not resident
+      years_resident = time_length(interval(spell_start, index_date), "years")   # continuous residence, same reason; NA if not resident
     ) %>%
     select(-spell_start, -spell_end)
 }
@@ -349,7 +353,7 @@ Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)).
 # Step 2A: identify the exposed via SKS codes ----------------------------------
 library(fastreg) # read_register - read a register by name
 library(dplyr)   # filter, select, group_by, slice, ungroup, bind_rows, mutate
-# without fastreg: open_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/<register>/") %>% rename_with(tolower) for each register
+# not in fastreg's layout: read_parquet_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/<register>/") %>% rename_with(tolower) for each register
 
 # Adapt these codes to your study
 # Code texts from the SKS browser (medinfo.dk/sks/brows.php). Check the validity

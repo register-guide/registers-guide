@@ -28,9 +28,9 @@ different. That is the reason to run the checks yourself rather than rely on
 anyone's list of known issues, this one included.
 :::
 
-All the code reads registers with `read_register()` from fastreg. Without
-fastreg, use `open_dataset("path/to/<register>/")` instead; the rest is the
-same. To list the columns, the code fetches zero rows and reads their names,
+All the code reads registers with `read_register()` from fastreg. If your
+registers are not stored the way fastreg expects, use
+`read_parquet_dataset("path/to/<register>/")` instead; the rest is the same. To list the columns, the code fetches zero rows and reads their names,
 because `colnames()` on a lazy arrow table after `rename_with()` can come back
 empty (see [Inspect your data](inspect-data.qmd#the-shape)).
 
