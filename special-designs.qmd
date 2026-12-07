@@ -28,8 +28,8 @@ people who had the outcome: you need no cohort of non-cases. What changes over
 time within the person is not removed. In SCCS you split each person's
 observation period into age groups (and seasons, if relevant) and estimate
 their effect alongside the exposure; in a case-crossover you choose reference
-windows close in time to the hazard window, for example the same weekday in
-the same calendar month.
+windows close in time to the hazard window, and on the same weekday where
+weekday matters.
 
 **When.** Transient exposure and acute outcome. Classic: a drug or vaccine and
 an acute adverse event. SCCS was developed for vaccine safety ([Farrington
@@ -40,7 +40,8 @@ introduced for transient triggers of acute events such as myocardial infarction
 **Two variants:**
 
 - **SCCS (self-controlled case series):** models the rate of the outcome
-  within each person's follow-up and compares exposed vs. unexposed periods.
+  within each person's observation period and compares exposed vs. unexposed
+  periods.
 - **Case-crossover:** compares the exposure in a "hazard window" just before the
   event with the exposure in earlier reference windows in the same person.
 
@@ -70,7 +71,7 @@ introduced for transient triggers of acute events such as myocardial infarction
 **R.** The [`SCCS` package](https://CRAN.R-project.org/package=SCCS) for self-controlled case series;
 case-crossover can be done as conditional logistic regression
 (`survival::clogit` with a `strata()` per person, see
-[Regression](regression.qmd)).
+[Regression](regression.qmd#matched-case-control-conditional-logistic-regression)).
 
 ## Sibling designs {#sibling-designs}
 
