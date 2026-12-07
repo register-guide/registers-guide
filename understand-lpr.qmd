@@ -453,8 +453,8 @@ sensitivity analysis on A only or including G) without querying LPR again.
 
 Some studies need to tell inpatient contacts apart from outpatient and
 emergency-room visits, for example to count only admissions as an outcome.
-LPR2 has a field for it, LPR3 does not, so you derive patient type differently
-in the two.
+LPR2 has a field for it on the contact. In LPR3 it is on the hospital stay, in
+a table of its own, so you derive patient type differently in the two.
 
 ::: {.callout-important}
 **`c_pattype` and `c_indm` have to be in your extract.** DST documents both for
@@ -502,19 +502,51 @@ lpr2_type <- lpr_adm %>% # your lpr_adm extract
   )
 ```
 
-### Patient type in LPR3: derived from duration
+### Patient type in LPR3: the hospital stay (`lpr_a_sghophold`) {#patienttype-lpr3}
 
-LPR3 has no `c_pattype`. The `kont_type` code `ALCA00` means physical
-attendance (not admission): the patient came in, whether for an outpatient
-visit or an admission. The other
-contact types are `ALCA01` home or outreach visit, `ALCA03` virtual contact,
-`ALCA10` death and `ALCA20` a pseudo-contact for reporting diagnoses only
-(Sundhedsdatastyrelsen, [LPR reporting guide, Bilag
+LPR3 has no `c_pattype` on the contact. DST writes that `lpr_a_kontakt` tells
+acute from planned contacts (`prioritet`), but has no direct way to tell an
+emergency or outpatient course from an admission. Patient type is on the
+hospital stay instead. `lpr_a_sghophold` has one row per stay (its column
+names, `antal_kont_sgh_oph`, `dw_ek_kontakt_foerste` and
+`dw_ek_kontakt_sidste`, suggest that one stay can cover several contacts). Its
+`sgh_oph_type` tells outpatient from admission ("Ambulant" vs "Indlæggelse"),
+and `sgh_oph_prioritet` tells planned from acute. Join it to `lpr_a_kontakt` on
+`dw_sk_sygehusophold` ([DST, Nyt om grunddata, 2nd quarter
+2025](https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-2-kvartal-2025)).
+It is a separate table, so your project has to have ordered it.
+
+DST publishes no labels or value lists for these columns. Look at what your
+delivery holds before you use them:
+
+```r {.no-check}
+library(dplyr) # count, filter, select, left_join
+
+lpr_a_sghophold %>% count(sgh_oph_type, sgh_oph_prioritet) # which codes your delivery uses
+lpr_a_sghophold %>% count(dw_sk_sygehusophold) %>% filter(n > 1) # should be empty: one row per stay
+
+lpr3_type <- lpr3_k %>% # your lpr_a_kontakt extract
+  left_join(
+    lpr_a_sghophold %>% select(dw_sk_sygehusophold, sgh_oph_type, sgh_oph_prioritet),
+    by = "dw_sk_sygehusophold" # the link DST documents from contact to stay
+  )
+```
+
+`lpr_a_kontakt` also has a column `kont_patient_type` (with
+`kont_patient_type_tekst`). DST lists it with no label or description, so
+check what it holds with `count(kont_patient_type, kont_patient_type_tekst)`
+before you rely on it.
+
+::: {.callout-note collapse="true" title="No lpr_a_sghophold in your delivery? Duration as a fallback"}
+Without the stay table you can approximate patient type from the contact's
+duration and priority. The `kont_type` code `ALCA00` means physical attendance
+(not admission): the patient came in, whether for an outpatient visit or an
+admission. The other contact types are `ALCA01` home or outreach visit,
+`ALCA03` virtual contact, `ALCA10` death and `ALCA20` a pseudo-contact for
+reporting diagnoses only (Sundhedsdatastyrelsen, [LPR reporting guide, Bilag
 1](https://www.digitalsundheddanmark.dk/assets-dsd/media/rnbj0tsm/bilag1_model_og_regler_v51.pdf)).
-The `prioritet` (priority) code `ATA1` means acute. The example below derives
-patient type from the contact's duration and its priority. DST's
-`lpr_a_kontakt` has no column for the type of unit, so an acute contact
-shorter than 8 hours is the closest it gets to an emergency-room visit:
+The `prioritet` (priority) code `ATA1` means acute. An acute contact shorter
+than 8 hours is then the closest you get to an emergency-room visit:
 
 ```r
 library(dplyr) # filter, mutate, case_when
@@ -526,6 +558,7 @@ lpr3_type <- lpr3_k %>% # your lpr_a_kontakt extract, already fetched into R wit
       difftime(kont_sluttidspunkt, kont_starttidspunkt, units = "hours") # verify the end-time column name
     ),
     patienttype = case_when(
+      is.na(duration_hours) ~ NA_character_, # contact not ended: duration unknown
       duration_hours >= 8 ~ "inpatient", # >= 8 hours ~ admission
       prioritet == "ATA1" ~ "emergency", # acute and shorter than 8 hours
       TRUE ~ "outpatient"
@@ -533,12 +566,15 @@ lpr3_type <- lpr3_k %>% # your lpr_a_kontakt extract, already fetched into R wit
   )
 ```
 
-**The 8-hour cut-off is a heuristic, not an official definition.** LPR3 has no
-"inpatient" field. Other cut-offs are in use: DST's hospital statistics report
-stays under and over 12 hours ([DST, documentation of the hospital utilisation
+**The 8-hour cut-off is a heuristic, not an official definition.** It is
+applied to one contact, and one admission can span several contacts, so it can
+label part of an admission as a short visit. DST's hospital statistics split
+stays (not contacts) at 12 hours ([DST, documentation of the hospital
+utilisation
 statistics](https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/sygehusbenyttelse/statistisk-behandling)).
 Pick a threshold, write it in your methods, and clarify it with your data
 manager.
+:::
 
 ## Retracted diagnoses in LPR3 (`senere_afkraeftet`) {#retracted-diagnoses}
 
