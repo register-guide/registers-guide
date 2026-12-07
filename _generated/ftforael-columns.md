@@ -41,7 +41,7 @@
 
 - []{#var-ftforael-foed_dag}**`foed_dag`:** The child's birth date, not the parent's.
 - []{#var-ftforael-adop}**`adop`:** Adoption indicator, by the variable name - not confirmed by any DST description text, and no code values given.
-- []{#var-ftforael-paritet}**`paritet`:** A simple sequential birth number for the mother (labelled specifically as "moderens fødsel nummer"), distinct from the four paritet/SPACING variant columns below, which DST does not further define relative to this one or to each other.
+- []{#var-ftforael-paritet}**`paritet`:** A simple sequential birth number for the mother (labelled specifically as "moderens fødsel nummer"), distinct from the four `*_paritet` and four `*_spacing` columns below, which DST does not further define relative to this one or to each other.
 
 </details>
 

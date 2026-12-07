@@ -8,7 +8,7 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-mfr_mor_forloeb-dw_ek_foedsel}**`dw_ek_foedsel`:** Filter mfr_nyfoedte to `Foedsel == 1` before joining this table onward if you want one row per birth: otherwise a twin birth's shared dw_ek_foedsel matches twice, once per twin.
+- []{#var-mfr_mor_forloeb-dw_ek_foedsel}**`dw_ek_foedsel`:** Filter mfr_nyfoedte to `foedsel == 1` before joining this table onward if you want one row per birth: otherwise a twin birth's shared dw_ek_foedsel matches twice, once per twin.
 
 <details>
 <summary>All other columns (29)</summary>
