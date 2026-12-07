@@ -341,7 +341,8 @@ build_overview <- function(schema = load_schema()) {
       f <- as.character(r$coverage$from %||% ""); t <- as.character(r$coverage$to %||% "")
       if (!nzchar(f) && !nzchar(t)) "*not recorded*" else paste0(f, " to ", t)
     }
-    key_cols <- Filter(function(x) isTRUE(x$key) && !(x$name %in% unlist(r$join_keys)), r$columns)
+    # pnr is in every register, so it says nothing about this one.
+    key_cols <- Filter(function(x) isTRUE(x$key) && !(x$name %in% c(unlist(r$join_keys), "pnr")), r$columns)
     # The first three key columns in the YAML, unless the register names the
     # ones a study reaches for first (MFR would otherwise show the mother's age,
     # BMI and CPR number rather than gestational age, parity and birth weight).

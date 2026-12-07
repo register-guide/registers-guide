@@ -148,8 +148,10 @@ read_register("t_psyk_adm") %>%
   names() # is the person key pnr? is the contact key recnum?
 ```
 
-In one delivery, the psychiatric LPR2 tables used `v_cpr` instead
-of `pnr` (the pseudonymised person ID) and `k_recnum` / `v_recnum` instead of `recnum`. See [LPR2 - Psychiatric in Registers and
+LPR tables that come from Sundhedsdatastyrelsen rather than DST may keep
+Sundhedsdatastyrelsen's own names: `v_cpr` instead of `pnr` (the pseudonymised
+person ID), and `k_recnum` (contact table) or `v_recnum` (the other tables)
+instead of `recnum`. See [LPR2 - Psychiatric in Registers and
 variables](register-reference.qmd#lpr2-psychiatric) for how to rename them only when your
 delivery needs it.
 

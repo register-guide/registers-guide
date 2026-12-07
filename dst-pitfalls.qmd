@@ -137,7 +137,7 @@ environment](good-coding-practice.qmd#mind-your-ram).
 Raw column names vary by register and year: `PNR`, `pnr`, `Pnr`. If you
 forget it, `semi_join(..., by = "pnr")` stops with "Column `pnr` not found",
 even though the column is there under another spelling. A key with another name,
-such as `V_CPR` in the psychiatric LPR2 tables, becomes `v_cpr` and still needs
+such as `V_CPR` in LPR tables that keep Sundhedsdatastyrelsen's names, becomes `v_cpr` and still needs
 `rename(pnr = v_cpr)`: see [Check what your project received](delivery-check.qmd).
 
 **The rule:** every `open_dataset()` or `read_register()` call ends with

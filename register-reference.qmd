@@ -42,8 +42,9 @@ column if you know what you need but not what the register is called. Click a
 register's name to go to its section, with every column, what is worth
 knowing about them and a link to the register's own documentation. The **Often
 used** column is the handful of columns most studies reach for, not the full
-list. Click a column's name to open a card with what the guide says about that
-one column. SMR is explained on [Hospital medication](hospital-medication.qmd), so its
+list. Click a column's name to read what the guide says about that one column;
+a column with nothing of its own to note leads to the section that covers its
+register. SMR is explained on [Hospital medication](hospital-medication.qmd), so its
 name leads there instead.
 
 <details>
@@ -102,17 +103,17 @@ question you are asking decides where to go:
   | Your question                                       | Where to look                                                                                                                                                                                                                        |
   | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
   | What are *all* the columns in this register?         | The register's section below: click its name in the overview table. Every column is there, most of them folded away, and the **Source** line above the table links to DST's own variable list                                    |
-  | Does this register reach the end of my follow-up?    | [Datasafari](https://danmarksdatavindue.dk/DDVDatasafari/#/registers) - shows the latest reference date and the next expected update                                                                                                   |
-  | Which registers exist at all, and which are closed?  | [Oversigt over registre](https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html) - about 530, with years covered. **Luk** means closed and never extended, as `dodsaars` and `dodsaasg` both are     |
-  | Is there a template for the data application?        | Steno Aarhus's [register project database](https://steno-aarhus.github.io/registers-project-database/dst/registers-and-variables/) - registers, variable lists and application templates. It covers what exists; this guide covers how to code the extraction |
-  | Can I even order this variable, and for which years? | [Bestillingsliste.xlsx](https://www.dst.dk/extranet/forskningvariabellister/Bestillingsliste.xlsx) - every variable in every DST register, with its period. The one to open while you are still planning                                |
-  | What does code `330` mean?                           | [Klassifikationer](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer) - DISCED-15 for education, SOCIO (DST's socioeconomic classification) for employment, DISCO (DST's occupation classification) for occupation                                                                                  |
-  | Why does this variable jump in one particular year?  | [Højkvalitetsdokumentation](https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable) - breaks in the series and validity periods, for selected variables                          |
-  | What does DST *mean* by "beskæftiget"?               | [Hvad betyder](https://www.dst.dk/da/Statistik/dokumentation/hvadbetyder) - the words, not the columns. Look here when a variable measures something narrower than the everyday word suggests                                          |
+  | Does this register reach the end of my follow-up?    | [Datasafari](https://danmarksdatavindue.dk/DDVDatasafari/#/registers) (Danmarks Datavindue's register browser): shows the latest reference date and the next expected update                                                                                                   |
+  | Which registers exist at all, and which are closed?  | [Oversigt over registre](https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html) (DST's register overview): about 530, with years covered. **Luk** (closed) means closed and never extended, as `dodsaars` and `dodsaasg` both are     |
+  | Is there a template for the data application?        | Steno Aarhus's [register project database](https://steno-aarhus.github.io/registers-project-database/dst/registers-and-variables/): registers, variable lists and application templates. It covers what exists; this guide covers how to code the extraction |
+  | Can I even order this variable, and for which years? | [Bestillingsliste.xlsx](https://www.dst.dk/extranet/forskningvariabellister/Bestillingsliste.xlsx) (DST's order list): every variable in every DST register, with its period. The one to open while you are still planning                                |
+  | What does code `330` mean?                           | [Klassifikationer](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer) (DST's classifications): DISCED-15 for education, SOCIO (DST's socioeconomic classification) for employment, DISCO (DST's occupation classification) for occupation                                                                                  |
+  | Why does this variable jump in one particular year?  | [Højkvalitetsvariable](https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable) (DST's documentation of high-quality variables): breaks in the series and validity periods, for selected variables                          |
+  | What does DST *mean* by "beskæftiget" (employed)?            | [Begreber](https://www.dst.dk/da/Statistik/dokumentation/hvadbetyder) (DST's concepts): the words, not the columns. Look here when a variable measures something narrower than the everyday word suggests                                          |
 
 All of it hangs off [Dokumentation af data
-→](https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data),
-DST's own hub, if you would rather start there. The health registers are
+→](https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data)
+(DST's documentation hub), if you would rather start there. The health registers are
 documented separately by Sundhedsdatastyrelsen on
 [esundhed.dk](https://www.esundhed.dk/Dokumentation).
 
@@ -123,15 +124,16 @@ delivered. Confirm against your own files with `colnames()`.
 
 ### BEF - Population Register: date of birth, sex and municipality {#bef}
 
-Who each person is: date of birth (`foed_dag`), sex (`koen`), municipality
+Who each person is, keyed on `pnr` (the pseudonymised person ID): date of
+birth (`foed_dag`), sex (`koen`), municipality
 (`kom`), family and parents.
 
 Status register - one snapshot per person per reference time point. Delivered
 **quarterly since 2008** (March, June, September, December); before 2008
 December only. The `year` column does not say which reference date a row has;
 `referencetid` does. A person's status on a date is the row with the latest
-`referencetid` on or before it ([DST pitfalls
-5](dst-pitfalls.qmd#bef-row-at-date)). A person is in a file only if they were
+`referencetid` on or before it ([Pitfalls: which BEF row
+applies on a date](dst-pitfalls.qmd#bef-row-at-date)). A person is in a file only if they were
 alive and living in Denmark on that file's reference date, so someone who dies after that date is still in the file - use
 DOD (the register of deaths) to determine whether a person was alive on a specific date.
 The parent links (`mor_id`, `far_id`) are used on [Family
@@ -147,7 +149,7 @@ population: the source population](build-study-population.qmd#step-1).
 {{< include _generated/bef-columns.md >}}
 
 BEF does **not** contain date of death. Use DOD (`doddato`) for censoring, not
-DODSAARS (the cause of death register, 1970-2001), which stops in 2001 (see [below](#dod)). DST's own documentation:
+DODSAARS (the cause of death register), which stops in 2001 (see [below](#dod)). DST's own documentation:
 [statistikdokumentation/befolkningen
 →](https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/befolkningen).
 
@@ -176,7 +178,7 @@ causes of death up to 2001, and use [DOD](#dod) for the date.
 **Censoring on `dodsaars` silently treats everyone who died after 2001 as
 alive.** No error, no warning: they simply stay in your risk set to the end of
 follow-up, so survival looks better than it is and rates come out too low. The
-full version of this is [pitfall 1 - four death
+full version of this is [Pitfalls: four death
 registers](dst-pitfalls.qmd#death-registers).
 :::
 
@@ -301,8 +303,9 @@ direction back itself.
 ## 2. LPR2 - Somatic hospital contacts and diagnoses (up to March 2019) {#lpr2-somatic}
 
 Somatic hospital contacts (inpatient, outpatient and emergency, everything
-outside psychiatry) and their diagnoses before the switch to LPR3 (the patient
-register from 2019) in February or March 2019, depending on the region.
+outside psychiatry) and their diagnoses in LPR2 (the patient register's format
+before 2019), up to the switch to LPR3 (the patient register from 2019) in
+February or March 2019, depending on the region.
 Contacts that have ended are in `lpr_adm`, their diagnoses in `lpr_diag`.
 Contacts that were still open are in `uaf_adm` and `uaf_diag`, see below.
 
@@ -342,7 +345,7 @@ before you combine them with `lpr_adm`.
 
 {{< include _generated/uaf_diag-columns.md >}}
 
-## 3. LPR2 - Psychiatric (1995 -- March 2019) {#lpr2-psychiatric}
+## 3. LPR2 - Psychiatric (1995 to March 2019) {#lpr2-psychiatric}
 
 Psychiatric contacts before March 2019 are in **separate registers** from
 somatic LPR2: `t_psyk_adm` (contacts) and `t_psyk_diag` (diagnoses). From February or March 2019, depending on the region, LPR3 (the
@@ -367,20 +370,23 @@ yourself.
 </details>
 
 ::: {.callout-warning}
-**If you forget to query the psychiatric registers** for the period 1995--2019,
-you miss all dementia diagnoses (F00--F03) recorded at geriatric psychiatry
+**If you forget to query the psychiatric registers** for the period 1995-2019,
+you miss all dementia diagnoses (F00-F03) recorded at geriatric psychiatry
 outpatient clinics and memory clinics. Those patients will appear dementia-free
 and remain in the cohort as false negatives.
 :::
 
 ### t_psyk_adm - Psychiatric contacts {#t-psyk-adm}
 
-**The key and person columns may be renamed in your delivery.** DST's variable
-list gives both psychiatric tables `RECNUM` and `PNR`, the same names the somatic
-registers use. Several deliveries hand them over renamed: one has `k_recnum`
-and `v_cpr` here, and `v_recnum` in the diagnosis table, so one key ends up with
-three names. That is data processing, not the register. Run `colnames()` first,
-and rename to `recnum` and `pnr` (the pseudonymised person ID) if yours differ:
+**The key and person columns depend on who delivered the table.** DST's
+variable list gives both psychiatric tables `RECNUM` and `PNR`, the same names
+the somatic registers use. Sundhedsdatastyrelsen's own documentation of LPR
+names them `v_cpr` (the person), `k_recnum` (the key in the contact table) and
+`v_recnum` (the key in the other tables) ([esundhed.dk,
+Landspatientregisteret](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5), in Danish), and LPR tables that come from
+Sundhedsdatastyrelsen rather than DST may keep those names. Run `colnames()`
+first, and rename to `recnum` and `pnr` (the pseudonymised person ID) if yours
+differ:
 
 ```r
 library(fastreg) # read_register()
@@ -423,12 +429,14 @@ open problems with that filter.
 Join:
 `lpr_a_kontakt` **LEFT JOIN** `lpr_a_diagnose` **ON** `dw_ek_kontakt`.
 
-The "a" in `lpr_a_diagnose` does **not** mean A-type diagnoses. DST describes
-the LPR_A tables (DST's `lpr_a_*` patient-register tables), which replaced the LPR_F tables in July 2025, as an "LPR
-analyse model" ([Nyt om grunddata, 2nd quarter
-2025](https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-2-kvartal-2025)).
-The table contains all types: A (main) and B (secondary), plus add-on codes (G,
-grundmorbus, is LPR2 only), so you still need to filter on `diag_kode_type`.
+The "a" in `lpr_a_diagnose` does **not** mean A-type diagnoses. The LPR_A
+tables are the tables DST has delivered LPR in since July 2025, replacing
+LPR_F, and DST calls them an "LPR analyse model" (an LPR analysis model) ([Nyt
+om grunddata, 2nd quarter
+2025](https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-2-kvartal-2025),
+in Danish). This table holds action (A) and secondary (B) diagnoses and add-on
+codes, each add-on on its own row, so filter on `diag_kode_type` before you
+count diagnoses ([Diagnosis types](understand-lpr.qmd#diagtype)).
 
 ### lpr_a_kontakt - Contacts {#lpr-a-kontakt}
 
@@ -438,10 +446,10 @@ DST's variable list: [LPR_A_KONTAKT
 →](https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_KONTAKT%20-%20Landspatientregistret%20%28LPR3%29%20-Kontaktoplysninger%20omkring%20de%20enkelte%20kontakter.html)
 (in Danish). `kont_ans_hovedspec` holds the specialty as a name in text
 (for example "Medicinsk endokrinologi"), not as a code. Case and spelling
-may vary (the osdc package accepts both "akut medicin" and "akutmedicin"),
+may vary (the osdc package, the Open Source Diabetes Classifier for R, accepts both "akut medicin" and "akutmedicin"),
 so lowercase the column before you match on it. [DST's specialty list
 →](https://www.dst.dk/da/Statistik/dokumentation/Times/moduldata-for-sociale-forhold--sundhedsvaesen--retsvaesen/spec)
-(in Danish) gives the names with two-digit SHAK codes. The codes are
+(in Danish) gives the names with their two-digit specialty codes. The codes are
 probably the form in `kont_ans_hovedspec_shak`; check that on your delivery.
 
 ### lpr_a_diagnose - Diagnoses {#lpr-a-diagnose}
@@ -532,7 +540,8 @@ another form: education as dated spells, and income per person.
 
 ### UDDA - Education Register {#udda}
 
-One record per person per year - updated when the education level changes.
+One row per person per year: the person's education status on that year's
+reference date (30 September in DST's latest update, for 2025).
 
 {{< include _generated/udda-columns.md >}}
 
@@ -614,11 +623,9 @@ variables](socioeconomic-variables.qmd#employment).
 
 ## 8. Other clinical registers: birth, cancer, primary care, laboratory, costs {#other-clinical-registers}
 
-These registers are used less often than those above and are **not**
-column-verified here - the descriptions give an overview, but look up the exact
-variable names in [DST's overview of registers and variable
-lists](https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html)
-and confirm against your own files with `colnames()`.
+These registers are used less often than those above. Their column names are
+checked against the same published sources as the rest of the page, not against
+a delivery, so confirm them against your own files with `colnames()`.
 
 ### MFR - Medical Birth Register, 1997-2018 {#mfr}
 
@@ -707,8 +714,8 @@ guesses from the Danish variable names alone, not sourced facts.
 
 ### Nyfoedte - Medical Birth Register, 2019 onwards {#mfr-nyfoedte}
 
-The current MFR, delivered by DST as grunddata ([Nyt om grunddata, 1st quarter
-2025](https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-1-kvartal-2025),
+The current MFR, delivered by DST as grunddata (DST's standard research data;
+[Nyt om grunddata, 1st quarter 2025](https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-1-kvartal-2025),
 in Danish). One row per newborn, live-born or stillborn, in one table
 (for 1997-2018 DST delivers two datasets, see [`MFRDFOED`](#mfrdfoed)).
 Join `Barn_*` satellite tables via `DW_EK_Nyfoedt`, `Mor_*` satellite tables
@@ -927,7 +934,8 @@ each explained on [Laboratory results](laboratory-results.qmd):
   depending on region and specialty
   ([coverage](laboratory-results.qmd#coverage)).
 - Only NPU-coded results (Nomenclature for Properties and Units, the code
-  system in `analysiscode`) and DNK-coded results reach the table ([which
+  system in `analysiscode`) and DNK-coded results (codes for local Danish use, kept in the same NPU
+  database) reach the table ([which
   results](laboratory-results.qmd#what-reaches-the-table)).
 
 {{< include _generated/laboratorieproevesvar-columns.md >}}
@@ -962,22 +970,26 @@ Many projects also have registers outside DST's standard list, such as clinical
 quality registers or pre-computed classification files. They are
 project-specific, so what exists varies from project to project.
 
-## Data resource profiles and reporting
+## Register descriptions to cite and reporting {#data-resource-profiles-and-reporting}
 
-**Data resource profiles** are the papers you cite when you describe a register
+**Register descriptions** are the papers you cite when you describe a register
 in your methods section: they document the register's content, coverage and
-validity. Cite the profile for each register you use.
+validity. Cite the paper for each register you use.
 
-  | Register                                                              | Data resource profile                                                                                                             |
+  | Register                                                              | Paper                                                                                                                             |
   | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
   | The Danish health-care system and epidemiological research (overview) | [Schmidt et al. 2019](https://doi.org/10.2147/CLEP.S179083), *Clin Epidemiol*                          |
   | CPR (Civil Registration System)                                       | [Schmidt, Pedersen & Sørensen 2014](https://doi.org/10.1007/s10654-014-9930-3), *Eur J Epidemiol* |
   | LPR (National Patient Registry)                                       | [Schmidt et al. 2015](https://doi.org/10.2147/CLEP.S91125), *Clin Epidemiol*                            |
+  | LPR psychiatric part (`t_psyk_*`; the Psychiatric Central Research Register) | [Mors, Perto & Mortensen 2011](https://doi.org/10.1177/1403494810395825), *Scand J Public Health* |
   | LMDB (Prescription Registry)                                          | [Pottegård et al. 2017](https://doi.org/10.1093/ije/dyw213), *Int J Epidemiol*                           |
   | Cause of Death Register                                               | [Helweg-Larsen 2011](https://doi.org/10.1177/1403494811399958), *Scand J Public Health*            |
   | Cancer Register                                                       | [Gjerstorff 2011](https://doi.org/10.1177/1403494810393562), *Scand J Public Health*               |
   | MFR (Medical Birth Register)                                          | [Bliddal et al. 2018](https://doi.org/10.1007/s10654-018-0356-1), *Eur J Epidemiol*               |
   | sysi/sssy (National Health Service Register)                          | [Sahl Andersen et al. 2011](https://doi.org/10.1177/1403494810394718), *Scand J Public Health*     |
+  | Education (UDDA, UDDF)                                                | [Jensen & Rasmussen 2011](https://doi.org/10.1177/1403494810394715), *Scand J Public Health* |
+  | Income (FAIK, IND)                                                    | [Baadsgaard & Quitzau 2011](https://doi.org/10.1177/1403494811405098), *Scand J Public Health* |
+  | Labour market (AKM)                                                   | [Petersson, Baadsgaard & Thygesen 2011](https://doi.org/10.1177/1403494811408483), *Scand J Public Health* |
   | Laboratory results (overview of Danish laboratory databases)          | [Arendt et al. 2020](https://doi.org/10.2147/CLEP.S245060), *Clin Epidemiol*                           |
 
 **Reporting:** which reporting guideline to follow (STROBE, RECORD,
