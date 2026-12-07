@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -681,7 +681,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#mfrdfoed" id="toc-mfrdfoed" class="nav-link" data-scroll-target="#mfrdfoed">MFRDFOED - stillbirth detail, 1997-2018</a></li>
   <li><a href="#cancer" id="toc-cancer" class="nav-link" data-scroll-target="#cancer">The Cancer Register</a></li>
   <li><a href="#sysi-sssy" id="toc-sysi-sssy" class="nav-link" data-scroll-target="#sysi-sssy">Primary sector - sysi and sssy (Health Insurance Register)</a></li>
-  <li><a href="#lab-forsker" id="toc-lab-forsker" class="nav-link" data-scroll-target="#lab-forsker">Laboratory results - Laboratoriedatabasens Forskertabel</a></li>
+  <li><a href="#laboratory-results" id="toc-laboratory-results" class="nav-link" data-scroll-target="#laboratory-results">Laboratory results - laboratorieproevesvar and lab_dm_forsker</a></li>
   <li><a href="#healthcare-costs" id="toc-healthcare-costs" class="nav-link" data-scroll-target="#healthcare-costs">Healthcare costs</a></li>
   </ul></li>
   <li><a href="#project-specific-registers" id="toc-project-specific-registers" class="nav-link" data-scroll-target="#project-specific-registers">9. Project-specific registers</a></li>
@@ -849,174 +849,181 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td><a href="./register-reference.html#var-ind-perindkialt_13"><code>perindkialt_13</code></a>, <a href="./register-reference.html#var-ind-loenmv_13"><code>loenmv_13</code></a>, <a href="./register-reference.html#var-ind-erhvervsindk_13"><code>erhvervsindk_13</code></a></td>
 </tr>
 <tr class="odd">
-<td><a href="./register-reference.html#lab-forsker">LAB_DM_FORSKER</a></td>
+<td><a href="./register-reference.html#laboratory-results">LAB_DM_FORSKER</a></td>
 <td>Laboratory results, such as HbA1c</td>
 <td><code>patient_cpr</code></td>
 <td>2008 to 2025</td>
 <td><a href="./register-reference.html#var-lab_dm_forsker-samplingdate"><code>samplingdate</code></a>, <a href="./register-reference.html#var-lab_dm_forsker-analysiscode"><code>analysiscode</code></a>, <a href="./register-reference.html#var-lab_dm_forsker-value"><code>value</code></a></td>
 </tr>
 <tr class="even">
+<td><a href="./register-reference.html#laboratory-results">LABORATORIEPROEVESVAR</a></td>
+<td>Laboratory results, such as HbA1c</td>
+<td><code>cprnummer</code></td>
+<td>2008 to 2025</td>
+<td><a href="./register-reference.html#var-laboratorieproevesvar-analysiscode"><code>analysiscode</code></a>, <a href="./register-reference.html#var-laboratorieproevesvar-samplevalue"><code>samplevalue</code></a>, <a href="./register-reference.html#var-laboratorieproevesvar-unit"><code>unit</code></a></td>
+</tr>
+<tr class="odd">
 <td><a href="./register-reference.html#lmdb">LMDB</a></td>
 <td>Prescriptions dispensed at community pharmacies</td>
 <td><code>pnr</code></td>
 <td>1995-01 to 2025-12</td>
 <td><a href="./register-reference.html#var-lmdb-eksd"><code>eksd</code></a>, <a href="./register-reference.html#var-lmdb-atc"><code>atc</code></a>, <a href="./register-reference.html#var-lmdb-atc1"><code>atc1</code></a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="./register-reference.html#lpr-a-diagnose">LPR_A_DIAGNOSE</a></td>
 <td>Hospital diagnoses in LPR3 (the patient register from 2019), somatic and psychiatric</td>
 <td><code>dw_ek_kontakt</code></td>
 <td>2019 to 2025</td>
 <td><a href="./register-reference.html#var-lpr_a_diagnose-diag_kode"><code>diag_kode</code></a>, <a href="./register-reference.html#var-lpr_a_diagnose-diag_kode_type"><code>diag_kode_type</code></a>, <a href="./register-reference.html#var-lpr_a_diagnose-senere_afkraeftet"><code>senere_afkraeftet</code></a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="./register-reference.html#lpr-a-kontakt">LPR_A_KONTAKT</a></td>
 <td>Hospital contacts in LPR3 (the patient register from 2019), somatic and psychiatric</td>
 <td><code>dw_ek_kontakt</code></td>
 <td>2017 to 2025</td>
 <td><a href="./register-reference.html#var-lpr_a_kontakt-dw_ek_forloeb"><code>dw_ek_forloeb</code></a>, <a href="./register-reference.html#lpr-a-kontakt"><code>pnr</code></a>, <a href="./register-reference.html#var-lpr_a_kontakt-kont_starttidspunkt"><code>kont_starttidspunkt</code></a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="./register-reference.html#lpr3-procedures">LPR_A_PROCREGISTRERING</a></td>
 <td>Operations, examinations and treatments in LPR3 (the patient register from 2019)</td>
 <td><code>dw_ek_kontakt</code></td>
 <td>2019 to 2025</td>
 <td><a href="./register-reference.html#var-lpr_a_procregistrering-proc_kode"><code>proc_kode</code></a>, <a href="./register-reference.html#var-lpr_a_procregistrering-proc_starttidspunkt"><code>proc_starttidspunkt</code></a>, <a href="./register-reference.html#var-lpr_a_procregistrering-proc_kode_type"><code>proc_kode_type</code></a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="./understand-lpr.html#patienttype-lpr3">LPR_A_SGHOPHOLD</a></td>
 <td>Hospital stays in LPR3, with outpatient vs admission (the patient type LPR3 contacts lack)</td>
 <td><code>DW_SK_SYGEHUSOPHOLD</code>, <code>PNR</code></td>
 <td>2019 to 2025</td>
 <td><a href="./understand-lpr.html#patienttype-lpr3"><code>SGH_OPH_TYPE</code></a>, <a href="./understand-lpr.html#patienttype-lpr3"><code>SGH_OPH_PRIORITET</code></a>, <a href="./understand-lpr.html#patienttype-lpr3"><code>ANTAL_KONT_SGH_OPH</code></a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="./register-reference.html#lpr-adm">LPR_ADM</a></td>
 <td>Somatic hospital contacts until March 2019</td>
 <td><code>recnum</code></td>
 <td>1977 to 2019-03</td>
 <td><a href="./register-reference.html#lpr-adm"><code>pnr</code></a>, <a href="./register-reference.html#var-lpr_adm-d_inddto"><code>d_inddto</code></a>, <a href="./register-reference.html#lpr-adm"><code>d_uddto</code></a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="./register-reference.html#lpr-diag">LPR_DIAG</a></td>
 <td>Somatic hospital diagnoses until March 2019</td>
 <td><code>recnum</code></td>
 <td>1977 to 2019-03</td>
 <td><a href="./register-reference.html#var-lpr_diag-c_diag"><code>c_diag</code></a>, <a href="./register-reference.html#var-lpr_diag-c_diagtype"><code>c_diagtype</code></a>, <a href="./register-reference.html#var-lpr_diag-c_tildiag"><code>c_tildiag</code></a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="./register-reference.html#lpr-sksopr">LPR_SKSOPR</a></td>
 <td>Operations in hospital until March 2019</td>
 <td><code>recnum</code></td>
 <td>1996 to 2019</td>
 <td><a href="./register-reference.html#var-lpr_sksopr-c_opr"><code>c_opr</code></a>, <a href="./register-reference.html#var-lpr_sksopr-c_oprart"><code>c_oprart</code></a>, <a href="./register-reference.html#var-lpr_sksopr-c_osgh"><code>c_osgh</code></a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="./register-reference.html#lpr-sksube">LPR_SKSUBE</a></td>
 <td>Examinations and treatments in hospital until March 2019</td>
 <td><code>recnum</code></td>
 <td>1999 to 2019</td>
 <td><a href="./register-reference.html#var-lpr_sksube-c_opr"><code>c_opr</code></a>, <a href="./register-reference.html#var-lpr_sksube-d_odto"><code>d_odto</code></a>, <a href="./register-reference.html#var-lpr_sksube-year"><code>year</code></a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="./register-reference.html#mfr">MFR</a></td>
 <td>Births 1997 to 2018: mother and child, gestational age, parity, birth weight</td>
 <td><code>cpr_barn</code></td>
 <td>1997 to 2018</td>
 <td><a href="./register-reference.html#var-mfr-gestationsalder_dage"><code>gestationsalder_dage</code></a>, <a href="./register-reference.html#var-mfr-paritet"><code>paritet</code></a>, <a href="./register-reference.html#mfr"><code>vaegt_barn</code></a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="./register-reference.html#mfr-nyfoedte">MFR_NYFOEDTE</a></td>
 <td>Births from 2019: the newborn, mother and father, with medical facts about the birth</td>
 <td><code>CPRnummer_Barn</code></td>
 <td>2019 to 2025</td>
 <td><a href="./register-reference.html#var-mfr_nyfoedte-gestationsalder"><code>Gestationsalder</code></a>, <a href="./register-reference.html#var-mfr_nyfoedte-paritet"><code>Paritet</code></a>, <a href="./register-reference.html#var-mfr_nyfoedte-vaegt_barn"><code>Vaegt_Barn</code></a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="./hospital-medication.html#what-smr-holds">SMR</a></td>
 <td>Medicine given or dispensed at public hospitals</td>
 <td><code>v_cpr</code></td>
 <td>2018-05 to 2026-06</td>
 <td><a href="./hospital-medication.html#what-smr-holds"><code>k_adm_id</code></a>, <a href="./hospital-medication.html#what-smr-holds"><code>k_region_id</code></a>, <a href="./hospital-medication.html#what-smr-holds"><code>d_adm</code></a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="./register-reference.html#sysi-sssy">SSSY</a></td>
 <td>Primary-care services from 2005: general practice, practising specialists, dentists, physiotherapists</td>
 <td><code>pnr</code></td>
 <td>2005 to 2025</td>
 <td><a href="./register-reference.html#var-sssy-ydernr"><code>ydernr</code></a>, <a href="./register-reference.html#var-sssy-speciale"><code>speciale</code></a>, <a href="./register-reference.html#var-sssy-ydlant"><code>ydlant</code></a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="./register-reference.html#sysi-sssy">SYSI</a></td>
 <td>Primary-care services until 2005: general practice, practising specialists, dentists, physiotherapists</td>
 <td><code>pnr</code></td>
 <td>1990 to 2005</td>
 <td><a href="./register-reference.html#var-sysi-ydernr"><code>ydernr</code></a>, <a href="./register-reference.html#var-sysi-speciale"><code>speciale</code></a>, <a href="./register-reference.html#var-sysi-ydlant"><code>ydlant</code></a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="./register-reference.html#t-psyk-adm">T_PSYK_ADM</a></td>
 <td>Psychiatric hospital contacts until March 2019</td>
 <td><code>recnum</code></td>
 <td>1995 to 2019</td>
 <td><a href="./register-reference.html#var-t_psyk_adm-pnr"><code>pnr</code></a>, <a href="./register-reference.html#var-t_psyk_adm-c_pattype"><code>c_pattype</code></a>, <a href="./register-reference.html#var-t_psyk_adm-c_adiag"><code>c_adiag</code></a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="./register-reference.html#t-psyk-diag">T_PSYK_DIAG</a></td>
 <td>Psychiatric hospital diagnoses until March 2019</td>
 <td><code>recnum</code></td>
 <td>1995 to 2019</td>
 <td><a href="./register-reference.html#var-t_psyk_diag-c_diag"><code>c_diag</code></a>, <a href="./register-reference.html#var-t_psyk_diag-c_diagtype"><code>c_diagtype</code></a>, <a href="./register-reference.html#var-t_psyk_diag-c_tildiag"><code>c_tildiag</code></a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="./register-reference.html#uaf">UAF_ADM</a></td>
 <td>Somatic hospital contacts that were still open (not yet ended), until 2019</td>
 <td><code>recnum</code></td>
 <td>1996 to 2019</td>
 <td><a href="./register-reference.html#uaf"><code>pnr</code></a>, <a href="./register-reference.html#var-uaf_adm-d_inddto"><code>d_inddto</code></a>, <a href="./register-reference.html#var-uaf_adm-d_uddto"><code>d_uddto</code></a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="./register-reference.html#uaf">UAF_DIAG</a></td>
 <td>Diagnoses on the open contacts in UAF_ADM</td>
 <td><code>recnum</code></td>
 <td>1996 to 2019</td>
 <td><a href="./register-reference.html#var-uaf_diag-c_diag"><code>c_diag</code></a>, <a href="./register-reference.html#var-uaf_diag-c_diagtype"><code>c_diagtype</code></a>, <a href="./register-reference.html#var-uaf_diag-year"><code>year</code></a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="./register-reference.html#udda">UDDA</a></td>
 <td>Highest completed education per person per year</td>
 <td><code>pnr</code></td>
 <td>1980-12 to 2025-09</td>
 <td><a href="./register-reference.html#var-udda-hfaudd"><code>hfaudd</code></a>, <a href="./register-reference.html#var-udda-udd"><code>udd</code></a>, <a href="./register-reference.html#udda"><code>hf_vfra</code></a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="./register-reference.html#uddf">UDDF</a></td>
 <td>Highest completed education as dated spells</td>
 <td><code>pnr</code></td>
 <td>1974-01 to 2025-09</td>
 <td><a href="./register-reference.html#var-uddf-hfaudd"><code>hfaudd</code></a>, <a href="./register-reference.html#var-uddf-hf_vfra"><code>hf_vfra</code></a>, <a href="./register-reference.html#uddf"><code>hf_vtil</code></a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="./register-reference.html#vnds">VNDS</a></td>
 <td>Immigrations and emigrations. Closed and replaced by VNDS_HIST, VNDS_IND and VNDS_UD</td>
 <td><code>pnr</code></td>
 <td>1973 to 2024</td>
 <td><a href="./register-reference.html#var-vnds-indud_kode"><code>indud_kode</code></a>, <a href="./register-reference.html#var-vnds-haend_dato"><code>haend_dato</code></a>, <a href="./register-reference.html#var-vnds-indud_land"><code>indud_land</code></a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="./register-reference.html#vnds-hist">VNDS_HIST</a></td>
 <td>Immigrations and emigrations, 1973 to 2004</td>
 <td><code>pnr</code></td>
 <td>1973 to 2004</td>
 <td><a href="./register-reference.html#var-vnds_hist-indud_kode"><code>indud_kode</code></a>, <a href="./register-reference.html#vnds-hist"><code>haend_dato</code></a>, <a href="./register-reference.html#var-vnds_hist-indud_land"><code>indud_land</code></a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="./register-reference.html#vnds-ind">VNDS_IND</a></td>
 <td>Immigrations from 2005</td>
 <td><code>pnr</code></td>
 <td>2005 to 2025</td>
 <td><a href="./register-reference.html#vnds-ind"><code>haend_dato</code></a>, <a href="./register-reference.html#var-vnds_ind-indv_land"><code>indv_land</code></a>, <a href="./register-reference.html#vnds-ind"><code>indvmd</code></a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><a href="./register-reference.html#vnds-ud">VNDS_UD</a></td>
 <td>Emigrations from 2005</td>
 <td><code>pnr</code></td>
@@ -17123,15 +17130,174 @@ Value sets for the coded columns (1)
 </ul>
 </details>
 </section>
-<section id="lab-forsker" class="level3">
-<h3 class="anchored" data-anchor-id="lab-forsker">Laboratory results - Laboratoriedatabasens Forskertabel</h3>
-<p>Laboratory and blood test results: HbA1c (glycated haemoglobin), lipids, creatinine. A <strong>very large register</strong>, so filter <strong>before</strong> you <code>collect()</code> into R. Four things to know, each explained on <a href="./laboratory-results.html">Laboratory results</a>:</p>
+<section id="laboratory-results" class="level3">
+<h3 class="anchored" data-anchor-id="laboratory-results">Laboratory results - laboratorieproevesvar and lab_dm_forsker</h3>
+<p><span id="lab-forsker"></span> Laboratory and blood test results: HbA1c (glycated haemoglobin), lipids, creatinine. A <strong>very large register</strong>, so filter <strong>before</strong> you <code>collect()</code> into R. Four things to know, each explained on <a href="./laboratory-results.html">Laboratory results</a>:</p>
 <ul>
 <li>It is not a DST register but Laboratoriedatabasens Forskertabel (LAB_F, Sundhedsdatastyrelsen’s research table, reached through Forskerservice). Since October 2025 the table is <code>laboratorieproevesvar</code>; earlier projects have <code>lab_dm_forsker</code>, with three columns named differently (<a href="./laboratory-results.html#one-delivery-several-names">which table</a>).</li>
 <li>The result (<code>samplevalue</code>, called <code>value</code> in <code>lab_dm_forsker</code>) is text, not a number: <code>as.numeric()</code> silently turns words such as <code>POSITIV</code> into <code>NA</code> (<a href="./laboratory-results.html#value-is-text">how to convert</a>).</li>
 <li>Coverage starts in 2008; complete coverage starts between 2010 and 2016, depending on region and specialty (<a href="./laboratory-results.html#coverage">coverage</a>).</li>
 <li>Only NPU-coded results (Nomenclature for Properties and Units, the code system in <code>analysiscode</code>) and DNK-coded results reach the table (<a href="./laboratory-results.html#what-reaches-the-table">which results</a>).</li>
 </ul>
+<!-- Generated from schema/registers/laboratorieproevesvar.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
+<p><strong>Source:</strong> <a href="https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Andet%20databehandlingssted.xlsx">LABORATORIEPROEVESVAR in documentation on filer.sundhedsdata.dk</a></p>
+<p><strong>More in this guide:</strong> <a href="./laboratory-results.html#one-delivery-several-names">Laboratory results: which table you have</a>; <a href="./laboratory-results.html#the-pattern">Laboratory results: extract results for your cohort</a>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Type</th>
+<th>Role</th>
+<th>Label</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong><a href="#var-laboratorieproevesvar-cprnummer"><code>cprnummer</code></a></strong></td>
+<td>character</td>
+<td>join key</td>
+<td>Personal identifier</td>
+</tr>
+<tr class="even">
+<td><a href="#var-laboratorieproevesvar-analysiscode"><code>analysiscode</code></a></td>
+<td>character</td>
+<td>code</td>
+<td>Analyte code</td>
+</tr>
+<tr class="odd">
+<td><a href="#var-laboratorieproevesvar-samplevalue"><code>samplevalue</code></a></td>
+<td>character</td>
+<td>value</td>
+<td>Result</td>
+</tr>
+<tr class="even">
+<td><a href="#var-laboratorieproevesvar-unit"><code>unit</code></a></td>
+<td>character</td>
+<td>code</td>
+<td>Unit</td>
+</tr>
+<tr class="odd">
+<td><a href="#var-laboratorieproevesvar-samplingdate"><code>samplingdate</code></a></td>
+<td>date</td>
+<td>date</td>
+<td>Sampling date</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Worth knowing about the columns above:</strong></p>
+<ul>
+<li><span id="var-laboratorieproevesvar-cprnummer"></span><strong><code>cprnummer</code>:</strong> The person the sample was taken from. Called <code>patient_cpr</code> in <code>lab_dm_forsker</code>. Rename it to <code>pnr</code> before joining to DST’s registers.</li>
+<li><span id="var-laboratorieproevesvar-analysiscode"></span><strong><code>analysiscode</code>:</strong> Which analysis was done. The lookup table <code>dimnpu</code>, which a project can order with this table, describes each NPU code (Nomenclature for Properties and Units). For <code>lab_dm_forsker</code>, Sundhedsdatastyrelsen’s documentation (version 4) says only NPU- and DNK-coded results reach the table.</li>
+<li><span id="var-laboratorieproevesvar-samplevalue"></span><strong><code>samplevalue</code>:</strong> The result, as a number or as text: only numeric values and approved text values are carried into the research table. as.numeric() turns every text value into NA. Called <code>value</code> in <code>lab_dm_forsker</code>. See: <a href="./laboratory-results.html#value-is-text">Laboratory results: results are text, convert with care</a>.</li>
+<li><span id="var-laboratorieproevesvar-unit"></span><strong><code>unit</code>:</strong> The unit of <code>samplevalue</code>. Keep it in the extract: the same analysis code can be reported on a different scale by different laboratories.</li>
+<li><span id="var-laboratorieproevesvar-samplingdate"></span><strong><code>samplingdate</code>:</strong> When the sample was taken, not when the result was reported.</li>
+</ul>
+<details>
+<summary>
+All other columns (10)
+</summary>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Type</th>
+<th>Role</th>
+<th>Label</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="#var-laboratorieproevesvar-resulttype"><code>resulttype</code></a></td>
+<td>character</td>
+<td>code</td>
+<td>Result type</td>
+</tr>
+<tr class="even">
+<td><a href="#var-laboratorieproevesvar-resultvalidation"><code>resultvalidation</code></a></td>
+<td>character</td>
+<td>code</td>
+<td>Result validation</td>
+</tr>
+<tr class="odd">
+<td><a href="#var-laboratorieproevesvar-referenceinterval_lowerlimit"><code>referenceinterval_lowerlimit</code></a></td>
+<td>character</td>
+<td>value</td>
+<td>Reference interval, lower limit</td>
+</tr>
+<tr class="even">
+<td><a href="#var-laboratorieproevesvar-referenceinterval_upperlimit"><code>referenceinterval_upperlimit</code></a></td>
+<td>character</td>
+<td>value</td>
+<td>Reference interval, upper limit</td>
+</tr>
+<tr class="odd">
+<td><a href="#var-laboratorieproevesvar-operator"><code>operator</code></a></td>
+<td>character</td>
+<td>code</td>
+<td>Operator</td>
+</tr>
+<tr class="even">
+<td><code>samplingtime</code></td>
+<td>character</td>
+<td>value</td>
+<td>Sampling time</td>
+</tr>
+<tr class="odd">
+<td><a href="#var-laboratorieproevesvar-labinternalproduction_id"><code>labinternalproduction_id</code></a></td>
+<td>character</td>
+<td>identifier</td>
+<td>Laboratory’s internal reference</td>
+</tr>
+<tr class="even">
+<td><a href="#var-laboratorieproevesvar-laboratorium_idcode"><code>laboratorium_idcode</code></a></td>
+<td>character</td>
+<td>code</td>
+<td>Laboratory identifier</td>
+</tr>
+<tr class="odd">
+<td><a href="#var-laboratorieproevesvar-rekvirent_id"><code>rekvirent_id</code></a></td>
+<td>character</td>
+<td>code</td>
+<td>Requester identifier</td>
+</tr>
+<tr class="even">
+<td><a href="#var-laboratorieproevesvar-rekvirent_id_type"><code>rekvirent_id_type</code></a></td>
+<td>character</td>
+<td>code</td>
+<td>Requester identifier type</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><span id="var-laboratorieproevesvar-resulttype"></span><strong><code>resulttype</code>:</strong> Whether the result is numeric or alphanumeric. Use it to split the two before converting anything.</li>
+<li><span id="var-laboratorieproevesvar-resultvalidation"></span><strong><code>resultvalidation</code>:</strong> Flags the result in <code>samplevalue</code> as too high, too low or abnormal.</li>
+<li><span id="var-laboratorieproevesvar-referenceinterval_lowerlimit"></span><strong><code>referenceinterval_lowerlimit</code>:</strong> Empty while the upper limit is filled means there is no lower limit: a result is normal when it is below the upper limit.</li>
+<li><span id="var-laboratorieproevesvar-referenceinterval_upperlimit"></span><strong><code>referenceinterval_upperlimit</code>:</strong> Empty while the lower limit is filled means there is no upper limit: a result is normal when it is above the lower limit.</li>
+<li><span id="var-laboratorieproevesvar-operator"></span><strong><code>operator</code>:</strong> Says whether the result in <code>samplevalue</code> is “greater than” or “less than” the number given. Ignoring it turns a censored value into an exact one.</li>
+<li><span id="var-laboratorieproevesvar-labinternalproduction_id"></span><strong><code>labinternalproduction_id</code>:</strong> Not orderable: the order sheet lists it but marks it as one a project cannot order, so a delivery does not have it. The laboratory’s own reference for the event, most often the requisition ID.</li>
+<li><span id="var-laboratorieproevesvar-laboratorium_idcode"></span><strong><code>laboratorium_idcode</code>:</strong> The MedCom code of the laboratory that produced the result. The lookup table <code>dimlaboratoriekoder</code> gives its name, specialty and region. Count results per laboratory and quarter to see when each laboratory starts in your extract.</li>
+<li><span id="var-laboratorieproevesvar-rekvirent_id"></span><strong><code>rekvirent_id</code>:</strong> Who received the result, for example a SOR code (the health-care organisation register) or a provider number (ydernummer). <code>rekvirent_id_type</code> says which.</li>
+<li><span id="var-laboratorieproevesvar-rekvirent_id_type"></span><strong><code>rekvirent_id_type</code>:</strong> The code system <code>rekvirent_id</code> uses, for example “ydernummer”. Called <code>rekvirent_idtype</code> in <code>lab_dm_forsker</code>.</li>
+</ul>
+</details>
+<p><em>No published source gives a data type for 15 of these 15 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
+<p><strong>Join key:</strong> <code>cprnummer</code>.</p>
+<p><strong>Joins to other registers:</strong></p>
+<ul>
+<li><code>cprnummer</code> joins to <strong>BEF</strong> (many-to-one).</li>
+</ul>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Earlier projects: lab_dm_forsker
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
 <!-- Generated from schema/registers/lab_dm_forsker.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 <p><strong>Source:</strong> <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/laboratoriedatabasen">LAB_DM_FORSKER in Sundhedsdatastyrelsen’s documentation</a></p>
 <p><strong>More in this guide:</strong> <a href="./laboratory-results.html#the-pattern">Laboratory results: extract results for your cohort</a>.</p>
@@ -17268,6 +17434,9 @@ All other columns (9)
 <ul>
 <li><code>patient_cpr</code> joins to <strong>BEF</strong> (many-to-one).</li>
 </ul>
+</div>
+</div>
+</div>
 <p>How to extract a cohort from this table is on <a href="./laboratory-results.html">Laboratory results</a>.</p>
 </section>
 <section id="healthcare-costs" class="level3">
