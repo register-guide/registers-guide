@@ -481,19 +481,22 @@ dbExecute(con, "SET temp_directory = 'E:/workdata/[projectnumber]/duckdb_tmp'")
 
 # 3. One view per register. A view stores no data - it is a saved query that
 #    reads the parquet files when you use it.
-#    **         = this folder and every subfolder
-#    *.parquet  = every file ending in .parquet
+#    **                = this folder and every subfolder
+#    *.parquet         = every file ending in .parquet
 #    hive_partitioning = true reads the year from folder names like year=2015/
-dbExecute(con, "CREATE VIEW bef AS SELECT * FROM read_parquet(
-  'E:/workdata/[projectnumber]/[your-parquet-folder]/bef/**/*.parquet',
-  hive_partitioning = true)")
-dbExecute(con, "CREATE VIEW faik AS SELECT * FROM read_parquet(
-  'E:/workdata/[projectnumber]/[your-parquet-folder]/faik/**/*.parquet',
-  hive_partitioning = true)")
+parquet_dir <- "E:/workdata/[projectnumber]/[your-parquet-folder]/" # one subfolder per register
+
+open_register <- function(name) {
+  dbExecute(con, paste0(
+    "CREATE OR REPLACE VIEW ", name, " AS SELECT * FROM read_parquet('",
+    parquet_dir, name, "/**/*.parquet', hive_partitioning = true)"
+  ))
+  tbl(con, name) %>% rename_with(tolower) # lower-case column names
+}
 
 # 4. Lazy dplyr tables - nothing is loaded into R yet
-bef <- tbl(con, "bef") %>% rename_with(tolower)
-faik <- tbl(con, "faik") %>% rename_with(tolower)
+bef <- open_register("bef")
+faik <- open_register("faik")
 
 # ... filter(), left_join(), summarise() as usual, collect() at the end ...
 
@@ -501,9 +504,9 @@ faik <- tbl(con, "faik") %>% rename_with(tolower)
 dbDisconnect(con, shutdown = TRUE)
 ```
 
-Edit the paths to your own project. If a register sits in one flat folder with
-no year subfolders, use `'.../faik/*.parquet'` and leave out
-`hive_partitioning`.
+Edit `parquet_dir` to your own project. If a register sits in one flat folder
+with no year subfolders, change `/**/*.parquet` to `/*.parquet` in
+`open_register()` and leave out `hive_partitioning`.
 
 **Why this, and not `read_register()`, for these steps:**
 
