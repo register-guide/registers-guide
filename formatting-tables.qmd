@@ -10,9 +10,10 @@ Use this page when a register column holds codes and you need to know what they
 mean: municipality numbers, employment codes, education codes. It shows where
 Statistics Denmark's (DST's) format tables are on the server, how to load one into R and join it onto
 your data, and how to pick the right file among the many with similar names.
-You need it when you build covariates and when you label a finished table. The
-join itself is explained in [Assemble and prepare the
-dataset](data-manipulation.qmd).
+You need it when you build covariates and when you label a finished table.
+
+**Before this page:** a register opened as a table in R (see [Set up register
+reading](parquet-and-fastreg.qmd)). The code calls it `bef`, `akm` or `udda`.
 
 ::: {.callout-important}
 **The format tables on the server are the authority, not this page.** The
@@ -24,7 +25,8 @@ values in your own delivered data before you rely on a mapping.
 Several of the same code lists are also published outside DST, as
 [classifications with a CSV
 download](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer), which is
-the version [Find a variable](find-a-variable.qmd) shows.
+the version shown by [Find a variable](find-a-variable.qmd), this guide's search
+across every documented register column.
 :::
 
 DST's **format tables** are SAS files on the server that translate codes to
@@ -66,7 +68,7 @@ The same folder holds dated older editions (2012-2019) and a set of
 `Allokering af formatbibliotek (*).sas` scripts for pointing SAS at the format
 catalog - those are for SAS users and are not needed from R.
 
-Two more folders one level up are worth knowing:
+Two more folders next to `SAS_datasaet/` are worth knowing:
 
 ```
 E:/Formater/SAS formater i Danmarks Statistik/HTML_oversigter/   ← browsable code lists
@@ -76,7 +78,7 @@ E:/Formater/SAS formater i Danmarks Statistik/PDF_lister/        ← the same as
 They let you look up what a code means without loading anything into R - useful
 when you just need to check a single value.
 
-Subfolders are organised by topic - including:
+The subfolders of `SAS_datasaet/` are organised by topic, including:
 ```
 Geokoder/                ← municipalities, regions
 Times_personstatistik/   ← employment (socio13)
@@ -89,8 +91,8 @@ Disced/                  ← education, SAS format catalog (see note)
 
 ::: {.callout-note}
 **Education sits in two places, and the naming is confusing.** DST's guide
-says the formats for the current classification, **DISCED-15** (used from
-2015), are in the format catalog called **`DISCED`**, while the catalog called
+says the formats for the current classification, **DISCED-15** (DST's
+education classification, linked to the international ISCED; used from 2015), are in the format catalog called **`DISCED`**, while the catalog called
 **`Uddannelser`** holds the older classifications it replaced (Forspalte,
 ISCED1997 and DUN). Look in both `SAS_datasaet/Disced/` and
 `SAS_datasaet/Uddannelser/` before you pick a file; see [Education
@@ -127,20 +129,22 @@ must `collect()` DuckDB data before joining with them.
 ::: {.callout-tip}
 **Two of these lookups already exist in R.** The
 [`heaven`](packages-overview.qmd#heaven---danish-register-data-toolkit) package
-ships them as data, so you do not have to read a SAS format file at all:
+ships them as data, which is handy for testing outside DST:
 
-- **`data(edu_code)`:** education codes with `hfaudd` mapped to categories
-  in English and Danish, a 5-level grouping and ISCED codes.
-- **`kommuneRegion(kommune)`:** converts a numeric 3-digit municipality code
-  straight to one of the five regions (valid from 2007). It gives you the
-  *region*, not the municipality name - for the name you still need the format
-  table below.
+- **`data(edu_code)`:** education codes with `hfaudd` mapped to main area
+  (`number`), a 5-level grouping and ISCED codes, in English and Danish. It is
+  a copy of the classification made at one point in time, so it lacks newer
+  codes and can differ from DST's current grouping. Its `hfaudd` is an integer,
+  so pad it to four characters before joining. On DST, use the current format
+  file below.
+- **`kommuneRegion(kommune)`:** converts a 3-digit municipality code, as a
+  number, straight to one of the five regions (valid from 2007):
+  `kommuneRegion(as.integer(kom))`. A character `kom` gives an error. It gives
+  you the *region*, not the municipality name - for the name you still need the
+  format table below.
 
-`heaven` is pre-installed on DST (`library(heaven)` tells you if it is on your
-machine), and elsewhere it installs from GitHub with
-`pak::pak("tagteam/heaven")` (it is not on the Comprehensive R Archive Network, where R packages are published, CRAN, so `install.packages()` will
-not find it). The format tables below are still the route for every code
-`heaven` does not cover, and they are what DST itself publishes.
+`heaven` is pre-installed on DST. The format tables below are still the route
+for every code `heaven` does not cover, and they are what DST itself publishes.
 :::
 
 ## The tables you will use most often
@@ -154,7 +158,7 @@ mun_table <- read_sas(
 # Columns: START (municipality number), KOM_V4_T (municipality name)
 # Use for years after the 2007 municipal reform (V4)
 
-bef_with_mun <- bef_data %>%
+bef_with_mun <- bef %>%
   collect() %>% # collect BEFORE joining with SAS file
   mutate(kom = as.character(kom)) %>% # c_ file: START is character, kom is often numeric
   left_join(mun_table, by = c("kom" = "START")) # attach municipality name via the kom code
@@ -170,13 +174,16 @@ socio13_table <- read_sas(
   "E:/Formater/SAS formater i Danmarks Statistik/SAS_datasaet/Times_personstatistik/n_socio13_kt.sas7bdat"
 )
 # Columns: START (socio13 code), N_SOCIO13_KT (label)
+# _kt: code and text together, for looking at the data; use _k for analysis
+# (see "Which variant to pick")
 
-akm_with_labels <- akm_data %>%
+akm_with_labels <- akm %>%
   collect() %>% # collect BEFORE joining with SAS file
   left_join(socio13_table, by = c("socio13" = "START")) # attach label per code
 ```
 
-For analysis you usually want SEPLINE's (the national guideline on socioeconomic position in register research) four main groups rather than DST's
+For analysis you usually want the four main groups of SEPLINE (the national
+guideline on socioeconomic position in register research) rather than DST's
 labels. The grouping, with the subgroups, is in [Socioeconomic
 variables](socioeconomic-variables.qmd#employment).
 
@@ -186,6 +193,10 @@ variables](socioeconomic-variables.qmd#employment).
 **specific education**. Its level - the
 thing almost every analysis actually needs - lives in a separate lookup, and the
 filename tells you exactly which lookup you are getting.
+
+You cannot read the level off the digits. `4272` is an electrician (Elektriker,
+installationsteknik): its first two digits, `42`, are not a main area at all,
+and its main area is `30` (vocational). Only the lookup gives the right answer.
 
 ::: {.callout-note}
 **These files are dictionaries, not data.** A `.sas7bdat` in the format folders
@@ -247,8 +258,8 @@ lookup.
 one.**]{#audd-vs-udd} DISCED-15 distinguishes between the code for an **ongoing or interrupted**
 education ([`UDD`](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/disced15-udd)) and for a **completed** one
 ([`AUDD`](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/disced15-audd)) - DST documents the two separately - and there are
-format files for both. The name gives it away: `hfaudd` is *højest fuldførte AUDD (DST's education code)*, the
-highest completed education. A `udd` lookup joined to `hfaudd` will match some
+format files for both. The name gives it away: `hfaudd` is *højest fuldførte AUDD*, the highest
+completed (AUDD) education. A `udd` lookup joined to `hfaudd` will match some
 rows, miss others, and never tell you.
 :::
 
@@ -257,7 +268,7 @@ education](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/disced15-
 groups the same four-digit codes in four different ways, and each has its own
 format. Pick the one that answers your question:
 
-  | Dimension (Danish)  | Groups education by                   | Top level, for example                          | Use it for |
+  | Dimension (Danish)  | Groups education by                   | Top level, selected codes                       | Use it for |
   | ------------------- | ------------------------------------- | ------------------------------------------------ | ---------- |
   | **Hovedområde** (`hoved`) | the Danish main areas of education | `10` Grundskole (primary and lower secondary), `15` Forberedende uddannelser (preparatory), `20` Gymnasiale uddannelser (upper secondary), `30` Erhvervsfaglige uddannelser (vocational), `35` Adgangsgivende uddannelsesforløb (access courses), `40` KVU (short-cycle higher), `50` MVU (medium-cycle higher), `60` Bachelor, `70` LVU (long-cycle higher), `80` Ph.d., `90` Uoplyst (not stated) | short/medium/long education; what SEPLINE uses |
   | Uddannelsesniveau (`niveau`) | level, lined up with the international ISCED | `10` Grundskole til og med 6. klasse (school up to grade 6), `30` Gymnasiale og erhvervsfaglige (upper secondary and vocational), `50` KVU (short-cycle higher), `60` MVU / Bachelorer (medium-cycle higher / bachelors), `70` LVU (long-cycle higher) | comparing with ISCED-based studies; SEPLINE does not recommend its ISCED format for categorising, because e.g. `15` becomes ISCED 3 |
@@ -321,11 +332,13 @@ names(udda_level) # find the START column and the label column
 head(udda_level)
 
 # Join it on, then check how many found no match
-udda_data <- udda_data %>%
+udda_with_level <- udda %>%
+  collect() %>% # collect BEFORE joining with SAS file
   mutate(hfaudd = str_pad(as.character(hfaudd), width = 4, pad = "0")) %>% # four-character text with leading zeros, as in the c_ file (NA stays NA)
   left_join(udda_level, by = c("hfaudd" = "START"))
 
-udda_data %>% summarise(unmatched = sum(is.na(.data[[names(udda_level)[2]]])), total = n())
+label_col <- setdiff(names(udda_level), "START")[1] # the column the join adds; check it against names() above
+udda_with_level %>% summarise(unmatched = sum(is.na(.data[[label_col]])), total = n())
 ```
 
 ::: {.callout-warning}
@@ -358,9 +371,7 @@ The full guide is the PDF *"Brugen af SAS formater i Danmarks Statistik"* under
 `E:/Formater/SAS formater i Danmarks Statistik/Vejledning mv/`.
 :::
 
-Why the level has to be looked up at all - and what it costs to guess it from
-the digits - is in [Registers and
-variables](register-reference.qmd#udda). The full
+The full
 extraction, from opening UDDA to a categorised variable, is in [Socioeconomic
 variables](socioeconomic-variables.qmd#education), which also covers the
 `heaven` shortcut.
