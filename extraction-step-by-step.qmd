@@ -134,7 +134,9 @@ lmdb_cohort <- read_register("lmdb") %>%
 # and every later query reads the stored result instead of the whole register.
 # collect() only at the end, once the result is small:
 statins <- lmdb_cohort %>%
-  filter(substr(atc, 1, 4) == "C10A") %>%
+  # C10AA = statins; C10A alone would also catch fibrates, bile acid
+  # sequestrants, nicotinic acid and ezetimibe
+  filter(substr(atc, 1, 5) == "C10AA") %>%
   collect()
 ```
 
