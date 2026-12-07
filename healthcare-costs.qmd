@@ -108,13 +108,24 @@ lower case, as after `rename_with(tolower)`.
   last contact of the course, so costs follow the discharge year ([SDS,
   DRG-grouped
   LPR](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=12)).
-- A stay that crossed the change to LPR3 in 2019 is priced once, in the LPR3
-  course table. SDS groups its LPR2 part and its LPR3 part and keeps the group
-  with the higher tariff; `overgangskontakt_dyreste` says which part the result
-  came from (`LPR2` or `LPR3`). The LPR2 course gets the group 90UA07 "Flyttet
-  til DRG LPR3" (moved to DRG LPR3) ([SDS, DRG-grouped LPR3 data, tariff system
+- SDS prices a stay that crossed from LPR2 to LPR3 (February or March 2019)
+  once: it groups the LPR2 part and the LPR3 part, keeps the group with the
+  higher tariff, writes that result on the LPR3 course, and gives the LPR2 part
+  the group 90UA07 "Flyttet til DRG LPR3" (moved to DRG LPR3) ([SDS,
+  DRG-grouped LPR3 data, tariff system
   2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/4rkhqegz/drg_grupperet_lpr3_data_2019.pdf),
-  sections 3.4.3.1 to 3.4.3.3).
+  sections 3.4.3.1 to 3.4.3.3). The documentation for tariff system 2021,
+  which DST's activity years 2019 and 2020 come from, keeps this handling
+  ([SDS change log
+  2021](https://cdn1.gopublic.dk/sundhedsdatastyrelsen/media/15117/Aendringslog_LPR3_data_2021.pdf)).
+  SDS marks these courses in a column `OVERGANGSKONTAKT_DYRESTE`, but DST's
+  `DRG_SGHFORLOB` does not have it ([DST's variable
+  list](https://www.dst.dk/extranet/ForskningVariabellister/DRG_SGHFORLOB%20-%20Landspatientregistret%20%28LPR3%29%20takster%20%E2%80%93%20DRG%20sygehusforl%C3%B8b.html)),
+  so you cannot pick them out. From tariff system 2022, SDS no longer handles
+  such stays, because those files start at activity year 2020 ([SDS, tariff
+  system
+  2022](https://cdn1.gopublic.dk/sundhedsdatastyrelsen/media/15114/DRG_grupperet_LPR3_data%20_%202022%20_v1.1.pdf),
+  p. 5).
 
 </details>
 
