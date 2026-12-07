@@ -103,7 +103,7 @@ format](long-wide.qmd).
 ### Synthetic data, on your own computer
 
 [`fiktive`](https://github.com/sara-schwartz/fiktive) can build a
-`lab_dm_forsker` table for local practice. It is not on DST. This synthetic
+`laboratorieproevesvar` table for local practice. It is not on DST. This synthetic
 table has not been run against a DST delivery, so do not treat it as a check
 that the pipeline works on the server.
 
@@ -127,7 +127,7 @@ library(dplyr)
 schema <- load_registers_schema()
 pop <- generate_background_population(n = 60, seed = 1, schema = schema)
 tables <- generate_registers(
-  registers = c("lab_dm_forsker"),
+  registers = c("laboratorieproevesvar"),
   population = pop,
   schema = schema,
   from = as.Date("2015-01-01"),
@@ -135,8 +135,8 @@ tables <- generate_registers(
   seed = 1
 )
 
-# Then the same steps as above on tables$lab_dm_forsker instead of
-# read_register(), with rename(pnr = patient_cpr): fiktive builds lab_dm_forsker.
+# Then the same steps as above on tables$laboratorieproevesvar instead of
+# read_register().
 ```
 
 ## Which results reach the table {#what-reaches-the-table}
