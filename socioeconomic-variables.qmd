@@ -216,8 +216,11 @@ tables](formatting-tables.qmd#education-level).
 
 ::: {.callout-warning}
 **Do not take the level from the first two digits of `hfaudd`** (`substr(hfaudd, 1, 2)`).
-They look like the main-area codes but are wrong for roughly 4 codes in 10,
-without any error. Why is in [Registers and
+They look like the main-area codes but almost never are: in [DST's DISCED-15
+classification](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/disced15-audd)
+(v1:2026), the first two digits match the main area for 104 of its 5,398
+education codes (about 2 in 100). `4272` (electrician) is in main area `30`,
+not `42`, and nothing warns you. Why is in [Registers and
 variables](register-reference.qmd#udda).
 :::
 
