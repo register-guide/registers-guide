@@ -1976,7 +1976,7 @@ Value sets for the coded columns (5)
 </div>
 <div class="callout-body-container">
 <p><strong>Cause of death is split over three registers, and each names its columns differently.</strong> <code>dodsaars</code> runs to 2001 (underlying cause <code>c_dod1</code>, date <code>d_dodsdto</code>), <code>dodsaasg</code> covers 2002-2022 (<code>c_dodtilgrundl_acme</code>, <code>d_dodsdato</code>) and <code>dodsaarsager</code> 2022-2024 (<code>doedsaarsag_tilgrundliggende</code>, <code>doedsdato</code>). Code written for one does not run on the next, and a study that spans more than one period needs all of them. The last two both cover 2022, so a death in 2022 can appear in both: keep one row per person. <a href="./death-and-emigration.html#cause-of-death">The underlying cause of death</a> on Death and emigration stacks the three registers and keeps one row per person.</p>
-<p>None of the three is the source for the <strong>date</strong> of death: use <a href="#dod">DOD</a> (<code>doddato</code>). The cause coding itself is documented by the Danish Health Data Authority: <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/doedsaarsagsregisteret">Dødsårsagsregisteret →</a>.</p>
+<p>None of the three is the source for the <strong>date</strong> of death: use <a href="#dod">DOD</a> (<code>doddato</code>). The register itself is described by the Danish Health Data Authority: <a href="https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/doedsaarsagsregisteret/">Dødsårsagsregisteret →</a>.</p>
 </div>
 </div>
 </div>
@@ -3420,7 +3420,7 @@ Value sets for the coded columns (6)
 <h2 class="anchored" data-anchor-id="lpr2-somatic">2. LPR2 - Somatic hospital contacts and diagnoses (up to March 2019)</h2>
 <p>Somatic hospital contacts (inpatient, outpatient and emergency, everything outside psychiatry) and their diagnoses in LPR2 (the patient register’s format before 2019), up to the switch to LPR3 (the patient register from 2019) in February or March 2019, depending on the region. Contacts that have ended are in <code>lpr_adm</code>, their diagnoses in <code>lpr_diag</code>. Contacts that were still open are in <code>uaf_adm</code> and <code>uaf_diag</code>, see below.</p>
 <p><strong>Private hospitals are not in <code>lpr_adm</code> and <code>lpr_diag</code>.</strong> Before 2019 most private hospitals and clinics reported through a separate system, MiniPas. At DST those contacts are in closed registers named like the LPR2 tables: <code>priv_adm</code>, <code>priv_diag</code>, <code>priv_sksopr</code>, <code>priv_sksube</code> and four more (DST’s “Landspatientregistret private sygehuse”, 2002 to 31 March 2019). From early 2019 private hospitals report to LPR3 like the public ones, and MiniPas closed for new contacts on 28 February 2019 (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/2m4bw30t/datakvalitetsrapport-om-lpr-2019-_-overgangen-fra-lpr2-til-lpr3.pdf">SDS, data quality report on the transition</a>, section 7.1.1). See <a href="./extract-from-lpr.html#private-hospitals">Private hospitals</a>.</p>
-<p>The register itself is owned by the Danish Health Data Authority, whose documentation covers what is reported and how it changed over time: <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/landspatientregisteret">Landspatientregisteret →</a>.</p>
+<p>The register itself is owned by the Danish Health Data Authority, whose documentation covers what is reported and how it changed over time: <a href="https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/landspatientregisteret/">Landspatientregisteret →</a>.</p>
 <p>Join: <code>lpr_adm</code> <strong>LEFT JOIN</strong> <code>lpr_diag</code> <strong>ON</strong> <code>recnum</code>.</p>
 <section id="lpr-adm" class="level3">
 <h3 class="anchored" data-anchor-id="lpr-adm">lpr_adm - Contacts</h3>
@@ -6471,7 +6471,7 @@ Value sets for the coded columns (1)
 </section>
 <section id="lmdb" class="level2">
 <h2 class="anchored" data-anchor-id="lmdb">6. LMDB - Prescription Register</h2>
-<p>Owned by the Danish Health Data Authority as the Prescription Register: <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/laegemiddelstatistikregisteret">Lægemiddelstatistikregisteret →</a>.</p>
+<p>Owned by the Danish Health Data Authority as the Prescription Register: <a href="https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/laegemiddelstatistikregisteret/">Lægemiddelstatistikregisteret →</a>.</p>
 <p>One row per dispensed prescription. Covers 1995 onwards: data were also collected in 1994 but are not made available to researchers. Over-the-counter medicine and medicine given during a hospital admission are not in it (<a href="https://doi.org/10.1093/ije/dyw213">Pottegård et al.&nbsp;2017</a>).</p>
 <!-- Generated from schema/registers/lmdb.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 <p><strong>Source:</strong> <a href="https://www.dst.dk/extranet/ForskningVariabellister/LMDB%20-%20L%C3%A6gemiddeldatabasen.html">LMDB in DST’s variable list</a></p>
@@ -12303,7 +12303,7 @@ All other columns (31)
 </div>
 </div>
 <!-- Generated from schema/registers/mfr_nyfoedte.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
-<p><strong>Source:</strong> <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret">MFR_NYFOEDTE in Sundhedsdatastyrelsen’s documentation</a></p>
+<p><strong>Source:</strong> <a href="https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/">MFR_NYFOEDTE in documentation on digitalsundheddanmark.dk</a></p>
 <p><strong>More in this guide:</strong> <a href="./pregnancy-and-birth.html#tables">Pregnancy and birth: which table holds what</a>.</p>
 <table class="caption-top table">
 <thead>
@@ -12903,7 +12903,7 @@ The ten satellite tables (Barn_<em>/Mor_</em> diagnoses, procedures, contacts, c
 <section id="mfr-forloeb" class="level4">
 <h4 class="anchored" data-anchor-id="mfr-forloeb">Barn_Forloeb / Mor_Forloeb - course elements</h4>
 <!-- Generated from schema/registers/mfr_barn_forloeb.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
-<p><strong>Source:</strong> <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret">MFR_BARN_FORLOEB in Sundhedsdatastyrelsen’s documentation</a></p>
+<p><strong>Source:</strong> <a href="https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/">MFR_BARN_FORLOEB in documentation on digitalsundheddanmark.dk</a></p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -13159,7 +13159,7 @@ Value sets for the coded columns (2)
 </ul>
 </details>
 <!-- Generated from schema/registers/mfr_mor_forloeb.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
-<p><strong>Source:</strong> <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret">MFR_MOR_FORLOEB in Sundhedsdatastyrelsen’s documentation</a></p>
+<p><strong>Source:</strong> <a href="https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/">MFR_MOR_FORLOEB in documentation on digitalsundheddanmark.dk</a></p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -13422,7 +13422,7 @@ Value sets for the coded columns (2)
 <section id="mfr-kontakter" class="level4">
 <h4 class="anchored" data-anchor-id="mfr-kontakter">Barn_Kontakter / Mor_Kontakter - contacts</h4>
 <!-- Generated from schema/registers/mfr_barn_kontakter.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
-<p><strong>Source:</strong> <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret">MFR_BARN_KONTAKTER in Sundhedsdatastyrelsen’s documentation</a></p>
+<p><strong>Source:</strong> <a href="https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/">MFR_BARN_KONTAKTER in documentation on digitalsundheddanmark.dk</a></p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -13742,7 +13742,7 @@ Value sets for the coded columns (3)
 </ul>
 </details>
 <!-- Generated from schema/registers/mfr_mor_kontakter.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
-<p><strong>Source:</strong> <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret">MFR_MOR_KONTAKTER in Sundhedsdatastyrelsen’s documentation</a></p>
+<p><strong>Source:</strong> <a href="https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/">MFR_MOR_KONTAKTER in documentation on digitalsundheddanmark.dk</a></p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -14044,7 +14044,7 @@ Value sets for the coded columns (3)
 <section id="mfr-diagnoser" class="level4">
 <h4 class="anchored" data-anchor-id="mfr-diagnoser">Barn_Diagnoser / Mor_Diagnoser - diagnoses</h4>
 <!-- Generated from schema/registers/mfr_barn_diagnoser.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
-<p><strong>Source:</strong> <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret">MFR_BARN_DIAGNOSER in Sundhedsdatastyrelsen’s documentation</a></p>
+<p><strong>Source:</strong> <a href="https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/">MFR_BARN_DIAGNOSER in documentation on digitalsundheddanmark.dk</a></p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -14254,7 +14254,7 @@ Value sets for the coded columns (2)
 </ul>
 </details>
 <!-- Generated from schema/registers/mfr_mor_diagnoser.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
-<p><strong>Source:</strong> <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret">MFR_MOR_DIAGNOSER in Sundhedsdatastyrelsen’s documentation</a></p>
+<p><strong>Source:</strong> <a href="https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/">MFR_MOR_DIAGNOSER in documentation on digitalsundheddanmark.dk</a></p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -14466,7 +14466,7 @@ Value sets for the coded columns (2)
 <section id="mfr-procedurer" class="level4">
 <h4 class="anchored" data-anchor-id="mfr-procedurer">Barn_Procedurer / Mor_Procedurer - procedures</h4>
 <!-- Generated from schema/registers/mfr_barn_procedurer.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
-<p><strong>Source:</strong> <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret">MFR_BARN_PROCEDURER in Sundhedsdatastyrelsen’s documentation</a></p>
+<p><strong>Source:</strong> <a href="https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/">MFR_BARN_PROCEDURER in documentation on digitalsundheddanmark.dk</a></p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -14779,7 +14779,7 @@ Value sets for the coded columns (3)
 </ul>
 </details>
 <!-- Generated from schema/registers/mfr_mor_procedurer.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
-<p><strong>Source:</strong> <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret">MFR_MOR_PROCEDURER in Sundhedsdatastyrelsen’s documentation</a></p>
+<p><strong>Source:</strong> <a href="https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/">MFR_MOR_PROCEDURER in documentation on digitalsundheddanmark.dk</a></p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -15098,7 +15098,7 @@ Value sets for the coded columns (2)
 </div>
 </div>
 <!-- Generated from schema/registers/mfr_barn_resultater.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
-<p><strong>Source:</strong> <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret">MFR_BARN_RESULTATER in Sundhedsdatastyrelsen’s documentation</a></p>
+<p><strong>Source:</strong> <a href="https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/">MFR_BARN_RESULTATER in documentation on digitalsundheddanmark.dk</a></p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -15380,7 +15380,7 @@ Value sets for the coded columns (1)
 </ul>
 </details>
 <!-- Generated from schema/registers/mfr_mor_resultater.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
-<p><strong>Source:</strong> <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret">MFR_MOR_RESULTATER in Sundhedsdatastyrelsen’s documentation</a></p>
+<p><strong>Source:</strong> <a href="https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/">MFR_MOR_RESULTATER in documentation on digitalsundheddanmark.dk</a></p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -17257,7 +17257,7 @@ All other columns (10)
 <div id="callout-3" class="callout-3-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <!-- Generated from schema/registers/lab_dm_forsker.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
-<p><strong>Source:</strong> <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/laboratoriedatabasen">LAB_DM_FORSKER in Sundhedsdatastyrelsen’s documentation</a></p>
+<p><strong>Source:</strong> <a href="https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/laboratoriedatabasen/">LAB_DM_FORSKER in documentation on digitalsundheddanmark.dk</a></p>
 <p><strong>More in this guide:</strong> <a href="./laboratory-results.html#the-pattern">Laboratory results: extract results for your cohort</a>.</p>
 <table class="caption-top table">
 <thead>
