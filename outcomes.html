@@ -631,7 +631,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
   <li><a href="#the-pattern" id="toc-the-pattern" class="nav-link active" data-scroll-target="#the-pattern">Extract the first outcome event after index</a></li>
-  <li><a href="#censoring-dates" id="toc-censoring-dates" class="nav-link" data-scroll-target="#censoring-dates">Death and emigration dates for censoring</a></li>
+  <li><a href="#censoring-dates" id="toc-censoring-dates" class="nav-link" data-scroll-target="#censoring-dates">Death and emigration dates that end follow-up</a></li>
   <li><a href="#misclassification" id="toc-misclassification" class="nav-link" data-scroll-target="#misclassification">Misclassification: a diagnosis code is a proxy</a></li>
   <li><a href="#where-does-your-codelist-come-from" id="toc-where-does-your-codelist-come-from" class="nav-link" data-scroll-target="#where-does-your-codelist-come-from">Where does your codelist come from?</a></li>
   <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also">See also</a></li>
@@ -710,7 +710,7 @@ Why you need death and emigration dates as well as the outcome
 <p>The join inside <code>get_lpr_diagnoses()</code> assembles one extract: it puts LPR’s contact and diagnosis tables together so that <code>pnr</code>, date and diagnosis sit in one table. Linking the finished extract onto your cohort is a separate step that comes later, in <a href="./joins.html">Join extracts and define follow-up</a>, once all your extractions are done.</p>
 </section>
 <section id="censoring-dates" class="level2">
-<h2 class="anchored" data-anchor-id="censoring-dates">Death and emigration dates for censoring</h2>
+<h2 class="anchored" data-anchor-id="censoring-dates">Death and emigration dates that end follow-up</h2>
 <p>The date of death comes from DOD (the register of deaths) and the date of emigration from VNDS (the migration register). Both are extracted on <a href="./death-and-emigration.html">Death and emigration</a>, which also shows what changes when death is the outcome itself. Follow-up time is then calculated from the outcome, death and emigration dates in <a href="./joins.html#follow-up-time">Calculate follow-up time, censoring date and event variable</a>.</p>
 </section>
 <section id="misclassification" class="level2">
