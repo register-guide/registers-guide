@@ -13,8 +13,9 @@
 # satellite tables: mfr_barn_forloeb/kontakter/diagnoser/procedurer/
 # resultater.yaml and the same five mfr_mor_*.yaml). mfr.yaml's
 # `superseded_by: null` predates this file: DST's own register overview
-# never named a successor because the successor is an SDS, not a DST,
-# delivery.
+# names no successor. The register is SDS's; DST delivers it as grunddata
+# (DST, Nyt om grunddata, 1st quarter 2025). DST's Registerhistorik row of
+# 2 Sep 2026 adds 2024-2025 and says the tables also hold January-May 2026.
 #
 # Two structural changes from the old wide table, not just a rename:
 # 1. Population: 1973-2018 required the MOTHER to have a Danish CPR-number.
@@ -29,7 +30,7 @@
 
 id: mfr_nyfoedte
 name: "Nyfoedte - Medicinsk Foedselsregister 2019+"
-scope: sds
+scope: dst
 family: mfr2019
 reference_timing: event
 one_row_per: event_from_person
@@ -48,7 +49,7 @@ often_used: [Gestationsalder, Paritet, Vaegt_Barn]
 see_also:
   - link: pregnancy-and-birth.qmd#tables
     text: "Pregnancy and birth: which table holds what"
-coverage: {from: 2019, to: 2026}
+coverage: {from: 2019, to: 2025}
 
 join_keys: [CPRnummer_Barn]
 relationships:
