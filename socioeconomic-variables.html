@@ -644,7 +644,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </ul></li>
   <li><a href="#employment" id="toc-employment" class="nav-link" data-scroll-target="#employment">Employment - AKM (<code>socio13</code>)</a></li>
   <li><a href="#faik-income" id="toc-faik-income" class="nav-link" data-scroll-target="#faik-income">Income - FAIK via BEF (<code>famaekvivadisp_13</code>)</a></li>
-  <li><a href="#assemble" id="toc-assemble" class="nav-link" data-scroll-target="#assemble">Assemble all SES variables onto the cohort</a></li>
+  <li><a href="#assemble" id="toc-assemble" class="nav-link" data-scroll-target="#assemble">Assemble the socioeconomic variables onto the cohort</a></li>
   <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also">See also</a></li>
   <li><a href="#next-step" id="toc-next-step" class="nav-link" data-scroll-target="#next-step">Next step</a></li>
   </ul>
@@ -749,7 +749,7 @@ What SEPLINE covers, and what this page leaves out
 </tr>
 </tbody>
 </table>
-<p>For education the year before index is not a stricter choice than SEPLINE’s: UDDA holds the status on 30 September each year (<a href="https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/hoejest-fuldfoert-uddannelse/indhold">DST’s documentation</a>; SEPLINE’s Table 1 says 1 October), so for an index date on or before 30 September the index year’s value does not yet exist at index. If your index dates fall after 30 September, you may include the index year (see the <a href="#education">education recipe</a>). This holds from 2008: DST’s files for 1980-2007 are labelled December, and DST does not say which date they are measured on.</p>
+<p>For education the year before index is not a stricter choice than SEPLINE’s: UDDA holds the status on 30 September each year (<a href="https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/hoejest-fuldfoert-uddannelse/indhold">documentation from DST (Statistics Denmark)</a>; SEPLINE’s Table 1 says 1 October), so for an index date on or before 30 September the index year’s value does not yet exist at index. If your index dates fall after 30 September, you may include the index year (see the <a href="#education">education recipe</a>). This holds from 2008: DST’s files for 1980-2007 are labelled December, and DST does not say which date they are measured on.</p>
 </section>
 <section id="setup" class="level2">
 <h2 class="anchored" data-anchor-id="setup">Setup (run once)</h2>
@@ -833,6 +833,7 @@ What SEPLINE covers, and what this page leaves out
 <h2 class="anchored" data-anchor-id="education">Education - UDDA (<code>hfaudd</code>)</h2>
 <p><em>Needs the <a href="#setup">Setup</a>: <code>cohort</code> with <code>row_id</code> and <code>year_baseline</code>, and <code>open_register()</code>.</em></p>
 <p><code>hfaudd</code> is the highest completed education (højest fuldførte uddannelse): a four-digit DISCED-15 code (DST’s education classification) for the specific education a person completed (<code>4272</code> is an electrician, installation technology). It is an identifier, not a scale, so the level has to be looked up. SEPLINE (Table 3, as corrected in 2026) formats <code>hfaudd</code> with DST’s newest <code>AUDD..._HOVED_...</code> format and reads the main area from the first two digits of the <em>formatted</em> value, not of <code>hfaudd</code> itself. Its example is <code>$AUDD2023_HOVED_L1L2_KT</code>, found on DST’s servers under the desktop shortcut “DST – Formater”, “Uddannelser (DISCED - Hovedområder med historik)”. This recipe uses the <code>L1L5</code> format of the same dimension, which returns the two-digit main area directly (<code>10</code> Grundskole, primary and lower secondary school; <code>20</code> Gymnasiale uddannelser, general upper secondary; … <code>80</code> Ph.d.), so there are no digits to cut. Both give the same main area: in DST’s DISCED-15 classification every code in the hierarchy starts with its main area. How to read the file names is in <a href="./formatting-tables.html#education-level">What a code means: DST’s format tables</a>.</p>
+<p>This recipe uses UDDA, the yearly status, which is the case SEPLINE’s Table 2 is written for. UDDF holds the same education as dated spells (<code>hf_vfra</code> to <code>hf_vtil</code>); use it if you need the education on the exact index date (<a href="./register-reference.html#uddf">UDDF in Registers and variables</a>).</p>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -870,7 +871,7 @@ What SEPLINE covers, and what this page leaves out
 </tr>
 </tbody>
 </table>
-<p>SEPLINE counts <code>40</code> as long education on purpose, to match the international classification (ISCED 5, short-cycle tertiary).</p>
+<p>SEPLINE counts <code>40</code> as long education on purpose, to match the international classification (ISCED, the International Standard Classification of Education: level 5, short-cycle tertiary, partly also level 6).</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Open the register</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>udda <span class="ot">&lt;-</span> <span class="fu">open_register</span>(<span class="st">"udda"</span>)</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1048,7 +1049,7 @@ Choices SEPLINE leaves open for education
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>realskole_codes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"1021"</span>, <span class="st">"1022"</span>, <span class="st">"1023"</span>, <span class="st">"1121"</span>, <span class="st">"1122"</span>, <span class="st">"1123"</span>,</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"1423"</span>, <span class="st">"1522"</span>, <span class="st">"1523"</span>, <span class="st">"1721"</span>, <span class="st">"1722"</span>, <span class="st">"1723"</span>) <span class="co"># SEPLINE Table 3, note c</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>SEPLINE says the same applies to grades 8-10 completed before 1972, with a large increase in this group for people born from 1950 on. The codes it gives for them have eight digits (<code>10201011</code>, <code>10201012</code>, <code>10301010</code>), so check how they appear in your own <code>hfaudd</code> before you use them.</p></li>
-<li><p><strong>Under 30:</strong> Many have not finished their education. SEPLINE suggests ongoing education from KOTRE, or the parents’ education, for them (Table 2). <a href="./family-links.html">Family links</a> shows how to find the parents.</p></li>
+<li><p><strong>Under 30:</strong> Many have not finished their education. SEPLINE suggests ongoing education from KOTRE (DST’s student register, <em>komprimeret elevregister</em>, which holds each person’s education spells), or the parents’ education, for them (Table 2). <a href="./family-links.html">Family links</a> shows how to find the parents.</p></li>
 <li><p><strong>Index date after 30 September:</strong> then the index year’s UDDA status already exists at index, and you may use <code>year(index_date)</code> instead of <code>year_baseline</code> in step 3 (and fetch one more year in step 2).</p></li>
 <li><p><strong>Categories:</strong> SEPLINE’s three levels plus Missing are its recommendation, and it notes that the meaning of a given length of education differs between birth cohorts.</p></li>
 </ul>
@@ -1176,7 +1177,7 @@ Choices SEPLINE leaves open for employment
 <li><strong>Coarser groups:</strong> among people of working age, the main groups can be merged into able-bodied (A + B) versus not (C), with some misclassification because the reasons for leaving the labour market are unknown.</li>
 <li><strong>Disability pension as retirement:</strong> SEPLINE allows moving C3 (<code>321</code>) to D: Retired (Table 6, note g). In <code>socio13</code> this moves senior and early pension with it, since both are coded <code>321</code>.</li>
 <li><strong>Flex jobs:</strong> they are inside <code>330</code> (C1) in <code>socio13</code>. IDA (the Integrated Database for Labour Market Research) and DREAM classify them separately, if you need them as “working under special conditions”.</li>
-<li><strong>Students before 2012:</strong> in the older classification (socio02), students earning more than 60,000 DKK (Danish kroner) were counted as employees; <code>socio13</code> counts them as students, so the share of students rises from 2012 (Table 4).</li>
+<li><strong>Students and socio02:</strong> in the older classification (socio02), students earning more than 60,000 DKK (Danish kroner) were counted as employees; <code>socio13</code> counts them as students (Table 4). DST’s variable list has <code>socio13</code> for every year from 1991, so use it throughout; switching from socio02 to <code>socio13</code> at 2012 would create a jump in the share of students.</li>
 </ul>
 </details>
 <details>
@@ -1193,8 +1194,8 @@ Check your AKM: one row per person per year
 <p><em>Needs the <a href="#setup">Setup</a>: <code>cohort</code> with <code>row_id</code> and <code>year_baseline</code>, and <code>open_register()</code>.</em></p>
 <p>What SEPLINE recommends (Tables 7-9):</p>
 <ul>
-<li><strong>Measure:</strong> equivalised disposable household income, <code>famaekvivadisp_13</code>, as the default. Personal income (<code>perindkialt_13</code>, in the personal income register IND) is an alternative when the research question needs it; this recipe implements the household measure.</li>
-<li><strong>Time:</strong> the mean of the three calendar years before the index year. If one year is missing, the mean of the other two; if two, the one that exists; if all three, missing.</li>
+<li><strong>Measure:</strong> equivalised disposable household income, <code>famaekvivadisp_13</code>, as the default. Equivalised means the family’s disposable income divided by a weight for family size: the first person over 14 counts 1.0, every other person over 14 0.5 and every child under 15 0.3 (the OECD modified scale, <a href="https://www.dst.dk/da/Statistik/dokumentation/Times/familieindkomst/famaekvivadisp-13">DST’s documentation</a>). Personal income (<code>perindkialt_13</code>, in the personal income register IND) is an alternative when the research question needs it; this recipe implements the household measure.</li>
+<li><strong>Time:</strong> the mean of the three calendar years before the index year. If one year is missing, the mean of the other two; if two, the one that exists; if all three, missing (SEPLINE also allows imputing it).</li>
 <li><strong>Standardisation:</strong> quintiles of the general population with the same sex and 5-year age group, not of your own cohort. The cutpoints are also computed per calendar year: SEPLINE’s text describes income “calculated in income quintiles by calendar year”, and incomes rise every year.</li>
 <li><strong>Categories:</strong> quintile 1 = Low, quintiles 2-4 = Medium, quintile 5 = High (Table 9).</li>
 </ul>
@@ -1355,7 +1356,7 @@ Check your FAIK: one row per family per year
 Check your BEF: one row per person per year
 </summary>
 <p>BEF is a snapshot, delivered quarterly since 2008 (<a href="./register-reference.html#bef">BEF in Registers and variables</a>). How the snapshots are laid out in your parquet files depends on the project: one per year, or four in each <code>year</code> folder. The recipe needs one per person per year, and the check in step 1 shows which you have.</p>
-<p>When there is more than one row per person per year, step 1 keeps the December snapshot. That is the one to use: DST assigns FAIK income to the family a person belongs to on 31 December of the income year (<a href="https://www.dst.dk/da/Statistik/dokumentation/Times/familieindkomst/famaekvivadisp-13">DST’s documentation of <code>FAMAEKVIVADISP_13</code></a>). So here the date is fixed by FAIK, not by the index date. The general rule for a status on a date is in <a href="./dst-pitfalls.html#bef-row-at-date">DST pitfalls 5</a>. Step 1 filters on BEF’s column for the reference time (<code>referencetid</code> in DST’s variable list). Check its name and type in your files with <code>colnames(bef)</code> and <code>head(bef)</code>, and change step 1 if yours differs. Steps 5 and 8 stop with an error if BEF still has repeated rows; step 7 does not.</p>
+<p>When there is more than one row per person per year, step 1 keeps the December snapshot. That is the one to use: DST assigns FAIK income to the family a person belongs to on 31 December of the income year (<a href="https://www.dst.dk/da/Statistik/dokumentation/Times/familieindkomst/famaekvivadisp-13">DST’s documentation of <code>FAMAEKVIVADISP_13</code></a>). So here the date is fixed by FAIK, not by the index date. The general rule for a status on a date is in <a href="./dst-pitfalls.html#bef-row-at-date">DST pitfall 5</a>. Step 1 filters on BEF’s column for the reference time (<code>referencetid</code> in DST’s variable list). Check its name and type in your files with <code>colnames(bef)</code> and <code>head(bef)</code>, and change step 1 if yours differs. Steps 5 and 8 stop with an error if BEF still has repeated rows; step 7 does not.</p>
 </details>
 <details>
 <summary>
@@ -1364,7 +1365,7 @@ Choices and caveats for income
 <ul>
 <li><strong>Match the population’s ages to your cohort’s:</strong> an age limit only changes the youngest bands, and the rule is to use the same ages on both sides. Band <code>15</code> covers 15-19: if your cohort starts at 18, add <code>filter(ref_year - year(foed_dag) &gt;= 18)</code> in step 7 before the age band is computed, and the same limit in step 8.</li>
 <li><strong>Young adults often carry their parents’ income:</strong> DST counts children under 25 living at home as part of the family.</li>
-<li><strong>Inflation:</strong> SEPLINE says income should account for inflation, and names quintiles by calendar year as one way. That is what the recipe does: the cohort and the population are compared within the same year and window, so a price index would change nothing. It matters only if you use income as a continuous value across years.</li>
+<li><strong>Inflation:</strong> SEPLINE says income values “should be re-calculated according to inflation levels during the study period”, points to its own approach (quintiles by calendar year) and names a consumer price index as an alternative. The recipe compares the cohort and the population within the same year and window, so a price index changes very little here: it only reweights the three years inside each person’s mean, which can move someone whose income rose or fell sharply, or who misses a year, across a cutpoint. It matters fully if you use income as a continuous value across years.</li>
 <li><strong>Continuous income:</strong> SEPLINE warns that a linear term is biased and recommends splines or fractional polynomials.</li>
 <li><strong>A different reference population</strong> (for example a comparator arm with your own eligibility criteria) is a legitimate choice but a deviation from SEPLINE’s general population: report it. A random sample of the population is a fallback only if you cannot use the DuckDB connection; <a href="#open-registers">Open the registers</a> explains how to sample (people, not rows).</li>
 <li><strong>Why not DST’s published deciles:</strong> StatBank’s decile tables (<a href="https://www.statbank.dk/IFOR25">IFOR25</a> and IFOR20-22) are not split by sex and age, and they are for one year’s income, while SEPLINE classifies a 3-year mean. Averaging pulls incomes together, so annual bounds would put fewer than 20% in Low and in High.</li>
@@ -1375,7 +1376,7 @@ Choices and caveats for income
 </details>
 </section>
 <section id="assemble" class="level2">
-<h2 class="anchored" data-anchor-id="assemble">Assemble all SES variables onto the cohort</h2>
+<h2 class="anchored" data-anchor-id="assemble">Assemble the socioeconomic variables onto the cohort</h2>
 <p>Each recipe ended with one table keyed on <code>row_id</code>. Join the ones you ran, and delete the <code>left_join()</code> line and the column in <code>select()</code> for any recipe you did not run:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>cohort_ses <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(education_ses, <span class="at">by =</span> <span class="st">"row_id"</span>) <span class="sc">%&gt;%</span> <span class="co"># from the education recipe</span></span>
@@ -1408,7 +1409,7 @@ Choices and caveats for income
 </section>
 <section id="next-step" class="level2">
 <h2 class="anchored" data-anchor-id="next-step">Next step</h2>
-<p>You now have socioeconomic covariates in <code>extract_ses.rds</code>. Immigrant status and country of origin are on <a href="./immigrants-and-descendants.html">Immigrants and descendants</a>. Extract any other variables you need (<a href="./extract-variables.html">Extract variables</a>), then join them onto the cohort in <a href="./data-manipulation.html">Assemble and prepare the dataset</a>.</p>
+<p>You now have socioeconomic covariates in <code>extract_ses.rds</code>. Immigrant status and country of origin are on <a href="./immigrants-and-descendants.html">Immigrants and descendants</a>. Extract any other variables you need (<a href="./extract-variables.html">Extract variables</a>), then join them onto the cohort in <a href="./joins.html">Join extracts and define follow-up</a>.</p>
 
 
 </section>
