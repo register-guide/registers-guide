@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-07">
 <meta name="description" content="Register-based cost analysis in R: the estimand, excess cost against a comparison group, two-part and GLM models for skewed costs with zeros, censored costs, bootstrap, price indices and discounting.">
 
 <title>Analysing healthcare costs in Danish register data – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -667,7 +667,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -951,7 +951,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>A societal cost study can add lost production to healthcare costs. Two methods value it differently. The human capital method “counts any hour not worked as an hour lost”. The friction cost method “only counts as lost those hours not worked until another employee takes over the patient’s work”, and the two can give widely different results (<a href="https://doi.org/10.1136/ard.2009.117150">van den Hout 2010</a>; the friction cost method is from <a href="https://doi.org/10.1016/0167-6296%2894%2900044-5">Koopmanschap et al.&nbsp;1995</a>).</p>
 <p>Registers at DST that carry the inputs:</p>
 <ul>
-<li><strong>IND</strong> (Indkomst), yearly from 1980, holds personal income. <code>LOENMV_13</code> is wage income (“Lønindkomst i alt”), valid from 1987, and includes pay during sickness and parental leave. <code>ERHVERVSINDK_13</code> is wage income plus fees (<code>HONNY</code>) plus net income from self-employment (<a href="https://www.dst.dk/extranet/ForskningVariabellister/IND%20-%20Indkomst.html">DST, IND variable list</a>; <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/personindkomster/loenmv-13">DST, LOENMV_13</a>; <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/personindkomster/erhvervsindk-13">DST, ERHVERVSINDK_13</a>).</li>
+<li><strong>IND</strong> (Indkomst), yearly from 1980, holds personal income. <code>loenmv_13</code> is wage income (“Lønindkomst i alt”), valid from 1987, and includes pay during sickness and parental leave. <code>erhvervsindk_13</code> is wage income plus fees (<code>honny</code>) plus net income from self-employment (<a href="https://www.dst.dk/extranet/ForskningVariabellister/IND%20-%20Indkomst.html">DST, IND variable list</a>; <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/personindkomster/loenmv-13">DST, LOENMV_13</a>; <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/personindkomster/erhvervsindk-13">DST, ERHVERVSINDK_13</a>).</li>
 <li><strong>AKM</strong> (the labour classification module) gives the main labour-market status per year (see <a href="./socioeconomic-variables.html#employment">Employment - AKM</a>).</li>
 <li><strong>DREAM</strong>, a database of public benefit spells, gives the type of benefit week by week for each person who received one, such as sickness benefit or unemployment benefit (<a href="https://aku.dst.dk/ext/36881106234/0/forskning/DREAM-Manual-Version-51--pdf">DREAM vejledning, version 51</a>).</li>
 </ul>

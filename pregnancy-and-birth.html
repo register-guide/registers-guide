@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -718,27 +718,27 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td>Gestational age</td>
 <td><code>gestationsalder_dage</code> (days)</td>
-<td><code>Gestationsalder</code> (days), <code>GestationsalderUger</code> (full weeks)</td>
+<td><code>gestationsalder</code> (days), <code>gestationsalderuger</code> (full weeks)</td>
 </tr>
 <tr class="even">
 <td>Birth weight (g)</td>
 <td><code>vaegt_barn</code></td>
-<td><code>Vaegt_Barn</code></td>
+<td><code>vaegt_barn</code></td>
 </tr>
 <tr class="odd">
 <td>Parity</td>
 <td><code>paritet</code></td>
-<td><code>Paritet</code></td>
+<td><code>paritet</code></td>
 </tr>
 <tr class="even">
 <td>Multiple births</td>
 <td><code>flerfoldsfoedsel_beregnet</code>, <code>barnsnummer_flerfoldsfoedsel</code> (child’s number)</td>
-<td><code>AntalBoernIFoedslen</code> (children in the birth), <code>BarnsNummerIFoedslen</code> (child’s number)</td>
+<td><code>antalboernifoedslen</code> (children in the birth), <code>barnsnummerifoedslen</code> (child’s number)</td>
 </tr>
 <tr class="odd">
 <td>Birth serial number</td>
 <td><code>foedselsloebenummer</code></td>
-<td><code>DW_EK_Foedsel</code> (birth event key)</td>
+<td><code>dw_ek_foedsel</code> (birth event key)</td>
 </tr>
 </tbody>
 </table>
@@ -748,7 +748,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>Two things change in 2019.</strong></p>
 <ul>
 <li><strong>The population.</strong> Up to 2018 the register holds births in Denmark to mothers with a Danish CPR (the Civil Registration System) number. From 2019 it holds births in Denmark whether or not the mother has one, so a study that crosses 2019 compares two populations (<a href="./family-links.html#mfr">Family links</a>).</li>
-<li><strong>Missing values.</strong> In the 2019 table numeric fields such as <code>Vaegt_Barn</code> and <code>Paritet</code> use -1 for “not stated”, not <code>NA</code>. Recode -1 to <code>NA</code> before you compute anything, or a mean is pulled down (<a href="./register-reference.html#mfr-nyfoedte">the Nyfoedte section</a> lists the fields).</li>
+<li><strong>Missing values.</strong> In the 2019 table numeric fields such as <code>vaegt_barn</code> and <code>paritet</code> use -1 for “not stated”, not <code>NA</code>. Recode -1 to <code>NA</code> before you compute anything, or a mean is pulled down (<a href="./register-reference.html#mfr-nyfoedte">the Nyfoedte section</a> lists the fields).</li>
 </ul>
 </section>
 <section id="gestational-age" class="level2">
@@ -894,7 +894,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="parity-derive" class="level3">
 <h3 class="anchored" data-anchor-id="parity-derive">Deriving parity from successive births</h3>
 <p>You can count the mother’s earlier deliveries yourself, to check <code>paritet</code> or when it is missing. The MFR has one row per child, so a twin delivery gives two rows. The code below treats births to the same mother less than 30 days apart as one delivery, the rule DST uses for <code>flerfold</code> for births registered in the MFR (<a href="#multiples-records">Multiple births</a>), so twins born either side of midnight, or days apart, stay together. It also gives each delivery an id, <code>delivery_id</code>, which the <a href="#multiples-approaches">multiple-births code</a> uses.</p>
-<p>In the 2019 table <code>DW_EK_Foedsel</code> is the key of the birth event, shared by the children of one delivery (<a href="./register-reference.html#mfr-nyfoedte">the Nyfoedte section</a>). In the 1997-2018 table SDS describes <code>foedselsloebenummer</code> only as the birth serial number, so check with <code>count()</code> whether twins share a value before you rely on it.</p>
+<p>In the 2019 table <code>dw_ek_foedsel</code> is the key of the birth event, shared by the children of one delivery (<a href="./register-reference.html#mfr-nyfoedte">the Nyfoedte section</a>). In the 1997-2018 table SDS describes <code>foedselsloebenummer</code> only as the birth serial number, so check with <code>count()</code> whether twins share a value before you rely on it.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># count, filter, arrange, group_by, mutate, ungroup, select, na_if</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># births = your mfr table, collected, lower-case column names, one row per child</span></span>
@@ -981,12 +981,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td>Number of children</td>
-<td><code>AntalBoernIFoedslen</code> (2019 onwards)</td>
+<td><code>antalboernifoedslen</code> (2019 onwards)</td>
 <td>Number of children in the birth: 1, 2, 3 (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>). For 1997-2018, count the rows per mother and birth date.</td>
 </tr>
 <tr class="even">
 <td>Child’s order</td>
-<td><code>flerfoldsfoedsel_beregnet</code>, <code>barnsnummer_flerfoldsfoedsel</code> (1997-2018), <code>BarnsNummerIFoedslen</code> (2019 onwards)</td>
+<td><code>flerfoldsfoedsel_beregnet</code>, <code>barnsnummer_flerfoldsfoedsel</code> (1997-2018), <code>barnsnummerifoedslen</code> (2019 onwards)</td>
 <td>The child’s number within the birth (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx">SDS, documentation 1997-2018</a>).</td>
 </tr>
 <tr class="odd">

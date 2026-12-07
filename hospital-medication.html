@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-07">
 <meta name="description" content="The Danish Hospital Medication Register (SMR) from the Danish Health Data Authority: coverage from 15 May 2018, gaps by region and drug, breaks at reporting guide 2.0, and a check per region and month in R.">
 
 <title>Hospital medication (SMR, Sygehusmedicinregisteret) – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -661,7 +661,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -678,7 +678,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="what-smr-holds" class="level2">
 <h2 class="anchored" data-anchor-id="what-smr-holds">What SMR holds</h2>
 <p>The Hospital Medication Register (Sygehusmedicinregisteret, SMR) holds medication given or dispensed at public hospitals and hospital outpatient clinics, reported by the five regions. The regions started reporting on 15 May 2018, so there is nothing before that date (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf">data declaration, June 2026</a>, section 1.2). Private hospitals, hospices and specialist hospitals run as independent institutions are not reported (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf">data declaration, June 2026</a>).</p>
-<p>You apply for SMR through Forskerservice (the research service of SDS), which says that data are as a rule made available on research machines at SDS or at DST (<a href="https://sundhedsdatastyrelsen.dk/data-og-registre/forskerservice">Forskerservice</a>). Ask Forskerservice how SMR will reach your project before you plan the linkage to your DST registers. SDS also warns that replacement civil registration (CPR) numbers are not unique across regions, so read <code>V_CPR</code> together with the region (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf">data declaration, section 4.1.16</a>).</p>
+<p>You apply for SMR through Forskerservice (the research service of SDS), which says that data are as a rule made available on research machines at SDS or at DST (<a href="https://sundhedsdatastyrelsen.dk/data-og-registre/forskerservice">Forskerservice</a>). Ask Forskerservice how SMR will reach your project before you plan the linkage to your DST registers. SDS also warns that replacement civil registration (CPR) numbers are not unique across regions, so read <code>v_cpr</code> together with the region (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf">data declaration, section 4.1.16</a>).</p>
 <p>The column names below are the ones in SDS’s data declaration. Check them against the columns in your own delivery with <code>colnames()</code>.</p>
 <!-- Generated from schema/registers/smr.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 <p><strong>Source:</strong> <a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf">SMR in documentation on digitalsundheddanmark.dk</a></p>
@@ -1014,7 +1014,7 @@ Value sets for the coded columns (1)
 <th>Region</th>
 <th>Guide 2.0 from</th>
 <th>Mixtures</th>
-<th>Infusion time in <code>D_ADM</code> before 2.0</th>
+<th>Infusion time in <code>d_adm</code> before 2.0</th>
 </tr>
 </thead>
 <tbody>
@@ -1051,17 +1051,17 @@ Value sets for the coded columns (1)
 <ul>
 <li><strong>Rows that disappear.</strong> Guide 2.0 does not allow dose 0 (an administration that was planned but not given), future administrations or the patient’s own medicine. Nordjylland, Midtjylland and Syddanmark reported dose 0 before the move, Midtjylland reported dispensed medicine as administrations dated in the future from February 2021, and Nordjylland reported own medicine from May
 <ol start="2018" type="1">
-<li>Earlier periods therefore contain rows that later periods do not. Dropping rows with <code>V_ADM_DOSIS</code> 0 in every period removes the first of these differences, but not the other two. SDS’s data declaration notes “et meget lille antal (17 fra 01-07-2022 til 2023-08-21)” component rows with dose 0 from Hovedstaden and Sjælland (Tabel 13). In one project’s delivery from June 2026, Hovedstaden and Sjælland also had rows with dose 0, and Syddanmark still had them after September 2025, so count them per region and month in your own delivery rather than relying on the dates above.</li>
+<li>Earlier periods therefore contain rows that later periods do not. Dropping rows with <code>v_adm_dosis</code> 0 in every period removes the first of these differences, but not the other two. SDS’s data declaration notes “et meget lille antal (17 fra 01-07-2022 til 2023-08-21)” component rows with dose 0 from Hovedstaden and Sjælland (Tabel 13). In one project’s delivery from June 2026, Hovedstaden and Sjælland also had rows with dose 0, and Syddanmark still had them after September 2025, so count them per region and month in your own delivery rather than relying on the dates above.</li>
 </ol></li>
-<li><strong>A new administration key.</strong> Under 2.0 <code>K_ADM_ID</code> is a new synthetic key. SDS writes that it “Er ikke kompatibel, med nøglen i version 1.x.” (is not compatible with the key in version 1.x). Do not use it to link rows reported before and after a region’s move.</li>
-<li><strong>Deleted rows.</strong> A row that was reported and later deleted in the hospital system stays in SMR with <code>C_SLETTET = 1</code>. Rows that are not deleted have <code>C_SLETTET = 0</code>. If your delivery has the column, remove the deleted rows.</li>
-<li><strong>Dose units.</strong> Before 2.0 each region used its own unit list. In Hovedstaden and Sjælland the unit can be a rate or a concentration, such as mg/kg, mg/ml or microgram/kg/min, instead of an amount. Check the units in <code>V_ADM_DOSIS_ENHED</code> before you sum doses.</li>
-<li><strong>Infusions.</strong> The table above shows which time <code>D_ADM</code> holds for a continuous infusion. An infusion reported at take-down can fall in a later month than it started.</li>
+<li><strong>A new administration key.</strong> Under 2.0 <code>k_adm_id</code> is a new synthetic key. SDS writes that it “Er ikke kompatibel, med nøglen i version 1.x.” (is not compatible with the key in version 1.x). Do not use it to link rows reported before and after a region’s move.</li>
+<li><strong>Deleted rows.</strong> A row that was reported and later deleted in the hospital system stays in SMR with <code>c_slettet = 1</code>. Rows that are not deleted have <code>c_slettet = 0</code>. If your delivery has the column, remove the deleted rows.</li>
+<li><strong>Dose units.</strong> Before 2.0 each region used its own unit list. In Hovedstaden and Sjælland the unit can be a rate or a concentration, such as mg/kg, mg/ml or microgram/kg/min, instead of an amount. Check the units in <code>v_adm_dosis_enhed</code> before you sum doses.</li>
+<li><strong>Infusions.</strong> The table above shows which time <code>d_adm</code> holds for a continuous infusion. An infusion reported at take-down can fall in a later month than it started.</li>
 </ul>
 </section>
 <section id="atc-changes" class="level2">
 <h2 class="anchored" data-anchor-id="atc-changes">ATC codes change over time</h2>
-<p><code>C_ATC</code> is the Anatomical Therapeutic Chemical (ATC) code that was valid when the drug was given (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf">data declaration, section 4.1.22</a>), and WHO (World Health Organization) revises the ATC system every year. A drug can therefore have one code early in the register and another later. The monoclonal antibodies are an example: they were under <code>L01XC</code> and are now under <code>L01F</code> in <a href="https://atcddd.fhi.no/atc_ddd_index/?code=L01F">WHO’s ATC index</a>. A filter on the old code alone loses the later rows, and the drop looks like a break in the register. Look up whether the drugs in your study changed code during your study period, and filter on both the old and the new code.</p>
+<p><code>c_atc</code> is the Anatomical Therapeutic Chemical (ATC) code that was valid when the drug was given (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf">data declaration, section 4.1.22</a>), and WHO (World Health Organization) revises the ATC system every year. A drug can therefore have one code early in the register and another later. The monoclonal antibodies are an example: they were under <code>L01XC</code> and are now under <code>L01F</code> in <a href="https://atcddd.fhi.no/atc_ddd_index/?code=L01F">WHO’s ATC index</a>. A filter on the old code alone loses the later rows, and the drop looks like a break in the register. Look up whether the drugs in your study changed code during your study period, and filter on both the old and the new code.</p>
 </section>
 <section id="check" class="level2">
 <h2 class="anchored" data-anchor-id="check">Check your drugs before you use them</h2>
