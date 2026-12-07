@@ -781,14 +781,14 @@ Check for overdispersion (and switch to negative binomial if needed)
 <section id="rates-over-time" class="level2">
 <h2 class="anchored" data-anchor-id="rates-over-time">Rates that vary over time</h2>
 <p>The model above assumes one rate throughout the person’s follow-up. But in a register study the person <em>ages</em> along the way, and the calendar year changes - and the rate of e.g.&nbsp;cancer or death changes strongly with both. If you want the rate to vary with <strong>attained age</strong> or <strong>calendar period</strong>, the follow-up time must be <strong>split into intervals</strong>: one row per person per interval, so each row sits in one age band and one calendar year. You then count up events and person-time and fit the same Poisson model with age and period bands as covariates. The split rows from one person do not need cluster-robust standard errors: under the Poisson model the pieces “may therefore be treated as if they come from separate individuals” (<a href="https://doi.org/10.18637/jss.v038.i05">Plummer &amp; Carstensen 2011</a>).</p>
-<p>This is a standard move in register epidemiology, but it needs a bit more machinery than this page covers. Use <code>survival::survSplit()</code> or <code>Epi::splitLexis()</code> (Lexis objects), or the <code>popEpi</code> package, which splits and aggregates <code>Lexis</code> objects and computes rates and SIRs/SMRs against a reference population. See <a href="#read-more">Read more</a>.</p>
+<p>This is a standard move in register epidemiology, but it needs a bit more machinery than this page covers. Use <code>survival::survSplit()</code>, <code>Epi::splitLexis()</code> (Lexis objects) or <code>popEpi::splitMulti()</code>; <code>popEpi</code> also computes rates and SIRs/SMRs. See <a href="#read-more">Read more</a>.</p>
 <div class="callout callout-style-simple callout-note">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>SMR (standardised mortality ratio) and SIR.</strong> If you want to compare your population’s rate with a <strong>reference population</strong> (e.g.&nbsp;the rates for all of Denmark from Statistics Denmark), you use <strong>indirect standardisation</strong>: the standardised mortality/incidence ratio (SMR/SIR) is observed events divided by those you would expect from the reference rates. <code>popEpi::sir()</code> computes SIRs and SMRs with confidence intervals from your cohort’s events and person-years and the reference population’s rates. <code>Epi</code> has no SMR function; without <code>popEpi</code>, the SMR is the exponentiated intercept of a Poisson model with the expected number of events as offset: <code>glm(observed ~ 1, offset = log(expected), family = poisson)</code>. It is a descriptive standardisation, not an adjusted regression, so choose according to your question.</p>
+<p><strong>SMR (standardised mortality ratio) and SIR.</strong> If you want to compare your cohort’s rate with a <strong>reference population</strong> (e.g.&nbsp;the rates for all of Denmark from Statistics Denmark), you use <strong>indirect standardisation</strong>: the standardised mortality/incidence ratio (SMR/SIR) is observed events divided by expected events. The expected number is the cohort’s person-years in each stratum (e.g. sex, age band, calendar period) times the reference rate in that stratum, summed over strata. <code>popEpi::sir()</code> does this and gives confidence intervals; the cohort and reference data must be aggregated by the same strata, with the same column names. <code>Epi</code> has no SMR function. Without <code>popEpi</code>, put observed and expected per stratum in a data frame <code>d</code> and fit <code>glm(observed ~ 1, offset = log(expected), family = poisson, data = d)</code>: the exponentiated intercept is the SMR. An SMR compares your cohort with the reference population; the regression above compares exposure groups within your cohort, adjusted for age and sex. Choose according to your question.</p>
 </div>
 </div>
 </div>
@@ -805,7 +805,7 @@ Check for overdispersion (and switch to negative binomial if needed)
 <ul>
 <li><em>The Epidemiologist R Handbook</em>, general background: <a href="https://www.epirhandbook.com/en/new_pages/regression.html">Univariate and multivariable regression</a></li>
 <li><a href="https://CRAN.R-project.org/package=Epi">The <code>Epi</code> package</a>: person-time, Lexis objects and rates on register data.</li>
-<li><a href="https://CRAN.R-project.org/package=popEpi">The <code>popEpi</code> package</a>: rates, SIR/SMR and relative survival, using reference population data.</li>
+<li><a href="https://CRAN.R-project.org/package=popEpi">The <code>popEpi</code> package</a>: rates, plus SIR/SMR and relative survival against a reference population.</li>
 <li><a href="https://bendixcarstensen.com/">Bendix Carstensen’s course material</a> (Statistical Practice in Epidemiology) - a thorough walkthrough of person-time, age/period splitting and Poisson rates.</li>
 </ul>
 </div>
