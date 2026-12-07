@@ -9,8 +9,12 @@ description: "How the Danish National Patient Register (LPR) is built: LPR2 vs L
 The National Patient Register (Landspatientregisteret, LPR) is where hospital
 diagnoses, contacts and procedures come from. It holds inpatient contacts from
 1977, and outpatient, emergency department and psychiatric contacts from 1995.
-Private hospitals and clinics report through a separate system, see [Private
-hospitals](extract-from-lpr.qmd#private-hospitals).
+Before 2019, most private hospitals and clinics reported through a separate
+system (MiniPas), see [Private hospitals](extract-from-lpr.qmd#private-hospitals).
+From early 2019 they report to LPR3 like the public hospitals, and MiniPas
+closed for new contacts on 28 February 2019 ([data quality report on the
+transition](https://www.digitalsundheddanmark.dk/assets-dsd/media/2m4bw30t/datakvalitetsrapport-om-lpr-2019-_-overgangen-fra-lpr2-til-lpr3.pdf)
+from Sundhedsdatastyrelsen, the Danish Health Data Authority, section 7.1.1).
 
 Read this page before you write code against LPR. It explains how the register
 is laid out: the two periods (LPR2 up to 2019 and LPR3 from 2019), which tables hold what, how the
@@ -211,7 +215,8 @@ You access LPR3 through the LPR_A files (`lpr_a_kontakt`, `lpr_a_diagnose`).
    The filter can also drop real contacts: if your project's `lpr_adm` ends
    before DST's own LPR2 files do (31 March 2019), the `LPR2`-tagged rows are
    the only copy of the contacts in between. And private-hospital contacts
-   (MiniPAS) need a register of their own. Both are explained, with a check
+   reported to MiniPas before 2019 are in DST's separate `priv_*` registers
+   (2002 to 31 March 2019). Both are explained, with a check
    to run on your own delivery, in [Extract from
    LPR](extract-from-lpr.qmd#lpr3-filter-caveat). Read that before you trust
    a count that spans 2019.
@@ -377,7 +382,8 @@ two classifications out of one column and needs a code list for each.
 The same applies to `dodsaars`, which runs from 1970 and changes over in the
 same year.
 
-**Is 1994 itself ICD-8 or ICD-10?** [Schmidt et al.
+::: {.callout-note collapse="true" title="Is 1994 itself ICD-8 or ICD-10? Only if your study includes 1994"}
+[Schmidt et al.
 2015](https://doi.org/10.2147/CLEP.S91125) say ICD-8 was used until the end of
 1993, and this guide follows that. Sundhedsdatastyrelsen's LPR documentation
 agrees in one sentence ("before 1994"), but another sentence says contacts
@@ -400,6 +406,7 @@ lpr_adm %>% # your lpr_adm extract, fetched into R with collect()
 If the 1994 switch holds, every row is `TRUE`. If you find ICD-8 codes in 1994,
 or know the answer for certain, please tell us through the feedback box on this
 page.
+:::
 
 ## Diagnosis types {#diagtype}
 
@@ -453,8 +460,8 @@ sensitivity analysis on A only or including G) without querying LPR again.
 
 Some studies need to tell inpatient contacts apart from outpatient and
 emergency-room visits, for example to count only admissions as an outcome.
-LPR2 has a field for it, LPR3 does not, so you derive patient type differently
-in the two.
+LPR2 has a field for it on the contact. In LPR3 it is on the hospital stay, in
+a table of its own, so you derive patient type differently in the two.
 
 ::: {.callout-important}
 **`c_pattype` and `c_indm` have to be in your extract.** DST documents both for
@@ -469,8 +476,9 @@ filtering trick recovers them: you have to ask DST to add them to the delivery.
 Check the column names and codes below against your own extract with
 `arrow::schema()` or `colnames()`, and look them up in [LPR3 in Registers and
 variables](register-reference.qmd#lpr3): the column names in LPR_A may differ from
-the example. The pattern is adapted from [the Plana-Ripoll group's code on
-OSF (Open Science Framework)](https://osf.io/zhfyp/overview).
+the example. The LPR2 code and the LPR3 duration fallback below are adapted
+from [the Plana-Ripoll group's code on OSF (Open Science
+Framework)](https://osf.io/zhfyp/overview).
 
 ### Patient type in LPR2: `c_pattype` {#patienttype-lpr2}
 
@@ -502,19 +510,55 @@ lpr2_type <- lpr_adm %>% # your lpr_adm extract
   )
 ```
 
-### Patient type in LPR3: derived from duration
+### Patient type in LPR3: the hospital stay (`lpr_a_sghophold`) {#patienttype-lpr3}
 
-LPR3 has no `c_pattype`. The `kont_type` code `ALCA00` means physical
-attendance (not admission): the patient came in, whether for an outpatient
-visit or an admission. The other
-contact types are `ALCA01` home or outreach visit, `ALCA03` virtual contact,
-`ALCA10` death and `ALCA20` a pseudo-contact for reporting diagnoses only
-(Sundhedsdatastyrelsen, [LPR reporting guide, Bilag
+LPR3 has no `c_pattype` on the contact. DST writes that `lpr_a_kontakt` tells
+acute from planned contacts (`prioritet`), but has no direct way to tell an
+emergency or outpatient course from an admission. Patient type is on the
+hospital stay instead. `lpr_a_sghophold` has one row per stay (its column
+names, `antal_kont_sgh_oph`, `dw_ek_kontakt_foerste` and
+`dw_ek_kontakt_sidste`, suggest that one stay can cover several contacts). Its
+`sgh_oph_type` tells outpatient from admission ("Ambulant" vs "Indlæggelse"),
+and `sgh_oph_prioritet` tells planned from acute. Join it to `lpr_a_kontakt` on
+`dw_sk_sygehusophold` ([DST, Nyt om grunddata, 2nd quarter
+2025](https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-2-kvartal-2025)).
+It is a separate table, so your project has to have ordered it.
+
+DST publishes no labels or value lists for these columns. Look at what your
+delivery holds before you use them:
+
+```r {.no-check}
+library(dplyr) # count, filter, select, left_join
+
+lpr_a_sghophold %>% count(sgh_oph_type, sgh_oph_prioritet) # which codes your delivery uses
+lpr_a_sghophold %>% count(dw_sk_sygehusophold) %>% filter(n > 1) # should be empty: one row per stay
+
+lpr3_type <- lpr3_k %>% # your lpr_a_kontakt extract
+  left_join(
+    lpr_a_sghophold %>% select(dw_sk_sygehusophold, sgh_oph_type, sgh_oph_prioritet),
+    by = "dw_sk_sygehusophold" # the link DST documents from contact to stay
+  )
+```
+
+`lpr_a_kontakt` also has a column `kont_patient_type` (with
+`kont_patient_type_tekst`). DST lists it with no label or description, so
+check what it holds with `count(kont_patient_type, kont_patient_type_tekst)`
+before you rely on it.
+
+::: {.callout-note collapse="true" title="No lpr_a_sghophold in your delivery? Duration as a fallback"}
+Without the stay table you can approximate patient type from the contact's
+duration and priority. The `kont_type` code `ALCA00` means physical attendance
+(not admission): the patient came in, whether for an outpatient visit or an
+admission. The other contact types are `ALCA01` home or outreach visit,
+`ALCA03` virtual contact, `ALCA10` death and `ALCA20` a pseudo-contact for
+reporting diagnoses only (Sundhedsdatastyrelsen, [LPR reporting guide, Bilag
 1](https://www.digitalsundheddanmark.dk/assets-dsd/media/rnbj0tsm/bilag1_model_og_regler_v51.pdf)).
-The `prioritet` (priority) code `ATA1` means acute. The example below derives
-patient type from the contact's duration and its priority. DST's
-`lpr_a_kontakt` has no column for the type of unit, so an acute contact
-shorter than 8 hours is the closest it gets to an emergency-room visit:
+The `prioritet` (priority) code `ATA1` means acute. [The Plana-Ripoll group's
+code on OSF (Open Science Framework)](https://osf.io/zhfyp/overview), which this
+rule is adapted from, also requires the responsible unit to be an emergency
+room. DST's `lpr_a_kontakt` and `lpr_a_kontaktlokation` have no column for the
+type of unit, so the rule below leaves that condition out: an acute contact
+shorter than 8 hours is the closest you get to an emergency-room visit:
 
 ```r
 library(dplyr) # filter, mutate, case_when
@@ -526,6 +570,7 @@ lpr3_type <- lpr3_k %>% # your lpr_a_kontakt extract, already fetched into R wit
       difftime(kont_sluttidspunkt, kont_starttidspunkt, units = "hours") # verify the end-time column name
     ),
     patienttype = case_when(
+      is.na(duration_hours) ~ NA_character_, # contact not ended: duration unknown
       duration_hours >= 8 ~ "inpatient", # >= 8 hours ~ admission
       prioritet == "ATA1" ~ "emergency", # acute and shorter than 8 hours
       TRUE ~ "outpatient"
@@ -533,12 +578,15 @@ lpr3_type <- lpr3_k %>% # your lpr_a_kontakt extract, already fetched into R wit
   )
 ```
 
-**The 8-hour cut-off is a heuristic, not an official definition.** LPR3 has no
-"inpatient" field. Other cut-offs are in use: DST's hospital statistics report
-stays under and over 12 hours ([DST, documentation of the hospital utilisation
+**The 8-hour cut-off is a heuristic, not an official definition.** It is
+applied to one contact, and one admission can span several contacts, so it can
+label part of an admission as a short visit. DST's hospital statistics split
+stays (not contacts) at 12 hours ([DST, documentation of the hospital
+utilisation
 statistics](https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/sygehusbenyttelse/statistisk-behandling)).
 Pick a threshold, write it in your methods, and clarify it with your data
 manager.
+:::
 
 ## Retracted diagnoses in LPR3 (`senere_afkraeftet`) {#retracted-diagnoses}
 
@@ -577,7 +625,15 @@ clinical course can turn into many more registrations, and the apparent
 principle, fragmentation alone should not change a "first diagnosis of X" date -
 the earliest matching row is still the earliest row, whether the underlying
 course produced one registration or ten. For courses that ran across the
-transition, Sundhedsdatastyrelsen documents the following. About 27% of the 8.2
+transition, the earlier history is on an LPR2 contact, but Sundhedsdatastyrelsen
+could not link all of them (details, and a `c_udm` check if you filter on how
+contacts ended, in the note below). **Test this on your own data before relying
+on it**: check whether a first- or last-diagnosis date you compute shows any
+jump or shift around 2019-2020, the same way you check counts below.
+:::
+
+::: {.callout-note collapse="true" title="Courses that ran across the 2019 transition: what Sundhedsdatastyrelsen documents"}
+About 27% of the 8.2
 million forløbselementer (course elements) that the public hospitals reported
 to LPR3 for 2019 are marked as transferred from LPR2. A transferred course
 element starts at the time of the transition, and the LPR2 contact it continues
@@ -596,9 +652,7 @@ separate case, see [Open contacts](#lpr2-open-contacts).
 Sundhedsdatastyrelsen could link only about 58% of the transferred course
 elements back to an LPR2 contact (81% if the hour is left out of the match),
 and some course elements were marked as transferred without being so (same
-report). **Test this on your own data before relying on it**: check whether a
-first- or last-diagnosis date you compute shows any jump or shift around
-2019-2020, the same way you check counts below.
+report).
 :::
 
 The visible effect, for a count-based analysis, is a spike in the number of
@@ -651,7 +705,11 @@ ICD diagnosis and SKS procedure codes, and esundhed.dk's [LPR code sheet
 (PDF)](https://www.esundhed.dk/Dokumentation/-/media/Files/Dokumentation/Landspatientregisteret/5_Kodeark_LPR---pdf.ashx).
 Both in Danish.
 
-**Going deeper on the 2019 transition:** Sundhedsdatastyrelsen's [extraction
-guide
-(PDF)](https://www.digitalsundheddanmark.dk/assets-dsd/media/z5teuoec/udtrek-fra-landspatientregisteret.pdf)
-covers the contact-based LPR_A format. Danish only.
+**Going deeper on the 2019 transition:** Sundhedsdatastyrelsen's [data quality
+report on the transition from LPR2 to
+LPR3](https://www.digitalsundheddanmark.dk/assets-dsd/media/2m4bw30t/datakvalitetsrapport-om-lpr-2019-_-overgangen-fra-lpr2-til-lpr3.pdf),
+and DST's [description of the LPR_A
+tables](https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-2-kvartal-2025).
+For LPR2, Sundhedsdatastyrelsen's [extraction guide
+(PDF)](https://www.digitalsundheddanmark.dk/assets-dsd/media/z5teuoec/udtrek-fra-landspatientregisteret.pdf).
+All in Danish.

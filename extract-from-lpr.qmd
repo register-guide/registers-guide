@@ -88,9 +88,10 @@ delivery where `lpr_a_diagnose` had it. If it is missing, ask DST to add it:
 ```
 :::
 
-### Private hospitals are in a separate register {#private-hospitals}
+### Private hospitals before 2019 are in a separate register {#private-hospitals}
 
-Private hospitals and clinics report to a separate system, MiniPas, which
+Until early 2019, most private hospitals and clinics reported to a separate
+system, MiniPas, which
 Sundhedsdatastyrelsen (the Danish Health Data Authority) documents as a register of its own, [MiniPas -
 LPR](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=19),
 covering 2002 onwards. At DST the corresponding registers are `priv_adm`,
@@ -100,6 +101,13 @@ They are not part of `lpr_adm` and `lpr_diag`, and this page does not extract
 them. The exception is a small group of private or association-owned hospitals
 (mainly hospices) that report to LPR itself ([Sundhedsdatastyrelsen's LPR
 documentation](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5)).
+
+From early 2019 private hospitals and clinics report to LPR3 like the public
+hospitals, and MiniPas closed for new contacts on 28 February 2019
+([Sundhedsdatastyrelsen's data quality report on the
+transition](https://www.digitalsundheddanmark.dk/assets-dsd/media/2m4bw30t/datakvalitetsrapport-om-lpr-2019-_-overgangen-fra-lpr2-til-lpr3.pdf),
+section 7.1.1). Their contacts from then on are in `lpr_a_*` with the other
+LPR3 contacts.
 
 If your study needs private-hospital diagnoses from before 2019, check that the
 `priv_*` registers are in your delivery. They do not appear by filtering LPR2 or
