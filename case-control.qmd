@@ -141,9 +141,11 @@ all_persons <- pool %>%
     birth_year = as.factor(birth_year),            # matching variable
     case_index = if_else(case == 1L, first_outcome_date, as.Date(NA)),  # the case index = outcome date (NA if not a case)
     # Entry = the date the person first meets the inclusion criteria within this spell:
-    # here age >= 18 and 5 years continuous residence - adapt
-    entry      = pmax(foed_dag + ceiling(18 * 365.25),     # age >= 18
-                      spell_start + ceiling(5 * 365.25)),  # 5 years residence in this spell
+    # here age >= 18 and 5 years continuous residence, in calendar years as
+    # time_length() counts them on Build your study population - adapt
+    entry      = pmax(add_with_rollback(foed_dag,    years(18), roll_to_first = TRUE),   # 18th birthday
+                      add_with_rollback(spell_start, years(5),  roll_to_first = TRUE)),  # 5 years in this spell
+    entry_term = entry - 1,                        # for heaven's date.terms, which compare with a strict <: counts a person from entry itself
     # end_fu = when this row leaves the risk set: the EARLIEST of the next migration event
     #          (end of the spell), death, own outcome (they become a case then) or study end.
     end_fu     = pmin(spell_end, death_date, first_outcome_date, STUDY_END, na.rm = TRUE)
@@ -171,7 +173,7 @@ matched <- incidenceMatch(
   n.controls   = 5,                      # controls per case
   case.index   = "case_index",           # the case's index date (the outcome date)
   end.followup = "end_fu",               # when a person stops being eligible as a control
-  date.terms   = "entry",                # a control must have entered before the case's index
+  date.terms   = "entry_term",           # a control must have entered by the case's index (entry - 1, as date.terms use <)
   seed         = 20260620                # reproducibility
 )
 # Output: data.table with 'case.id' identifying each matched set (1 case + its controls)

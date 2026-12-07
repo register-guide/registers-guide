@@ -255,12 +255,14 @@ from the columns you now have. That is `mutate()`: it adds a column calculated
 from existing ones.
 
 ```r
-library(dplyr) # mutate, if_else, case_when
+library(dplyr)     # mutate, if_else, case_when
+library(lubridate) # time_length, interval
 
 cohort <- cohort %>%
   mutate(
-    # Age at index: days between two dates / 365.25 (a year is 365.25 days, leap years)
-    age = as.numeric(index_date - foed_dag) / 365.25,
+    # Age at index in exact calendar years: 18.0 on the 18th birthday (days / 365.25
+    # gives 17.9986 that day). The same formula as on Build your study population.
+    age = time_length(interval(foed_dag, index_date), "years"),
 
     # The same pattern for any formula, e.g. BMI if you have height (m) and weight (kg):
     # bmi = weight_kg / (height_m^2),

@@ -1105,7 +1105,7 @@ filter on the date column itself, and take the year in R afterwards.
 **What it does:** calculates the difference between two dates.
 
 ```r {.fragment}
-as.numeric(difftime(surgery_date, foed_dag, units = "days")) / 365.25 # age at surgery in years
+as.numeric(difftime(surgery_date, foed_dag, units = "days")) # days from birth to surgery
 ```
 
 ### `min(x, na.rm = TRUE)` / `max(x, na.rm = TRUE)`
@@ -1133,8 +1133,8 @@ pmin(death_date, as.Date("2024-12-31"), na.rm = TRUE) # censoring date: either d
 The functions above are the building blocks. The concrete date tasks are shown
 where they belong in the workflow:
 
-- **Age at index** (`/365.25`, leap years): [Comparison
-  cohort](comparison-cohort.qmd)
+- **Age at index** (`time_length(interval(foed_dag, index_date), "years")`,
+  exact calendar years): [Comparison cohort](comparison-cohort.qmd)
 - **Baseline year for annual registers** (`year(index_date) - 1`):
   [Socioeconomic variables](socioeconomic-variables.qmd)
 - **SAS integer dates** (`origin = "1960-01-01"`): [Pitfalls on
