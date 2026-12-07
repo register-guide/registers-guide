@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -632,13 +632,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#where-are-the-format-tables" id="toc-where-are-the-format-tables" class="nav-link active" data-scroll-target="#where-are-the-format-tables">Where are the format tables?</a></li>
   <li><a href="#load-a-format-table" id="toc-load-a-format-table" class="nav-link" data-scroll-target="#load-a-format-table">Load a format table</a></li>
+  <li><a href="#which-variant" id="toc-which-variant" class="nav-link" data-scroll-target="#which-variant">Which variant to pick: <code>_k</code>, <code>_t</code> or <code>_kt</code></a></li>
   <li><a href="#the-tables-you-will-use-most-often" id="toc-the-tables-you-will-use-most-often" class="nav-link" data-scroll-target="#the-tables-you-will-use-most-often">The tables you will use most often</a>
   <ul class="collapse">
   <li><a href="#municipality-names" id="toc-municipality-names" class="nav-link" data-scroll-target="#municipality-names">Municipality names</a></li>
   <li><a href="#socio13-labels" id="toc-socio13-labels" class="nav-link" data-scroll-target="#socio13-labels">Employment status (socio13)</a></li>
   <li><a href="#education-level" id="toc-education-level" class="nav-link" data-scroll-target="#education-level">Education level (hfaudd)</a></li>
   </ul></li>
-  <li><a href="#which-variant" id="toc-which-variant" class="nav-link" data-scroll-target="#which-variant">Which variant to pick: <code>_k</code>, <code>_t</code> or <code>_kt</code></a></li>
   <li><a href="#tips-for-finding-the-right-table" id="toc-tips-for-finding-the-right-table" class="nav-link" data-scroll-target="#tips-for-finding-the-right-table">Tips for finding the right table</a></li>
   <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also">See also</a></li>
   </ul>
@@ -733,6 +733,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="where-are-the-format-tables" class="level2">
 <h2 class="anchored" data-anchor-id="where-are-the-format-tables">Where are the format tables?</h2>
 <pre><code>E:/Formater/SAS formater i Danmarks Statistik/SAS_datasaet/</code></pre>
+<p>The path is the same on every DST research machine. On a hosted machine it may differ; DST’s guide (below) gives the network path for both kinds of machine.</p>
 <p>The Star (<code>*</code>) on the Windows desktop inside the DST server opens an HTML guide for finding the right table. DST’s written guides sit here:</p>
 <pre><code>E:/Formater/SAS formater i Danmarks Statistik/Vejledning mv/</code></pre>
 <p>The one worth reading is <strong><code>Brugen af SAS formater i Danmarks Statistik.pdf</code></strong> (~2 MB, DST Consulting). It explains the naming systematics used below and has a section per topic - Uddannelserne, Brancherne, DISCO (DST’s occupation classification), Sundhed, Geokoder, DREAM (a register of public benefits, week by week). The same folder holds dated older editions (2012-2019) and a set of <code>Allokering af formatbibliotek (*).sas</code> scripts for pointing SAS at the format catalog - those are for SAS users and are not needed from R.</p>
@@ -758,16 +759,7 @@ Disced/                  ← education, SAS format catalog (see note)
 </div>
 </div>
 </div>
-<div class="callout callout-style-simple callout-warning">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p><strong>Find the specific filenames in the folder yourself.</strong> The base path and subfolder structure above are confirmed on DST. But the <strong>specific filenames and column names</strong> further down the page (e.g.&nbsp;<code>c_kom_v4_t.sas7bdat</code>, <code>KOM_V4_T</code>) are <strong>illustrative examples</strong> - naming varies, and you must find the right file in the relevant subfolder yourself. Use the Star guide / PDF guide to find the file, and <code>names()</code>/<code>head()</code> to see the actual column names.</p>
-</div>
-</div>
-</div>
+<p>The base path and subfolder structure above are confirmed on DST. Filenames and column names further down (e.g.&nbsp;<code>c_kom_v4_t.sas7bdat</code>, <code>KOM_V4_T</code>) are examples: find the real ones with <code>list.files()</code>, <code>names()</code> and <code>head()</code>.</p>
 </section>
 <section id="load-a-format-table" class="level2">
 <h2 class="anchored" data-anchor-id="load-a-format-table">Load a format table</h2>
@@ -803,6 +795,40 @@ Disced/                  ← education, SAS format catalog (see note)
 </div>
 </div>
 </div>
+</section>
+<section id="which-variant" class="level2">
+<h2 class="anchored" data-anchor-id="which-variant">Which variant to pick: <code>_k</code>, <code>_t</code> or <code>_kt</code></h2>
+<p>Every format comes in up to three output variants. DST’s guide illustrates them with a municipality code turned into a region, using Copenhagen municipality (<code>101</code>):</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Suffix</th>
+<th>Returns</th>
+<th>Copenhagen (<code>101</code>) becomes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>_k</code></td>
+<td>the code only</td>
+<td><code>84</code></td>
+</tr>
+<tr class="even">
+<td><code>_t</code></td>
+<td>the text only</td>
+<td><code>Hovedstaden</code></td>
+</tr>
+<tr class="odd">
+<td><code>_kt</code></td>
+<td>code and text together</td>
+<td><code>84 Hovedstaden</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Use <code>_k</code> for the analysis variable.</strong> The code is short, it sorts correctly, and it does not change if DST rewords a label in a later version. You can filter and group on it directly (<code>%in% c("40", "50")</code>), and a model or a <code>case_when()</code> written against codes keeps working.</p>
+<p><strong>Use <code>_t</code> for the labels in a finished table.</strong> Join it on at the end, when you build Table 1 or a figure, so the text never becomes something your code depends on.</p>
+<p><strong>Use <code>_kt</code> for looking, not for analysing.</strong> It is the most readable while you explore, because you see what each code means and the values still sort by code. But <code>"40 Korte videregående uddannelser, KVU"</code> (short-cycle higher education) is code and text glued into one value: filtering on it means matching the whole string, and it breaks if the wording changes.</p>
+<p><strong>Whichever you pick, the key is the same.</strong> All three join on <code>START</code>, the code in your own data. Only the returned column differs.</p>
 </section>
 <section id="the-tables-you-will-use-most-often" class="level2">
 <h2 class="anchored" data-anchor-id="the-tables-you-will-use-most-often">The tables you will use most often</h2>
@@ -859,7 +885,9 @@ Disced/                  ← education, SAS format catalog (see note)
 </div>
 </div>
 </div>
-<p><strong>How to read the file names.</strong> DST’s guide gives the name for turning <code>hfaudd</code> into the main area as <code>AUDD_HOVED_L1L5_KT</code> (<code>$AUDD_HOVED_L1L5_KT</code> in SAS, where <code>$</code> marks the character version). The files you read from R carry the same parts, in lower case, with <code>c_</code> or <code>n_</code> in front and usually a version year:</p>
+<section id="file-names" class="level4">
+<h4 class="anchored" data-anchor-id="file-names">How to read the file names</h4>
+<p>DST’s guide gives the name for turning <code>hfaudd</code> into the main area as <code>AUDD_HOVED_L1L5_KT</code> (<code>$AUDD_HOVED_L1L5_KT</code> in SAS, where <code>$</code> marks the character version). The files you read from R carry the same parts, in lower case, with <code>c_</code> or <code>n_</code> in front and usually a version year:</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -885,8 +913,8 @@ Disced/                  ← education, SAS format catalog (see note)
 <td>the newest only; it covers older years too (see <a href="#education-checks">Four things to check</a>)</td>
 </tr>
 <tr class="even">
-<td><code>hoved</code>, <code>type</code>, <code>niveau</code>, <code>fag</code></td>
-<td>which of the four DISCED-15 dimensions you group by (see below)</td>
+<td><code>hoved</code>, <code>level</code>, …</td>
+<td>which of the four DISCED-15 dimensions you group by (see below). DST’s guide and SEPLINE name <code>hoved</code> (main area) and <code>level</code> (ISCED level); the names for the subject and type dimensions are in neither, so look in the folder</td>
 <td><code>hoved</code> for short/medium/long, as SEPLINE does (see <a href="#disced-dimensions">The four dimensions</a>)</td>
 </tr>
 <tr class="odd">
@@ -902,7 +930,10 @@ Disced/                  ← education, SAS format catalog (see note)
 </tbody>
 </table>
 <p><strong>Why there are several files for what looks like one lookup.</strong> DST’s guide says it makes <strong>up to six variants</strong> of every format: character or numeric, each as <code>_k</code>, <code>_t</code> and <code>_kt</code>, “where possible”. Seeing five or six files with the same stem is therefore normal. They hold the same mapping and differ only in the type they expect and what they return.</p>
-<p><span id="c-or-n"><strong>Character or numeric: how to tell.</strong></span> Ask R what type <code>hfaudd</code> is in your delivery. <code>head(0)</code> returns the column types with zero rows, so no data is printed:</p>
+</section>
+<section id="c-or-n" class="level4">
+<h4 class="anchored" data-anchor-id="c-or-n">Character or numeric: how to tell</h4>
+<p>Ask R what type <code>hfaudd</code> is in your delivery. <code>head(0)</code> returns the column types with zero rows, so no data is printed:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>udda <span class="sc">%&gt;%</span> <span class="fu">head</span>(<span class="dv">0</span>) <span class="sc">%&gt;%</span> <span class="fu">collect</span>() <span class="sc">%&gt;%</span> <span class="fu">str</span>()</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"># hfaudd: chr        -&gt; use a c_ file</span></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co"># hfaudd: num or int -&gt; use an n_ file</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -917,7 +948,10 @@ Disced/                  ← education, SAS format catalog (see note)
 </div>
 </div>
 </div>
-<p><span id="disced-dimensions"><strong>The four dimensions.</strong></span> <a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/disced15-audd">DISCED-15 for completed education</a> groups the same four-digit codes in four different ways, and each has its own format. Pick the one that answers your question:</p>
+</section>
+<section id="disced-dimensions" class="level4">
+<h4 class="anchored" data-anchor-id="disced-dimensions">The four dimensions</h4>
+<p><a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/disced15-audd">DISCED-15 for completed education</a> groups the same four-digit codes in four different ways, and each has its own format. Pick the one that answers your question:</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -935,36 +969,41 @@ Disced/                  ← education, SAS format catalog (see note)
 <td>short/medium/long education; what SEPLINE uses</td>
 </tr>
 <tr class="even">
-<td>Uddannelsesniveau (<code>niveau</code>)</td>
+<td>Uddannelsesniveau (<code>level</code>)</td>
 <td>level, lined up with the international ISCED</td>
 <td><code>10</code> Grundskole til og med 6. klasse (school up to grade 6), <code>30</code> Gymnasiale og erhvervsfaglige (upper secondary and vocational), <code>50</code> KVU (short-cycle higher), <code>60</code> MVU / Bachelorer (medium-cycle higher / bachelors), <code>70</code> LVU (long-cycle higher)</td>
 <td>comparing with ISCED-based studies; SEPLINE advises against DST’s ISCED format (<code>$AUDD_LEVEL_L1L4</code>) for categorising, because e.g.&nbsp;<code>15</code> becomes ISCED 3 (<a href="https://doi.org/10.2147/CLEP.S520772">Hjorth et al.&nbsp;2025</a>, Table 3)</td>
 </tr>
 <tr class="odd">
-<td>Fagområde (<code>fag</code>)</td>
+<td>Fagområde</td>
 <td>subject, regardless of level</td>
 <td><code>25</code> Humanistisk (humanities), <code>35</code> Samfundsvidenskab (social sciences), <code>45</code> Naturvidenskab (natural sciences)</td>
 <td>what field someone is trained in</td>
 </tr>
 <tr class="even">
-<td>Uddannelsestype (<code>type</code>)</td>
+<td>Uddannelsestype</td>
 <td>type of programme</td>
 <td><code>50</code> Bacheloruddannelser (bachelor programmes), <code>55</code> Professionsbachelor (professional bachelor), <code>85</code> Voksenuddannelser og kurser (adult education and courses)</td>
 <td>ordinary vs adult education</td>
 </tr>
 </tbody>
 </table>
-<p>The same number means different things in different dimensions (<code>50</code> is MVU in <code>hoved</code> and bachelor programmes in <code>type</code>), so a code is only meaningful together with the file it came from. Record the filename in your analysis script.</p>
-<p><span id="disced-levels"><strong>The five levels.</strong></span> In the Hovedområde dimension, DST arranges every education in a tree with five levels, from the two-digit main area down to the four-digit education code. (The other dimensions have fewer: Fagområde 4, Uddannelsestype 3, Uddannelsesniveau 2.) <strong>The format names count from the bottom:</strong> in DST’s format guide, level 1 is the four-digit code you have in <code>hfaudd</code> and level 5 is the main area. DST’s classification web page counts from the top, so there the main area is level 1 and the education is level 5. The <code>l1l5</code> in a filename means “give me the education code, and I return its main area”. A file named <code>l1l2</code> returns the group just above the code, which is still very detailed. For short, medium and long education you want the main areas, so an <code>l1l5</code> file.</p>
+<p>The same number means different things in different dimensions (<code>50</code> is MVU in Hovedområde and bachelor programmes in Uddannelsestype), so a code is only meaningful together with the file it came from. Record the filename in your analysis script.</p>
+</section>
+<section id="disced-levels" class="level4">
+<h4 class="anchored" data-anchor-id="disced-levels">The five levels</h4>
+<p>In the Hovedområde dimension, DST arranges every education in a tree with five levels, from the two-digit main area down to the four-digit education code. (The other dimensions have fewer: Fagområde 4, Uddannelsestype 3, Uddannelsesniveau 2.) <strong>The format names count from the bottom:</strong> in DST’s format guide, level 1 is the four-digit code you have in <code>hfaudd</code> and level 5 is the main area. DST’s classification web page counts from the top, so there the main area is level 1 and the education is level 5. The <code>l1l5</code> in a filename means “give me the education code, and I return its main area”. A file named <code>l1l2</code> returns the group just above the code, which is still very detailed. For short, medium and long education you want the main areas, so an <code>l1l5</code> file.</p>
 <div class="callout callout-style-simple callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
 <span class="screen-reader-only">Tip</span>Example: one education through all five levels
 </div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Sygeplejerske, prof.bach. (nurse, professional bachelor) in the Hovedområde (main area) dimension, from DST’s <a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/disced15-audd">DISCED-15 AUDD</a> classification, numbered as on that page:</p>
 <table class="caption-top table">
@@ -1011,6 +1050,7 @@ Disced/                  ← education, SAS format catalog (see note)
 <p>An <code>l1l5</code> file turns <code>5166</code> into <code>50</code>. Note that the level-2 group <code>5089</code> has four digits, like an education code, and <code>5089</code> is also an education code in its own right (Global ledelse og design af produktionsnetværk (GMM), ing.prof.bach.), so a four-digit value is not by itself proof that you are looking at <code>hfaudd</code>.</p>
 </div>
 </div>
+</div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r dst-only code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(haven) <span class="co"># read_sas()</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stringr) <span class="co"># str_pad()</span></span>
@@ -1053,52 +1093,9 @@ Disced/                  ← education, SAS format catalog (see note)
 </div>
 </div>
 </div>
-<div class="callout callout-style-simple callout-note">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p><strong>Paths on DST.</strong> The <code>E:/Formater/...</code> path above is the same for everyone working on a DST research machine, so it should work as written - but <strong>check it yourself before you rely on it</strong>, and expect it to differ if you are on a hosted machine. DST’s own guide gives the network path for both kinds of machine. The full guide is the PDF <em>“Brugen af SAS formater i Danmarks Statistik”</em> under <code>E:/Formater/SAS formater i Danmarks Statistik/Vejledning mv/</code>.</p>
-</div>
-</div>
-</div>
 <p>The full extraction, from opening UDDA to a categorised variable, is in <a href="./socioeconomic-variables.html#education">Socioeconomic variables</a>, which also covers the <code>heaven</code> shortcut.</p>
 </section>
 </section>
-<section id="which-variant" class="level2">
-<h2 class="anchored" data-anchor-id="which-variant">Which variant to pick: <code>_k</code>, <code>_t</code> or <code>_kt</code></h2>
-<p>Every format comes in up to three output variants. DST’s guide illustrates them with a municipality code turned into a region, using Copenhagen municipality (<code>101</code>):</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Suffix</th>
-<th>Returns</th>
-<th>Copenhagen (<code>101</code>) becomes</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>_k</code></td>
-<td>the code only</td>
-<td><code>84</code></td>
-</tr>
-<tr class="even">
-<td><code>_t</code></td>
-<td>the text only</td>
-<td><code>Hovedstaden</code></td>
-</tr>
-<tr class="odd">
-<td><code>_kt</code></td>
-<td>code and text together</td>
-<td><code>84 Hovedstaden</code></td>
-</tr>
-</tbody>
-</table>
-<p><strong>Use <code>_k</code> for the analysis variable.</strong> The code is short, it sorts correctly, and it does not change if DST rewords a label in a later version. You can filter and group on it directly (<code>%in% c("40", "50")</code>), and a model or a <code>case_when()</code> written against codes keeps working.</p>
-<p><strong>Use <code>_t</code> for the labels in a finished table.</strong> Join it on at the end, when you build Table 1 or a figure, so the text never becomes something your code depends on.</p>
-<p><strong>Use <code>_kt</code> for looking, not for analysing.</strong> It is the most readable while you explore, because you see what each code means and the values still sort by code. But <code>"40 Korte videregående uddannelser, KVU"</code> (short-cycle higher education) is code and text glued into one value: filtering on it means matching the whole string, and it breaks if the wording changes.</p>
-<p><strong>Whichever you pick, the key is the same.</strong> All three join on <code>START</code>, the code in your own data. Only the returned column differs.</p>
 </section>
 <section id="tips-for-finding-the-right-table" class="level2">
 <h2 class="anchored" data-anchor-id="tips-for-finding-the-right-table">Tips for finding the right table</h2>
