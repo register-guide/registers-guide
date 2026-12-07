@@ -141,7 +141,14 @@ group leaves out C00-C19 (for example oesophagus, stomach and colon) and
 C60-C69 (for example prostate, kidney and bladder), which Quan's own list
 includes. The package source shows this in
 [`R/aso_charlson_score.R`](https://github.com/Laksafoss/EpiForsk/blob/master/R/aso_charlson_score.R),
-version 0.2.3. All three scores use Charlson's original weights.
+version 0.2.3. `CCI_Quan` and `CCI_Christiensen` use Charlson's original
+weights, as tabulated in Christensen et al. 2011 (Appendix Table A).
+`CCI_Charlson_Deyo` uses the weights of [Sundararajan et al.
+2004](https://doi.org/10.1016/j.jclinepi.2004.03.012) (Table 1), which give
+metastatic cancer 3 points instead of 6. All three scores count any tumour,
+leukaemia and lymphoma as one cancer group worth 2 points, as Sundararajan's
+table does; Christensen's table lists them as three conditions worth 2 points
+each.
 
 The lookback reads LPR2 (somatic and psychiatric) and LPR3 (the patient register from 2019), because LPR2 ends
 in March 2019 and an index date after that would otherwise miss most
