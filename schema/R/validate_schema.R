@@ -50,7 +50,7 @@ ALLOWED_SCOPES <- c("dst", "sds", "project", "external")
 # snapshot falls at the end of the period), not a reference TYPE, so it does
 # not belong in this field. That reasoning lives in dst-pitfalls.qmd instead.
 ALLOWED_TIMING <- c("status", "status_period", "course", "event")
-ALLOWED_CADENCE <- c("annual", "quarterly", "monthly", "continuous", "none")
+ALLOWED_CADENCE <- c("annual", "half-yearly", "quarterly", "monthly", "continuous", "none")
 
 # `one_row_per` is what ONE ROW IS, which is a different fact from how often the
 # register is refreshed (`update_cadence`). BEF is refreshed quarterly and has
