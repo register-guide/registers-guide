@@ -71,11 +71,11 @@ library(lubridate) # year()
 
 source("00_population.R")  # persons, migrations, residence_spells() (Build your study population, Step 1)
 diagnoses <- readRDS("path/to/outcome_diagnoses.rds") # outcome contacts for everyone (Step 3 there)
-OUTCOME_CODES <- c("S72")  # the same outcome codes as on Build your study population, Step 3
+OUTCOME_REGEX <- "^D(S720|S721|S722)"  # the same outcome codes as on Build your study population, Step 3: starts with D, then S720, S721 or S722
 
 # First outcome date per person
 first_outcome <- diagnoses %>%
-  filter(icd3 %in% OUTCOME_CODES) %>%
+  filter(grepl(OUTCOME_REGEX, c_diag)) %>% # match on c_diag, not icd3 (only 3 characters): see Extract from LPR
   group_by(pnr) %>%
   slice_min(date_contact, n = 1, with_ties = FALSE) %>%   # earliest outcome contact per person
   ungroup() %>%

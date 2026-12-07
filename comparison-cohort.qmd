@@ -245,14 +245,14 @@ in Step 2 on that page, before one row per person was taken.
 # Extract eligibility dates for the WHOLE population ---------------------------
 library(dplyr)
 
-OUTCOME_CODES <- c("S72")   # the same outcome codes as on Build your study population, Step 3
+OUTCOME_REGEX <- "^D(S720|S721|S722)"   # the same outcome codes as on Build your study population, Step 3: starts with D, then S720, S721 or S722
 
 # 2.1 First outcome date for EVERYONE ------------------------------------------
 # outcome_diagnoses.rds is from Build your study population, Step 3 (see the note above): outcome contacts for everyone in BEF.
 # Filter on the outcome codes -> all persons with the diagnosis, regardless of exposure.
 diagnoses <- readRDS("path/to/outcome_diagnoses.rds")
 outcome <- diagnoses %>%
-  filter(icd3 %in% OUTCOME_CODES) %>%                # the same outcome codes you used to exclude prevalent cases
+  filter(grepl(OUTCOME_REGEX, c_diag)) %>%           # the same outcome codes you used to exclude prevalent cases (on c_diag: icd3 is only 3 characters)
   group_by(pnr) %>%
   arrange(date_contact) %>%
   slice(1) %>%                                       # earliest outcome contact per person

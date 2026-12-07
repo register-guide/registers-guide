@@ -464,14 +464,29 @@ their first qualifying diagnosis. The four lines from `group_by()` to
 `ungroup()` turn one into the other. [From event log to one row per
 person](#one-row-per-person) shows the other way of collapsing.
 
+**Match on `c_diag` when a code has more than three characters.** `icd3` holds
+only the first three characters of the code, so it can only select whole
+categories: `icd3 == "S72"` keeps every fracture of the femur, not only hip
+fractures (S72.0-S72.2). If every code on your list is a whole three-character
+category (E11, I21), `filter(icd3 %in% CODES)` works and is the easiest to
+read. If any code is more detailed, as hip fracture is, match on `c_diag` with a
+pattern, as below.
+
 ```r
 library(dplyr) # filter, inner_join, group_by, arrange, slice, left_join
 
-CODES <- c("S72")   # hip fracture (example study) - change to your outcome
+CODES_REGEX <- "^D(S720|S721|S722)" # hip fracture (example study): ICD-10 S72.0-S72.2 - change to your outcome
+# How to read the pattern "^D(S720|S721|S722)":
+#   ^                 = "starts with"
+#   D                 = the letter D (LPR writes every ICD-10 code with a D in front)
+#   (S720|S721|S722)  = followed by one of the codes in the brackets; | means "or"
+# So: keep the diagnoses whose c_diag starts with DS720, DS721 or DS722.
+# Only the start is checked, so a longer code such as DS720A counts too.
 
 outcome <- all_dx %>%
-  # 1. Keep only the diagnoses that count as your outcome
-  filter(icd3 %in% CODES) %>%
+  # 1. Keep only the diagnoses that count as your outcome. Match on c_diag, not on
+  #    icd3: icd3 is only the first 3 characters ("S72" = every femur fracture).
+  filter(grepl(CODES_REGEX, c_diag)) %>%
 
   # 2. Attach each person's index_date. inner_join also DROPS anyone who is not
   #    in the cohort, so this filters and adds a column in one step.
@@ -809,7 +824,7 @@ get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, icd8_codes = NULL,
 
 </details>
 
-**Use the function.** One call per extraction; only `CODES` changes:
+**Use the function.** One call per extraction; only `CODES_REGEX` changes:
 
 ```r
 cohort    <- readRDS("path/to/full_cohort.rds")
@@ -823,10 +838,10 @@ all_dx <- get_lpr_diagnoses(
 # Returns: source | pnr | c_pattype | date_contact | date_end | c_diag | c_diagtype | icd3
 
 # Extract one outcome from all_dx - repeat per outcome (only if you pulled ALL, i.e. no icd_codes)
-CODES <- c("S72")   # hip fracture (example study)
+CODES_REGEX <- "^D(S720|S721|S722)" # hip fracture (example study): starts with D, then S720, S721 or S722 (see "Match on c_diag" above)
 
 hip_fracture <- all_dx %>%
-  filter(icd3 %in% CODES) %>%
+  filter(grepl(CODES_REGEX, c_diag)) %>%
   inner_join(cohort %>% select(pnr, index_date), by = "pnr") %>%
   filter(date_contact > index_date) %>%
   group_by(pnr, index_date) %>% arrange(date_contact) %>% slice(1) %>% ungroup() %>%

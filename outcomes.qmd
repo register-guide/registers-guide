@@ -42,7 +42,9 @@ library(fastreg) # read_register(), used inside get_lpr_diagnoses()
 library(dplyr) # %>%, inner_join(), filter(), slice()
 
 cohort <- readRDS("path/to/full_cohort.rds") # your cohort, saved on Comparison cohort: pnr + index_date
-CODES <- c("S72") # hip fracture (example study) - change to your outcome
+CODES <- c("S720", "S721", "S722") # hip fracture (example study): ICD-10 S72.0-S72.2 - change to your outcome
+# get_lpr_diagnoses() keeps the diagnoses that start with D + one of these codes
+# (DS720, DS721, DS722); 3-character codes such as "E11" work the same way.
 
 # Example: first hip fracture diagnosis after index (outcome)
 # lpr_diag has no pnr - pnr and contact date live in lpr_adm (join key recnum).
