@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-07">
 <meta name="description" content="Plain-language guide to the R functions used on register data: dplyr filter, mutate, joins and group_by, pivots, lazy queries with arrow, dates and text.">
 
 <title>R functions: overview for register data – Register Guide</title>
@@ -762,7 +762,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -866,7 +866,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td><code>read_register("name")</code></td>
-<td>Opens a lazy connection to a register (without fastreg: <code>open_dataset("path")</code>)</td>
+<td>Opens a lazy connection to a register (not in fastreg’s layout: <code>read_parquet_dataset("path")</code>)</td>
 </tr>
 <tr class="even">
 <td><code>filter(condition)</code></td>
@@ -969,7 +969,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="data-loading">Data loading</h2>
 <section id="read-register" class="level3">
 <h3 class="anchored" data-anchor-id="read-register"><code>read_register("name")</code> <small>- <code>fastreg</code></small></h3>
-<p><strong>What it does:</strong> opens a lazy connection to a register stored as parquet. Without fastreg, <code>open_dataset("path")</code> from <code>arrow</code> does the same from a path (the other tabs below).</p>
+<p><strong>What it does:</strong> opens a lazy connection to a register stored as parquet. If the register is not stored the way fastreg expects, fastreg’s <code>read_parquet_dataset("path")</code> gives the same table from a path. <code>open_dataset("path")</code> from <code>arrow</code> also opens it from a path (the other tabs below), but as an Arrow table, where a few verbs such as grouped <code>slice_max()</code> stop with an error.</p>
 <p><strong>Analogy:</strong> Imagine calling the library and asking them to find all books about cardiac surgery from 1990 to 2020. The librarian says “yes, I’ll find those” - but they have not arrived yet. That is exactly what <code>read_register()</code> does: it tells the computer <em>what</em> you want, but the data has not been fetched into memory yet. The rest of your commands (<code>filter</code>, <code>select</code>) add further instructions, before you finally say “send them now” - that is <code>collect()</code>.</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">fastreg (recommended)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">DST server (arrow)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Local synthetic data (fiktive)</a></li></ul>

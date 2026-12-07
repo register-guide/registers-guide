@@ -1048,7 +1048,7 @@ Where this comes from, and why it can still be wrong
 How to read the code examples: <code>read_register()</code> vs <code>open_dataset()</code>
 </summary>
 <p>The code on this page opens registers with <code>read_register("registername")</code> (fastreg, by name - recommended). That requires fastreg set up with the path to your registers (<a href="./parquet-and-fastreg.html#fastreg-paths">Point fastreg at your registers</a>). If they are still SAS (a statistics program) files, convert them first (<a href="./parquet-and-fastreg.html#convert-sas-to-parquet">Convert SAS files to Parquet</a>).</p>
-<p>Without fastreg, use <code>open_dataset("path/to/register/")</code> instead and replace the path with your project’s parquet folder. Everything else in the examples works the same either way.</p>
+<p>If your registers are not stored the way fastreg expects, use <code>read_parquet_dataset("path/to/register/")</code> (also from fastreg) instead and replace the path with your project’s parquet folder. Everything else in the examples works the same either way.</p>
 </details>
 </section>
 <section id="where-to-look-things-up" class="level2">

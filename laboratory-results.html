@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-07">
 <meta name="description" content="Extract laboratory results from LAB_F (RLRR) for your cohort in R: which cut to use, filtering before collect(), coverage from 2008, text values.">
 
 <title>Laboratory results (LAB_F / RLRR) – Register Guide</title>
@@ -666,7 +666,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -713,24 +713,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>You choose the analysis codes. Laboratory tests are coded in NPU (Nomenclature for Properties and Units), a terminology maintained by IFCC (International Federation of Clinical Chemistry and Laboratory Medicine) and IUPAC (International Union of Pure and Applied Chemistry) and used for laboratory results in Denmark, Norway and Sweden (<a href="https://iupac.org/wp-content/uploads/2020/03/NPUterminologi2019_Leaflet.pdf">NPU leaflet, IUPAC 2019</a>). Look up the codes for your tests at <a href="https://www.npu-terminology.org">npu-terminology.org</a>, and write the list and its source into your code.</p>
 <p><code>read_register()</code> requires fastreg set up with the path to your registers (<a href="./parquet-and-fastreg.html#fastreg-paths">Point fastreg at your registers</a>). If they are still SAS (a statistics program) files, convert them first (<a href="./parquet-and-fastreg.html#convert-sas-to-parquet">Convert SAS files to Parquet</a>). The register name below is the <code>lab_dm_forsker</code> cut. If your file is <code>laboratorieproevesvar</code>, rename <code>cprnummer</code> to <code>pnr</code> (the pseudonymised person ID) and keep <code>samplevalue</code> instead of <code>value</code>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(arrow) <span class="co"># open_dataset() - fallback without fastreg</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>cohort_pnrs <span class="ot">&lt;-</span> <span class="fu">unique</span>(<span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>)<span class="sc">$</span>pnr) <span class="co"># your cohort, saved on Comparison cohort</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Your own list of codes: look them up, the guide gives none.</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># NPU and DNK codes both sit in analysiscode. There is no column called npu.</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>npu_codes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"REPLACE_WITH_YOUR_CODE"</span>)</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>lab <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lab_dm_forsker"</span>) <span class="sc">%&gt;%</span> <span class="co"># without fastreg: open_dataset("path/to/lab_dm_forsker/")</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">pnr =</span> patient_cpr) <span class="sc">%&gt;%</span> <span class="co"># laboratorieproevesvar: rename(pnr = cprnummer)</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort_pnrs), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="co"># ONLY your cohort</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">analysiscode =</span> npu_codes), <span class="at">by =</span> <span class="st">"analysiscode"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="co"># your codes, BEFORE collect (not %in% on a text column: see Read a register)</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, analysiscode, samplingdate, value, unit) <span class="sc">%&gt;%</span> <span class="co"># laboratorieproevesvar: samplevalue, not value; its other names are not documented, run colnames() first</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="co"># only HERE is data pulled into RAM</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(lab, <span class="st">"path/to/extract_laboratory.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>cohort_pnrs <span class="ot">&lt;-</span> <span class="fu">unique</span>(<span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>)<span class="sc">$</span>pnr) <span class="co"># your cohort, saved on Comparison cohort</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Your own list of codes: look them up, the guide gives none.</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># NPU and DNK codes both sit in analysiscode. There is no column called npu.</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>npu_codes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"REPLACE_WITH_YOUR_CODE"</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>lab <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lab_dm_forsker"</span>) <span class="sc">%&gt;%</span> <span class="co"># not in fastreg's layout: read_parquet_dataset("path/to/lab_dm_forsker/")</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">pnr =</span> patient_cpr) <span class="sc">%&gt;%</span> <span class="co"># laboratorieproevesvar: rename(pnr = cprnummer)</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort_pnrs), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="co"># ONLY your cohort</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">analysiscode =</span> npu_codes), <span class="at">by =</span> <span class="st">"analysiscode"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="co"># your codes, BEFORE collect (not %in% on a text column: see Read a register)</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, analysiscode, samplingdate, value, unit) <span class="sc">%&gt;%</span> <span class="co"># laboratorieproevesvar: samplevalue, not value; its other names are not documented, run colnames() first</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="co"># only HERE is data pulled into RAM</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(lab, <span class="st">"path/to/extract_laboratory.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The table stays one row per result. Collapse to one row per person only when your definition needs that, the same way as in <a href="./long-wide.html">Long and wide format</a>.</p>
 <section id="synthetic-data-on-your-own-computer" class="level3">
 <h3 class="anchored" data-anchor-id="synthetic-data-on-your-own-computer">Synthetic data, on your own computer</h3>

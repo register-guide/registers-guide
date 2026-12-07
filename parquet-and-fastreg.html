@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-07">
 <meta name="description" content="Set up fastreg’s read_register() on your DST project: check the file types, set the paths, test a read, convert SAS files to parquet, and read files it cannot find by name.">
 
 <title>Set up register reading (parquet and fastreg) – Register Guide</title>
@@ -677,7 +677,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -866,7 +866,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Any tool that writes parquet will do. What matters for the rest of this guide is how the result is laid out:</p>
 <ul>
 <li><strong>One folder per year</strong> (<code>&lt;register&gt;/year=2019/part-0.parquet</code>, <code>year=2020/...</code>): <code>read_register("name")</code> finds the register by name, and you get a <code>year</code> column to filter on.</li>
-<li><strong>Anything else</strong>, such as one large parquet file: you read the register by its path with <code>open_dataset("path/to/register")</code> (from the arrow package), and there is no <code>year</code> column, so you filter on a date column instead. Everything after the first line of your code is the same. The ways to open parquet are compared in <a href="./file-formats.html#three-ways-to-open-parquet">Three ways to open parquet</a>.</li>
+<li><strong>Anything else</strong>, such as one large parquet file: you read the register by its path with <code>read_parquet_dataset("path/to/register/")</code> (also from fastreg; <code>read_parquet_file()</code> for a single file), and there is no <code>year</code> column, so you filter on a date column instead. Everything after the first line of your code is the same. The ways to open parquet are compared in <a href="./file-formats.html#three-ways-to-open-parquet">Three ways to open parquet</a>.</li>
 </ul>
 <p>The ways to convert, side by side:</p>
 <table class="caption-top table">

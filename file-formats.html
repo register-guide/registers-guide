@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-07">
 <meta name="description" content="Which R function opens each file type on the DST server: parquet with arrow, fastreg or duckplyr, plus RDS, SAS, CSV and xlsx, and which ones load lazily.">
 
 <title>DST file types and how to open them in R – Register Guide</title>
@@ -664,7 +664,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -778,7 +778,7 @@ E:/workdata/[projectnumber]/
 <li><strong><code>read_parquet_duckdb()</code> (duckplyr):</strong> you write the path, like <code>open_dataset()</code>, but you get a DuckDB-backed table straight away, without the arrow-to-DuckDB step (<code>to_duckdb()</code>). It needs an up-to-date <code>duckplyr</code> and <code>duckdb</code> (<a href="./log-in-dst.html#update-duckplyr">reinstall them at the start of each session</a>).</li>
 </ul>
 <p>A datetime column such as <code>kont_starttidspunkt</code> is not safe to filter with a date, whichever of the three you use (<a href="./dst-pitfalls.html#4-date-columns-are-not-always-in-date-format">pitfall 4</a>).</p>
-<p>Whichever you pick, the rest of your code is the same: <code>filter()</code>, <code>select()</code> and <code>collect()</code> are written the same way, and you do not need to rewrite existing scripts to use a different one.</p>
+<p>Whichever you pick, <code>filter()</code>, <code>select()</code> and <code>collect()</code> are written the same way. One exception: on an <code>open_dataset()</code> table (arrow), a grouped <code>slice_max()</code> or <code>slice_min()</code> stops with an error, so add <code>to_duckdb()</code> after <code>open_dataset()</code> before you use them. For a register that is not stored the way fastreg expects, fastreg’s <code>read_parquet_dataset("path/")</code> avoids this: it gives the same DuckDB table as <code>read_register()</code>.</p>
 <p>The exact path depends on your project and server. Column names for each register are in <a href="./register-reference.html#overview">Registers and variables</a>.</p>
 <div class="callout callout-style-simple callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
