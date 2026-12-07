@@ -35,13 +35,28 @@ md_table <- function(df, align = NULL) {
 # rename_with(tolower). The schema keeps DST's own spelling.
 shown <- function(nm) tolower(nm)
 
-# The same for a register's own column names in its notes. A name changes only
-# where it is spelled exactly as in that register's YAML, and never inside a
-# URL. TIMES is left alone: it is also the name of DST's documentation system.
+# The same for column names in the notes. A name changes only where it is
+# spelled exactly as in the YAML, and never inside a URL. A register's own
+# columns always change. Another register's change only if they hold an
+# underscore or mixed case (FK_MFR, Vaegt_Barn): a bare capital name such as
+# PNR or KOEN is also how a note quotes DST's own spelling ("DST's variable
+# list calls this column PNR"). TIMES is DST's documentation system.
+other_names <- local({
+  cache <- NULL
+  function(schema) {
+    if (is.null(cache)) {
+      nms <- unique(unlist(lapply(schema$registers, function(r)
+        vapply(r$columns, `[[`, "", "name"))))
+      cache <<- nms[nms != tolower(nms) & (grepl("_", nms) | nms != toupper(nms))]
+    }
+    cache
+  }
+})
 lower_names <- function(txt, reg_id, schema) {
   if (is.null(txt) || !nzchar(txt)) return(txt)
   nms <- vapply(schema$registers[[reg_id]]$columns, `[[`, "", "name")
-  nms <- setdiff(nms[nms != tolower(nms)], "TIMES")
+  nms <- setdiff(union(nms[nms != tolower(nms)], other_names(schema)), "TIMES")
+  nms <- nms[vapply(nms, grepl, logical(1), x = txt, fixed = TRUE)]
   if (!length(nms)) return(txt)
   url <- "https?://[^ )>]+"
   keep <- regmatches(txt, gregexpr(url, txt))[[1]]

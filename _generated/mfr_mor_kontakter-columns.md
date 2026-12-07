@@ -9,7 +9,7 @@
 
 **Worth knowing about the columns above:**
 
-- []{#var-mfr_mor_kontakter-dw_ek_foedsel}**`dw_ek_foedsel`:** Filter mfr_nyfoedte to `Foedsel == 1` before joining onward for multiples, same as MFR_MOR_FORLOEB.
+- []{#var-mfr_mor_kontakter-dw_ek_foedsel}**`dw_ek_foedsel`:** Filter mfr_nyfoedte to `foedsel == 1` before joining onward for multiples, same as MFR_MOR_FORLOEB.
 
 <details>
 <summary>All other columns (33)</summary>

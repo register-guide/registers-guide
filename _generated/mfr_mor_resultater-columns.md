@@ -48,7 +48,7 @@
 | `dw_ek_forloeb` | character | code | LPR course-element key |
 | `dw_id_hjem` | character | code | Home/clinic birth paper-form key |
 
-- []{#var-mfr_mor_resultater-resultatindberetningsstatus}**`resultatindberetningsstatus`:** See the note on `resultatindberetningsstatus` in MFR_BARN_RESULTATER for the resolution-priority explanation - the same rule applies here for Vaegt_Mor, Hoejde_Mor and others.
+- []{#var-mfr_mor_resultater-resultatindberetningsstatus}**`resultatindberetningsstatus`:** See the note on `resultatindberetningsstatus` in MFR_BARN_RESULTATER for the resolution-priority explanation - the same rule applies here for vaegt_mor, hoejde_mor and others.
 - []{#var-mfr_mor_resultater-resultatvaerdi}**`resultatvaerdi`:** Branch on `resultattype` before parsing, same trap as `resultatvaerdi` in MFR_BARN_RESULTATER.
 - []{#var-mfr_mor_resultater-ansvarligregion_geo_kode}**`ansvarligregion_geo_kode`:** Not DST's `reg` numbering - see the note on `ansvarligregion_geo_kode` in MFR_NYFOEDTE.
 - []{#var-mfr_mor_resultater-ansvarliginstitution_kode}**`ansvarliginstitution_kode`:** SHAK before the LPR3 cutover, SOR from it, local code for paper-form results - see the note on `ansvarliginstitution_kode` in MFR_NYFOEDTE.
