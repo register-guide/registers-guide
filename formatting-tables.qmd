@@ -216,7 +216,7 @@ in lower case, with `c_` or `n_` in front and usually a version year:
   | `audd` / `udd`       | **a**fsluttet (completed) or igangværende/afbrudt (ongoing or interrupted) education | `audd` for `hfaudd` (see [why](#audd-vs-udd)) |
   | `2015`, `2023`, ...  | which version of the format                             | the newest only; it covers older years too (see [Four things to check](#education-checks)) |
   | `hoved`, `type`, `niveau`, `fag` | which of the four DISCED-15 dimensions you group by (see below) | `hoved` for short/medium/long, as SEPLINE does (see [The four dimensions](#disced-dimensions)) |
-  | `l1l5`               | from level 1 (the four-digit code) to level 5 (the coarsest grouping) | `l1l5` to go from `hfaudd` to the two-digit main area (see [The five levels](#disced-levels)) |
+  | `l1l5`               | from the education code (level 1 in the format names) to the main area (level 5) | `l1l5` to go from `hfaudd` to the two-digit main area (see [The five levels](#disced-levels)) |
   | `_k` / `_t` / `_kt`  | what you get back: the code, the text, or both          | `_k` for analysis, `_t` for table labels (see [Which variant to pick](#which-variant)) |
 
 **Why there are several files for what looks like one lookup.** DST's guide
@@ -269,31 +269,36 @@ The same number means different things in different dimensions (`50` is MVU in
 together with the file it came from. Record the filename in your analysis
 script.
 
-[**The five levels.**]{#disced-levels} Within a dimension, DST groups every
-education in a tree with five levels. Level 1 is the four-digit code you have
-in `hfaudd`; each level above it is a broader group, and level 5 is the
-two-digit main area. The `l1l5` in a filename means "give me a level-1 code,
-and I return its level-5 group". A file named `l1l2` would instead return the
-level just above the code, which is still very detailed. For short, medium and
-long education you want the two-digit main areas, so an **L1 → L5** file.
+[**The five levels.**]{#disced-levels} In the Hovedområde dimension, DST
+arranges every education in a tree with five levels, from the two-digit main
+area down to the four-digit education code. (The other dimensions have fewer:
+Fagområde 4, Uddannelsestype 3, Uddannelsesniveau 2.) **The format names count
+from the bottom:** in DST's format guide, level 1 is the four-digit code you
+have in `hfaudd` and level 5 is the main area. DST's classification web page
+counts from the top, so there the main area is level 1 and the education is
+level 5. The `l1l5` in a filename means "give me the education code, and I
+return its main area". A file named `l1l2` returns the group just above the
+code, which is still very detailed. For short, medium and long education you
+want the main areas, so an `l1l5` file.
 
 ::: {.callout-tip title="Example: one education through all five levels"}
 Sygeplejerske, prof.bach. (nurse, professional bachelor) in the Hovedområde (main area) dimension, from DST's
 [DISCED-15 AUDD](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/disced15-audd)
-classification:
+classification, numbered as on that page:
 
-  | Level  | Code       | What it is                                          |
-  | ------ | ---------- | --------------------------------------------------- |
-  | **L1** | `5166`     | Sygeplejerske, prof.bach. (nurse) - the value in `hfaudd` |
-  | L2     | `50893510` | Sygepleje og sundhedspleje, MVU (nursing and health care; eight digits) |
-  | L3     | `508935`   | Sygepleje og sundhedspleje, MVU (nursing and health care; six digits) |
-  | L4     | `5089`     | a broader group within MVU (four digits)            |
-  | **L5** | `50`       | Mellemlange videregående uddannelser, MVU (medium-cycle higher education) |
+  | DST web page level         | Code       | What it is                                          |
+  | -------------------------- | ---------- | --------------------------------------------------- |
+  | **1** (format name L5)     | `50`       | Mellemlange videregående uddannelser, MVU (medium-cycle higher education) |
+  | 2                          | `5089`     | Sundhedsfaglig, MVU (health professions, medium-cycle; four digits) |
+  | 3                          | `508935`   | Sygepleje og sundhedspleje, MVU (nursing and health care; six digits) |
+  | 4                          | `50893510` | Sygepleje og sundhedspleje, MVU (nursing and health care; eight digits) |
+  | **5** (format name L1)     | `5166`     | Sygeplejerske, prof.bach. (nurse) - the value in `hfaudd` |
 
-An `l1l5` file turns `5166` into `50`; an `l1l2` file would turn it into
-`50893510`. Note that the level-4 group has four digits, like an education
-code, so a four-digit value is not by itself proof that you are looking at
-`hfaudd`.
+An `l1l5` file turns `5166` into `50`. Note that the level-2 group `5089` has
+four digits, like an education code, and `5089` is also an education code in
+its own right (Global ledelse og design af produktionsnetværk (GMM),
+ing.prof.bach.), so a four-digit value is not by itself proof that you are
+looking at `hfaudd`.
 :::
 
 ```r {.dst-only}
