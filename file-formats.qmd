@@ -90,15 +90,15 @@ Danish)](https://www.dst.dk/Site/Dst/SingleFiles/GetArchiveFile.aspx?fi=45004151
 
   | File type                   | Package                          | Function                                                                           | Loading                                     |
   | --------------------------- | -------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------- |
-  | `.parquet` / parquet folder | `fastreg`, `arrow` or `duckplyr` | `read_register("name")`, `open_dataset("path/")` or `read_parquet_duckdb("path/")` | **Lazy** - nothing in RAM until `collect()` |
+  | `.parquet` / parquet folder | `fastreg`, `arrow` or `duckplyr` | `read_register("name")`, `read_parquet_dataset("path/")`, `open_dataset("path/")` or `read_parquet_duckdb("path/")` | **Lazy** - nothing in RAM until `collect()` |
   | `.rds`                      | base R                           | `readRDS("path/to/file.rds")`                                                      | **Full** - entire file into RAM             |
   | `.sas7bdat`                 | `haven`                          | `read_sas("path/to/file.sas7bdat")`                                                | **Full** - entire file into RAM             |
   | `.csv`                      | `readr`                          | `read_csv("path/to/file.csv")`                                                     | **Full** - entire file into RAM             |
   | `.xlsx`                     | `readxl`                         | `read_xlsx("path/to/file.xlsx")`                                                   | **Full** - entire file into RAM             |
 
-### Three ways to open parquet {#three-ways-to-open-parquet}
+### Ways to open parquet {#three-ways-to-open-parquet}
 
-Use `read_register()` unless one of the other two fits better: it is what the
+Use `read_register()` unless one of the others fits better: it is what the
 examples in this guide use.
 
 - **`read_register()` (fastreg):** you write only the register name, e.g.
@@ -111,10 +111,17 @@ examples in this guide use.
   year, the layout fastreg writes ([Choose a way to
   convert](parquet-and-fastreg.qmd#choose-a-converter)). What it returns
   depends on the fastreg version ([versions](parquet-and-fastreg.qmd#fastreg-versions)).
-- **`open_dataset()` (arrow):** you write the path to the parquet folder, e.g.
-  `open_dataset("path/to/bef/")`. It works on any parquet, on any project, so
-  use it for parquet that is not in fastreg's layout, such as your own saved
-  extracts.
+- **`read_parquet_dataset("path/to/folder/")` (fastreg):** the same table as
+  `read_register()`, but you give the path to the folder. Use it for parquet
+  that is not in fastreg's layout, such as a register without `year=`
+  subfolders or your own saved extracts (a single file:
+  `read_parquet_file("path/to/file.parquet")`). Without `year=` subfolders,
+  filter on a date column, not on `year`
+  ([why](parquet-and-fastreg.qmd#when-read-register-fails)).
+- **`open_dataset()` (arrow):** you write the path, e.g.
+  `open_dataset("path/to/bef/")`. It works on any parquet without fastreg, but
+  a grouped `slice_max()` or `slice_min()` needs `to_duckdb()` first (see
+  below), and years with different columns need `unify_schemas = TRUE`.
 - **`read_parquet_duckdb()` (duckplyr):** you write the path, like
   `open_dataset()`, but you get a DuckDB-backed table straight away, without
   the arrow-to-DuckDB step (`to_duckdb()`). It needs an up-to-date `duckplyr`
@@ -122,15 +129,13 @@ examples in this guide use.
   session](log-in-dst.qmd#update-duckplyr)).
 
 A datetime column such as `kont_starttidspunkt` is not safe to filter with a
-date, whichever of the three you use ([pitfall
+date, whichever of these you use ([pitfall
 4](dst-pitfalls.qmd#4-date-columns-are-not-always-in-date-format)).
 
 Whichever you pick, `filter()`, `select()` and `collect()` are written the same
 way. One exception: on an `open_dataset()` table (arrow), a grouped
 `slice_max()` or `slice_min()` stops with an error, so add `to_duckdb()` after
-`open_dataset()` before you use them. For a register that is not stored the
-way fastreg expects, fastreg's `read_parquet_dataset("path/")` avoids this: it
-gives the same DuckDB table as `read_register()`.
+`open_dataset()` before you use them.
 
 The exact path depends on your project and server. Column names for each
 register are in [Registers and variables](register-reference.qmd#overview).
@@ -167,8 +172,11 @@ direction warns you:
   the first file, so a new column is left out and a dropped one is `NA`-filled.
   Add `unify_schemas = TRUE` to get every column.
 
-A column that changes type (for example from integer to text) stops every
-reader except DuckDB with `union_by_name = TRUE`.
+A column that changes type behaves the same way. From integer to text stops
+every reader except DuckDB with `union_by_name = TRUE`. From integer to decimal
+is worse: without the option, `read_parquet_duckdb()` reads the later years as
+integers and rounds 3.5 to 4 without an error. arrow stops with "truncated
+converting to int32".
 
 You only need it for a folder of several files with differing columns. A single
 file, or a register whose years all match, does not need it.

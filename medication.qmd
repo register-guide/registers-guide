@@ -396,9 +396,8 @@ and you should filter on `atc` only.
 Note that `names(lmdb)` may not answer this. On a dbplyr table (what
 `read_register()` from fastreg 0.14.1 returns) it gives the object's own
 parts (`src`, `lazy_query`), not the table's columns, so it looks as though
-the columns are missing. `colnames()` works on the DuckDB object
-`read_register()` returns; if you opened LMDB with
-`open_dataset()` instead, use `names(collect(head(lmdb, 0)))` - see [Inspect your
+the columns are missing. `colnames()` works on what `read_register()` and
+`read_parquet_dataset()` return; more on this in [Inspect your
 data](inspect-data.qmd#the-shape).
 :::
 
