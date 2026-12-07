@@ -615,7 +615,7 @@ Used in two places:
 # %in% on a text column: on data in R, or see the %in% entry below for lazy fastreg tables
 filter(c_diagtype %in% c("A", "B")) # only main (A) and secondary (B) diagnoses
 filter(date_contact >= surgery_date) # only post-operative contacts
-filter(icd3 == "S72") # only hip fracture codes
+filter(icd3 == "S72") # only femur fracture codes (all of S72; hip fracture alone is S72.0-S72.2)
 ```
 
 ### `%in%` - "is in the list"
