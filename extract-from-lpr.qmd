@@ -538,7 +538,7 @@ Three things to check in this block:
   and the final `left_join()` uses both. A person who is in the cohort once
   per index date (e.g. a comparison group matched with replacement) gets the
   first event after each of their own index dates. See [the callout on
-  repeated `pnr` on Comparison cohort](comparison-cohort.qmd#step-4---assemble-validate-and-save).
+  repeated `pnr` on Comparison cohort](comparison-cohort.qmd#pnr-not-safe-key).
 
 Excluding prevalent cases (people who already had the diagnosis before the index
 date) happens in [Build your study population](build-study-population.qmd).
@@ -910,7 +910,7 @@ Step 2 groups on `pnr` and `index_date`, and step 3 rejoins on both. If
 your cohort has one row per person, that gives the same result as `pnr` alone.
 If a `pnr` is repeated (e.g. a comparison group matched with replacement),
 it keeps each row's flags tied to that row's own index date, see [the callout on
-repeated `pnr` on Comparison cohort](comparison-cohort.qmd#step-4---assemble-validate-and-save).
+repeated `pnr` on Comparison cohort](comparison-cohort.qmd#pnr-not-safe-key).
 
 ## Remove unwanted diagnoses {#clean-diagnoses}
 
