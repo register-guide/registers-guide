@@ -1557,7 +1557,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="difftimedate1-date2-units-days" class="level3">
 <h3 class="anchored" data-anchor-id="difftimedate1-date2-units-days"><code>difftime(date1, date2, units = "days")</code></h3>
 <p><strong>What it does:</strong> calculates the difference between two dates.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb51"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">as.numeric</span>(<span class="fu">difftime</span>(surgery_date, foed_dag, <span class="at">units =</span> <span class="st">"days"</span>)) <span class="sc">/</span> <span class="fl">365.25</span> <span class="co"># age at surgery in years</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb51"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">as.numeric</span>(<span class="fu">difftime</span>(surgery_date, foed_dag, <span class="at">units =</span> <span class="st">"days"</span>)) <span class="co"># days from birth to surgery</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="minx-na.rm-true-maxx-na.rm-true" class="level3">
 <h3 class="anchored" data-anchor-id="minx-na.rm-true-maxx-na.rm-true"><code>min(x, na.rm = TRUE)</code> / <code>max(x, na.rm = TRUE)</code></h3>
@@ -1581,7 +1581,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="callout-body-container callout-body">
 <p>The functions above are the building blocks. The concrete date tasks are shown where they belong in the workflow:</p>
 <ul>
-<li><strong>Age at index</strong> (<code>/365.25</code>, leap years): <a href="./comparison-cohort.html">Comparison cohort</a></li>
+<li><strong>Age at index</strong> (<code>time_length(interval(foed_dag, index_date), "years")</code>, exact calendar years): <a href="./comparison-cohort.html">Comparison cohort</a></li>
 <li><strong>Baseline year for annual registers</strong> (<code>year(index_date) - 1</code>): <a href="./socioeconomic-variables.html">Socioeconomic variables</a></li>
 <li><strong>SAS integer dates</strong> (<code>origin = "1960-01-01"</code>): <a href="./dst-pitfalls.html">Pitfalls on DST</a></li>
 <li><strong>Follow-up time and event variable</strong> (<code>pmin()</code>): <a href="./joins.html#follow-up-time">Joins</a></li>
