@@ -140,6 +140,12 @@ even though the column is there under another spelling. A key with another name,
 such as `V_CPR` in LPR tables that keep Sundhedsdatastyrelsen's names, becomes `v_cpr` and still needs
 `rename(pnr = v_cpr)`: see [Check what your project received](delivery-check.qmd).
 
+If your project's Parquet files were made with fastreg's `convert()`, the names
+are already lower case: `convert()` lower-cases every column name when it writes
+the files ([fastreg: Get started](https://dp-next.github.io/fastreg/articles/fastreg.html)),
+and `rename_with(tolower)` then changes nothing. Parquet files made any other way
+can still have upper-case names, so keep the line.
+
 **The rule:** every `open_dataset()` or `read_register()` call ends with
 `%>% rename_with(tolower)` as the first step in your pipe. See [Read a register:
 open, filter, select, collect](extraction-step-by-step.qmd) for explanation and
