@@ -674,7 +674,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#other-clinical-registers" id="toc-other-clinical-registers" class="nav-link" data-scroll-target="#other-clinical-registers">8. Other clinical registers: birth, cancer, primary care, laboratory, costs</a>
   <ul class="collapse">
   <li><a href="#mfr" id="toc-mfr" class="nav-link" data-scroll-target="#mfr">MFR - Medical Birth Register, 1997-2018</a></li>
-  <li><a href="#ftbarn" id="toc-ftbarn" class="nav-link" data-scroll-target="#ftbarn">FTBARN / FTFORAEL / FTNAEVN - fertility data from 1973, the source for births before 1997</a></li>
+  <li><a href="#ftbarn" id="toc-ftbarn" class="nav-link" data-scroll-target="#ftbarn">FTBARN / FTFORAEL / FTNAEVN - fertility data from 1973</a></li>
   <li><a href="#mfrhjmfo" id="toc-mfrhjmfo" class="nav-link" data-scroll-target="#mfrhjmfo">MFRHJMFO - home births, 1997-2018</a></li>
   <li><a href="#mfr-nyfoedte" id="toc-mfr-nyfoedte" class="nav-link" data-scroll-target="#mfr-nyfoedte">Nyfoedte - Medical Birth Register, 2019 onwards</a></li>
   <li><a href="#mfr-markers" id="toc-mfr-markers" class="nav-link" data-scroll-target="#mfr-markers">MFR marker sub-cuts - the detail behind the flags</a></li>
@@ -754,7 +754,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td><a href="./register-reference.html#akm">AKM</a></td>
 <td>Employment status per year: employed, self-employed, student, unemployed, pensioner</td>
 <td><code>pnr</code></td>
-<td>1976 to 2024</td>
+<td>1976 to 2025</td>
 <td><a href="./register-reference.html#var-akm-socio13"><code>socio13</code></a>, <a href="./register-reference.html#var-akm-socio02"><code>socio02</code></a>, <a href="./register-reference.html#var-akm-socio"><code>socio</code></a></td>
 </tr>
 <tr class="even">
@@ -822,7 +822,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="odd">
 <td><a href="./register-reference.html#ftbarn">FTBARN</a></td>
-<td>Children born from 1973, live-born or stillborn, with adoption status. The source for births before 1997</td>
+<td>Children born from 1973, live-born or stillborn, with adoption status</td>
 <td><code>PNR</code></td>
 <td>1973 to 2025</td>
 <td><a href="./register-reference.html#ftbarn"><code>FOED_DAG</code></a>, <a href="./register-reference.html#var-ftbarn-levende_eller_doedfoedt"><code>LEVENDE_ELLER_DOEDFOEDT</code></a></td>
@@ -859,7 +859,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td><a href="./register-reference.html#lmdb">LMDB</a></td>
 <td>Prescriptions dispensed at community pharmacies</td>
 <td><code>pnr</code></td>
-<td>1995-12 to 2025-12</td>
+<td>1995-01 to 2025-12</td>
 <td><a href="./register-reference.html#var-lmdb-eksd"><code>eksd</code></a>, <a href="./register-reference.html#var-lmdb-atc"><code>atc</code></a>, <a href="./register-reference.html#var-lmdb-atc1"><code>atc1</code></a></td>
 </tr>
 <tr class="odd">
@@ -929,7 +929,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td><a href="./register-reference.html#mfr-nyfoedte">MFR_NYFOEDTE</a></td>
 <td>Births from 2019: the newborn, mother and father, with medical facts about the birth</td>
 <td><code>CPRnummer_Barn</code></td>
-<td>2019 to 2026</td>
+<td>2019 to 2025</td>
 <td><a href="./register-reference.html#var-mfr_nyfoedte-gestationsalder"><code>Gestationsalder</code></a>, <a href="./register-reference.html#var-mfr_nyfoedte-paritet"><code>Paritet</code></a>, <a href="./register-reference.html#var-mfr_nyfoedte-vaegt_barn"><code>Vaegt_Barn</code></a></td>
 </tr>
 <tr class="odd">
@@ -1079,7 +1079,7 @@ How to read the code examples: <code>read_register()</code> vs <code>open_datase
 </tr>
 <tr class="odd">
 <td>Which registers exist at all, and which are closed?</td>
-<td><a href="https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html">Oversigt over registre</a> - over a thousand, with years covered. <strong>Luk</strong> means closed and never extended, as <code>dodsaars</code> and <code>dodsaasg</code> both are</td>
+<td><a href="https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html">Oversigt over registre</a> - about 530, with years covered. <strong>Luk</strong> means closed and never extended, as <code>dodsaars</code> and <code>dodsaasg</code> both are</td>
 </tr>
 <tr class="even">
 <td>Is there a template for the data application?</td>
@@ -1970,7 +1970,7 @@ Value sets for the coded columns (5)
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Coding of the underlying cause changed again in 2007, mid-register.</strong> From 2002, the National Board of Health still coded each death centrally, but from scanned death certificates with ACME (automated classification of medical entities), the international coding standard; in 2004-2007 staff from outside the Board also assigned codes to clear a backlog. From 2007, certificates are submitted electronically and it is the certifying doctor who assigns the ICD-10 code directly, with no central review of that classification afterwards. <code>dodsaasg</code> covers both halves of this change (2002-2022) with nothing in the data to tell them apart. See <a href="https://doi.org/10.1177/1403494811399958">Helweg-Larsen 2011</a>, “The Danish Register of Causes of Death”, <em>Scand J Public Health</em> 39(Suppl 7):26-29 (pp.&nbsp;27-28).</p>
+<p><strong>Coding of the underlying cause changed again in 2007, mid-register.</strong> From 2002, the National Board of Health still coded each death centrally, but from scanned death certificates with ACME (automated classification of medical entities), the international coding standard; in 2004-2007 staff from outside the Board also assigned codes to clear a backlog. From 2007, certificates are submitted electronically and it is the certifying doctor who assigns the ICD-10 code directly, with no central review of that classification afterwards. <code>dodsaasg</code> covers both halves of this change (2002-2022), and no column records how a cause was coded, so split on year of death (<code>d_dodsdato</code>) if your study spans 2007. See <a href="https://doi.org/10.1177/1403494811399958">Helweg-Larsen 2011</a>, “The Danish Register of Causes of Death”, <em>Scand J Public Health</em> 39(Suppl 7):26-29 (pp.&nbsp;27-28).</p>
 </div>
 </div>
 </div>
@@ -3442,6 +3442,7 @@ Value sets for the coded columns (6)
 <section id="lpr2-somatic" class="level2">
 <h2 class="anchored" data-anchor-id="lpr2-somatic">2. LPR2 - Somatic hospital contacts and diagnoses (up to March 2019)</h2>
 <p>Somatic hospital contacts (inpatient, outpatient and emergency, everything outside psychiatry) and their diagnoses before the switch to LPR3 (the patient register from 2019) in February or March 2019, depending on the region. Contacts that have ended are in <code>lpr_adm</code>, their diagnoses in <code>lpr_diag</code>. Contacts that were still open are in <code>uaf_adm</code> and <code>uaf_diag</code>, see below.</p>
+<p><strong>Private hospitals are not in <code>lpr_adm</code> and <code>lpr_diag</code>.</strong> Before 2019 most private hospitals and clinics reported through a separate system, MiniPas. At DST those contacts are in closed registers named like the LPR2 tables: <code>priv_adm</code>, <code>priv_diag</code>, <code>priv_sksopr</code>, <code>priv_sksube</code> and four more (DST’s “Landspatientregistret private sygehuse”, 2002 to 31 March 2019). From early 2019 private hospitals report to LPR3 like the public ones, and MiniPas closed for new contacts on 28 February 2019 (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/2m4bw30t/datakvalitetsrapport-om-lpr-2019-_-overgangen-fra-lpr2-til-lpr3.pdf">SDS, data quality report on the transition</a>, section 7.1.1). See <a href="./extract-from-lpr.html#private-hospitals">Private hospitals</a>.</p>
 <p>The register itself is owned by the Danish Health Data Authority, whose documentation covers what is reported and how it changed over time: <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/landspatientregisteret">Landspatientregisteret →</a>.</p>
 <p>Join: <code>lpr_adm</code> <strong>LEFT JOIN</strong> <code>lpr_diag</code> <strong>ON</strong> <code>recnum</code>.</p>
 <section id="lpr-adm" class="level3">
@@ -6520,63 +6521,63 @@ Value sets for the coded columns (1)
 <td>character</td>
 <td>join key</td>
 <td>Personal identifier</td>
-<td>1995-Q2 to 2025-Q2</td>
+<td>1995 to 2025</td>
 </tr>
 <tr class="even">
 <td><a href="#var-lmdb-eksd"><code>eksd</code></a></td>
 <td>date</td>
 <td>date</td>
 <td>Dispensing date</td>
-<td>1995-Q2 to 2025-Q2</td>
+<td>1995 to 2025</td>
 </tr>
 <tr class="odd">
 <td><a href="#var-lmdb-atc"><code>atc</code></a></td>
 <td>character</td>
 <td>code</td>
 <td>ATC code, full 7 characters</td>
-<td>1995-Q2 to 2025-Q2</td>
+<td>1995 to 2025</td>
 </tr>
 <tr class="even">
 <td><a href="#var-lmdb-atc1"><code>atc1</code></a></td>
 <td>character</td>
 <td>code</td>
 <td>ATC level 1 (1 character)</td>
-<td>1995-Q2 to 2025-Q2</td>
+<td>1995 to 2025</td>
 </tr>
 <tr class="odd">
 <td><a href="#var-lmdb-atc2"><code>atc2</code></a></td>
 <td>character</td>
 <td>code</td>
 <td>ATC level 2 (3 characters)</td>
-<td>1995-Q2 to 2025-Q2</td>
+<td>1995 to 2025</td>
 </tr>
 <tr class="even">
 <td><a href="#var-lmdb-atc3"><code>atc3</code></a></td>
 <td>character</td>
 <td>code</td>
 <td>ATC level 3 (4 characters)</td>
-<td>1995-Q2 to 2025-Q2</td>
+<td>1995 to 2025</td>
 </tr>
 <tr class="odd">
 <td><a href="#var-lmdb-atc4"><code>atc4</code></a></td>
 <td>character</td>
 <td>code</td>
 <td>ATC level 4 (5 characters)</td>
-<td>1995-Q2 to 2025-Q2</td>
+<td>1995 to 2025</td>
 </tr>
 <tr class="even">
 <td><a href="#var-lmdb-vnr"><code>vnr</code></a></td>
 <td>character</td>
 <td>code</td>
 <td>Item number (product key)</td>
-<td>1995-Q2 to 2025-Q2</td>
+<td>1995 to 2025</td>
 </tr>
 <tr class="odd">
 <td><a href="#var-lmdb-apk"><code>apk</code></a></td>
 <td>numeric</td>
 <td>value</td>
 <td>Number of packages</td>
-<td>1995-Q2 to 2025-Q2</td>
+<td>1995 to 2025</td>
 </tr>
 <tr class="even">
 <td><a href="#var-lmdb-year"><code>year</code></a></td>
@@ -6620,28 +6621,28 @@ All other columns (55)
 <td>character</td>
 <td>code</td>
 <td>Indication code</td>
-<td>2004-Q2 to 2025-Q2</td>
+<td>2004 to 2025</td>
 </tr>
 <tr class="even">
 <td><code>packsize</code></td>
 <td>numeric</td>
 <td>value</td>
 <td>Package size</td>
-<td>1995-Q2 to 2025-Q2</td>
+<td>1995 to 2025</td>
 </tr>
 <tr class="odd">
 <td><code>strnum</code></td>
 <td>numeric</td>
 <td>value</td>
 <td>Strength, numeric</td>
-<td>1995-Q2 to 2025-Q2</td>
+<td>1995 to 2025</td>
 </tr>
 <tr class="even">
 <td><code>strunit</code></td>
 <td>character</td>
 <td>value</td>
 <td>Unit for the numeric strength</td>
-<td>1995-Q2 to 2025-Q2</td>
+<td>1995 to 2025</td>
 </tr>
 <tr class="odd">
 <td><a href="#var-lmdb-aldr"><code>aldr</code></a></td>
@@ -10164,7 +10165,7 @@ Value sets for the coded columns (5)
 <td>integer</td>
 <td>code</td>
 <td>Socioeconomic classification, 2013 version</td>
-<td>1991 to 2024</td>
+<td>1991 to 2025</td>
 </tr>
 <tr class="odd">
 <td><a href="#var-akm-socio02"><code>socio02</code></a></td>
@@ -10224,28 +10225,28 @@ All other columns (41)
 <td>integer</td>
 <td>code</td>
 <td>Main source of income</td>
-<td>1991 to 2024</td>
+<td>1991 to 2025</td>
 </tr>
 <tr class="even">
 <td><a href="#var-akm-disco08_alle_indk_13"><code>disco08_alle_indk_13</code></a></td>
 <td>character</td>
 <td>code</td>
 <td>Occupation code, DISCO-08</td>
-<td>2010 to 2024</td>
+<td>2010 to 2025</td>
 </tr>
 <tr class="odd">
 <td><a href="#var-akm-nace_db07_13"><code>nace_db07_13</code></a></td>
 <td>character</td>
 <td>code</td>
 <td>Industry, DB07</td>
-<td>2007 to 2024</td>
+<td>2007 to 2025</td>
 </tr>
 <tr class="even">
 <td><a href="#var-akm-alder_ult_ink"><code>alder_ult_ink</code></a></td>
 <td>integer</td>
 <td>value</td>
 <td>Age at 31 December</td>
-<td>1991 to 2024</td>
+<td>1991 to 2025</td>
 </tr>
 <tr class="odd">
 <td><code>ant_ansat_arbsted</code></td>
@@ -10259,7 +10260,7 @@ All other columns (41)
 <td>numeric</td>
 <td>value</td>
 <td>Number of employees at the main workplace, 2013 definition</td>
-<td>2010 to 2024</td>
+<td>2010 to 2025</td>
 </tr>
 <tr class="odd">
 <td><code>ant_ansat_senr</code></td>
@@ -10315,14 +10316,14 @@ All other columns (41)
 <td>character</td>
 <td>code</td>
 <td>CPR check</td>
-<td>1991 to 2024</td>
+<td>1991 to 2025</td>
 </tr>
 <tr class="odd">
 <td><code>cprtype</code></td>
 <td>character</td>
 <td>code</td>
 <td>CPR type</td>
-<td>1991 to 2024</td>
+<td>1991 to 2025</td>
 </tr>
 <tr class="even">
 <td><a href="#var-akm-disco08_alle_indk"><code>disco08_alle_indk</code></a></td>
@@ -10336,14 +10337,14 @@ All other columns (41)
 <td>character</td>
 <td>code</td>
 <td>Occupation code (DISCO-08) for main employee job in the year</td>
-<td>2010 to 2024</td>
+<td>2010 to 2025</td>
 </tr>
 <tr class="even">
 <td><code>disco08_sel_indk</code></td>
 <td>character</td>
 <td>code</td>
 <td>Occupation code (DISCO-08) for self-employment</td>
-<td>2010 to 2024</td>
+<td>2010 to 2025</td>
 </tr>
 <tr class="odd">
 <td><a href="#var-akm-discoalle_indk"><code>discoalle_indk</code></a></td>
@@ -10371,7 +10372,7 @@ All other columns (41)
 <td>character</td>
 <td>code</td>
 <td>Source of the employee’s DISCO code</td>
-<td>1991 to 2024</td>
+<td>1991 to 2025</td>
 </tr>
 <tr class="odd">
 <td><a href="#var-akm-disco_alle_indk_13"><code>disco_alle_indk_13</code></a></td>
@@ -10385,7 +10386,7 @@ All other columns (41)
 <td>numeric</td>
 <td>value</td>
 <td>Total hours worked in the year</td>
-<td>2008 to 2024</td>
+<td>2008 to 2025</td>
 </tr>
 <tr class="odd">
 <td><a href="#var-akm-nace"><code>nace</code></a></td>
@@ -10406,7 +10407,7 @@ All other columns (41)
 <td>character</td>
 <td>code</td>
 <td>Industry grouping of the workplace (DB07), from 2007</td>
-<td>2007 to 2024</td>
+<td>2007 to 2025</td>
 </tr>
 <tr class="even">
 <td><code>nacei</code></td>
@@ -10420,7 +10421,7 @@ All other columns (41)
 <td>character</td>
 <td>code</td>
 <td>Industry grouping for owner (self-employed or assisting spouse, DB07), from 2007</td>
-<td>2007 to 2024</td>
+<td>2007 to 2025</td>
 </tr>
 <tr class="even">
 <td><a href="#var-akm-nace_13"><code>nace_13</code></a></td>
@@ -10448,7 +10449,7 @@ All other columns (41)
 <td>character</td>
 <td>code</td>
 <td>Extent of tax liability</td>
-<td>1991 to 2024</td>
+<td>1991 to 2025</td>
 </tr>
 <tr class="even">
 <td><code>senr</code></td>
@@ -10483,7 +10484,7 @@ All other columns (41)
 <td>character</td>
 <td>code</td>
 <td>Module data version</td>
-<td>1991 to 2024</td>
+<td>1991 to 2025</td>
 </tr>
 <tr class="odd">
 <td><code>virkf</code></td>
@@ -10497,14 +10498,14 @@ All other columns (41)
 <td>numeric</td>
 <td>value</td>
 <td>Ownership type of the workplace with the highest wage income or hours</td>
-<td>2001 to 2024</td>
+<td>2001 to 2025</td>
 </tr>
 <tr class="odd">
 <td><code>virkf_13</code></td>
 <td>numeric</td>
 <td>value</td>
 <td>Ownership type of the workplace with the highest earnings, 2013 definition</td>
-<td>2001 to 2024</td>
+<td>2001 to 2025</td>
 </tr>
 </tbody>
 </table>
@@ -10644,7 +10645,7 @@ Value sets for the coded columns (11)
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Three eras, three different data models.</strong> 1973-1996 has no MFR table, only DST’s fertility datasets <a href="#ftbarn"><code>ftbarn</code>/<code>ftforael</code>/<code>ftnaevn</code></a>; 1997-2018 is the <code>mfr</code> table below, with <a href="#mfr-markers">marker sub-cuts</a> and stillbirths in <a href="#mfrdfoed"><code>mfrdfoed</code></a>; 2019 onwards is <a href="#mfr-nyfoedte"><code>mfr_nyfoedte</code></a> plus ten satellite tables. The population changes in 2019 as well. What that means for an analysis is on <a href="./pregnancy-and-birth.html#tables">Pregnancy and birth variables</a>.</p>
+<p><strong>Three eras, three different data models.</strong> For 1973-1996 DST holds two closed registers, <code>lprmfrlf</code> (“Levendefødte ud fra LPR”, live births) and <code>lprmfrdf</code> (“Dødfødte ud fra LPR”, stillbirths), with their own column names (gestational age in weeks, <code>v_svlangde</code>), not covered on this page; the fertility datasets <a href="#ftbarn"><code>ftbarn</code>/<code>ftforael</code>/<code>ftnaevn</code></a> also cover these years. 1997-2018 is the <code>mfr</code> table below, with <a href="#mfr-markers">marker sub-cuts</a> and stillbirths in <a href="#mfrdfoed"><code>mfrdfoed</code></a>; 2019 onwards is <a href="#mfr-nyfoedte"><code>mfr_nyfoedte</code></a> plus ten satellite tables. The population changes in 2019 as well. What that means for an analysis is on <a href="./pregnancy-and-birth.html#tables">Pregnancy and birth variables</a>.</p>
 </div>
 </div>
 </div>
@@ -11400,8 +11401,8 @@ Value sets for the coded columns (1)
 </details>
 </section>
 <section id="ftbarn" class="level3">
-<h3 class="anchored" data-anchor-id="ftbarn">FTBARN / FTFORAEL / FTNAEVN - fertility data from 1973, the source for births before 1997</h3>
-<p>Three separate DST datasets, not one register split three ways: <code>ftbarn</code> (one row per child), <code>ftforael</code> (one row per parent-child link, up to two per child), and <code>ftnaevn</code> (one row per person per year - the fertility-rate <strong>denominator</strong>, not a birth-event table at all). All three cover 1973-2025, so they overlap with <code>mfr</code> and <code>mfr_nyfoedte</code> in time; use them for the years those two do not reach, 1973-1996.</p>
+<h3 class="anchored" data-anchor-id="ftbarn">FTBARN / FTFORAEL / FTNAEVN - fertility data from 1973</h3>
+<p>Three separate DST datasets, not one register split three ways: <code>ftbarn</code> (one row per child), <code>ftforael</code> (one row per parent-child link, up to two per child), and <code>ftnaevn</code> (one row per person per year - the fertility-rate <strong>denominator</strong>, not a birth-event table at all). All three cover 1973-2025, so they overlap in time with <code>lprmfrlf</code>/<code>lprmfrdf</code>, <code>mfr</code> and <code>mfr_nyfoedte</code>.</p>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -12314,6 +12315,7 @@ All other columns (31)
 <section id="mfr-nyfoedte" class="level3">
 <h3 class="anchored" data-anchor-id="mfr-nyfoedte">Nyfoedte - Medical Birth Register, 2019 onwards</h3>
 <p>The current MFR, delivered by DST as grunddata (<a href="https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-1-kvartal-2025">Nyt om grunddata, 1st quarter 2025</a>, in Danish). One row per newborn, live-born or stillborn, in one table (for 1997-2018 DST delivers two datasets, see <a href="#mfrdfoed"><code>MFRDFOED</code></a>). Join <code>Barn_*</code> satellite tables via <code>DW_EK_Nyfoedt</code>, <code>Mor_*</code> satellite tables via <code>DW_EK_Foedsel</code> (see the ten satellite tables below). <code>Nyfoedte</code> itself already carries a curated subset of medical facts (diagnosis, weight, Apgar score, smoking status) that Sundhedsdatastyrelsen resolves from the underlying LPR3 contacts.</p>
+<p>DST’s update of 2 September 2026 covers 2019-2025 and also holds births from January to May 2026 (<a href="https://www.dst.dk/extranet/ForskningVariabellister/Registerhistorik/MFR_NYFOEDTE.html">DST, Registerhistorik</a>, in Danish), so restrict to full years before you compare years.</p>
 <p>Unlike the rest of this page, the 2019 tables are shown with the mixed-case names Sundhedsdatastyrelsen uses. After <code>rename_with(tolower)</code> they are lower case: <code>Vaegt_Barn</code> becomes <code>vaegt_barn</code>.</p>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
@@ -15852,7 +15854,7 @@ All 19 marker sub-cuts
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>DST gives no label or value definition for any column here</strong>, the same thinness as <code>MFRHJMFO</code>. Do not confuse this with <code>LPRMFRDF</code> (“Dødfødte ud fra LPR”), a separate DST register deriving stillbirth data from LPR rather than MFR, and not covered on this page.</p>
+<p><strong>DST gives no label or value definition for any column here</strong>, the same thinness as <code>MFRHJMFO</code>. Do not confuse this with <code>lprmfrdf</code> (“Dødfødte ud fra LPR”), DST’s closed stillbirth register for 1973-1996, not covered on this page.</p>
 </div>
 </div>
 </div>
@@ -17125,9 +17127,9 @@ Value sets for the coded columns (1)
 <h3 class="anchored" data-anchor-id="lab-forsker">Laboratory results - Laboratoriedatabasens Forskertabel</h3>
 <p>Laboratory and blood test results: HbA1c (glycated haemoglobin), lipids, creatinine. A <strong>very large register</strong>, so filter <strong>before</strong> you <code>collect()</code> into R. Four things to know, each explained on <a href="./laboratory-results.html">Laboratory results</a>:</p>
 <ul>
-<li>It is not a DST register but Laboratoriedatabasens Forskertabel (LAB_F, Sundhedsdatastyrelsen’s research table, reached through Forskerservice), and the table name differs by project (<a href="./laboratory-results.html#one-delivery-several-names">why</a>). The October 2025 delivery may change the names again (<a href="./laboratory-results.html#the-october-2025-delivery-is-unresolved">details</a>).</li>
-<li><code>value</code> is text, not a number: <code>as.numeric()</code> silently turns words such as <code>POSITIV</code> into <code>NA</code> (<a href="./laboratory-results.html#value-is-text">how to convert</a>).</li>
-<li>Coverage starts in 2008 and is complete per laboratory only between 2010 and 2016 (<a href="./laboratory-results.html#coverage">coverage</a>).</li>
+<li>It is not a DST register but Laboratoriedatabasens Forskertabel (LAB_F, Sundhedsdatastyrelsen’s research table, reached through Forskerservice). Since October 2025 the table is <code>laboratorieproevesvar</code>; earlier projects have <code>lab_dm_forsker</code>, with three columns named differently (<a href="./laboratory-results.html#one-delivery-several-names">which table</a>).</li>
+<li>The result (<code>samplevalue</code>, called <code>value</code> in <code>lab_dm_forsker</code>) is text, not a number: <code>as.numeric()</code> silently turns words such as <code>POSITIV</code> into <code>NA</code> (<a href="./laboratory-results.html#value-is-text">how to convert</a>).</li>
+<li>Coverage starts in 2008; complete coverage starts between 2010 and 2016, depending on region and specialty (<a href="./laboratory-results.html#coverage">coverage</a>).</li>
 <li>Only NPU-coded results (Nomenclature for Properties and Units, the code system in <code>analysiscode</code>) and DNK-coded results reach the table (<a href="./laboratory-results.html#what-reaches-the-table">which results</a>).</li>
 </ul>
 <!-- Generated from schema/registers/lab_dm_forsker.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
@@ -18980,7 +18982,7 @@ Value sets for the coded columns (2)
 <h2 class="anchored" data-anchor-id="project-specific-registers">9. Project-specific registers</h2>
 <p>Many projects have access to registers beyond the standard list above - e.g. quality registers from clinical databases or pre-computed classification files.</p>
 <p>These are <strong>project-specific</strong> and not available in all projects on DST.</p>
-<p>Examples are <strong>private hospitals</strong> (<code>priv_adm</code>, <code>priv_diag</code>, <code>priv_skspor</code> - structured in parallel with LPR) and various clinical quality registers. Availability varies from project to project.</p>
+<p>Examples are clinical quality registers. Availability varies from project to project.</p>
 </section>
 <section id="data-resource-profiles-and-reporting" class="level2">
 <h2 class="anchored" data-anchor-id="data-resource-profiles-and-reporting">Data resource profiles and reporting</h2>

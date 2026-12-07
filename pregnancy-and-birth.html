@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-07">
 <meta name="description" content="Gestational age and preterm birth, SGA and LGA and the choice of growth reference, parity and the immigrant pitfall, and multiple births in the Danish Medical Birth Register (MFR), with what to report.">
 
 <title>Pregnancy and birth variables in the Medical Birth Register (MFR) – Register Guide</title>
@@ -683,7 +683,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -700,7 +700,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>Before this page:</strong> nothing for most of the code, which reads the MFR itself. One section needs a small table that you make yourself, because no page in the guide makes it: <code>ref</code>, the cut-off weights from the growth chart you choose (<a href="#sga-lga">Small and large for gestational age</a>).</p>
 <section id="tables" class="level2">
 <h2 class="anchored" data-anchor-id="tables">Which table holds what</h2>
-<p>The MFR has three eras (1973-1996, 1997-2018 and 2019 onwards), and the variable names differ between them. DST has no MFR table for the first era (see <a href="./family-links.html#mfr">Family links</a>), so the table below shows the other two (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al. 2018</a>; <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret">Danish Health Data Authority (Sundhedsdatastyrelsen, SDS), register page</a>).</p>
+<p>The MFR has three eras (1973-1996, 1997-2018 and 2019 onwards), and the variable names differ between them. For the first era DST holds <code>lprmfrlf</code> (live births) and <code>lprmfrdf</code> (stillbirths), with gestational age in weeks (<code>v_svlangde</code>) and birth weight in grams (<code>v_vagt</code>) (<a href="https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRLF%20-%20Levendef%C3%B8dte%20ud%20fra%20LPR.html">DST, variable list</a>; see <a href="./family-links.html#mfr">Family links</a>). The table below shows the other two eras (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al. 2018</a>; <a href="https://sundhedsdatastyrelsen.dk/data-og-registre/nationale-sundhedsregistre/foedselsregisteret">Danish Health Data Authority (Sundhedsdatastyrelsen, SDS), register page</a>).</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 24%">
@@ -744,7 +744,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <p>Stillbirths from 1997 to 2018 are in a separate dataset, <code>mfrdfoed</code>, with gestational age in <code>gestationsalder_uger</code> and <code>gestationsalder_dage_efter_uger</code> (full weeks and the days after them), not in total days (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx">SDS, documentation 1997-2018, tables <code>Doedsfoedsler_blanket</code> and <code>Hjemmefoedsler_blanket</code></a>). The 2019 table holds live births and stillbirths together.</p>
 <p>Both gestational age columns are in <strong>days</strong>, so divide by 7 for weeks. SDS gives the example 283 days for 40 weeks and 3 days (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>).</p>
-<p>Before 1997 DST has no MFR table, and its fertility datasets (<code>ftbarn</code>, <code>ftforael</code>) do not hold gestational age. See <a href="./register-reference.html#ftbarn">the pre-1997 period</a>.</p>
+<p>Before 1997 gestational age is in <code>lprmfrlf</code>/<code>lprmfrdf</code> in weeks (<code>v_svlangde</code>), not days. The fertility datasets (<a href="./register-reference.html#ftbarn"><code>ftbarn</code>, <code>ftforael</code></a>) do not hold it.</p>
 <p><strong>Two things change in 2019.</strong></p>
 <ul>
 <li><strong>The population.</strong> Up to 2018 the register holds births in Denmark to mothers with a Danish CPR (the Civil Registration System) number. From 2019 it holds births in Denmark whether or not the mother has one, so a study that crosses 2019 compares two populations (<a href="./family-links.html#mfr">Family links</a>).</li>

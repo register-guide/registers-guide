@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-07">
 <meta name="description" content="How to link a person to mother and father with mor_id and far_id in BEF, what the link means, which birth cohorts it covers, how to find siblings, and how to mark adoption with FTBARN.">
 
 <title>Family links: parents, siblings and parents’ characteristics – Register Guide</title>
@@ -667,7 +667,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -827,7 +827,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>the child was stillborn or died soon after birth. The register has every birth, live or stillborn (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/0hakwswv/registerdeklaration-for-foedselsregisteret.pdf">register declaration</a>, section 1.1), and a child who died before the next BEF snapshot is in no snapshot at all. At DST, though, the 1997-2018 births are split in two: <code>mfr</code> is titled live births and the stillbirths are in <a href="./register-reference.html#mfrdfoed"><code>mfrdfoed</code></a>. A stillborn child has had a CPR number only since 2002 (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al. 2018</a>), so before that there is no child id to join on;</li>
 <li>you need twins and other multiple births, which MFR records (<code>barnsnummer_flerfoldsfoedsel</code>).</li>
 </ul>
-<p>DST has no MFR table for births from 1973 to 1996. For those years FTBARN’s <code>mor1</code>, the first mother registered in CPR, is the nearest equivalent (see <a href="#adoption">Adoption</a>).</p>
+<p>For births from 1973 to 1996 DST holds <code>lprmfrlf</code> (live births) and <code>lprmfrdf</code> (stillbirths), with the mother’s number in <code>v_mcpr</code> (<a href="https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRLF%20-%20Levendef%C3%B8dte%20ud%20fra%20LPR.html">DST, variable list</a>). The variable list documents only one version (1996), so check which birth years your delivery holds. FTBARN’s <code>mor1</code>, the first mother registered in CPR, is the alternative (see <a href="#adoption">Adoption</a>).</p>
 <p>Two limits:</p>
 <ul>
 <li><strong>Births in Denmark only, and until 2018 only to mothers with a Danish CPR number.</strong> From 2019 a birth counts even if the mother has no Danish CPR number, but only if the birth was reported to the Danish Health Data Authority (Sundhedsdatastyrelsen, SDS) (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>, sheet “Register”). Check <code>ErCPRnummerGyldigt_Mor</code> before you join on the mother’s number.</li>
@@ -923,7 +923,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>DST changed the adoption columns in a correction of 30 October 2025. Version 2 of the fertility tables for reference years up to 2023 sets <code>mor_foed_adop</code> and <code>far_foed_adop</code> to unknown (99) for 2019 to 2023, because data are missing to form new adoption markers for those years. Version 1 held other values by mistake. For children born in 2019 to 2023 adoption therefore cannot be identified in FTBARN, and a delivery made before the correction has wrong values for those years (<a href="https://www.dst.dk/extranet/ForskningVariabellister/Registerhistorik/FTBARN.html">DST, FTBARN register history</a>). Check the <code>version</code> column in your delivery.</p>
 </div>
 </div>
-<p>The code below sorts each parent into DST’s groups. Codes 31 to 39, 99 and a missing value all become “unknown”: a child in those groups is not non-biological, it is a child the registers cannot say anything about.</p>
+<p>The code below sorts each parent into DST’s groups. Code 35 (born abroad or before 1973 and adopted afterwards) gets its own group: DST puts it in 30 to 39, but it marks an adoption. Codes 31, 32, 33, 39, 99 and a missing value become “unknown”: for those children the registers do not say whether the relation is biological. Code 0 means there is no parent in that slot.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 2: adoption markers for the cohort (FTBARN) ------------------------------</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>ftbarn <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"ftbarn"</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
@@ -937,17 +937,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">case_when</span>(</span>
 <span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    code <span class="sc">%in%</span> <span class="dv">21</span><span class="sc">:</span><span class="dv">23</span> <span class="sc">~</span> <span class="st">"presumed biological"</span>,</span>
 <span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    code <span class="sc">%in%</span> <span class="dv">11</span><span class="sc">:</span><span class="dv">18</span> <span class="sc">~</span> <span class="st">"presumed non-biological"</span>,</span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    code <span class="sc">==</span> <span class="dv">0</span>       <span class="sc">~</span> <span class="st">"no parent"</span>,</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">.default        =</span> <span class="st">"unknown"</span>   <span class="co"># 31-39, 99 (2019-2023) and missing;</span></span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>                                  <span class="co"># for fathers, probably most children born before 1991</span></span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>ftbarn <span class="ot">&lt;-</span> ftbarn <span class="sc">%&gt;%</span></span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">mother_relation =</span> <span class="fu">foed_adop_group</span>(mor_foed_adop),</span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">father_relation =</span> <span class="fu">foed_adop_group</span>(far_foed_adop)</span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    code <span class="sc">==</span> <span class="dv">35</span>      <span class="sc">~</span> <span class="st">"adopted, born abroad or before 1973"</span>, <span class="co"># DST groups 35 under 30-39, but it marks an adoption</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    code <span class="sc">==</span> <span class="dv">0</span>       <span class="sc">~</span> <span class="st">"no parent"</span>,</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">.default        =</span> <span class="st">"unknown"</span>   <span class="co"># 31-33, 39, 99 (2019-2023) and missing;</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>                                  <span class="co"># for fathers, probably most children born before 1991</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>ftbarn <span class="ot">&lt;-</span> ftbarn <span class="sc">%&gt;%</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">mother_relation =</span> <span class="fu">foed_adop_group</span>(mor_foed_adop),</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">father_relation =</span> <span class="fu">foed_adop_group</span>(far_foed_adop)</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>State in your methods that the group is <em>presumed</em> biological, and how many children were “unknown”. If your cohort has children born before 1991, their fathers are “unknown” because of DST’s rule, not because of an adoption, so say how you treat them.</p>
 </section>
 <section id="siblings" class="level2">
@@ -959,7 +960,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
 <p>Do not count a pair as full siblings when one of the fathers is missing. The pair shares a mother, so it is at least a maternal half-sibling pair, and the father is unknown. The code below gives those pairs their own type (“maternal, father unknown”). Say in your methods how you handle them, and run the analysis both ways if there are many of them.</p>
 <p>The siblings you need are not only the ones in your cohort. If the exposed child has a brother who is not in the cohort, he is still a sibling. So first find everyone in BEF who has the same mother or father as someone in your cohort, and run the rule from Step 1 for them too.</p>
-<p>If your design needs biological siblings, use the groups from Step 2 to decide which children to keep, for example only children whose mother and father are both “presumed biological”, and say so in your methods.</p>
+<p>If your design needs biological siblings, use the groups from Step 2 to decide which children to keep, for example only children whose mother and father are both “presumed biological”, and say so in your methods. A child with code 11-18 or 35 for a parent is presumed not to be that parent’s biological child (code 12 may concern the other parent), so do not count it as a biological sibling through that parent, even if you keep the “unknown” group.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 3: sibling pairs and their type ----------------------------------------</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 3a: everyone who has the same mother or father as someone in the cohort</span></span>
