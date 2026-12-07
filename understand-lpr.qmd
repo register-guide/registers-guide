@@ -377,7 +377,8 @@ two classifications out of one column and needs a code list for each.
 The same applies to `dodsaars`, which runs from 1970 and changes over in the
 same year.
 
-**Is 1994 itself ICD-8 or ICD-10?** [Schmidt et al.
+::: {.callout-note collapse="true" title="Is 1994 itself ICD-8 or ICD-10? Only if your study includes 1994"}
+[Schmidt et al.
 2015](https://doi.org/10.2147/CLEP.S91125) say ICD-8 was used until the end of
 1993, and this guide follows that. Sundhedsdatastyrelsen's LPR documentation
 agrees in one sentence ("before 1994"), but another sentence says contacts
@@ -400,6 +401,7 @@ lpr_adm %>% # your lpr_adm extract, fetched into R with collect()
 If the 1994 switch holds, every row is `TRUE`. If you find ICD-8 codes in 1994,
 or know the answer for certain, please tell us through the feedback box on this
 page.
+:::
 
 ## Diagnosis types {#diagtype}
 
@@ -613,7 +615,15 @@ clinical course can turn into many more registrations, and the apparent
 principle, fragmentation alone should not change a "first diagnosis of X" date -
 the earliest matching row is still the earliest row, whether the underlying
 course produced one registration or ten. For courses that ran across the
-transition, Sundhedsdatastyrelsen documents the following. About 27% of the 8.2
+transition, the earlier history is on an LPR2 contact, but Sundhedsdatastyrelsen
+could not link all of them (details, and a `c_udm` check if you filter on how
+contacts ended, in the note below). **Test this on your own data before relying
+on it**: check whether a first- or last-diagnosis date you compute shows any
+jump or shift around 2019-2020, the same way you check counts below.
+:::
+
+::: {.callout-note collapse="true" title="Courses that ran across the 2019 transition: what Sundhedsdatastyrelsen documents"}
+About 27% of the 8.2
 million forløbselementer (course elements) that the public hospitals reported
 to LPR3 for 2019 are marked as transferred from LPR2. A transferred course
 element starts at the time of the transition, and the LPR2 contact it continues
@@ -632,9 +642,7 @@ separate case, see [Open contacts](#lpr2-open-contacts).
 Sundhedsdatastyrelsen could link only about 58% of the transferred course
 elements back to an LPR2 contact (81% if the hour is left out of the match),
 and some course elements were marked as transferred without being so (same
-report). **Test this on your own data before relying on it**: check whether a
-first- or last-diagnosis date you compute shows any jump or shift around
-2019-2020, the same way you check counts below.
+report).
 :::
 
 The visible effect, for a count-based analysis, is a spike in the number of
