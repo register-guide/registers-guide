@@ -429,13 +429,6 @@ grundmorbus, is LPR2 only), so you still need to filter on `diag_kode_type`.
 
 {{< include _generated/lpr_a_kontakt-columns.md >}}
 
-<details>
-<summary>All confirmed columns in lpr_a_kontakt</summary>
-
-`pnr`, `dw_ek_kontakt`, `kont_starttidspunkt`, `kont_sluttidspunkt`, `kont_type`, `kont_type_tekst`, `kont_patient_type`, `kont_patient_type_tekst`, `kont_ans_hovedspec`, `kont_ans_hovedspec_shak`, `kont_ans_inst`, `kont_ans`, `kont_ans_geo_reg`, `kont_ans_geo_reg_tekst`, `kont_ans_org_reg`, `kont_ans_org_reg_tekst`, `borger_doedsdato`, `borger_foedselsdato`, `borger_koen`, `borger_alder_aar_ind`, `borger_alder_aar_ud`, `borger_bo_kom`, `borger_bo_kom_tekst`, `borger_bo_reg`, `borger_bo_reg_tekst`, `dw_sk_sygehusophold`, `dw_ek_helbredsforloeb`, `dw_ek_forloeb`, `dw_ek_borger`, `adiag`, `adiag_tekst`, `beh_starttidspunkt`, `flag_kont_afsluttet`, `kont_aarsag`, `kont_aarsag_tekst`, `kont_indb_tidspunkt`, `kont_fir_kode`, `kont_fir_tekst`, `kont_fritvalg`, `kont_fritvalg_tekst`, `kont_henv_aarsag`, `kont_henv_aarsag_tekst`, `kont_henv_instans`, `kont_henv_maade`, `kont_henv_maade_tekst`, `kont_henv_tidspunkt`, `kont_inst_ejertype`, `lprindberetningssystem`, `prioritet`, `prioritet_tekst`, `kont_lpr_entity_id`, `cprtjek`, `cprtype`, `year`
-
-</details>
-
 DST's variable list: [LPR_A_KONTAKT
 →](https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_KONTAKT%20-%20Landspatientregistret%20%28LPR3%29%20-Kontaktoplysninger%20omkring%20de%20enkelte%20kontakter.html)
 (in Danish). `kont_ans_hovedspec` holds the specialty as a name in text
@@ -501,13 +494,6 @@ medicine and medicine given during a hospital admission are not in it
 ([Pottegård et al. 2017](https://doi.org/10.1093/ije/dyw213)).
 
 {{< include _generated/lmdb-columns.md >}}
-
-<details>
-<summary>All confirmed columns in LMDB</summary>
-
-`pnr`, `eksd`, `ekst`, `atc`, `atc1`, `atc2`, `atc3`, `atc4`, `indo`, `vnr`, `apk`, `aldr`, `bald`, `eksp`, `korr`, `rinr`, `name`, `streng`, `packtext`, `volume`, `voltypecode`, `voltypetxt`, `dosform`, `strnum`, `strunit`, `packsize`, `cprtjek`, `cprtype`, `year`, `etid`, `ovnr`, `patt`, `doso`, `reca`, `abc`
-
-</details>
 
 ::: {.callout-warning}
 **Filtering on `atc2` fails silently.** The level columns are shorter than the
