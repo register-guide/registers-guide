@@ -648,8 +648,11 @@ two ways to handle the same confounders:
 
 - **Matching (design):** you balance the groups on e.g. sex, age and calendar
   year before you look at the outcome (that is what Step 3 does). The cost is
-  that a matched variable can no longer be studied as an exposure of its own,
-  and a narrow pool can be depleted.
+  that the matched variables are made independent of the exposure by design, so
+  you cannot study how they relate to the exposure, and with censoring
+  (emigration, death from other causes) you may still need to adjust for them
+  in the analysis ([Mansournia et al. 2013](https://doi.org/10.1093/ije/dyt083)).
+  A small stratum can also leave some exposed without the full ratio.
 - **Adjustment (analysis):** you take a broader unexposed group *without*
   matching and instead control for the same variables in the analysis.
 
