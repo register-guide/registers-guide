@@ -489,17 +489,30 @@ length of the period).
 
 The LMDB columns for the amount are `apk` (number of packages), `packsize`
 (units per package) and `strnum` (the numeric strength; the unit is in
-`strunit`). `volume` is the number of defined daily doses (DDD) per package
-([Pottegård et al. 2017](https://doi.org/10.1093/ije/dyw213), table of
-variables). The DDD is the WHO's "assumed average maintenance dose per day for
-a drug used for its main indication in adults", a unit of measurement and not
-necessarily the dose your patients were prescribed ([WHO Collaborating Centre
-for Drug Statistics
+`strunit`). `volume` is the amount in one package, in the unit that
+`voltypecode` names (Sundhedsdatastyrelsen's [documentation of the
+register](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=14),
+variables `volume` and `voltypecode`, in Danish). For most products the unit
+is a defined daily dose (DDD): `DW`, `DWK` or `DWG` for a WHO DDD (from WHO's
+index, its list for combination products or its guidelines), and `DDK` for a
+Danish daily dose where WHO has none. For other products it is a physical
+unit, such as `MG` (milligrams of active substance), `ML` or `PK` (packages).
+Products with DDD-type values made up about 90% of the turnover of human
+medicines in primary care in 2012. [Pottegård et al.
+2017](https://doi.org/10.1093/ije/dyw213) describe `volume` as the number of
+DDDs per package (table of variables); that holds only for rows where
+`voltypecode` is a DDD type. Before 16 November 2009 the column was called
+DDD. Never use `volume` without `voltypecode`. Sundhedsdatastyrelsen attaches
+the newest value to every year, so a DDD that WHO later changed is applied
+back in time; DST's documentation does not say whether LMDB does the same.
+The DDD is the WHO's "assumed average maintenance dose per day for a drug used
+for its main indication in adults", a unit of measurement and not necessarily
+the dose your patients were prescribed ([WHO Collaborating Centre for Drug
+Statistics
 Methodology](https://atcddd.fhi.no/ddd/definition_and_general_considera/)). So
-`apk * volume` gives DDDs dispensed, which is a crude duration only if your
-patients take one DDD a day. DST's variable list has `voltypecode` and
-`voltypetxt` next to `volume` but no labels for them; look at the values in
-your own extract before you rely on `volume`. The dosage field `doso` is
+`apk * volume` gives DDDs dispensed only for rows where `voltypecode` is a DDD
+type, and is a crude duration only if your patients take one DDD a day. The
+dosage field `doso` is
 essentially empty (recorded for about 0.06% of prescriptions in the
 validation by Harbi & Pottegård), so dose must be derived from the package
 columns.
