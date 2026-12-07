@@ -1,6 +1,6 @@
 <!-- Generated from schema/registers/lpr_a_sghophold.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 
-**Source:** [LPR_A_SGHOPHOLD in DST's variable list](https://www.dst.dk/extranet/forskningvariabellister/Bestillingsliste.xlsx)
+**Source:** [LPR_A_SGHOPHOLD in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_SGHOPHOLD%20-%20Landspatientregistret%20%28LPR3%29%20-%20Information%20om%20sygehusophold.html)
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
@@ -22,7 +22,7 @@
 | `SGH_OPH_ORG_REG_UD` | character | code | Organisational region at discharge |
 | `SGH_OPH_STARTTIDSPUNKT` | date | date | Hospital stay start |
 | `SGH_OPH_SLUTTIDSPUNKT` | date | date | Hospital stay end |
-| `SGH_OPH_TYPE` | character | code | Hospital stay type code |
+| [`SGH_OPH_TYPE`](#var-lpr_a_sghophold-sgh_oph_type) | character | code | Hospital stay type code |
 | [`SGH_OPH_PRIORITET`](#var-lpr_a_sghophold-sgh_oph_prioritet) | character | code | Hospital stay priority code |
 | [`BEH_TYPE_SGH_OPH`](#var-lpr_a_sghophold-beh_type_sgh_oph) | character | code | Treatment type code |
 | [`FLAG_BEH_TYPE_PSYKIATRI`](#var-lpr_a_sghophold-flag_beh_type_psykiatri) | character | code | Psychiatric treatment flag |
@@ -40,7 +40,8 @@
 - []{#var-lpr_a_sghophold-borger_koen}**`BORGER_KOEN`:** Not confirmed to share `koen`'s numeric or `mfr_koen`'s letter encoding.
 - []{#var-lpr_a_sghophold-borger_alder_aar_ind}**`BORGER_ALDER_AAR_IND`:** Age in years at admission (ind = indlaeggelse), by the variable name.
 - []{#var-lpr_a_sghophold-borger_bo_reg_ud}**`BORGER_BO_REG_UD`:** Region of residence at discharge (ud = udskrivelse), by the variable name. Not confirmed to share `reg`'s numbering.
-- []{#var-lpr_a_sghophold-sgh_oph_prioritet}**`SGH_OPH_PRIORITET`:** Priority (acute/planned), the same concept as lpr_a_kontakt's own Prioritet column.
+- []{#var-lpr_a_sghophold-sgh_oph_type}**`SGH_OPH_TYPE`:** Outpatient vs admission ('Ambulant vs Indlæggelse'), per DST (Nyt om grunddata, 2nd quarter 2025): the LPR3 counterpart of LPR2's c_pattype. The codes are not published: run count() on your delivery. See: [Understand LPR: patient type in LPR3](understand-lpr.qmd#patienttype-lpr3).
+- []{#var-lpr_a_sghophold-sgh_oph_prioritet}**`SGH_OPH_PRIORITET`:** Planned vs acute (physical attendance), per DST (Nyt om grunddata, 2nd quarter 2025). The codes are not published: run count() on your delivery.
 - []{#var-lpr_a_sghophold-beh_type_sgh_oph}**`BEH_TYPE_SGH_OPH`:** Treatment type (behandling) for the stay - see the two FLAG_BEH_TYPE_* columns below for the psychiatric/somatic split of the same concept.
 - []{#var-lpr_a_sghophold-flag_beh_type_psykiatri}**`FLAG_BEH_TYPE_PSYKIATRI`:** Whether this stay was psychiatric treatment, by the variable name.
 - []{#var-lpr_a_sghophold-flag_beh_type_somatik}**`FLAG_BEH_TYPE_SOMATIK`:** Whether this stay was somatic treatment, by the variable name.
@@ -50,16 +51,16 @@
 - []{#var-lpr_a_sghophold-flag_sgh_oph_finansiering_off}**`FLAG_SGH_OPH_FINANSIERING_OFF`:** Public financing (finansiering) of the stay, distinct from who ran the facility (FLAG_SGH_TYPE_*).
 - []{#var-lpr_a_sghophold-flag_sgh_oph_finansiering_prv}**`FLAG_SGH_OPH_FINANSIERING_PRV`:** Private financing of the stay.
 - []{#var-lpr_a_sghophold-antal_kont_sgh_oph}**`ANTAL_KONT_SGH_OPH`:** Number of lpr_a_kontakt rows grouped into this one stay - the count that makes this table more than a simple first/last-contact wrapper.
-- []{#var-lpr_a_sghophold-dw_ek_kontakt_foerste}**`DW_EK_KONTAKT_FOERSTE`:** The first (foerste) contact in the stay - joins to lpr_a_kontakt.
+- []{#var-lpr_a_sghophold-dw_ek_kontakt_foerste}**`DW_EK_KONTAKT_FOERSTE`:** The first (foerste) contact in the stay, by its name. Presumably a dw_ek_kontakt value in lpr_a_kontakt; DST does not document it. The documented link to lpr_a_kontakt is DW_SK_SYGEHUSOPHOLD.
 - []{#var-lpr_a_sghophold-dw_ek_kontakt_sidste}**`DW_EK_KONTAKT_SIDSTE`:** The last (sidste) contact in the stay.
 
 </details>
 
 *No published source gives a data type for 25 of these 25 columns, so the Type column is our own assumption. Check with `sapply(class)` on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.*
 
-**Join key:** `PNR`.
+**Join key:** `DW_SK_SYGEHUSOPHOLD`, `PNR`.
 
 **Joins to other registers:**
 
 - `PNR` joins to **BEF** (many-to-one).
-- `DW_EK_KONTAKT_FOERSTE` joins to **LPR_A_KONTAKT** (one-to-one).
+- `DW_SK_SYGEHUSOPHOLD` joins to **LPR_A_KONTAKT** (one-to-many).

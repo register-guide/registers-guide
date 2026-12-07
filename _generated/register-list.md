@@ -30,7 +30,7 @@ Click a register to list its columns. Ctrl+F (Cmd+F on a Mac) finds a word in th
 - [`lpr_a_procregistrering`](?register=lpr_a_procregistrering#varfind): Operations, examinations and treatments in LPR3 (the patient register from 2019) (2019 to 2025)
 - [`lpr_a_procregistrering_aflys`](?register=lpr_a_procregistrering_aflys#varfind): Cancelled LPR3 procedure registrations (2019 to 2023, closed)
 - [`lpr_a_resultater`](?register=lpr_a_resultater#varfind): Mandatory result reports in LPR3, such as those triggered by a cancer diagnosis (2019 to 2025)
-- [`lpr_a_sghophold`](?register=lpr_a_sghophold#varfind): Hospital stays, grouping the LPR3 contacts of one admission (2019 to 2025)
+- [`lpr_a_sghophold`](?register=lpr_a_sghophold#varfind): Hospital stays in LPR3, with outpatient vs admission (the patient type LPR3 contacts lack) (2019 to 2025)
 - [`lpr_adm`](?register=lpr_adm#varfind): Somatic hospital contacts until March 2019 (1977 to 2019-03, closed)
 - [`lpr_afl`](?register=lpr_afl#varfind): Planned operations that were cancelled (LPR2) (1999 to 2019, closed)
 - [`lpr_bes`](?register=lpr_bes#varfind): Outpatient visit dates on LPR2 contacts (1994 to 2019, closed)
