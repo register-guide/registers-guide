@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-07">
+<meta name="dcterms.date" content="2026-12-08">
 <meta name="description" content="Gestational age and preterm birth, SGA and LGA and the choice of growth reference, parity and the immigrant pitfall, and multiple births in the Danish Medical Birth Register (MFR), with what to report.">
 
 <title>Pregnancy and birth variables in the Medical Birth Register (MFR) – Register Guide</title>
@@ -683,7 +683,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 7, 2026</p>
+      <p class="date">December 8, 2026</p>
     </div>
   </div>
   
@@ -696,7 +696,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>Use this page when a pregnancy or birth variable is your exposure, outcome or covariate. It covers three groups of variables from the Medical Birth Register (MFR): gestational age and size at birth, parity, and multiple births. For each it says which column to use, where the register is weak, and what to write in your methods.</p>
-<p>The columns of each MFR table are in <a href="./register-reference.html#mfr">Registers and variables</a>, and this page does not repeat them. The table below spells the names as DST (Statistics Denmark) does. The code uses lower case, as after <code>rename_with(tolower)</code>. Check the names in your own delivery with <code>colnames()</code>.</p>
+<p>The columns of each MFR table are in <a href="./register-reference.html#mfr">Registers and variables</a>, and this page does not repeat them. The table below spells the names as DST (Statistics Denmark) does. The code uses lower case, as the guide assumes (<a href="./parquet-and-fastreg.html#lower-case-names">Column names in lower case</a>). Check the names in your own delivery with <code>colnames()</code>.</p>
 <p><strong>Before this page:</strong> nothing for most of the code, which reads the MFR itself. One section needs a small table that you make yourself, because no page in the guide makes it: <code>ref</code>, the cut-off weights from the growth chart you choose (<a href="#sga-lga">Small and large for gestational age</a>).</p>
 <section id="tables" class="level2">
 <h2 class="anchored" data-anchor-id="tables">Which table holds what</h2>
@@ -788,8 +788,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># The 1997-2018 table; from 2019 it is mfr_nyfoedte, with other column names</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># (see the table at the top of this page)</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>births <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"mfr"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># column names in lower case (parquet-and-fastreg.qmd#lower-case-names)</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>births <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"mfr"</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(cpr_barn, cpr_moder, foedselsdato, koen_barn, gestationsalder_dage, vaegt_barn, paritet) <span class="sc">%&gt;%</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>

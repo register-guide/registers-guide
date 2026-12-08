@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-08">
 <meta name="description" content="Extract primary care contacts from the Danish Health Insurance Register (sysi, sssy) in R: general practice contacts before index, how to read speciale and spec2, and the breaks over time.">
 
 <title>Primary care (GP and specialist contacts) – Register Guide</title>
@@ -659,7 +659,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 8, 2026</p>
     </div>
   </div>
   
@@ -711,7 +711,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="gp-contacts" class="level2">
 <h2 class="anchored" data-anchor-id="gp-contacts">Code: general practice contacts in the year before index</h2>
 <p>General practice is <code>spec2</code> 70 to 80 in DST’s value set: 80, and the codes 70 to 79 that split it into daytime or evening, consultation, telephone, e-mail and home visit (<a href="https://www.dst.dk/da/Statistik/dokumentation/Times/sygesikringsstatistik/spec2">DST, SPEC2</a>). Check which of them your delivery holds before you filter. <code>kontakt</code> is 0 for a service that is not a contact and otherwise the number of services, so summing it counts contacts (<a href="https://www.dst.dk/da/Statistik/dokumentation/Times/moduldata-for-sociale-forhold--sundhedsvaesen--retsvaesen/kontakt">DST, KONTAKT</a>).</p>
-<p>DST documents no format for <code>honuge</code>. The code assumes four characters, the year’s last two digits and then the week (<code>0532</code> would be week 32 of 2005). That is an assumption this guide has not checked against a delivery, so look at your own values first: <code>read_register("sssy") %&gt;% rename_with(tolower) %&gt;% count(honuge) %&gt;% head(20) %&gt;% collect()</code>.</p>
+<p>DST documents no format for <code>honuge</code>. The code assumes four characters, the year’s last two digits and then the week (<code>0532</code> would be week 32 of 2005). That is an assumption this guide has not checked against a delivery, so look at your own values first: <code>read_register("sssy") %&gt;% count(honuge) %&gt;% head(20) %&gt;% collect()</code>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)   <span class="co"># semi_join(), filter(), collect(), inner_join(), summarise()</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tibble)  <span class="co"># tibble()</span></span>
@@ -721,8 +721,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>GP_SPEC2 <span class="ot">&lt;-</span> <span class="fu">sprintf</span>(<span class="st">"%02d"</span>, <span class="dv">70</span><span class="sc">:</span><span class="dv">80</span>) <span class="co"># general practice in DST's SPEC2 value set: "70" to "80"</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>gp <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"sssy"</span>) <span class="sc">%&gt;%</span>                   <span class="co"># 2005 on</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># column names in lower case (parquet-and-fastreg.qmd#lower-case-names)</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>gp <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"sssy"</span>) <span class="sc">%&gt;%</span>                   <span class="co"># 2005 on</span></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort<span class="sc">$</span>pnr), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span>    <span class="co"># only your cohort</span></span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">spec2 =</span> GP_SPEC2), <span class="at">by =</span> <span class="st">"spec2"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span>  <span class="co"># only general practice</span></span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(kontakt <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">%&gt;%</span>                         <span class="co"># only services that are contacts</span></span>

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-07">
+<meta name="dcterms.date" content="2026-12-08">
 <meta name="description" content="Plain-language guide to the R functions used on register data: dplyr filter, mutate, joins and group_by, pivots, lazy queries with arrow, dates and text.">
 
 <title>R functions: overview for register data – Register Guide</title>
@@ -763,7 +763,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 7, 2026</p>
+      <p class="date">December 8, 2026</p>
     </div>
   </div>
   
@@ -977,7 +977,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg)</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"bef"</span>) <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower) <span class="co"># by name - fastreg knows the path</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># column names in lower case (parquet-and-fastreg.qmd#lower-case-names)</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"bef"</span>) <span class="co"># by name - fastreg knows the path</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>read_register()</code> finds the path from your project config (set once) - see <a href="./parquet-and-fastreg.html#fastreg-paths">Point fastreg at your registers</a>. It returns a lazy DuckDB table; which kind depends on the <a href="./parquet-and-fastreg.html#fastreg-versions">fastreg version</a>.</p>
 <p>It can only find registers in fastreg’s own format (<code>&lt;register&gt;/year=YYYY/part-XXX.parquet</code>). If it does not know the name, list the available ones with <code>list_parquet_datasets()</code>, or point straight at the folder with <code>read_parquet_dataset("full/path/to/folder")</code> - see <a href="./parquet-and-fastreg.html#when-read-register-fails">When <code>read_register()</code> cannot find the register</a>.</p>
 </div>
@@ -985,12 +986,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r dst-only code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">read_parquet_dataset</span>(</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"E:/workdata/[projectnumber]/[your-parquet-folder]/bef/"</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="co"># standardise column names to lowercase</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Replace the path with your own project’s parquet folder; ask your data manager if you do not know it. Without <code>year=</code> subfolders, filter on a date column, not on <code>year</code> (<a href="./parquet-and-fastreg.html#when-read-register-fails">why</a>).</p>
 </div>
 <div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">open_dataset</span>(<span class="st">"synth_data/bef/"</span>) <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower) <span class="co"># path to locally saved synthetic register</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">open_dataset</span>(<span class="st">"synth_data/bef/"</span>) <span class="co"># path to locally saved synthetic register</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Generate and save synthetic data locally before use - see <a href="./first-extraction.html#preparation-install-fiktive-and-generate-synthetic-data">Practice run on synthetic data</a>.</p>
 </div>
 </div>
@@ -1005,8 +1005,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>Arrow or DuckDB?</strong> <code>open_dataset()</code> returns an <strong>Arrow</strong> connection. Arrow is fast, but it does not support every dplyr function: if a step fails with an <em>“unsupported function”</em> error, switching to <strong>DuckDB</strong> usually fixes it, because DuckDB supports almost all dplyr verbs. Pipe through <code>to_duckdb()</code>:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(arrow) <span class="co"># open_dataset, to_duckdb</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">open_dataset</span>(<span class="st">"path/to/bef/"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">to_duckdb</span>() <span class="sc">%&gt;%</span> <span class="co"># hand the data over to DuckDB</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">to_duckdb</span>() <span class="co"># hand the data over to DuckDB</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>You do not need this step with <code>read_register()</code> (fastreg) - it hands you a DuckDB-backed table already, so the <code>to_duckdb()</code> conversion is built in. For when to use which, see <a href="./extraction-step-by-step.html#arrow-vs-duckdb">Read a register: Arrow vs. DuckDB</a>.</p>
 </div>
 </div>
@@ -1074,10 +1073,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="column-names">Column names</h2>
 <section id="rename_withtolower" class="level3">
 <h3 class="anchored" data-anchor-id="rename_withtolower"><code>rename_with(tolower)</code></h3>
-<p><strong>What it does:</strong> converts ALL column names to lower case at once.</p>
+<p><strong>What it does:</strong> converts ALL column names to lower case at once, on a data frame that is already in R.</p>
 <p><strong>Analogy:</strong> Imagine receiving a patient list from five different departments. One writes “CPR”, another “cpr”, a third “Cpr”. It is the same thing - but the computer treats them as three entirely different things. <code>rename_with(tolower)</code> fixes it in one second: all names become consistent.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">open_dataset</span>(<span class="st">"path/to/bef"</span>) <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower) <span class="co"># all columns become lowercase: pnr, koen, foed_dag, ...</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Important:</strong> always call it right after <code>read_register()</code>, <code>read_parquet_dataset()</code> or <code>open_dataset()</code>. If you forget it, <code>semi_join(..., by = "pnr")</code> will fail because the column might be called <code>PNR</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>example <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">PNR =</span> <span class="st">"0101011234"</span>, <span class="at">KOEN =</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower) <span class="co"># the columns become pnr, koen</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Where you need it:</strong> this guide assumes Parquet registers whose column names are already lower case (<a href="./parquet-and-fastreg.html#lower-case-names">Column names in lower case</a>), so its code does not rename columns after <code>read_register()</code>. Use <code>rename_with(tolower)</code> on data in R: a register read straight from SAS with <code>haven::read_sas()</code>, or a table before you write it as Parquet. On a register you open lazily that still has upper-case names, use <code>rename_all(tolower)</code> instead (<a href="./dst-pitfalls.html#tolower">why</a>).</p>
 </section>
 <section id="renamenew_name-old_name" class="level3">
 <h3 class="anchored" data-anchor-id="renamenew_name-old_name"><code>rename(new_name = old_name)</code></h3>

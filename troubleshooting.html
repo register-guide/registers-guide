@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-08">
 <meta name="description" content="Fix R errors in DST register work: six first steps, a stuck console, common read_register, DuckDB and Arrow errors, zero-row results, and where to ask for help.">
 
 <title>Troubleshooting R errors on DST – Register Guide</title>
@@ -666,7 +666,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 8, 2026</p>
     </div>
   </div>
   
@@ -783,8 +783,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td><code>Can't select columns that don't exist</code> / <code>Column `pnr` doesn't exist</code> (from <code>select()</code>), or <code>object 'pnr' not found</code> (from <code>filter()</code> or <code>mutate()</code>; on a <code>read_register()</code> table: <code>Object `pnr` not found</code>)</td>
-<td>The column is called <code>PNR</code> and <code>rename_with(tolower)</code> is missing. This happens with data not converted with fastreg, or converted with a fastreg older than 0.6.0: from 0.6.0 fastreg writes column names in lower case (<a href="https://dp-next.github.io/fastreg/news/">NEWS</a>)</td>
-<td>Add <code>%&gt;% rename_with(tolower)</code> right after you open the data - see <a href="./dst-pitfalls.html#tolower">pitfall 3</a></td>
+<td>The column is called <code>PNR</code>: the Parquet files have upper-case names. This happens with data not converted with fastreg, or converted with a fastreg older than 0.6.0: from 0.6.0 fastreg writes column names in lower case (<a href="https://dp-next.github.io/fastreg/news/">NEWS</a>)</td>
+<td>Check with <code>colnames()</code>. Lower-case the names when the files are written (<a href="./parquet-and-fastreg.html#lower-case-names">how</a>), or, for files you cannot rewrite, add <code>%&gt;% rename_all(tolower)</code> right after you open the data - see <a href="./dst-pitfalls.html#tolower">pitfall 3</a></td>
 </tr>
 <tr class="even">
 <td><code>Error: object 'my_list' not found</code></td>
@@ -855,10 +855,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># count, filter, collect</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>lmdb <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lmdb"</span>) <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower) <span class="co"># or the table you filtered</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>lmdb <span class="sc">%&gt;%</span> <span class="fu">count</span>() <span class="sc">%&gt;%</span> <span class="fu">collect</span>() <span class="co"># rows before</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>lmdb <span class="sc">%&gt;%</span> <span class="fu">count</span>(atc2) <span class="sc">%&gt;%</span> <span class="fu">head</span>(<span class="dv">20</span>) <span class="sc">%&gt;%</span> <span class="fu">collect</span>() <span class="co"># what the column really contains</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># column names in lower case (parquet-and-fastreg.qmd#lower-case-names)</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>lmdb <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lmdb"</span>) <span class="co"># or the table you filtered</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>lmdb <span class="sc">%&gt;%</span> <span class="fu">count</span>() <span class="sc">%&gt;%</span> <span class="fu">collect</span>() <span class="co"># rows before</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>lmdb <span class="sc">%&gt;%</span> <span class="fu">count</span>(atc2) <span class="sc">%&gt;%</span> <span class="fu">head</span>(<span class="dv">20</span>) <span class="sc">%&gt;%</span> <span class="fu">collect</span>() <span class="co"># what the column really contains</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>If the second line shows three-character values and your pattern is longer, you have found it.</p>
 </section>
 <section id="where-to-ask" class="level2">

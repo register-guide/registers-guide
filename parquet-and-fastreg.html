@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-07">
+<meta name="dcterms.date" content="2026-12-08">
 <meta name="description" content="Set up fastreg’s read_register() on your DST project: check the file types, set the paths, test a read, convert SAS files to parquet, and read files it cannot find by name.">
 
 <title>Set up register reading (parquet and fastreg) – Register Guide</title>
@@ -640,6 +640,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#test-read" id="toc-test-read" class="nav-link" data-scroll-target="#test-read">Step 4 - Test: read one register</a>
   <ul class="collapse">
   <li><a href="#test-fails" id="toc-test-fails" class="nav-link" data-scroll-target="#test-fails">If the test fails</a></li>
+  <li><a href="#lower-case-names" id="toc-lower-case-names" class="nav-link" data-scroll-target="#lower-case-names">Column names in lower case</a></li>
   </ul></li>
   <li><a href="#how-often" id="toc-how-often" class="nav-link" data-scroll-target="#how-often">How often you do what</a></li>
   <li><a href="#convert-sas-to-parquet" id="toc-convert-sas-to-parquet" class="nav-link" data-scroll-target="#convert-sas-to-parquet">Convert SAS files to Parquet</a>
@@ -677,7 +678,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 7, 2026</p>
+      <p class="date">December 8, 2026</p>
     </div>
   </div>
   
@@ -689,7 +690,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Do this page once when you start on a project, after you have <a href="./log-in-dst.html">logged in</a> and before your first extraction. Almost all the code in this guide opens a register by name, <code>read_register("bef")</code>. That works when two things are true: the project’s registers are stored as parquet files in the layout the R package fastreg writes (one folder per register, with a subfolder per year), and your script has told fastreg where they are. The four steps below check the first, do the second and end with a test read.</p>
+<p>Do this page once when you start on a project, after you have <a href="./log-in-dst.html">logged in</a> and before your first extraction. Almost all the code in this guide opens a register by name, <code>read_register("bef")</code>. That works when two things are true: the project’s registers are stored as parquet files in the layout the R package fastreg writes (one folder per register, with a subfolder per year), and your script has told fastreg where they are. The four steps below check the first, do the second and end with a test read. The code also assumes that the registers’ column names are in lower case (<a href="#lower-case-names">Column names in lower case</a>).</p>
 <p>If your registers are in parquet but not in that layout, you can still follow the guide: open each register by its full path with fastreg’s <code>read_parquet_dataset()</code> instead of <code>read_register()</code>, and filter on a date column where the examples filter on <code>year</code> (<a href="#when-read-register-fails">how</a>).</p>
 <section id="what-is-parquet" class="level2">
 <h2 class="anchored" data-anchor-id="what-is-parquet">What is parquet, and why use it?</h2>
@@ -750,7 +751,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <p>Both kinds of table are lazy: nothing is in R until <code>collect()</code>. The code in this guide is written for 0.14.1, the version <code>install.packages()</code> gives you. Two differences are known on the newer versions (tested on synthetic data with 0.15.4, December 2026):</p>
 <ul>
-<li><code>rename_with(tolower)</code>, which almost every example starts with, stops before <code>collect()</code> with “No relational implementation for <code>rename_with()</code>”.</li>
+<li><code>rename_with()</code> on a large register stops before <code>collect()</code> with “No relational implementation for <code>rename_with()</code>”. The guide’s code does not rename columns after reading (<a href="#lower-case-names">Column names in lower case</a>).</li>
 <li><code>%in%</code> directly on a text column works, where 0.14.2 and older stop (<a href="./extraction-step-by-step.html#in-text-column">Read a register</a>).</li>
 </ul>
 </section>
@@ -777,7 +778,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="test-read" class="level2">
 <h2 class="anchored" data-anchor-id="test-read">Step 4 - Test: read one register</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;%, rename_with()</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;%, head(), collect()</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Run the options() call from step 3 first, in the same R session.</span></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
@@ -786,9 +787,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Read five rows of one of them. Use a register your project has.</span></span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="fu">read_register</span>(<span class="st">"bef"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span> <span class="co"># column names in lower case, as in the rest of the guide</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">5</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">5</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>list_parquet_datasets()</code> prints the path of every register fastreg found, and the last call prints five rows of BEF (the population register). When it does, the setup works. Compare the list with the registers your project should have: a register that is missing from the list cannot be read by name, see <a href="#when-read-register-fails">When <code>read_register()</code> cannot find the register</a>. The pattern you build on the read, open, filter, select and collect, is on <a href="./extraction-step-by-step.html">Read a register</a>.</p>
 <section id="test-fails" class="level3">
 <h3 class="anchored" data-anchor-id="test-fails">If the test fails</h3>
@@ -824,6 +824,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
+</section>
+<section id="lower-case-names" class="level3">
+<h3 class="anchored" data-anchor-id="lower-case-names">Column names in lower case</h3>
+<p>The code in this guide assumes Parquet files whose column names are in lower case: <code>pnr</code>, <code>koen</code>, <code>foed_dag</code>, not <code>PNR</code>, <code>KOEN</code>, <code>FOED_DAG</code>. R treats <code>pnr</code> and <code>PNR</code> as two different names, so code written for one stops on the other, for example with “Column <code>pnr</code> not found”. Look at the names in the five rows the test printed:</p>
+<ul>
+<li><strong>Converted with fastreg’s <code>convert()</code></strong>: the names are already lower case. <code>convert()</code> lower-cases every column name when it writes the files (<a href="https://dp-next.github.io/fastreg/articles/fastreg.html">fastreg: Get started</a>).</li>
+<li><strong>Converted another way</strong>: lower-case the names before you write the Parquet files, while the data is still an ordinary data frame in R, as the <a href="#convert-a-whole-file">haven and arrow example</a> below does with <code>rename_with(tolower)</code>.</li>
+<li><strong>Parquet files with upper-case names that you cannot rewrite</strong>, such as files shared by the whole project: add one step right after each read, see <a href="./dst-pitfalls.html#tolower">Column names must be in lower case</a>.</li>
+<li><strong>A register read straight from a SAS file</strong> with <code>haven::read_sas()</code>: add <code>%&gt;% rename_with(tolower)</code> after the read. The data is then an ordinary data frame in R, so the rest of the guide’s code works on it.</li>
+</ul>
 </section>
 </section>
 <section id="how-often" class="level2">
@@ -940,7 +950,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Read the whole SAS file into R - the whole register is now in RAM.</span></span>
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co">#    We call it "df", but you can use any name.</span></span>
 <span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">read_sas</span>(sas_file) <span class="sc">%&gt;%</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="co"># column names in lower case, as in the rest of the guide</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="co"># column names in lower case before writing (#lower-case-names)</span></span>
 <span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. A year column, made from one of the register's own date columns.</span></span>
 <span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="co">#    EDIT: eksd is the dispensing date in LMDB; use your register's date column.</span></span>
@@ -1068,10 +1078,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="co"># No year= folders: year is NA or missing altogether (depends on fastreg</span></span>
 <span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="co"># version), so filter on a date column (eksd below), never on year</span></span>
 <span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>lmdb <span class="sc">%&gt;%</span></span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(eksd <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"2010-01-01"</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, atc, eksd) <span class="sc">%&gt;%</span></span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(eksd <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"2010-01-01"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, atc, eksd) <span class="sc">%&gt;%</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="duckdb-views" class="level2">
 <h2 class="anchored" data-anchor-id="duckdb-views">Several registers on one DuckDB connection</h2>
@@ -1102,7 +1111,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"CREATE OR REPLACE VIEW "</span>, name, <span class="st">" AS SELECT * FROM read_parquet('"</span>,</span>
 <span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>    parquet_dir, name, <span class="st">"/**/*.parquet', hive_partitioning = true)"</span></span>
 <span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>  ))</span>
-<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl</span>(con, name) <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower) <span class="co"># lower-case column names</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl</span>(con, name) <span class="co"># column names in lower case (#lower-case-names)</span></span>
 <span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Lazy dplyr tables - nothing is loaded into R yet</span></span>

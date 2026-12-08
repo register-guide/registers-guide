@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-08">
 <meta name="description" content="Extract incident cancer diagnoses from the Danish Cancer Register in R: the first cancer per person, as an outcome or an exclusion, with k_cprnr renamed to pnr and one row per tumour.">
 
 <title>Cancer (the Cancer Register) – Register Guide</title>
@@ -659,7 +659,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 8, 2026</p>
     </div>
   </div>
   
@@ -692,8 +692,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>) <span class="sc">%&gt;%</span> <span class="co"># your cohort: pnr + index_date</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, index_date)</span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>tumours <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"cancer"</span>) <span class="sc">%&gt;%</span>           <span class="co"># your project's name for the Cancer Register table</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># column names in lower case (parquet-and-fastreg.qmd#lower-case-names)</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>tumours <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"cancer"</span>) <span class="sc">%&gt;%</span>           <span class="co"># your project's name for the Cancer Register table</span></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">pnr =</span> k_cprnr) <span class="sc">%&gt;%</span>                      <span class="co"># the person key has another name here</span></span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort<span class="sc">$</span>pnr), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="co"># only your cohort</span></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, k_tumornr, <span class="at">diag_date =</span> d_diagnosedato, <span class="at">icd10 =</span> c_icd10) <span class="sc">%&gt;%</span></span>

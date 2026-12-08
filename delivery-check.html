@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-07">
+<meta name="dcterms.date" content="2026-12-08">
 <meta name="description" content="Six checks to run on your own DST register delivery before building a cohort: years covered, documented columns, join keys, one row per key, missing registers.">
 
 <title>Check your DST register delivery – Register Guide</title>
@@ -663,7 +663,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 7, 2026</p>
+      <p class="date">December 8, 2026</p>
     </div>
   </div>
   
@@ -700,26 +700,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Yearly registers (BEF, AKM, UDDA, FAIK ...): look at the year column.</span></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># If count(year) gives a single value, the register came as one file and</span></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># year says nothing about the data: use a date column, as for event registers.</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">read_register</span>(<span class="st">"akm"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># column names in lower case (parquet-and-fastreg.qmd#lower-case-names)</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">read_register</span>(<span class="st">"akm"</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">first_year =</span> <span class="fu">min</span>(year), <span class="at">last_year =</span> <span class="fu">max</span>(year)) <span class="sc">%&gt;%</span></span>
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span>
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Event registers (LMDB, LPR, DOD ...): look at the event date itself</span></span>
 <span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="fu">read_register</span>(<span class="st">"lmdb"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">first_date =</span> <span class="fu">min</span>(eksd, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">last_date =</span> <span class="fu">max</span>(eksd, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">first_date =</span> <span class="fu">min</span>(eksd, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">last_date =</span> <span class="fu">max</span>(eksd, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>For event registers, use the date column rather than <code>year</code>: <code>year</code> is the <a href="./dst-pitfalls.html#year-is-not-a-date">folder the row was filed under</a>, not when the event happened.</p>
 <p>The first and last date show only the two ends. One wrong date far in the future is enough to make a register look complete, so count the rows per year as well: a register that stops early has a last year with far fewer rows than the years before it.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rows per year of the event date: look for a year that is missing or much smaller</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">read_register</span>(<span class="st">"lmdb"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(eksd) <span class="sc">%&gt;%</span> <span class="co"># rows per date, counted in DuckDB: one row per day comes back</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">event_year =</span> <span class="fu">as.integer</span>(<span class="fu">format</span>(eksd, <span class="st">"%Y"</span>))) <span class="sc">%&gt;%</span> <span class="co"># the year the event happened, now in R</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(event_year, <span class="at">wt =</span> n) <span class="sc">%&gt;%</span> <span class="co"># add up the daily counts per year</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(event_year) <span class="co"># oldest year first</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(eksd) <span class="sc">%&gt;%</span> <span class="co"># rows per date, counted in DuckDB: one row per day comes back</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">event_year =</span> <span class="fu">as.integer</span>(<span class="fu">format</span>(eksd, <span class="st">"%Y"</span>))) <span class="sc">%&gt;%</span> <span class="co"># the year the event happened, now in R</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(event_year, <span class="at">wt =</span> n) <span class="sc">%&gt;%</span> <span class="co"># add up the daily counts per year</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(event_year) <span class="co"># oldest year first</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The year is taken in R, after <code>collect()</code>, because the DuckDB backend that newer fastreg versions use cannot translate <code>year()</code> and stops with an error on a large register.</p>
 <p>It also helps to know when the parquet copy was made. If the folder has not changed in a long time, newer years are probably missing:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">file.info</span>(<span class="st">"path/to/parquet-registers/bef/"</span>)<span class="sc">$</span>mtime <span class="co"># replace with your project's path</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -730,10 +728,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="does-each-register-have-the-columns-dst-documents">2. Does each register have the columns DST documents?</h2>
 <p>Compare the column names in your delivery with DST’s variable list for that register (<a href="./register-reference.html#overview">Registers and variables</a> links to each one).</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">read_register</span>(<span class="st">"lpr_sksube"</span>) <span class="sc">%&gt;%</span> <span class="co"># replace with the register you need</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">0</span>) <span class="sc">%&gt;%</span> <span class="co"># zero rows: only the structure</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">names</span>() <span class="co"># the columns you actually have</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">0</span>) <span class="sc">%&gt;%</span> <span class="co"># zero rows: only the structure</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">names</span>() <span class="co"># the columns you actually have</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>If a column you need is not there, no amount of filtering will bring it back. Ask your data manager whether it can be added to the delivery.</p>
 <p>In one delivery, <code>lpr_sksube</code> (examinations and treatments) had only three columns: <code>recnum</code>, <code>d_odto</code> and <code>year</code>. DST’s variable list for it has 11 variables, among them the procedure code <code>c_opr</code>. The table could say <em>that</em> a procedure happened and when, but not <em>which</em> procedure.</p>
 </section>
@@ -741,22 +738,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="are-the-join-keys-named-as-documented">3. Are the join keys named as documented?</h2>
 <p>Joins fail, or join nothing, when a key has a different name than the code expects. Look for the key columns before you write a join.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">read_register</span>(<span class="st">"t_psyk_adm"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">0</span>) <span class="sc">%&gt;%</span> <span class="co"># zero rows: only the structure</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">names</span>() <span class="co"># is the person key pnr? is the contact key recnum?</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">0</span>) <span class="sc">%&gt;%</span> <span class="co"># zero rows: only the structure</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">names</span>() <span class="co"># is the person key pnr? is the contact key recnum?</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>LPR tables that come from Sundhedsdatastyrelsen rather than DST may keep Sundhedsdatastyrelsen’s own names: <code>v_cpr</code> instead of <code>pnr</code> (the pseudonymised person ID), and <code>k_recnum</code> (contact table) or <code>v_recnum</code> (the other tables) instead of <code>recnum</code>. See <a href="./register-reference.html#lpr2-psychiatric">LPR2 - Psychiatric in Registers and variables</a> for how to rename them only when your delivery needs it.</p>
 </section>
 <section id="are-the-join-keys-actually-filled-in" class="level2">
 <h2 class="anchored" data-anchor-id="are-the-join-keys-actually-filled-in">4. Are the join keys actually filled in?</h2>
 <p>A key column can exist and still be empty. Count the missing values in every key you plan to join on.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">read_register</span>(<span class="st">"lpr_a_kontakt"</span>) <span class="sc">%&gt;%</span> <span class="co"># replace with your table</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">rows =</span> <span class="fu">n</span>(),</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">missing_key =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(dw_ek_kontakt)) <span class="co"># replace with your join key</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">rows =</span> <span class="fu">n</span>(),</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">missing_key =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(dw_ek_kontakt)) <span class="co"># replace with your join key</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Some missing keys can be by design: in LPR3, a procedure attaches either to a contact or to a whole course, and the other key is left empty. A key that is missing on <strong>every</strong> row is not by design.</p>
 <p>In one delivery, a project-specific LPR3 procedure table had the contact key <code>dw_ek_kontakt</code> empty on every single row, so joining it to the contacts returned nothing. The general LPR3 procedure register, <a href="./register-reference.html#lpr3-procedures"><code>lpr_a_procregistrering</code></a>, had the key filled in and was the way out.</p>
 </section>
@@ -764,11 +759,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="is-there-one-row-per-key-as-documented">5. Is there one row per key, as documented?</h2>
 <p>Registers that are documented as one row per person per year (or per family per year) do not always arrive that way. Duplicates make every join grow without an error.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">read_register</span>(<span class="st">"faik"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(familie_id, year) <span class="sc">%&gt;%</span> <span class="co"># replace with the key DST documents</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>() <span class="sc">%&gt;%</span> <span class="co"># how many keys have more than one row - expect 0</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(familie_id, year) <span class="sc">%&gt;%</span> <span class="co"># replace with the key DST documents</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>() <span class="sc">%&gt;%</span> <span class="co"># how many keys have more than one row - expect 0</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>In one delivery, FAIK (family income) from 2022 onward also carried <code>pnr</code> and repeated each family’s row once per family member. See <a href="./socioeconomic-variables.html#faik-income">Socioeconomic variables</a> for the full check and the fix. BEF (the population register) can do the same with quarterly snapshots.</p>
 </section>
 <section id="is-every-register-in-the-parquet-folder" class="level2">

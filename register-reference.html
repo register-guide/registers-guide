@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-07">
+<meta name="dcterms.date" content="2026-12-08">
 <meta name="description" content="Variable names for common Danish registers at Statistics Denmark (DST): BEF, DOD, DODSAARS, VNDS, LPR2, LPR3, SKS procedures, MFR, LMDB, UDDA, UDDF, FAIK, IND, AKM and the DRG registers.">
 
 <title>Overview of Danish registers at DST – Register Guide</title>
@@ -711,7 +711,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 7, 2026</p>
+      <p class="date">December 8, 2026</p>
     </div>
   </div>
   
@@ -723,7 +723,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Use this page to look up which register holds what, what its columns are called after <code>rename_with(tolower)</code>, and which of them most studies use. You need it when you plan your study and order data, and again when you write the extraction code. The registers are grouped by topic, with the most used first. To search every column in every register at once, use <a href="./find-a-variable.html">Find a variable</a>; for quirks that give a silently wrong result, see <a href="./dst-pitfalls.html">Pitfalls</a>.</p>
+<p>Use this page to look up which register holds what, what its columns are called (in lower case, as the guide assumes: <a href="./parquet-and-fastreg.html#lower-case-names">Column names in lower case</a>), and which of them most studies use. You need it when you plan your study and order data, and again when you write the extraction code. The registers are grouped by topic, with the most used first. To search every column in every register at once, use <a href="./find-a-variable.html">Find a variable</a>; for quirks that give a silently wrong result, see <a href="./dst-pitfalls.html">Pitfalls</a>.</p>
 <div class="callout callout-style-simple callout-important">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -1054,9 +1054,9 @@ Where this comes from, and why it can still be wrong
 </summary>
 <p>The tables on this page are generated from a schema built out of Statistics Denmark’s (DST’s) published documentation: the <a href="https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html">variable list</a> for each register and DST’s <a href="https://www.dst.dk/extranet/forskningvariabellister/Bestillingsliste.xlsx">order list</a>, which names every variable in every DST register with its period. The health registers - LPR (the National Patient Register), LMDB (the prescription register), the death registers, the cancer register - are documented by Sundhedsdatastyrelsen (the Danish Health Data Authority) on <a href="https://www.esundhed.dk/Dokumentation">esundhed.dk</a> instead, which is also the only source that publishes data types. On 1 January 2027 most of Sundhedsdatastyrelsen becomes part of Digital Sundhed Danmark (<a href="https://web.archive.org/web/20260719041225/https://sundhedsdatastyrelsen.dk/om-os/organisation/digital-sundhed-danmark">announcement</a>), and sundhedsdatastyrelsen.dk closes that day (<a href="https://web.archive.org/web/20261206065402/https://sundhedsdatastyrelsen.dk/data-og-registre/forskerservice/om-forskerservice/nyheder-fra-forskerservice/2025/data_laboratoriedatabasen_031025">notice on the site</a>); its documents and register pages are now on <a href="https://www.digitalsundheddanmark.dk/">digitalsundheddanmark.dk</a>. The register documentation stays on esundhed.dk for now.</p>
 <p>Each register links to its own source, and every value set says underneath where its codes come from. When this page calls a column <em>confirmed</em> or <em>verified</em>, its name was found in one of these published sources; it has not been checked against a real delivery.</p>
-<p>Those sources change. Registers are extended, columns are added and retired, and a code can change meaning without changing its name. Names here are shown after <code>rename_with(tolower)</code>, and your own delivery may spell them differently or not contain them at all: what DST documents is the register, not what your project ordered.</p>
+<p>Those sources change. Registers are extended, columns are added and retired, and a code can change meaning without changing its name. Names here are shown in lower case, and your own delivery may spell them differently or not contain them at all: what DST documents is the register, not what your project ordered.</p>
 </details>
-<p>Key columns, the ones you use in the code, are marked in bold. Names apply after <code>rename_with(tolower)</code>. A column name that is a link has a note under its table with what its codes are and what is worth knowing before you use it. Click the name to open a card with that one column: its label, its code system and its note.</p>
+<p>Key columns, the ones you use in the code, are marked in bold. Names are shown in lower case. A column name that is a link has a note under its table with what its codes are and what is worth knowing before you use it. Click the name to open a card with that one column: its label, its code system and its note.</p>
 <details>
 <summary>
 How to read the code examples: <code>read_register()</code> vs <code>open_dataset()</code>
@@ -2674,16 +2674,17 @@ Do you ever need both DOD and DODSAARS?
 </summary>
 <p>Only if your own DOD delivery does not reach back far enough for your study period. Then stack them, renaming so the date columns match, and note that the two registers overlap for 1970-2001 - so without the <code>distinct()</code> every early death is counted twice:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)   <span class="co"># %&gt;%, rename_with(), select(), collect(), bind_rows(), mutate(), distinct()</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)   <span class="co"># %&gt;%, select(), collect(), bind_rows(), mutate(), distinct()</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>deaths <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(                          <span class="co"># bind_rows() needs tables in R, hence collect()</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_register</span>(<span class="st">"dod"</span>) <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(pnr, <span class="at">death_date =</span> doddato) <span class="sc">%&gt;%</span> <span class="fu">collect</span>(),</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_register</span>(<span class="st">"dodsaars"</span>) <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(pnr, <span class="at">death_date =</span> d_dodsdto) <span class="sc">%&gt;%</span> <span class="fu">collect</span>()</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">death_date =</span> <span class="fu">as.Date</span>(death_date)) <span class="sc">%&gt;%</span> <span class="co"># one date type for both</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)              <span class="co"># keeps the DOD row, since it comes first</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># column names in lower case (parquet-and-fastreg.qmd#lower-case-names)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_register</span>(<span class="st">"dod"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(pnr, <span class="at">death_date =</span> doddato) <span class="sc">%&gt;%</span> <span class="fu">collect</span>(),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_register</span>(<span class="st">"dodsaars"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(pnr, <span class="at">death_date =</span> d_dodsdto) <span class="sc">%&gt;%</span> <span class="fu">collect</span>()</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">death_date =</span> <span class="fu">as.Date</span>(death_date)) <span class="sc">%&gt;%</span> <span class="co"># one date type for both</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)              <span class="co"># keeps the DOD row, since it comes first</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </section>
 </section>
@@ -4817,11 +4818,10 @@ Before 1995: inpatients only, and ICD-8
 <h3 class="anchored" data-anchor-id="t-psyk-adm">t_psyk_adm - Psychiatric contacts</h3>
 <p><strong>The key and person columns depend on who delivered the table.</strong> DST’s variable list gives both psychiatric tables <code>RECNUM</code> and <code>PNR</code>, the same names the somatic registers use. Sundhedsdatastyrelsen’s own documentation of LPR names them <code>v_cpr</code> (the person), <code>k_recnum</code> (the key in the contact table) and <code>v_recnum</code> (the key in the other tables) (<a href="https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5">esundhed.dk, Landspatientregisteret</a>, in Danish), and LPR tables that come from Sundhedsdatastyrelsen rather than DST may keep those names. Run <code>colnames()</code> first, and rename to <code>recnum</code> and <code>pnr</code> (the pseudonymised person ID) if yours differ:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;%, rename_with(), rename(), any_of()</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;%, rename(), any_of()</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>psyk_adm <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"t_psyk_adm"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="fu">any_of</span>(<span class="fu">c</span>(<span class="at">pnr =</span> <span class="st">"v_cpr"</span>, <span class="at">recnum =</span> <span class="st">"k_recnum"</span>))) <span class="co"># renames only if your delivery has these names</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="fu">any_of</span>(<span class="fu">c</span>(<span class="at">pnr =</span> <span class="st">"v_cpr"</span>, <span class="at">recnum =</span> <span class="st">"k_recnum"</span>))) <span class="co"># renames only if your delivery has these names</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <!-- Generated from schema/registers/t_psyk_adm.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 <p><strong>Source:</strong> <a href="https://www.dst.dk/extranet/ForskningVariabellister/PSYK_ADM%20-%20Landspatientregistret%20psykiatri%20-%20administrative%20oplysninger.html">T_PSYK_ADM in DST’s variable list</a></p>
 <p><strong>More in this guide:</strong> <a href="./understand-lpr.html#psychiatry">Understand LPR: psychiatry, separate in LPR2, combined in LPR3</a>; <a href="./extract-from-lpr.html#step-3-lpr2-psychiatric">Extract from LPR: LPR2 psychiatric</a>.</p>
@@ -5190,8 +5190,7 @@ Value sets for the coded columns (9)
 <section id="t-psyk-diag" class="level3">
 <h3 class="anchored" data-anchor-id="t-psyk-diag">t_psyk_diag - Psychiatric diagnoses</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>psyk_diag <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"t_psyk_diag"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="fu">any_of</span>(<span class="fu">c</span>(<span class="at">recnum =</span> <span class="st">"v_recnum"</span>))) <span class="co"># renames only if your delivery has this name</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="fu">any_of</span>(<span class="fu">c</span>(<span class="at">recnum =</span> <span class="st">"v_recnum"</span>))) <span class="co"># renames only if your delivery has this name</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <!-- Generated from schema/registers/t_psyk_diag.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 <p><strong>Source:</strong> <a href="https://www.dst.dk/extranet/ForskningVariabellister/PSYK_DIAG%20-%20Landspatientregistret%20psykiatri%20-%20diagnoser.html">T_PSYK_DIAG in DST’s variable list</a></p>
 <p><strong>More in this guide:</strong> <a href="./understand-lpr.html#psychiatry">Understand LPR: psychiatry, separate in LPR2, combined in LPR3</a>; <a href="./extract-from-lpr.html#step-3-lpr2-psychiatric">Extract from LPR: LPR2 psychiatric</a>.</p>
@@ -12281,7 +12280,7 @@ All other columns (31)
 <h3 class="anchored" data-anchor-id="mfr-nyfoedte">Nyfoedte - Medical Birth Register, 2019 onwards</h3>
 <p>The current MFR, delivered by DST as grunddata (DST’s standard research data; <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-1-kvartal-2025">Nyt om grunddata, 1st quarter 2025</a>, in Danish). One row per newborn, live-born or stillborn, in one table (for 1997-2018 DST delivers two datasets, see <a href="#mfrdfoed"><code>MFRDFOED</code></a>). Join <code>Barn_*</code> satellite tables via <code>dw_ek_nyfoedt</code>, <code>Mor_*</code> satellite tables via <code>dw_ek_foedsel</code> (see the ten satellite tables below). <code>Nyfoedte</code> itself already carries a curated subset of medical facts (diagnosis, weight, Apgar score, smoking status) that Sundhedsdatastyrelsen resolves from the underlying LPR3 contacts.</p>
 <p>DST’s update of 2 September 2026 covers 2019-2025 and also holds births from January to May 2026 (<a href="https://www.dst.dk/extranet/ForskningVariabellister/Registerhistorik/MFR_NYFOEDTE.html">DST, Registerhistorik</a>, in Danish), so restrict to full years before you compare years.</p>
-<p>Sundhedsdatastyrelsen spells the 2019 column names in mixed case (<code>Vaegt_Barn</code>). This page shows them in lower case, as they are after <code>rename_with(tolower)</code>.</p>
+<p>Sundhedsdatastyrelsen spells the 2019 column names in mixed case (<code>Vaegt_Barn</code>). This page shows them in lower case, as the rest of the guide does.</p>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">

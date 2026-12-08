@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-07">
+<meta name="dcterms.date" content="2026-12-08">
 <meta name="description" content="R recipes for education (UDDA, HFAUDD), employment (AKM, SOCIO13) and income (FAIK via BEF) following the SEPLINE guideline for Danish register research.">
 
 <title>Socioeconomic variables in Danish registers – Register Guide</title>
@@ -672,7 +672,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 7, 2026</p>
+      <p class="date">December 8, 2026</p>
     </div>
   </div>
   
@@ -792,7 +792,7 @@ What SEPLINE covers, and what this page leaves out
 <span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"CREATE OR REPLACE VIEW "</span>, name, <span class="st">" AS SELECT * FROM read_parquet('"</span>,</span>
 <span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    parquet_dir, name, <span class="st">"/**/*.parquet', hive_partitioning = true)"</span></span>
 <span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  ))</span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl</span>(con, name) <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower) <span class="co"># lower-case column names</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl</span>(con, name) <span class="co"># column names in lower case (parquet-and-fastreg.qmd#lower-case-names)</span></span>
 <span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>When you are done with all recipes, close the connection with <code>dbDisconnect(con, shutdown = TRUE)</code>.</p>
 <div class="callout callout-style-simple callout-warning">
