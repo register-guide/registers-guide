@@ -90,6 +90,7 @@ library(dplyr)    # filter, mutate, select, rename, distinct, collect
 
 register_dir <- "path/to/parquet-registers" # the folder that holds one parquet folder per register
 
+# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
 # osdc only accepts a DuckDB table ("tbl_duckdb_connection"), so open each
 # register folder with DuckDB itself rather than with read_register()
 open_for_osdc <- function(register) {
