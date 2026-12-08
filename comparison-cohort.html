@@ -947,7 +947,7 @@ Which variables to match on, and how many comparison persons per exposed
 </section>
 <section id="step-3---match-the-comparison-group" class="level2 step-heading">
 <h2 class="step-heading anchored" data-anchor-id="step-3---match-the-comparison-group">Step 3 - Match the comparison group</h2>
-<p>Always set a seed and sort the rows into a fixed order before sampling, so the matching is reproducible: the seed fixes which positions are drawn, and data read from Parquet can come back in a different order each run.</p>
+<p>Always set a seed and sort the rows into a fixed order before sampling, so the matching is reproducible: the seed fixes which positions are drawn, and a DuckDB or Arrow query does not promise a row order, so the same data can come back in a different order each run.</p>
 <p>Route A and Route B do the same job with one difference: Route A matches on calendar birth year, Route B on whole years of age on the index date. Pick one and describe it in your methods. A package like <code>exposureMatch()</code> replaces only the sampling loop. Everything else (prepare the exposed, build the pool, exclusions, assemble and validate) you do either way. If you take Route A, skip the manual loop and the performance fold-out.</p>
 <section id="route-a" class="level3">
 <h3 class="anchored" data-anchor-id="route-a">Route A: heaven::exposureMatch()</h3>
@@ -1001,7 +1001,7 @@ Which variables to match on, and how many comparison persons per exposed
 <span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
 <span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(case_flag <span class="sc">==</span> <span class="dv">1</span>L <span class="sc">|</span> eligible_from <span class="sc">&lt;</span> end_fu) <span class="sc">%&gt;%</span>  <span class="co"># drop spells in which the person is never at risk</span></span>
 <span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sex =</span> <span class="fu">as.factor</span>(sex), <span class="at">birth_year =</span> <span class="fu">as.factor</span>(birth_year)) <span class="sc">%&gt;%</span>  <span class="co"># 'terms' MUST be factor/character</span></span>
-<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(spell_id)   <span class="co"># a fixed row order: exposureMatch() draws by row position, and Parquet reads can come back in any order</span></span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(spell_id)   <span class="co"># a fixed row order: exposureMatch() draws by row position, and a DuckDB or Arrow query does not promise a row order</span></span>
 <span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a><span class="co"># Every exposed person must have exactly one case row (the spell that contains the index date)</span></span>
 <span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">sum</span>(all_persons<span class="sc">$</span>case_flag) <span class="sc">==</span> <span class="fu">nrow</span>(exposed))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
