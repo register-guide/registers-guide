@@ -1,6 +1,6 @@
 ---
 title: "Death and emigration"
-subtitle: "The date of death from DOD (the register of deaths) and the first emigration after index from VNDS (the migration register), to end follow-up or with death as the outcome"
+subtitle: "The date of death from DOD (the register of deaths) and the first emigration after index from VNDS (the migration register), to end follow-up or with death as the outcome, and the underlying cause of death"
 date: last-modified
 pagetitle: "Death and emigration dates from DOD and VNDS"
 description: "Extract the date of death (DOD) and the first emigration after index (VNDS) for your cohort in R, to end follow-up in a register study or to use death as the outcome."
@@ -11,7 +11,8 @@ registers: the date of death and the date of emigration. After either date you
 cannot know what happened to the person, so follow-up has to end there. Ending
 follow-up at such a date is called censoring. You finish with two small `.rds`
 files (R's own file format), one per date, that [Join extracts and define
-follow-up](joins.qmd#death-emigration) joins onto the cohort.
+follow-up](joins.qmd#death-emigration) joins onto the cohort, and a third with
+the underlying cause of death if your study needs it.
 
 **Before this page:** `path/to/full_cohort.rds`, your cohort with `pnr` (the pseudonymised person ID) and
 `index_date` ([Comparison cohort](comparison-cohort.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group).
@@ -268,6 +269,24 @@ Before you use the codes:
 - **Cause-specific death as the outcome.** The event is a death whose
   underlying cause is in your code list, and a death from another cause is a
   competing event ([Competing risks](time-to-event.qmd#competing-risks)).
+
+To use the cause on [Join extracts and define follow-up](joins.qmd), attach it
+in [Attach the outcome, date of death and
+emigration](joins.qmd#death-emigration), after the other joins. For
+cause-specific death, follow [Death as the outcome?](joins.qmd#death-as-outcome),
+but give only the deaths from your causes an event date, and build the
+three-value status in "Competing risks?" there, so the other deaths count as
+the competing event:
+
+```r {.fragment}
+# your_codes: three-character codes, written as in your delivery (check the
+# D-prefix above)
+cohort <- cohort %>%
+  left_join(readRDS("path/to/extract_cause_of_death.rds") %>% select(pnr, cause),
+            by = "pnr") %>%                                   # NA = no cause registered
+  mutate(event_date = if_else(substr(cause, 1, 3) %in% your_codes,
+                              death_date, as.Date(NA)))       # only deaths from your causes are events
+```
 
 ## Check before you rely on the dates {#checks}
 
