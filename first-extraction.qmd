@@ -111,7 +111,7 @@ cohort_pnrs <- bef_data %>%
   filter(year == 2015) %>% # take one snapshot year
   distinct(pnr) %>% # one row per person
   collect() %>% # HERE data is fetched into R
-  arrange(pnr) %>% # a fixed order: Parquet reads can come back in any order, and the seed fixes positions
+  arrange(pnr) %>% # a fixed order: an Arrow query does not promise a row order, and the seed fixes positions
   slice_sample(n = 30) %>%
   pull(pnr)
 
