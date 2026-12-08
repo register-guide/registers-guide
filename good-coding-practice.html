@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-07">
+<meta name="dcterms.date" content="2026-12-08">
 <meta name="description" content="Write reproducible R code for register research: one script per step, run top to bottom, clear names, functions, early data checks and RAM use on DST.">
 
 <title>Good R code practice for register research – Register Guide</title>
@@ -677,7 +677,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 7, 2026</p>
+      <p class="date">December 8, 2026</p>
     </div>
   </div>
   
@@ -978,7 +978,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 00_functions.R ---------------------------------------------------------------</span></span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Shared helper functions and constants for the hip fracture project.</span></span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Sourced by the numbered scripts that follow it.</span></span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co"># This file must contain ONLY definitions - nothing that runs on its own.</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co"># This file must contain only definitions and lazy queries - nothing that loads data.</span></span>
 <span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Constants the functions depend on - they have to live here too, see below</span></span>
 <span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>hip_fracture_codes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"S720"</span>, <span class="st">"S721"</span>, <span class="st">"S722"</span>) <span class="co"># hip fracture (ICD-10 S72.0-S72.2)</span></span>
@@ -1017,7 +1017,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong><code>source()</code> runs the whole file, top to bottom.</strong> Everything at the top level is executed, not just the <code>function() {}</code> blocks. So the file must contain <strong>definitions only</strong>: no <code>read_register()</code>, no <code>saveRDS()</code>, no <code>cat()</code>, no test calls. Otherwise you re-run the data loading every single time you source it, and a ten-second step becomes ten minutes.</p>
+<p><strong><code>source()</code> runs the whole file, top to bottom.</strong> Everything at the top level is executed, not just the <code>function() {}</code> blocks. So keep out anything that loads or writes data or prints: no <code>collect()</code>, no <code>readRDS()</code> of a large file, no <code>saveRDS()</code>, no <code>cat()</code>, no test calls. Otherwise you re-run the data loading every time you source the file, and a ten-second step becomes ten minutes. A lazy <code>read_register()</code> that only defines a query is fine: it reads nothing until <code>collect()</code>. That is how <code>00_population.R</code> in <a href="./build-study-population.html#person-table">Build your study population</a> works.</p>
 </div>
 </div>
 </div>

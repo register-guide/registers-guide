@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-08">
 <meta name="description" content="R packages and validated algorithms for Danish register research, and whether they are on DST: heaven, fastreg, survival, gtsummary, riskRegression, OSDC, NMI.">
 
 <title>R packages and algorithms for register data – Register Guide</title>
@@ -681,7 +681,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 8, 2026</p>
     </div>
   </div>
   
@@ -900,7 +900,10 @@ Most important functions and when to use them
 <p><em>(CRAN; confirmed on DST - <a href="https://github.com/ekstroem/dataReporter">github.com/ekstroem/dataReporter</a>)</em></p>
 <p>Automatically generates an HTML/PDF report of all columns in a dataset: distribution, missing values, outliers and type checks. Useful for validating a new register extraction before starting analysis. Published in Journal of Statistical Software.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dataReporter)</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">makeDataReport</span>(my_extract) <span class="co"># opens report in browser</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co"># my_extract must be a data frame in R: collect() it (or a sample of it) first.</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co"># makeDataReport() stops on a lazy table straight from read_register().</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">makeDataReport</span>(my_extract) <span class="co"># opens report in browser</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The report lists single values (minimum, maximum, outliers, and categories with fewer than five observations), so it is for checking your data on DST and cannot pass output control: do not export it.</p>
 <p>See also <a href="./inspect-data.html">Inspect and understand your data</a> for manual inspection commands.</p>
 </section>
 <section id="fiktive---synthetic-danish-register-data" class="level3">

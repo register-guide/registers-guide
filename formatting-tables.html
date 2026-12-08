@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-07">
+<meta name="dcterms.date" content="2026-12-08">
 <meta name="description" content="Load DST’s SAS format files from E:/Formater/ in R and join them on to turn codes into labels: municipality names, SOCIO13 employment and HFAUDD education.">
 
 <title>DST format tables: translate codes to text – Register Guide</title>
@@ -666,7 +666,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 7, 2026</p>
+      <p class="date">December 8, 2026</p>
     </div>
   </div>
   
@@ -992,7 +992,7 @@ Disced/                  ← education, SAS format catalog (see note)
 </section>
 <section id="disced-levels" class="level4">
 <h4 class="anchored" data-anchor-id="disced-levels">The five levels</h4>
-<p>In the Hovedområde dimension, DST arranges every education in a tree with five levels, from the two-digit main area down to the four-digit education code. (The other dimensions have fewer: Fagområde 4, Uddannelsestype 3, Uddannelsesniveau 2.) <strong>The format names count from the bottom:</strong> in DST’s format guide, level 1 is the four-digit code you have in <code>hfaudd</code> and level 5 is the main area. DST’s classification web page counts from the top, so there the main area is level 1 and the education is level 5. The <code>l1l5</code> in a filename means “give me the education code, and I return its main area”. A file named <code>l1l2</code> returns the group just above the code, which is still very detailed. For short, medium and long education you want the main areas, so an <code>l1l5</code> file.</p>
+<p>In the Hovedområde dimension, DST arranges every education in a tree with five levels, from the two-digit main area down to the four-digit education code. (The other dimensions have fewer: Fagområde 4, Uddannelsestype 3, Uddannelsesniveau 2.) <strong>The format names count from the bottom:</strong> in DST’s format guide, level 1 is the four-digit code you have in <code>hfaudd</code> and level 5 is the main area. DST’s classification web page counts from the top, so there the main area is level 1 and the education is level 5. The <code>l1l5</code> in a filename means “give me the education code, and I return its main area”. A file named <code>l1l2</code> returns the group just above the code (eight digits, such as <code>50893510</code> in the example below), and its first two digits are the main area. SEPLINE uses that route: it converts with <code>$AUDD2023_HOVED_L1L2_KT</code> and takes the first two digits (<a href="https://doi.org/10.2147/CLEP.S520772">Hjorth et al. 2025</a>, Table 3, note a, as corrected in <a href="https://doi.org/10.2147/CLEP.S612503">2026</a>). Both routes give the same main area. An <code>l1l5</code> file gives it directly, without a <code>substr()</code> step, which is why the code below uses one.</p>
 <div class="callout callout-style-simple callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-08">
 <meta name="description" content="Pick a statistical test or model by outcome type (numeric, binary, time-to-event) and paired or unpaired data, from t-test to Cox, with the R command.">
 
 <title>Choosing a statistical analysis – Register Guide</title>
@@ -629,7 +629,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 8, 2026</p>
     </div>
   </div>
   
@@ -1261,7 +1261,7 @@ Fine-Gray (subdistribution hazard)
 Independent right censoring; proportional subdistribution hazards
 </td>
 <td>
-<code>library(tidycmprsk)</code>; <code>crr(Surv(time, status) ~ x, data = d)</code> (models the first level after censoring, here “outcome”; <code>failcode =</code> picks another)
+<code>library(tidycmprsk)</code>; <code>crr(Surv(time, status) ~ x, failcode = “outcome”, data = d)</code> (always name the event with <code>failcode =</code>: without it <code>crr()</code> models the first level after censoring, which with plain <code>factor()</code> is “death”)
 </td>
 </tr>
 </tbody>

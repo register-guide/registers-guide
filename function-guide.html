@@ -1590,7 +1590,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>Age at index</strong> (<code>time_length(interval(foed_dag, index_date), "years")</code>, exact calendar years): <a href="./comparison-cohort.html">Comparison cohort</a></li>
 <li><strong>Baseline year for annual registers</strong> (<code>year(index_date) - 1</code>): <a href="./socioeconomic-variables.html">Socioeconomic variables</a></li>
 <li><strong>SAS integer dates</strong> (<code>origin = "1960-01-01"</code>): <a href="./dst-pitfalls.html">Pitfalls on DST</a></li>
-<li><strong>Follow-up time and event variable</strong> (<code>pmin()</code>): <a href="./joins.html#follow-up-time">Joins</a></li>
+<li><strong>Follow-up time and event variable</strong> (<code>pmin()</code>; person-years as <code>time_days / 365.25</code>): <a href="./joins.html#follow-up-time">Joins</a>. Ages and year cutoffs use exact calendar years (<code>time_length()</code>). A window that a source defines in days, such as the NMI’s 1825-day lookback, keeps the source’s days.</li>
 <li><strong>Start/stop format</strong> (time-varying covariate): <a href="./time-varying.html">Time-varying variables</a></li>
 </ul>
 </div>
@@ -1610,9 +1610,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="set.seedn" class="level3">
 <h3 class="anchored" data-anchor-id="set.seedn"><code>set.seed(n)</code></h3>
 <p><strong>What it does:</strong> fixes the starting point for random number generation.</p>
-<p><strong>Analogy:</strong> Imagine shuffling a deck of cards. Without <code>set.seed()</code> you will shuffle differently every time. With <code>set.seed(42)</code> you always shuffle in the same way - and can thus reproduce your results exactly. Always call it before matching loops to ensure reproducibility.</p>
+<p><strong>Analogy:</strong> Imagine shuffling a deck of cards. Without <code>set.seed()</code> you will shuffle differently every time. With <code>set.seed(42)</code> you always shuffle in the same way - and can thus reproduce your results exactly. Always call it before matching loops to ensure reproducibility. The seed fixes which positions are drawn, so the rows must also be in a fixed order: data read from Parquet can come back in a different order each run, so sort before you draw.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>) <span class="co"># fix random seed for reproducibility</span></span>
-<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sample</span>(pool_pnrs, <span class="at">size =</span> <span class="dv">5</span>) <span class="co"># always selects the same 5 random pnr's</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sample</span>(<span class="fu">sort</span>(pool_pnrs), <span class="at">size =</span> <span class="dv">5</span>) <span class="co"># sorted first, so the same 5 pnr's every run</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="samplex-size" class="level3">
 <h3 class="anchored" data-anchor-id="samplex-size"><code>sample(x, size)</code></h3>

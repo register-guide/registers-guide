@@ -650,7 +650,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./extract-variables.html">Data by subject</a></li><li class="breadcrumb-item"><a href="./death-and-emigration.html">Death and emigration (DOD, VNDS)</a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title">Death and emigration</h1>
-<p class="subtitle lead">The date of death from DOD (the register of deaths) and the first emigration after index from VNDS (the migration register), to end follow-up or with death as the outcome</p>
+<p class="subtitle lead">The date of death from DOD (the register of deaths) and the first emigration after index from VNDS (the migration register), to end follow-up or with death as the outcome, and the underlying cause of death</p>
 </div>
 
 <div>
@@ -678,7 +678,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Use this page to extract the two dates on which a person leaves the Danish registers: the date of death and the date of emigration. After either date you cannot know what happened to the person, so follow-up has to end there. Ending follow-up at such a date is called censoring. You finish with two small <code>.rds</code> files (R’s own file format), one per date, that <a href="./joins.html#death-emigration">Join extracts and define follow-up</a> joins onto the cohort.</p>
+<p>Use this page to extract the two dates on which a person leaves the Danish registers: the date of death and the date of emigration. After either date you cannot know what happened to the person, so follow-up has to end there. Ending follow-up at such a date is called censoring. You finish with two small <code>.rds</code> files (R’s own file format), one per date, that <a href="./joins.html#death-emigration">Join extracts and define follow-up</a> joins onto the cohort, and a third with the underlying cause of death if your study needs it.</p>
 <p><strong>Before this page:</strong> <code>path/to/full_cohort.rds</code>, your cohort with <code>pnr</code> (the pseudonymised person ID) and <code>index_date</code> (<a href="./comparison-cohort.html">Comparison cohort</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group).</p>
 <p>Looking for who was resident in Denmark on the index date? That is not decided on this page. The rule is in <a href="./build-study-population.html#step-1">Define the source population</a>, and <a href="./build-study-population.html#step-4">Step 4</a> on the same page applies it on each person’s own index date.</p>
 <section id="which-register" class="level2">
@@ -886,6 +886,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>A death in <code>dod</code> with no cause.</strong> Count the people with a <code>death_date</code> in <code>extract_death.rds</code> but no row in <code>extract_cause_of_death.rds</code>. Some are deaths after the last year your cause registers reach.</li>
 <li><strong>Cause-specific death as the outcome.</strong> The event is a death whose underlying cause is in your code list, and a death from another cause is a competing event (<a href="./time-to-event.html#competing-risks">Competing risks</a>).</li>
 </ul>
+<p>To use the cause on <a href="./joins.html">Join extracts and define follow-up</a>, attach it in <a href="./joins.html#death-emigration">Attach the outcome, date of death and emigration</a>, after the other joins. For cause-specific death, follow <a href="./joins.html#death-as-outcome">Death as the outcome?</a>, but give only the deaths from your causes an event date, and build the three-value status in “Competing risks?” there, so the other deaths count as the competing event:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># your_codes: three-character codes, written as in your delivery (check the</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># D-prefix above)</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(<span class="fu">readRDS</span>(<span class="st">"path/to/extract_cause_of_death.rds"</span>) <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, cause),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="sc">%&gt;%</span>                                   <span class="co"># NA = no cause registered</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">event_date =</span> <span class="fu">if_else</span>(<span class="fu">substr</span>(cause, <span class="dv">1</span>, <span class="dv">3</span>) <span class="sc">%in%</span> your_codes,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>                              death_date, <span class="fu">as.Date</span>(<span class="cn">NA</span>)))       <span class="co"># only deaths from your causes are events</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="checks" class="level2">
 <h2 class="anchored" data-anchor-id="checks">Check before you rely on the dates</h2>

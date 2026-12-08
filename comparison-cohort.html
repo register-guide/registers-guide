@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-07">
+<meta name="dcterms.date" content="2026-12-08">
 <meta name="description" content="Build a matched comparison cohort from Danish registers: risk-set matching on the index date with BEF data and heaven::exposureMatch() or a manual loop in R.">
 
 <title>Matched comparison cohort in Danish registers – Register Guide</title>
@@ -682,7 +682,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 7, 2026</p>
+      <p class="date">December 8, 2026</p>
     </div>
   </div>
   
@@ -862,38 +862,36 @@ Which variables to match on, and how many comparison persons per exposed
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract eligibility dates for the WHOLE population ---------------------------</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>OUTCOME_REGEX <span class="ot">&lt;-</span> <span class="st">"^D(S720|S721|S722)"</span>   <span class="co"># the same outcome codes as on Build your study population, Step 3: starts with D, then S720, S721 or S722</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 2.1 First outcome date for EVERYONE ------------------------------------------</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># outcome_diagnoses.rds is from Build your study population, Step 3 (see the note above): outcome contacts for everyone in BEF.</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Filter on the outcome codes -&gt; all persons with the diagnosis, regardless of exposure.</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>diagnoses <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/outcome_diagnoses.rds"</span>)</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>outcome <span class="ot">&lt;-</span> diagnoses <span class="sc">%&gt;%</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">grepl</span>(OUTCOME_REGEX, c_diag)) <span class="sc">%&gt;%</span>           <span class="co"># the same outcome codes you used to exclude prevalent cases (on c_diag: icd3 is only 3 characters)</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(date_contact) <span class="sc">%&gt;%</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">%&gt;%</span>                                       <span class="co"># earliest outcome contact per person</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">first_outcome_date =</span> date_contact)     <span class="co"># same idiom as in Extract from LPR (arrange + slice)</span></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="co"># 2.2 First exposure date for EVERYONE -----------------------------------------</span></span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Same source you used to DEFINE exposure in Build your study population, but without restricting to the exposed -</span></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="co"># future-exposed people (crossover) also need a date.</span></span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="co"># exposure_events.rds holds every exposure event from Build your study population, Step 2,</span></span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="co"># BEFORE one row per person was taken and before prevalent cases were excluded.</span></span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>exposure_raw <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/exposure_events.rds"</span>) <span class="sc">%&gt;%</span> <span class="co"># every exposure event</span></span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">exposure_date =</span> index_date)             <span class="co"># the event date, renamed to exposure_date</span></span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>exp_dt <span class="ot">&lt;-</span> exposure_raw <span class="sc">%&gt;%</span>                            <span class="co"># one row per exposure event</span></span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(exposure_date) <span class="sc">%&gt;%</span></span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">%&gt;%</span>                                        <span class="co"># first exposure per person</span></span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, exposure_date)</span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="co"># 2.3 Save as .rds, so a new R session can start from here ---------------------</span></span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(outcome, <span class="st">"path/to/outcome_dates.rds"</span>)     <span class="co"># first outcome per person</span></span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(exp_dt,  <span class="st">"path/to/exposure_dates.rds"</span>)    <span class="co"># first exposure per person</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 2.1 First outcome date for EVERYONE ------------------------------------------</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># outcome_diagnoses.rds is from Build your study population, Step 3 (see the note above): outcome contacts for everyone in BEF.</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># It holds only the outcome codes (OUTCOME_CODES there), so the codes are set in one place and need no filter here.</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># -&gt; all persons with the diagnosis, regardless of exposure.</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>diagnoses <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/outcome_diagnoses.rds"</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>outcome <span class="ot">&lt;-</span> diagnoses <span class="sc">%&gt;%</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(date_contact) <span class="sc">%&gt;%</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">%&gt;%</span>                                       <span class="co"># earliest outcome contact per person</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">first_outcome_date =</span> date_contact)     <span class="co"># same idiom as in Extract from LPR (arrange + slice)</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="co"># 2.2 First exposure date for EVERYONE -----------------------------------------</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Same source you used to DEFINE exposure in Build your study population, but without restricting to the exposed -</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="co"># future-exposed people (crossover) also need a date.</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="co"># exposure_events.rds holds every exposure event from Build your study population, Step 2,</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="co"># BEFORE one row per person was taken and before prevalent cases were excluded.</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>exposure_raw <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/exposure_events.rds"</span>) <span class="sc">%&gt;%</span> <span class="co"># every exposure event</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">exposure_date =</span> index_date)             <span class="co"># the event date, renamed to exposure_date</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>exp_dt <span class="ot">&lt;-</span> exposure_raw <span class="sc">%&gt;%</span>                            <span class="co"># one row per exposure event</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(exposure_date) <span class="sc">%&gt;%</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">%&gt;%</span>                                        <span class="co"># first exposure per person</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, exposure_date)</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="co"># 2.3 Save as .rds, so a new R session can start from here ---------------------</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(outcome, <span class="st">"path/to/outcome_dates.rds"</span>)     <span class="co"># first outcome per person</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(exp_dt,  <span class="st">"path/to/exposure_dates.rds"</span>)    <span class="co"># first exposure per person</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The date of death is already in the person table (<code>persons</code>, Step 1 on Build your study population), and residence comes from the migration events at match time, because the answer depends on the index date.</p>
 </section>
 <section id="code-build-the-pool" class="level3">
@@ -949,7 +947,7 @@ Which variables to match on, and how many comparison persons per exposed
 </section>
 <section id="step-3---match-the-comparison-group" class="level2 step-heading">
 <h2 class="step-heading anchored" data-anchor-id="step-3---match-the-comparison-group">Step 3 - Match the comparison group</h2>
-<p>Always set a seed before sampling, so the matching is reproducible.</p>
+<p>Always set a seed and sort the rows into a fixed order before sampling, so the matching is reproducible: the seed fixes which positions are drawn, and data read from Parquet can come back in a different order each run.</p>
 <p>Route A and Route B do the same job with one difference: Route A matches on calendar birth year, Route B on whole years of age on the index date. Pick one and describe it in your methods. A package like <code>exposureMatch()</code> replaces only the sampling loop. Everything else (prepare the exposed, build the pool, exclusions, assemble and validate) you do either way. If you take Route A, skip the manual loop and the performance fold-out.</p>
 <section id="route-a" class="level3">
 <h3 class="anchored" data-anchor-id="route-a">Route A: heaven::exposureMatch()</h3>
@@ -1002,10 +1000,11 @@ Which variables to match on, and how many comparison persons per exposed
 <span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>                            eligible_from)</span>
 <span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
 <span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(case_flag <span class="sc">==</span> <span class="dv">1</span>L <span class="sc">|</span> eligible_from <span class="sc">&lt;</span> end_fu) <span class="sc">%&gt;%</span>  <span class="co"># drop spells in which the person is never at risk</span></span>
-<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sex =</span> <span class="fu">as.factor</span>(sex), <span class="at">birth_year =</span> <span class="fu">as.factor</span>(birth_year))  <span class="co"># 'terms' MUST be factor/character</span></span>
-<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a><span class="co"># Every exposed person must have exactly one case row (the spell that contains the index date)</span></span>
-<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">sum</span>(all_persons<span class="sc">$</span>case_flag) <span class="sc">==</span> <span class="fu">nrow</span>(exposed))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sex =</span> <span class="fu">as.factor</span>(sex), <span class="at">birth_year =</span> <span class="fu">as.factor</span>(birth_year)) <span class="sc">%&gt;%</span>  <span class="co"># 'terms' MUST be factor/character</span></span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(spell_id)   <span class="co"># a fixed row order: exposureMatch() draws by row position, and Parquet reads can come back in any order</span></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a><span class="co"># Every exposed person must have exactly one case row (the spell that contains the index date)</span></span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">sum</span>(all_persons<span class="sc">$</span>case_flag) <span class="sc">==</span> <span class="fu">nrow</span>(exposed))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>3A.2 Call <code>exposureMatch()</code>.</strong> Each argument is explained in the code comments; <code>?exposureMatch</code> shows the full help. The name on the left of <code>=</code> is fixed by the function, and the value on the right is usually the name of one of your columns, in quotes. For example, <code>event = "case_flag"</code> points the function’s argument <code>event</code> at the column <code>case_flag</code> that part 1 created. The matching variables in <code>terms</code> must be factor or character, so categorise a continuous variable such as age before you match on it. What an argument is, and how to read a help page, is in the <a href="./function-guide.html">Function guide</a>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 3 (Route A), part 2: the matching itself --------------------------------</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>matched <span class="ot">&lt;-</span> <span class="fu">exposureMatch</span>(</span>
@@ -1056,8 +1055,8 @@ Route B code, for caliper matching or criteria Route A cannot express
 <p>For standard register matching (sex, birth year, calendar time, alive/resident/outcome-free/exposure-free at index, comorbidity timing) Route A is enough.</p>
 <p><strong>Chronological order.</strong> We sort the exposed by index date (<code>arrange(index_date)</code>), so the earliest-exposed person gets comparison persons first. This mirrors the real time sequence: each exposed person is matched against those who were at risk on exactly its index date. With replacement (the default) the order does not change who can be drawn; it only matters with <code>WITHOUT_REPLACEMENT = TRUE</code>, where the earliest exposed use up candidates first - which is why chronological sampling without replacement can fail to fill the ratio (<a href="https://doi.org/10.2147/CLEP.S164456">Heide-Jørgensen et al.&nbsp;2018</a>).</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 3 (Route B): manual risk-set loop ---------------------------------------</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">20260620</span>)                                       <span class="co"># fixed seed =&gt; reproducible sampling</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>exp_sorted  <span class="ot">&lt;-</span> exposed <span class="sc">%&gt;%</span> <span class="fu">arrange</span>(index_date)           <span class="co"># earliest exposed first (chronological)</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">20260620</span>)                                       <span class="co"># fixed seed + fixed row order =&gt; reproducible sampling</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>exp_sorted  <span class="ot">&lt;-</span> exposed <span class="sc">%&gt;%</span> <span class="fu">arrange</span>(index_date, pnr)      <span class="co"># earliest exposed first (chronological); pnr fixes the order on the same date</span></span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>WITHOUT_REPLACEMENT <span class="ot">&lt;-</span> <span class="cn">FALSE</span>                             <span class="co"># FALSE = with replacement (default, recommended); TRUE = each person used at most once</span></span>
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>used        <span class="ot">&lt;-</span> <span class="fu">character</span>(<span class="dv">0</span>)                              <span class="co"># already-used pnr (only consulted if WITHOUT_REPLACEMENT)</span></span>
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>match_list  <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">"list"</span>, <span class="fu">nrow</span>(exp_sorted))          <span class="co"># empty list to collect each matched set</span></span>
@@ -1087,17 +1086,18 @@ Route B code, for caliper matching or criteria Route A cannot express
 <span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (n <span class="sc">==</span> <span class="dv">0</span>L) <span class="cf">next</span>                                      <span class="co"># none eligible? skip to the next exposed</span></span>
 <span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>  chosen <span class="ot">&lt;-</span> eligible <span class="sc">%&gt;%</span></span>
-<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>    <span class="fu">slice_sample</span>(<span class="at">n =</span> n) <span class="sc">%&gt;%</span>                              <span class="co"># draw n random controls</span></span>
-<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
-<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>      <span class="at">match_id       =</span> exp_sorted<span class="sc">$</span>pnr[i],                <span class="co"># bind the controls to this case (matched set)</span></span>
-<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>      <span class="at">index_date     =</span> idx,                              <span class="co"># controls are assigned the case's index date</span></span>
-<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>      <span class="at">crossover_date =</span> <span class="fu">if_else</span>(<span class="sc">!</span><span class="fu">is.na</span>(exposure_date) <span class="sc">&amp;</span> exposure_date <span class="sc">&gt;</span> idx,</span>
-<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>                               exposure_date, <span class="fu">as.Date</span>(<span class="cn">NA</span>))   <span class="co"># censoring date if the control is later exposed</span></span>
-<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a>  match_list[[i]] <span class="ot">&lt;-</span> chosen                              <span class="co"># store this matched set</span></span>
-<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (WITHOUT_REPLACEMENT) used <span class="ot">&lt;-</span> <span class="fu">c</span>(used, chosen<span class="sc">$</span>pnr)   <span class="co"># mark the chosen as used (only without replacement)</span></span>
-<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>comparison_group <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(match_list)                <span class="co"># combine all matched sets into one table</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>    <span class="fu">arrange</span>(pnr) <span class="sc">%&gt;%</span>                                     <span class="co"># a fixed order (one row per pnr in the pool): the seed fixes positions, not people</span></span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">slice_sample</span>(<span class="at">n =</span> n) <span class="sc">%&gt;%</span>                              <span class="co"># draw n random controls</span></span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>      <span class="at">match_id       =</span> exp_sorted<span class="sc">$</span>pnr[i],                <span class="co"># bind the controls to this case (matched set)</span></span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>      <span class="at">index_date     =</span> idx,                              <span class="co"># controls are assigned the case's index date</span></span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>      <span class="at">crossover_date =</span> <span class="fu">if_else</span>(<span class="sc">!</span><span class="fu">is.na</span>(exposure_date) <span class="sc">&amp;</span> exposure_date <span class="sc">&gt;</span> idx,</span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>                               exposure_date, <span class="fu">as.Date</span>(<span class="cn">NA</span>))   <span class="co"># censoring date if the control is later exposed</span></span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a>  match_list[[i]] <span class="ot">&lt;-</span> chosen                              <span class="co"># store this matched set</span></span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (WITHOUT_REPLACEMENT) used <span class="ot">&lt;-</span> <span class="fu">c</span>(used, chosen<span class="sc">$</span>pnr)   <span class="co"># mark the chosen as used (only without replacement)</span></span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a>comparison_group <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(match_list)                <span class="co"># combine all matched sets into one table</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <details>
 <summary>
@@ -1188,7 +1188,7 @@ Route B on a large pool: pre-split it by sex and birth year for speed
 <li><strong>Exclusion BEFORE sampling and on both groups</strong> (exposed + pool).</li>
 <li><strong>Exposure-free ON index, not “never exposed”:</strong> do not exclude everyone ever exposed (crossover).</li>
 <li><strong>Exclude prevalent outcome</strong> in both groups, each relative to its own index date.</li>
-<li><strong><code>set.seed()</code> before sampling:</strong> otherwise the matching is not reproducible.</li>
+<li><strong><code>set.seed()</code> and a fixed row order before sampling:</strong> otherwise the matching is not reproducible.</li>
 <li><strong>Compute age ONCE</strong> (<code>time_length(interval())</code>, as on Build your study population) and reuse the variable, so matching age and Table 1 agree.</li>
 <li><strong>One row per person in the pool</strong> (in Route A’s matching table, one per residence spell): check it before matching (duplicate rows give duplicate matches).</li>
 <li><strong>Avoid over-matching:</strong> match only on confounders.</li>

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-07">
+<meta name="dcterms.date" content="2026-12-08">
 <meta name="description" content="Sample controls for a nested case-control study in Danish registers with incidence-density sampling, using heaven::incidenceMatch() or Epi::ccwc() in R.">
 
 <title>Nested case-control in Danish registers – Register Guide</title>
@@ -663,7 +663,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 7, 2026</p>
+      <p class="date">December 8, 2026</p>
     </div>
   </div>
   
@@ -715,36 +715,35 @@ Classic case-control vs.&nbsp;nested case-control: what is the difference?
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"00_population.R"</span>)  <span class="co"># persons, migrations, residence_spells() (Build your study population, Step 1)</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>diagnoses <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/outcome_diagnoses.rds"</span>) <span class="co"># outcome contacts for everyone (Step 3 there)</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>OUTCOME_REGEX <span class="ot">&lt;-</span> <span class="st">"^D(S720|S721|S722)"</span>  <span class="co"># the same outcome codes as on Build your study population, Step 3: starts with D, then S720, S721 or S722</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># It holds only the outcome codes (OUTCOME_CODES there), so the codes are set in one place and need no filter here.</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># First outcome date per person</span></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>first_outcome <span class="ot">&lt;-</span> diagnoses <span class="sc">%&gt;%</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">grepl</span>(OUTCOME_REGEX, c_diag)) <span class="sc">%&gt;%</span> <span class="co"># match on c_diag, not icd3 (only 3 characters): see Extract from LPR</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_min</span>(date_contact, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span>   <span class="co"># earliest outcome contact per person</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">first_outcome_date =</span> date_contact)</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co"># The sex and birth-year combinations among those with the outcome</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>strata <span class="ot">&lt;-</span> persons <span class="sc">%&gt;%</span>                                     <span class="co"># the lazy person table (pnr, foed_dag, koen, death_date)</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(first_outcome <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">birth_year =</span> <span class="fu">year</span>(foed_dag)) <span class="sc">%&gt;%</span>                 <span class="co"># computed in DuckDB</span></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(koen, birth_year)</span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>pool <span class="ot">&lt;-</span> persons <span class="sc">%&gt;%</span></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">birth_year =</span> <span class="fu">year</span>(foed_dag)) <span class="sc">%&gt;%</span></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(strata, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"koen"</span>, <span class="st">"birth_year"</span>)) <span class="sc">%&gt;%</span>     <span class="co"># both tables are lazy, so the join runs in DuckDB</span></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">foed_dag   =</span> <span class="fu">as.Date</span>(foed_dag),</span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">death_date =</span> <span class="fu">as.Date</span>(death_date),</span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">sex        =</span> <span class="fu">if_else</span>(koen <span class="sc">==</span> <span class="dv">1</span>L, <span class="st">"Male"</span>, <span class="st">"Female"</span>)    <span class="co"># the sex code (1/2) as readable text</span></span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(first_outcome, <span class="at">by =</span> <span class="st">"pnr"</span>)                    <span class="co"># NA = no outcome</span></span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="co"># Residence spells for everyone in the pool: one row per period of residence in</span></span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="co"># Denmark, made by residence_spells() from Build your study population, Step 1</span></span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>spells <span class="ot">&lt;-</span> <span class="fu">residence_spells</span>(pool<span class="sc">$</span>pnr, persons, migrations)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_min</span>(date_contact, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span>   <span class="co"># earliest outcome contact per person</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">first_outcome_date =</span> date_contact)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co"># The sex and birth-year combinations among those with the outcome</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>strata <span class="ot">&lt;-</span> persons <span class="sc">%&gt;%</span>                                     <span class="co"># the lazy person table (pnr, foed_dag, koen, death_date)</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(first_outcome <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">birth_year =</span> <span class="fu">year</span>(foed_dag)) <span class="sc">%&gt;%</span>                 <span class="co"># computed in DuckDB</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(koen, birth_year)</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>pool <span class="ot">&lt;-</span> persons <span class="sc">%&gt;%</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">birth_year =</span> <span class="fu">year</span>(foed_dag)) <span class="sc">%&gt;%</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(strata, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"koen"</span>, <span class="st">"birth_year"</span>)) <span class="sc">%&gt;%</span>     <span class="co"># both tables are lazy, so the join runs in DuckDB</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">foed_dag   =</span> <span class="fu">as.Date</span>(foed_dag),</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">death_date =</span> <span class="fu">as.Date</span>(death_date),</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">sex        =</span> <span class="fu">if_else</span>(koen <span class="sc">==</span> <span class="dv">1</span>L, <span class="st">"Male"</span>, <span class="st">"Female"</span>)    <span class="co"># the sex code (1/2) as readable text</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(first_outcome, <span class="at">by =</span> <span class="st">"pnr"</span>)                    <span class="co"># NA = no outcome</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="co"># Residence spells for everyone in the pool: one row per period of residence in</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="co"># Denmark, made by residence_spells() from Build your study population, Step 1</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>spells <span class="ot">&lt;-</span> <span class="fu">residence_spells</span>(pool<span class="sc">$</span>pnr, persons, migrations)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="step-1---build-the-dataset-for-matching" class="level2 step-heading">
 <h2 class="step-heading anchored" data-anchor-id="step-1---build-the-dataset-for-matching">Step 1 - Build the dataset for matching</h2>
@@ -783,7 +782,8 @@ Classic case-control vs.&nbsp;nested case-control: what is the difference?
 <span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    <span class="co">#          (end of the spell), death, own outcome (they become a case then) or study end.</span></span>
 <span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">end_fu     =</span> <span class="fu">pmin</span>(spell_end, death_date, first_outcome_date, STUDY_END, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(entry <span class="sc">&lt;</span> end_fu)                           <span class="co"># never at risk in this spell (e.g. outcome before entry) -&gt; neither case nor control</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(entry <span class="sc">&lt;</span> end_fu) <span class="sc">%&gt;%</span>                       <span class="co"># never at risk in this spell (e.g. outcome before entry) -&gt; neither case nor control</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(spell_id)                                <span class="co"># a fixed row order: both routes draw by row position, and Parquet reads can come back in any order</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="step-2---sample-controls" class="level2 step-heading">
 <h2 class="step-heading anchored" data-anchor-id="step-2---sample-controls">Step 2 - Sample controls</h2>
@@ -821,7 +821,7 @@ Route B code: sample with Epi::ccwc() instead of heaven
 <span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">fail  =</span> case                                  <span class="co"># 1 if the person is a case at exit (0 if outcome after STUDY_</span><span class="re">END</span><span class="co">)</span></span>
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">20260620</span>) <span class="co"># ccwc() samples at random: same seed as Route A, same controls every run</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">20260620</span>) <span class="co"># ccwc() samples at random: with the seed and the sorted rows from Step 1, the same controls every run</span></span>
 <span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>ncc <span class="ot">&lt;-</span> <span class="fu">ccwc</span>(</span>
 <span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">entry    =</span> entry, <span class="at">exit =</span> exit, <span class="at">fail =</span> fail,     <span class="co"># entry time, exit time, failure at exit</span></span>
 <span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">controls =</span> <span class="dv">5</span>,                                   <span class="co"># controls per case</span></span>
@@ -891,16 +891,16 @@ Route B code: sample with Epi::ccwc() instead of heaven
 <td><a href="./comorbidity.html">Comorbidity</a></td>
 </tr>
 <tr class="odd">
-<td>Assemble into one analysis dataset</td>
-<td><a href="./data-manipulation.html">Assemble and prepare the dataset</a></td>
+<td>Join into one analysis table</td>
+<td><a href="./joins.html#attach-covariates">Join extracts and define follow-up</a> (as below)</td>
 </tr>
 <tr class="even">
 <td>Conditional logistic regression</td>
-<td><a href="./analysis.html">Analysis</a></td>
+<td><a href="./regression.html#matched-case-control-conditional-logistic-regression">Regression</a></td>
 </tr>
 </tbody>
 </table>
-<p>The file has <code>case</code> and <code>match_id</code> where a cohort study has <code>exposed</code>, and a case-control study has no follow-up time. So from <a href="./joins.html">Join extracts and define follow-up</a> you use the joins only: in the first <code>select()</code> there, write <code>case</code> where it says <code>exposed</code> (<code>match_id</code> is kept as it is), attach each extract to <code>cohort</code> on <code>pnr</code> and <code>index_date</code>, and skip the follow-up calculation. The joined table is the <code>cc</code> that <a href="./regression.html#matched-case-control-conditional-logistic-regression">Regression</a> analyses.</p>
+<p>The file has <code>case</code> and <code>match_id</code> where a cohort study has <code>exposed</code>, and a case-control study has no follow-up. So on <a href="./joins.html">Join extracts and define follow-up</a> you need only the covariate joins. Start from <code>cohort &lt;- readRDS("path/to/full_cohort.rds") %&gt;% select(pnr, index_date, case, match_id)</code>, then attach the exposure extract and each covariate extract with <code>left_join(..., by = c("pnr", "index_date"))</code>, as under <a href="./joins.html#attach-covariates">Attach covariates measured at index</a>. Skip the outcome, death and emigration joins, the follow-up time and the final <code>select()</code>, which are for cohorts. The joined table is the <code>cc</code> that <a href="./regression.html#matched-case-control-conditional-logistic-regression">Regression</a> analyses, with <code>case</code>, <code>exposure</code> (your exposure column, named so) and <code>match_id</code>.</p>
 </section>
 <section id="see-also" class="level2">
 <h2 class="anchored" data-anchor-id="see-also">See also</h2>

@@ -693,7 +693,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>The data is synthetic, from <a href="https://github.com/sara-schwartz/fiktive"><code>fiktive</code></a> (MIT licence, Sara Schwartz): fictitious persons with the structure and column names of DST registers. <code>load_registers_schema()</code>, <code>generate_background_population()</code>, and <code>generate_registers()</code> return tibbles. You save those with <code>write_parquet()</code>, and you practise <code>open_dataset()</code> on the files. (These local examples use <code>open_dataset()</code>; fastreg’s <code>read_register()</code> is for a configured DST project, not ad-hoc local folders.)</p>
-<p>The example extracts from <code>lpr_adm</code> - hospital <em>contacts</em>, dates only, with no diagnosis join. Pulling actual <strong>diagnoses</strong> brings in rules this page does not cover: the LPR2/LPR3 split (the patient register changed format in 2019, see <a href="./understand-lpr.html#lpr-is-split-into-two-periods">Understand LPR</a>), the D-prefix, and choosing diagnosis types. Those are in <a href="./understand-lpr.html">Understand LPR (the National Patient Register)</a>.</p>
+<p>The example extracts from <a href="./register-reference.html#lpr-adm"><code>lpr_adm</code></a>, the LPR2 table of somatic hospital <em>contacts</em> (dates only, no diagnosis join). <code>lpr_adm</code> stops in early 2019, when the National Patient Register (LPR) changed to the LPR3 format; contacts after that are in the LPR3 tables. That split, the D-prefix and the choice of diagnosis types are in <a href="./understand-lpr.html#lpr-is-split-into-two-periods">Understand LPR</a>.</p>
 <section id="preparation-install-fiktive-and-generate-synthetic-data" class="level2">
 <h2 class="anchored" data-anchor-id="preparation-install-fiktive-and-generate-synthetic-data">Preparation: install fiktive and generate synthetic data</h2>
 <p><code>fiktive</code> is not on CRAN - install directly from GitHub:</p>
@@ -705,8 +705,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Generate synthetic data and save as parquet (done only once).</span></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># One generate_registers() call: every table shares this population, window, and seed.</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># The window includes 2015 (the BEF exercise) and both LPR eras used later</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># (LPR2 somatic contacts stop around 2019-03; LPR3 diagnoses start in 2019).</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># The window covers 2015 (the BEF year used in Step 1). It runs to 2020, but</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># lpr_adm contacts stop in early 2019, when LPR2 ended.</span></span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>schema <span class="ot">&lt;-</span> <span class="fu">load_registers_schema</span>()</span>
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>pop <span class="ot">&lt;-</span> <span class="fu">generate_background_population</span>(<span class="at">n =</span> <span class="dv">60</span>, <span class="at">seed =</span> <span class="dv">1</span>, <span class="at">schema =</span> schema)</span>
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>tables <span class="ot">&lt;-</span> <span class="fu">generate_registers</span>(</span>
@@ -748,16 +748,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 30 people from one snapshot year:</span></span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># quarterly BEF has several rows per person in 2015</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>cohort_pnrs <span class="ot">&lt;-</span> bef_data <span class="sc">%&gt;%</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2015</span>) <span class="sc">%&gt;%</span> <span class="co"># take one snapshot year</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr) <span class="sc">%&gt;%</span> <span class="co"># one row per person</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span> <span class="co"># HERE data is fetched into R</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">30</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(pnr)</span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(cohort_pnrs) <span class="co"># 30 distinct pnr's</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>) <span class="co"># the same draw every run (with the fixed order below)</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>cohort_pnrs <span class="ot">&lt;-</span> bef_data <span class="sc">%&gt;%</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2015</span>) <span class="sc">%&gt;%</span> <span class="co"># take one snapshot year</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr) <span class="sc">%&gt;%</span> <span class="co"># one row per person</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span> <span class="co"># HERE data is fetched into R</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(pnr) <span class="sc">%&gt;%</span> <span class="co"># a fixed order: Parquet reads can come back in any order, and the seed fixes positions</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">30</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(pnr)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(cohort_pnrs) <span class="co"># 30 distinct pnr's</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><code>slice_sample(n = 30)</code> draws rows. Because BEF is quarterly, the same <code>pnr</code> can appear more than once, so <code>distinct(pnr)</code> comes first - that way you sample 30 people, not 30 rows.</p>
+<p><code>slice_sample(n = 30)</code> draws rows. Because BEF is quarterly, the same <code>pnr</code> can appear more than once, so <code>distinct(pnr)</code> comes first - that way you sample 30 people, not 30 rows. <code>set.seed()</code> and <code>arrange(pnr)</code> together give the same 30 people every time you run the script.</p>
 <p>In a real project, <code>cohort_pnrs</code> is a vector you built in a previous script and reload with <code>readRDS("path/to/full_cohort.rds") %&gt;% pull(pnr)</code>.</p>
 <p>The signs in <code>filter()</code>: <code>,</code>/<code>&amp;</code> = AND, <code>\|</code> = OR, <code>!</code> = NOT, plus <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>%in%</code>. Examples and the parentheses pitfall are in <a href="./function-guide.html#filter-conditions">Combining conditions in <code>filter()</code></a>.</p>
 <details>
