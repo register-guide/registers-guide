@@ -101,6 +101,11 @@ Make sure follow-up starts at the same moment eligibility and exposure are
 decided. When those drift apart you get [immortal time
 bias](dst-pitfalls.qmd#immortal-time-bias).
 
+Death ends follow-up, but for any outcome other than death itself it is a
+competing event, not ordinary censoring: a person who has died cannot get the
+outcome later. Decide now whether you estimate a rate ratio or an absolute risk,
+see [Competing risks](time-to-event.qmd#competing-risks).
+
 ## 2. Which registers cover what?
 
 These are the registers most cohort studies draw on, with the short names the
@@ -235,9 +240,10 @@ Covariates:   Age and sex (BEF)
               Income (FAIK via BEF familie_id)
               Employment (AKM)
 
-Censoring:    Death (DOD)
-              Emigration (VNDS)
-              End of study period (31 Dec 2024)
+End of follow-up:
+              Death (DOD): a competing event, not ordinary censoring
+              Emigration (VNDS): censoring
+              End of study period (31 Dec 2024): censoring
 ```
 
 </details>

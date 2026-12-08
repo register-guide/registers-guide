@@ -417,7 +417,7 @@ prefix places it first, before the numbered scripts (see [section
 # 00_functions.R ---------------------------------------------------------------
 # Shared helper functions and constants for the hip fracture project.
 # Sourced by the numbered scripts that follow it.
-# This file must contain ONLY definitions - nothing that runs on its own.
+# This file must contain only definitions and lazy queries - nothing that loads data.
 
 # Constants the functions depend on - they have to live here too, see below
 hip_fracture_codes <- c("S720", "S721", "S722") # hip fracture (ICD-10 S72.0-S72.2)
@@ -463,10 +463,13 @@ function refers to but does not take as an argument has to move with it.
 
 ::: {.callout-important}
 **`source()` runs the whole file, top to bottom.** Everything at the top level
-is executed, not just the `function() {}` blocks. So the file must contain
-**definitions only**: no `read_register()`, no `saveRDS()`, no `cat()`, no test
-calls. Otherwise you re-run the data loading every single time you source it,
-and a ten-second step becomes ten minutes.
+is executed, not just the `function() {}` blocks. So keep out anything that
+loads or writes data or prints: no `collect()`, no `readRDS()` of a large file,
+no `saveRDS()`, no `cat()`, no test calls. Otherwise you re-run the data loading
+every time you source the file, and a ten-second step becomes ten minutes. A
+lazy `read_register()` that only defines a query is fine: it reads nothing until
+`collect()`. That is how `00_population.R` in [Build your study
+population](build-study-population.qmd#person-table) works.
 :::
 
 **The path is relative to your working directory.** `source("00_functions.R")`

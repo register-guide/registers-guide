@@ -17,6 +17,17 @@ variables](extract-variables.qmd) to [Analysis](analysis.qmd)).
 What you do after this page depends on your study design, see [the end of this
 page](#what-now-choose-your-design).
 
+**What this page saves.** The later pages start from these files, so keep the
+names:
+
+  | File                            | Made in                                                   | Holds                                                         | Read by                          |
+  | ------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------- | -------------------------------- |
+  | `00_population.R`               | [Step 1](#step-1)                                         | `persons`, `migrations`, `residence_spells()`, `eligible_on()` | Comparison cohort, Case-control  |
+  | `path/to/exposure_events.rds`   | Step 2 (the last lines of Example A or B)                 | every exposure event: `pnr`, `index_date`                     | Comparison cohort                |
+  | `path/to/outcome_diagnoses.rds` | Step 3                                                    | outcome contacts for everyone in BEF                          | Comparison cohort, Case-control  |
+  | `path/to/exposed.rds`           | Step 4                                                    | the exposed after the exclusions, one row per person          | Comparison cohort                |
+  | `path/to/full_cohort.rds`       | [the end of this page](#save-cohort) if you have no comparison group; otherwise the end of Comparison cohort or Case-control | the study population: `pnr`, `index_date` and more | every page under Data by subject |
+
 **Before this page:** the helper function `get_lpr_diagnoses()`, which fetches
 diagnoses from LPR (the National Patient Register) ([Extract from
 LPR](extract-from-lpr.qmd#reusable-function)).
@@ -340,6 +351,10 @@ registers](parquet-and-fastreg.qmd#fastreg-paths)). If they are still SAS (a
 statistics program) files, convert them first ([Convert SAS files to
 Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)).
 
+Whichever example you use, its code saves `exposure_events.rds` after the
+`bind_rows()` or `collect()` step. Keep that line: Comparison cohort reads the
+file.
+
 <details>
 <summary>Example A: exposure defined by a surgery or procedure (SKS codes, the Danish health care classification)</summary>
 
@@ -651,7 +666,7 @@ number must not be possible to work out](export.qmd#back-calculation).
   and risk-set match a comparison group.
 - **(Nested) case-control:** continue to [Case-control](case-control.qmd). It
   does not use the `exposed` table. Cases are found there from each person's
-  first outcome date in `diagnoses` (Step 3 above), and controls are sampled
+  first outcome date in `outcome_diagnoses.rds` (saved in Step 3), and controls are sampled
   from those who were at risk on that date.
 - **Self-controlled or sibling design:** the person, or the family, is
   their own control - see [Self-controlled and sibling
@@ -661,11 +676,14 @@ number must not be possible to work out](export.qmd#back-calculation).
 
 ## No comparison group: save the cohort file {#save-cohort}
 
-The pages after this one all start from one file, `full_cohort.rds`, with one
-row per person and the columns `pnr`, `index_date`, `exposed`, `sex` and
-`foed_dag`. With a comparison group, that file is saved at the end of
-[Comparison cohort](comparison-cohort.qmd). Without one, you save it yourself
-from `exposed`, which after Step 4 already has the date of birth and sex:
+The pages under Data by subject start from one file, `full_cohort.rds`, and
+need only `pnr` and `index_date` from it. With a comparison group, that file is
+saved at the end of [Comparison cohort](comparison-cohort.qmd) or
+[Case-control](case-control.qmd), with more columns, and a `pnr` can be on
+several rows there, so join on `pnr` and `index_date` together. Without a
+comparison group, you save it yourself from `exposed`, which after Step 4
+already has the date of birth and sex. It then has one row per person and the
+columns `pnr`, `index_date`, `exposed`, `sex` and `foed_dag`:
 
 ```r
 # No comparison group: save the cohort file the later pages read ---------------
