@@ -260,8 +260,14 @@ Statistical Software.
 
 ```r
 library(dataReporter)
+# my_extract must be a data frame in R: collect() it (or a sample of it) first.
+# makeDataReport() stops on a lazy table straight from read_register().
 makeDataReport(my_extract) # opens report in browser
 ```
+
+The report lists single values (minimum, maximum, outliers, and categories with
+fewer than five observations), so it is for checking your data on DST and
+cannot pass output control: do not export it.
 
 See also [Inspect and understand your data](inspect-data.qmd) for manual
 inspection commands.
