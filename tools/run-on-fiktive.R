@@ -207,6 +207,12 @@ run_page_blocks <- function(blocks, setup, data_dir, work_dir, root) {
     width = 120
   )
   grDevices::pdf(NULL) # figures are drawn but not shown or saved
+  # Reports that open themselves are made but not opened: on a Mac,
+  # dataReporter::makeDataReport() calls pander::openFileInOS(), which opens the
+  # HTML file in the default browser on every run (packages-overview.qmd).
+  if (requireNamespace("pander", quietly = TRUE)) {
+    utils::assignInNamespace("openFileInOS", function(f) invisible(f), "pander")
+  }
 
   run <- function(code) {
     code <- sub("^(\\s*)(install\\.packages|remotes::|pak::)", "\\1# \\2", code)
