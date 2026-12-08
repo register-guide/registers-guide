@@ -4,19 +4,19 @@
 
 **More in this guide:** [Build your study population: the source population from BEF and VNDS](build-study-population.qmd#step-1); [Pitfall: BEF is a status snapshot, not a live register](dst-pitfalls.qmd#bef-snapshot); [Family links: take the parents from BEF](family-links.qmd#step-1); [Immigrants and descendants: where the variables are](immigrants-and-descendants.qmd#variables).
 
-| Column | Type | Role | Label | Years |
-| --- | --- | --- | --- | --- |
-| **[`pnr`](#var-bef-pnr)** | character | join key | Personal identifier | 1985 to 2026 |
-| [`koen`](#var-bef-koen) | numeric | code | Sex | 1985 to 2026 |
-| [`foed_dag`](#var-bef-foed_dag) | date | date | Date of birth | 1985 to 2026 |
-| **[`familie_id`](#var-bef-familie_id)** | character | join key | Household key | 1985 to 2026 |
-| [`reg`](#var-bef-reg) | character | code | Region | 1985 to 2026 |
-| [`civst`](#var-bef-civst) | character | code | Marital status | 1985 to 2026 |
-| [`kom`](#var-bef-kom) | character | code | Municipality code | 1985 to 2026 |
-| [`year`](#var-bef-year) | integer | date | Register year |  |
-| [`alder`](#var-bef-alder) | numeric | value | Age at the reference time point | 1985 to 2026 |
-| [`opr_land`](#var-bef-opr_land) | numeric | code | Country of origin | 1985 to 2026 |
-| [`referencetid`](#var-bef-referencetid) | date | date | Reference time point | 1985 to 2026 |
+| Column | Type | Role | Label |
+| --- | --- | --- | --- |
+| **[`pnr`](#var-bef-pnr)** | character | join key | Personal identifier |
+| [`koen`](#var-bef-koen) | numeric | code | Sex |
+| [`foed_dag`](#var-bef-foed_dag) | date | date | Date of birth |
+| **[`familie_id`](#var-bef-familie_id)** | character | join key | Household key |
+| [`reg`](#var-bef-reg) | character | code | Region |
+| [`civst`](#var-bef-civst) | character | code | Marital status |
+| [`kom`](#var-bef-kom) | character | code | Municipality code |
+| [`year`](#var-bef-year) | integer | date | Register year |
+| [`alder`](#var-bef-alder) | numeric | value | Age at the reference time point |
+| [`opr_land`](#var-bef-opr_land) | numeric | code | Country of origin |
+| [`referencetid`](#var-bef-referencetid) | date | date | Reference time point |
 
 **Worth knowing about the columns above:**
 
@@ -37,36 +37,36 @@
 
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
-| [`mor_id`](#var-bef-mor_id) | character | identifier | Mother's person id | 1985 to 2026 |
-| [`far_id`](#var-bef-far_id) | character | identifier | Father's person id | 1985 to 2026 |
-| [`aegte_id`](#var-bef-aegte_id) | character | identifier | Spouse id | 1985 to 2026 |
-| `e_faelle_id` | character | identifier | Cohabiting partner id | 1985 to 2026 |
+| [`mor_id`](#var-bef-mor_id) | character | identifier | Mother's person id |  |
+| [`far_id`](#var-bef-far_id) | character | identifier | Father's person id |  |
+| [`aegte_id`](#var-bef-aegte_id) | character | identifier | Spouse id |  |
+| `e_faelle_id` | character | identifier | Cohabiting partner id |  |
 | [`fdato`](#var-bef-fdato) | date | date | Date of birth, CPR form |  |
-| `antboernf` | numeric | value | Number of children in the family | 1985 to 2026 |
-| `antboernh` | numeric | value | Number of children in the household | 1985 to 2026 |
-| `antpersf` | numeric | value | Number of people in the family | 1985 to 2026 |
-| `antpersh` | numeric | value | Number of people in the household | 1985 to 2026 |
-| [`antefam`](#var-bef-antefam) | numeric | value | Number of E-families in the household | 1985 to 2026 |
-| [`familie_type`](#var-bef-familie_type) | numeric | code | Family type | 1985 to 2026 |
-| [`fam_koen`](#var-bef-fam_koen) | numeric | code | Sex of the family's reference person | 1985 to 2026 |
-| [`plads`](#var-bef-plads) | numeric | code | Position in the family | 1985 to 2026 |
-| [`hustype`](#var-bef-hustype) | numeric | code | Household type | 1985 to 2026 |
-| [`fm_mark`](#var-bef-fm_mark) | numeric | code | Parent marker | 1985 to 2026 |
-| [`civ_vfra`](#var-bef-civ_vfra) | date | date | Date the marital status took effect | 1985 to 2026 |
-| `bop_vfra` | date | date | Date of moving in or immigrating | 1985 to 2026 |
-| [`ie_type`](#var-bef-ie_type) | numeric | code | Immigrant, descendant or Danish origin | 1985 to 2026 |
-| [`foedreg_kode`](#var-bef-foedreg_kode) | numeric | code | Place of birth registration | 1985 to 2026 |
-| `statsb` | numeric | code | Citizenship | 1985 to 2026 |
-| `opholdmd_dk` | numeric | value | Months of residence in Denmark | 1985 to 2026 |
+| `antboernf` | numeric | value | Number of children in the family |  |
+| `antboernh` | numeric | value | Number of children in the household |  |
+| `antpersf` | numeric | value | Number of people in the family |  |
+| `antpersh` | numeric | value | Number of people in the household |  |
+| [`antefam`](#var-bef-antefam) | numeric | value | Number of E-families in the household |  |
+| [`familie_type`](#var-bef-familie_type) | numeric | code | Family type |  |
+| [`fam_koen`](#var-bef-fam_koen) | numeric | code | Sex of the family's reference person |  |
+| [`plads`](#var-bef-plads) | numeric | code | Position in the family |  |
+| [`hustype`](#var-bef-hustype) | numeric | code | Household type |  |
+| [`fm_mark`](#var-bef-fm_mark) | numeric | code | Parent marker |  |
+| [`civ_vfra`](#var-bef-civ_vfra) | date | date | Date the marital status took effect |  |
+| `bop_vfra` | date | date | Date of moving in or immigrating |  |
+| [`ie_type`](#var-bef-ie_type) | numeric | code | Immigrant, descendant or Danish origin |  |
+| [`foedreg_kode`](#var-bef-foedreg_kode) | numeric | code | Place of birth registration |  |
+| `statsb` | numeric | code | Citizenship |  |
+| `opholdmd_dk` | numeric | value | Months of residence in Denmark |  |
 | [`van_vtil`](#var-bef-van_vtil) | date | date | Immigration date | 1985-12 to 2003-12 |
 | [`foerste_indvandring`](#var-bef-foerste_indvandring) | date | date | First immigration date | 2004-12 to 2026-09 |
 | `seneste_indvandring` | date | date | Most recent immigration date | 2004-12 to 2026-09 |
-| [`adresse_id`](#var-bef-adresse_id) | character | identifier | Address id | 1985 to 2026 |
+| [`adresse_id`](#var-bef-adresse_id) | character | identifier | Address id |  |
 | `fkirk` | character | code | Membership of the Danish National Church | 2004-12 to 2026-09 |
 | `cprtjek` | character | code | CPR check |  |
 | `cprtype` | character | code | CPR type |  |
 | `version` | numeric | code | Module data version | 2004-12 to 2026-09 |
-| `betalingskom` | character | code | Betalingskommune | 1985 to 2026 |
+| `betalingskom` | character | code | Betalingskommune |  |
 
 - []{#var-bef-mor_id}**`mor_id`:** The mother's person id, from the parental link in CPR. It is the legal parent, not necessarily the biological one, and missing where no link is registered: for many people born before 1960, for many people born abroad, and for a second parent not yet registered on a newborn. BEF is a snapshot register, so the value can differ between snapshots. See [Family links](family-links.qmd). See: [Family links: what the parent link is](family-links.qmd#what-the-link-is).
 - []{#var-bef-far_id}**`far_id`:** The father's person id, from the parental link in CPR. See mor_id. See: [Family links: what the parent link is](family-links.qmd#what-the-link-is).

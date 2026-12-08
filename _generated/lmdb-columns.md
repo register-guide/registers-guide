@@ -4,18 +4,18 @@
 
 **More in this guide:** [Medication: what LMDB covers, and what it does not](medication.qmd#coverage); [Medication: extract the dispensings for your cohort](medication.qmd#the-pattern).
 
-| Column | Type | Role | Label | Years |
-| --- | --- | --- | --- | --- |
-| **[`pnr`](#var-lmdb-pnr)** | character | join key | Personal identifier | 1995 to 2025 |
-| [`eksd`](#var-lmdb-eksd) | date | date | Dispensing date | 1995 to 2025 |
-| [`atc`](#var-lmdb-atc) | character | code | ATC code, full 7 characters | 1995 to 2025 |
-| [`atc1`](#var-lmdb-atc1) | character | code | ATC level 1 (1 character) | 1995 to 2025 |
-| [`atc2`](#var-lmdb-atc2) | character | code | ATC level 2 (3 characters) | 1995 to 2025 |
-| [`atc3`](#var-lmdb-atc3) | character | code | ATC level 3 (4 characters) | 1995 to 2025 |
-| [`atc4`](#var-lmdb-atc4) | character | code | ATC level 4 (5 characters) | 1995 to 2025 |
-| [`vnr`](#var-lmdb-vnr) | character | code | Item number (product key) | 1995 to 2025 |
-| [`apk`](#var-lmdb-apk) | numeric | value | Number of packages | 1995 to 2025 |
-| [`year`](#var-lmdb-year) | integer | date | Dispensing year |  |
+| Column | Type | Role | Label |
+| --- | --- | --- | --- |
+| **[`pnr`](#var-lmdb-pnr)** | character | join key | Personal identifier |
+| [`eksd`](#var-lmdb-eksd) | date | date | Dispensing date |
+| [`atc`](#var-lmdb-atc) | character | code | ATC code, full 7 characters |
+| [`atc1`](#var-lmdb-atc1) | character | code | ATC level 1 (1 character) |
+| [`atc2`](#var-lmdb-atc2) | character | code | ATC level 2 (3 characters) |
+| [`atc3`](#var-lmdb-atc3) | character | code | ATC level 3 (4 characters) |
+| [`atc4`](#var-lmdb-atc4) | character | code | ATC level 4 (5 characters) |
+| [`vnr`](#var-lmdb-vnr) | character | code | Item number (product key) |
+| [`apk`](#var-lmdb-apk) | numeric | value | Number of packages |
+| [`year`](#var-lmdb-year) | integer | date | Dispensing year |
 
 **Worth knowing about the columns above:**
 
@@ -36,60 +36,60 @@
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
 | [`indo`](#var-lmdb-indo) | character | code | Indication code | 2004 to 2025 |
-| `packsize` | numeric | value | Package size | 1995 to 2025 |
-| `strnum` | numeric | value | Strength, numeric | 1995 to 2025 |
-| `strunit` | character | value | Unit for the numeric strength | 1995 to 2025 |
-| [`aldr`](#var-lmdb-aldr) | numeric | value | Age at dispensing | 1995 to 2025 |
+| `packsize` | numeric | value | Package size |  |
+| `strnum` | numeric | value | Strength, numeric |  |
+| `strunit` | character | value | Unit for the numeric strength |  |
+| [`aldr`](#var-lmdb-aldr) | numeric | value | Age at dispensing |  |
 | `abc` | character | code | ABC code (price rank within substitution group) | 2007 to 2025 |
-| `aip` | numeric | value | Pharmacy purchase price per package | 1995 to 2025 |
-| `aref` | character | code | Other reimbursement schemes | 1995 to 2025 |
-| [`aup`](#var-lmdb-aup) | numeric | value | Pharmacy retail price per package | 1995 to 2025 |
+| `aip` | numeric | value | Pharmacy purchase price per package |  |
+| `aref` | character | code | Other reimbursement schemes |  |
+| [`aup`](#var-lmdb-aup) | numeric | value | Pharmacy retail price per package |  |
 | [`bald`](#var-lmdb-bald) | character | code | Child's age (code) | 1995 to 2011 |
-| `cprtjek` | character | code | CPR check | 1995 to 2025 |
-| `cprtype` | character | code | CPR type | 1995 to 2025 |
+| `cprtjek` | character | code | CPR check |  |
+| `cprtype` | character | code | CPR type |  |
 | [`cpr_kom`](#var-lmdb-cpr_kom) | character | code | Municipality of residence (CPR) on the dispensing date | 2005 to 2025 |
 | [`cpr_reg`](#var-lmdb-cpr_reg) | character | code | Region of residence (CPR) on the dispensing date | 2005 to 2025 |
-| `dosform` | character | code | Pharmaceutical form | 1995 to 2025 |
+| `dosform` | character | code | Pharmaceutical form |  |
 | [`doso`](#var-lmdb-doso) | character | code | Dosage code | 2004 to 2025 |
 | `edbl` | character | code |  | 2020 to 2025 |
 | [`ejs`](#var-lmdb-ejs) | character | code | Substitution opted out | 1997 to 2025 |
-| [`eksp`](#var-lmdb-eksp) | numeric | value | Total price of the dispensing | 1995 to 2025 |
-| [`ekst`](#var-lmdb-ekst) | character | code | Dispensing type | 1995 to 2025 |
+| [`eksp`](#var-lmdb-eksp) | numeric | value | Total price of the dispensing |  |
+| [`ekst`](#var-lmdb-ekst) | character | code | Dispensing type |  |
 | [`etid`](#var-lmdb-etid) | numeric | date | Dispensing time | 1997 to 2025 |
 | [`ibgp`](#var-lmdb-ibgp) | numeric | value | Reported subsidy calculation price | 2000 to 2025 |
-| `ibnr` | character | code | Reporter number | 1995 to 2025 |
-| `itype` | character | code | Reporter type | 1995 to 2025 |
-| [`kom`](#var-lmdb-kom) | character | code | Municipality code (paying municipality) | 1995 to 2025 |
-| [`korr`](#var-lmdb-korr) | character | code | Correction code | 1995 to 2025 |
-| `name` | character | code | Product name | 1995 to 2025 |
+| `ibnr` | character | code | Reporter number |  |
+| `itype` | character | code | Reporter type |  |
+| [`kom`](#var-lmdb-kom) | character | code | Municipality code (paying municipality) |  |
+| [`korr`](#var-lmdb-korr) | character | code | Correction code |  |
+| `name` | character | code | Product name |  |
 | `ovnr` | character | code | Prescribed item number | 1997 to 2025 |
-| `packtext` | character | code | Package text | 1995 to 2025 |
+| `packtext` | character | code | Package text |  |
 | [`patt`](#var-lmdb-patt) | character | code | Patient type | 2000 to 2025 |
 | `pksubgr` | character | code | Package substitution group | 2007 to 2025 |
-| **`pnr12`** | character | join key | CPR number | 1995 to 2025 |
-| `pprs` | character | code | Dispensing restriction | 1995 to 2025 |
-| [`ptp`](#var-lmdb-ptp) | character | code | Patient payment | 1995 to 2025 |
-| [`ramt`](#var-lmdb-ramt) | character | code | County/region code (paying authority) | 1995 to 2025 |
+| **`pnr12`** | character | join key | CPR number |  |
+| `pprs` | character | code | Dispensing restriction |  |
+| [`ptp`](#var-lmdb-ptp) | character | code | Patient payment |  |
+| [`ramt`](#var-lmdb-ramt) | character | code | County/region code (paying authority) |  |
 | `reca` | character | code | Authorisation code of the prescriber | 2005 to 2025 |
-| `recu` | character | code | Prescriber | 1995 to 2025 |
-| `rgl1` | character | code | Municipal rule number 1 | 1995 to 2025 |
-| `rgl2` | character | code | Municipal rule number 2 | 1995 to 2025 |
-| [`rgla`](#var-lmdb-rgla) | character | code | Regional subsidy rule number | 1995 to 2025 |
-| `rimb` | character | code | Subsidy code | 1995 to 2025 |
-| [`rinr`](#var-lmdb-rinr) | character | code | Repeat (reiteration) number | 1995 to 2025 |
-| `sektor` | character | code | Sector | 1995 to 2025 |
-| `streng` | character | code | Strength, plain text | 1995 to 2025 |
-| `takd` | date | date | Tariff date | 1995 to 2025 |
+| `recu` | character | code | Prescriber |  |
+| `rgl1` | character | code | Municipal rule number 1 |  |
+| `rgl2` | character | code | Municipal rule number 2 |  |
+| [`rgla`](#var-lmdb-rgla) | character | code | Regional subsidy rule number |  |
+| `rimb` | character | code | Subsidy code |  |
+| [`rinr`](#var-lmdb-rinr) | character | code | Repeat (reiteration) number |  |
+| `sektor` | character | code | Sector |  |
+| `streng` | character | code | Strength, plain text |  |
+| `takd` | date | date | Tariff date |  |
 | [`tard`](#var-lmdb-tard) | date | date | Pricing date | 2000 to 2025 |
-| `tilpris` | numeric | value | Subsidy price per package | 1995 to 2025 |
-| `tsk1` | character | code | Municipal subsidy 1 | 1995 to 2025 |
-| `tsk2` | character | code | Municipal subsidy 2 | 1995 to 2025 |
-| `tsk3` | character | code | Other subsidies | 1995 to 2025 |
-| [`tska`](#var-lmdb-tska) | character | code | Regional medicine subsidy | 1995 to 2025 |
-| `udlv` | character | code | Place of dispensing | 1995 to 2025 |
-| `voltypecode` | character | code |  | 1995 to 2025 |
-| `voltypetxt` | character | code |  | 1995 to 2025 |
-| `volume` | character | code | Volume (unit given by voltypecode) | 1995 to 2025 |
+| `tilpris` | numeric | value | Subsidy price per package |  |
+| `tsk1` | character | code | Municipal subsidy 1 |  |
+| `tsk2` | character | code | Municipal subsidy 2 |  |
+| `tsk3` | character | code | Other subsidies |  |
+| [`tska`](#var-lmdb-tska) | character | code | Regional medicine subsidy |  |
+| `udlv` | character | code | Place of dispensing |  |
+| `voltypecode` | character | code |  |  |
+| `voltypetxt` | character | code |  |  |
+| `volume` | character | code | Volume (unit given by voltypecode) |  |
 
 - []{#var-lmdb-indo}**`indo`:** Recorded only when the prescriber picks an indication from the drop-down. Typed as free text it is not carried over, so the column is often empty.
 - []{#var-lmdb-aldr}**`aldr`:** In 1994-1995 a few ages look like ranges (for example 0-3): a future CPR number was reported, giving a negative age, and those rows should be ignored. Where bald is filled, this is the parent's age, not the child's.
