@@ -96,6 +96,11 @@ overview](https://www.dst.dk/extranet/ForskningVariabellister/Oversigt%20over%20
   | `DRG_KONTAKTER`, `DRG_SGHFORLOB`                            | LPR3, contacts and hospital courses            | Tariff years 2021-2025 | Updated yearly         |
   | `DRG_DIAGNOSE`, `DRG_PROCEDURE` and three more              | LPR3, diagnoses, procedures and internal codes | Tariff years 2022-2025 | Updated yearly         |
 
+DST's LPR2 DRG registers end with 2018, and its LPR3 DRG registers hold LPR3
+activity only. So hospital courses that were only in LPR2 and ended in early
+2019, before the switch to LPR3, may have no DRG price at DST: check your own
+data (see the fold-out below).
+
 The columns of `DRG_KONTAKTER` and `DRG_SGHFORLOB` are listed on [Registers and
 variables](register-reference.qmd#drg-lpr3). Column names on this page are in
 lower case, as the guide assumes ([Column names in lower case](parquet-and-fastreg.qmd#lower-case-names)).
@@ -126,6 +131,16 @@ lower case, as the guide assumes ([Column names in lower case](parquet-and-fastr
   system
   2022](https://www.digitalsundheddanmark.dk/assets-dsd/media/3degafl3/drg_grupperet_lpr3_data-_-2022-_v11.pdf),
   p. 5).
+- SDS's DRG-grouped LPR3 data hold "alle LPR3 aktiviteter" (all LPR3
+  activity), and the LPR2 side is in separate DRG-grouped LPR2 data ([SDS,
+  DRG-grouped LPR3 data, tariff system
+  2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/4rkhqegz/drg_grupperet_lpr3_data_2019.pdf),
+  sections 2 and 3.4.3.3). DST's LPR2 DRG registers end with 2018. So a course
+  that was only in LPR2 and ended in 2019 before the switch seems to be in no
+  DST DRG register. Check it in your own data: count the courses in
+  `DRG_SGHFORLOB` for activity year 2019 by month of `udtidspunkt_drgsghf`. If
+  January and February are far below the later months, costs for those months
+  are missing, and a follow-up that covers them comes out too low.
 
 </details>
 

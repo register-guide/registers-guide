@@ -358,7 +358,7 @@ file.
 <details>
 <summary>Example A: exposure defined by a surgery or procedure (SKS codes, the Danish health care classification)</summary>
 
-`lpr_sksopr` holds the procedure code (`c_opr`) and `recnum`, but not `pnr`; that is in `lpr_adm`. [Procedures and operations](procedures.qmd) has the tables, the checks and the same pattern for a cohort. So you join the two on `recnum` to get person, date and procedure together, the same pattern as for diagnoses, see [Understand LPR](understand-lpr.qmd#contact-and-diagnosis-tables).
+`lpr_sksopr` holds the procedure code (`c_opr`), its date (`d_odto`) and `recnum`, but not `pnr`; that is in `lpr_adm`. [Procedures and operations](procedures.qmd) has the tables, the checks and the same pattern for a cohort. So you join the two on `recnum` to get person and procedure together, the same pattern as for diagnoses, see [Understand LPR](understand-lpr.qmd#contact-and-diagnosis-tables).
 
 ```r
 # Step 2A: identify the exposed via SKS codes ----------------------------------
@@ -384,9 +384,9 @@ lpr_adm    <- read_register("lpr_adm")
 
 exp_lpr2 <- lpr_sksopr %>%
   semi_join(tibble(c_opr = BS_CODES), by = "c_opr", copy = TRUE) %>% # only bariatric procedures (not filter(%in%): see Extract from LPR)
-  select(recnum, sks_code = c_opr) %>%                      # recnum is the join key to lpr_adm
+  select(recnum, sks_code = c_opr, index_date = d_odto) %>% # the operation's own date, not the admission date
   inner_join(
-    lpr_adm %>% select(pnr, recnum, index_date = d_inddto), # attach pnr and date
+    lpr_adm %>% select(pnr, recnum),                        # attach pnr; recnum is the join key
     by = "recnum"
   ) %>%
   collect()
@@ -398,9 +398,10 @@ lpr_a_k  <- read_register("lpr_a_kontakt") %>%
 
 exp_lpr3 <- proc %>%
   semi_join(tibble(proc_kode = BS_CODES), by = "proc_kode", copy = TRUE) %>% # only bariatric procedures
-  select(dw_ek_kontakt, sks_code = proc_kode) %>%           # dw_ek_kontakt joins to the contact
+  select(dw_ek_kontakt, sks_code = proc_kode,
+         index_date = proc_starttidspunkt) %>%              # the procedure's own time, not the contact start
   inner_join(
-    lpr_a_k %>% select(pnr, dw_ek_kontakt, index_date = kont_starttidspunkt),
+    lpr_a_k %>% select(pnr, dw_ek_kontakt),                 # dw_ek_kontakt joins to the contact
     by = "dw_ek_kontakt"
   ) %>%
   collect() %>%

@@ -38,11 +38,12 @@ and you practise `open_dataset()` on the files. (These local examples use
 `open_dataset()`; fastreg's `read_register()` is for a configured DST project,
 not ad-hoc local folders.)
 
-The example extracts from `lpr_adm` - hospital *contacts*, dates only, with no
-diagnosis join. Pulling actual **diagnoses** brings in rules this page does not
-cover: the LPR2/LPR3 split (the patient register changed format in 2019, see
-[Understand LPR](understand-lpr.qmd#lpr-is-split-into-two-periods)), the D-prefix, and choosing diagnosis types. Those are
-in [Understand LPR (the National Patient Register)](understand-lpr.qmd).
+The example extracts from [`lpr_adm`](register-reference.qmd#lpr-adm), the LPR2
+table of somatic hospital *contacts* (dates only, no diagnosis join). `lpr_adm`
+stops in early 2019, when the National Patient Register (LPR) changed to the
+LPR3 format; contacts after that are in the LPR3 tables. That split, the
+D-prefix and the choice of diagnosis types are in [Understand
+LPR](understand-lpr.qmd#lpr-is-split-into-two-periods).
 
 ## Preparation: install fiktive and generate synthetic data
 
@@ -60,8 +61,8 @@ library(arrow) # open_dataset, write_parquet
 
 # Generate synthetic data and save as parquet (done only once).
 # One generate_registers() call: every table shares this population, window, and seed.
-# The window includes 2015 (the BEF exercise) and both LPR eras used later
-# (LPR2 somatic contacts stop around 2019-03; LPR3 diagnoses start in 2019).
+# The window covers 2015 (the BEF year used in Step 1). It runs to 2020, but
+# lpr_adm contacts stop in early 2019, when LPR2 ended.
 schema <- load_registers_schema()
 pop <- generate_background_population(n = 60, seed = 1, schema = schema)
 tables <- generate_registers(
