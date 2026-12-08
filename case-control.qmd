@@ -150,7 +150,7 @@ all_persons <- pool %>%
     end_fu     = pmin(spell_end, death_date, first_outcome_date, STUDY_END, na.rm = TRUE)
   ) %>%
   filter(entry < end_fu) %>%                       # never at risk in this spell (e.g. outcome before entry) -> neither case nor control
-  arrange(spell_id)                                # a fixed row order: both routes draw by row position, and Parquet reads can come back in any order
+  arrange(spell_id)                                # a fixed row order: both routes draw by row position, and a DuckDB or Arrow query does not promise a row order
 ```
 
 ## Step 2 - Sample controls {.step-heading}
@@ -286,12 +286,13 @@ extraction ([the join key](data-manipulation.qmd#join-key)):
 The file has `case` and `match_id` where a cohort study has `exposed`, and a
 case-control study has no follow-up. So on [Join extracts and define
 follow-up](joins.qmd) you need only the covariate joins. Start from
-`cohort <- readRDS("path/to/full_cohort.rds") %>% select(pnr, index_date, case, match_id)`,
+`cohort <- readRDS("path/to/full_cohort.rds") %>% select(pnr, index_date, case, match_id)`
+and `n_start <- nrow(cohort)` (the row count the joins there check against),
 then attach the exposure extract and each covariate extract with
 `left_join(..., by = c("pnr", "index_date"))`, as under [Attach covariates
 measured at index](joins.qmd#attach-covariates). Skip the outcome, death and
 emigration joins, the follow-up time and the final `select()`, which are for
-cohorts. The joined table is the `cc` that
+cohorts. Name the joined table `cc` (`cc <- cohort`): it is the table that
 [Regression](regression.qmd#matched-case-control-conditional-logistic-regression)
 analyses, with `case`, `exposure` (your exposure column, named so) and
 `match_id`.
