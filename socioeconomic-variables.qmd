@@ -28,7 +28,7 @@ first, also when a link brings you straight to one recipe.
 
 ## SEPLINE: the guideline these recipes follow {#sepline-in-brief}
 
-**SEPLINE** (the national guideline on socioeconomic position in register research) is a 2025 Danish national guideline for measuring socioeconomic
+**SEPLINE** is a 2025 Danish national guideline for measuring socioeconomic
 position (SEP) in register-based research: *which* register variables to use,
 *when* to measure them, and *how* to categorise them, so that studies saying
 "adjusted for socioeconomic position" mean comparable things ([Hjorth et al.
@@ -79,7 +79,8 @@ dimension:
   | **Employment** | "The latest available status at index date"; with annual AKM, the year prior to index (Table 5 and text) | the year before index                                    |
   | **Income**     | The mean of "the three calendar years preceding the year of index" (Table 8)                    | the year before index and the two years before that              |
 
-For education the year before index is not a stricter choice than SEPLINE's:
+For education and an index date on or before 30 September, the year before
+index is not a stricter choice than SEPLINE's:
 UDDA holds the status on 30 September each year ([documentation from DST
 (Statistics Denmark)](https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/hoejest-fuldfoert-uddannelse/indhold);
 SEPLINE's Table 1 says 1 October), so for an index date on or before 30
@@ -830,10 +831,12 @@ income_mean %>% summarise(n_negative = sum(mean_income < 0, na.rm = TRUE), total
 ```
 
 **Negative means: count them, then decide.** Negative income values are
-possible, especially for the self-employed (Table 8), but they are rare: in
-2022, 0.3% of the population had a negative income, most often from interest
-expenses (45%), losses from self-employment (27%) or losses on investments
-(19%), and negative income goes with high wealth. A row's 3-year mean is
+possible, especially for the self-employed (Table 8), but they are rare:
+SEPLINE reports that in 2022, 0.3% of the population had a negative income,
+most often from interest expenses (45%), losses from self-employment (27%) or
+losses on investments (19%), and cites a high correlation between negative
+income and high wealth (income section, "Inaccuracy and Misclassification").
+A row's 3-year mean is
 negative only when its negative years outweigh the others. SEPLINE suggests
 excluding rows with a negative mean, or two sensitivity analyses with them
 counted as Low and as High. Because they are rare, it expects minimal impact
@@ -871,8 +874,7 @@ population <- bef %>%
 ref_years <- tibble(ref_year = unique(cohort$year_baseline))
 
 # Reduce(union_all, ...) does the stacking. Do not write union_all(a, b, c):
-# union_all() takes two tables and silently ignores a third, which gave
-# cutpoints up to 13% wrong in testing.
+# union_all() takes two tables and silently ignores a third.
 cutpoints <- Reduce(union_all, list(
   population %>% mutate(ref_year = year),
   population %>% mutate(ref_year = year + 1L),
