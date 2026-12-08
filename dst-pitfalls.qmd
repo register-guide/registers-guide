@@ -108,6 +108,9 @@ use](https://www.dst.dk/Site/Dst/SingleFiles/GetArchiveFile.aspx?fi=450041512063
 PDF in Danish), so it can also cost you your unsaved work.
 
 ```r
+library(fastreg) # read_register(), read_parquet_dataset()
+library(dplyr) # %>%, semi_join(), filter(), select(), collect(), tibble()
+
 # Filter early - never collect() first
 # column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
 lmdb <- read_register("lmdb") # lazy connection - no RAM used yet (fastreg gets the path)
