@@ -27,8 +27,8 @@ guide makes it: `ref`, the cut-off weights from the growth chart you choose
 
 The MFR has three eras (1973-1996, 1997-2018 and 2019 onwards), and the
 variable names differ between them. For the first era DST holds `lprmfrlf`
-(live births) and `lprmfrdf` (stillbirths), with gestational age in weeks
-(`v_svlangde`) and birth weight in grams (`v_vagt`) ([DST, variable
+(live births) and `lprmfrdf` (stillbirths), with gestational age in weeks from
+1978 (`v_svlangde`) and birth weight in grams (`v_vagt`) ([DST, variable
 list](https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRLF%20-%20Levendef%C3%B8dte%20ud%20fra%20LPR.html); see [Family links](family-links.qmd#mfr)). The table below shows
 the other two eras ([Bliddal et al.
 2018](https://doi.org/10.1007/s10654-018-0356-1);
@@ -54,8 +54,9 @@ Both gestational age columns are in **days**, so divide by 7 for weeks. SDS
 gives the example 283 days for 40 weeks and 3 days ([SDS, documentation from
 2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx)).
 
-Before 1997 gestational age is in `lprmfrlf`/`lprmfrdf` in weeks
-(`v_svlangde`), not days. The fertility datasets ([`ftbarn`,
+Before 1997 gestational age is in `lprmfrlf`/`lprmfrdf`: from 1978 in
+completed weeks (`v_svlangde`), not days, and before 1978 only as term and
+preterm groups (see [Births before 1978](#early-years)). The fertility datasets ([`ftbarn`,
 `ftforael`](register-reference.qmd#ftbarn)) do not hold it.
 
 **Two things change in 2019.**
@@ -131,10 +132,12 @@ Patient Register but not in the MFR ([Bliddal et al.
 2018](https://doi.org/10.1007/s10654-018-0356-1)). A study of stillbirth or
 extreme prematurity that crosses 2004 needs to take this into account.
 
-::: {#early-years .callout-note collapse="true" title="Births before 1978, in data from Sundhedsdatastyrelsen (SDS)"}
-DST's MFR tables start in 1997, so this only matters if you have older births
-from SDS. Before 1978 gestational age was
-coded in the variable `fuldb`, with 0 for 40 weeks or more and 1 to 8 for
+::: {#early-years .callout-note collapse="true" title="Births before 1978"}
+This matters if your data include births before 1978, in DST's
+`lprmfrlf`/`lprmfrdf` or from Sundhedsdatastyrelsen (SDS). Before 1978
+gestational age was coded in the variable `fuldb` (DST's variable list has a
+`c_fuldb`, "Fuldbyrdet", next to `v_svlangde`; check that yours is the same
+variable), with 0 for 40 weeks or more and 1 to 8 for
 increasing prematurity. For 1974 to 1977, 89.6% of children were coded 0,
 against 70.0% in the later years, so the groups are too coarse to use as
 weeks. Gestational age in completed weeks (`svlengde`) is used from 1978 ([á
