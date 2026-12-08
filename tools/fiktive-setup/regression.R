@@ -4,5 +4,4 @@
 library(dplyr)
 set.seed(1)
 cc <- readRDS("path/to/analysis.rds") %>%
-  mutate(match_id = (row_number() - 1) %/% 5 + 1, case = as.integer(row_number() %% 5 == 1),
-         education = education_cat)
+  mutate(match_id = (row_number() - 1) %/% 5 + 1, case = as.integer(row_number() %% 5 == 1))

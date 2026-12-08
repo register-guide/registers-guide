@@ -276,12 +276,12 @@ The pages under Data by subject read `full_cohort.rds` and need only `pnr` and
 on several rows here, so keep `pnr` and `index_date` together in every
 extraction ([the join key](data-manipulation.qmd#join-key)):
 
-  | Extraction                         | Page                                                      |
-  | ---------------------------------- | --------------------------------------------------------- |
-  | Exposure + covariates              | [Extract variables](extract-variables.qmd)                |
-  | Comorbidity                        | [Comorbidity](comorbidity.qmd)                            |
-  | Assemble into one analysis dataset | [Assemble and prepare the dataset](data-manipulation.qmd) |
-  | Conditional logistic regression    | [Analysis](analysis.qmd)                                  |
+  | Extraction                         | Page                                                                                         |
+  | ---------------------------------- | -------------------------------------------------------------------------------------------- |
+  | Exposure + covariates              | [Extract variables](extract-variables.qmd)                                                   |
+  | Comorbidity                        | [Comorbidity](comorbidity.qmd)                                                               |
+  | Join into one analysis table       | [Join extracts and define follow-up](joins.qmd#attach-covariates) (as below)                 |
+  | Conditional logistic regression    | [Regression](regression.qmd#matched-case-control-conditional-logistic-regression)            |
 
 The file has `case` and `match_id` where a cohort study has `exposed`, and a
 case-control study has no follow-up. So on [Join extracts and define

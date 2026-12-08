@@ -105,10 +105,12 @@ bef_data <- open_dataset("synth_data/bef/")
 
 # 30 people from one snapshot year:
 # quarterly BEF has several rows per person in 2015
+set.seed(2026) # the same draw every run (with the fixed order below)
 cohort_pnrs <- bef_data %>%
   filter(year == 2015) %>% # take one snapshot year
   distinct(pnr) %>% # one row per person
   collect() %>% # HERE data is fetched into R
+  arrange(pnr) %>% # a fixed order: Parquet reads can come back in any order, and the seed fixes positions
   slice_sample(n = 30) %>%
   pull(pnr)
 
@@ -117,7 +119,8 @@ length(cohort_pnrs) # 30 distinct pnr's
 
 `slice_sample(n = 30)` draws rows. Because BEF is quarterly, the same `pnr` can
 appear more than once, so `distinct(pnr)` comes first - that way you sample 30
-people, not 30 rows.
+people, not 30 rows. `set.seed()` and `arrange(pnr)` together give the same 30
+people every time you run the script.
 
 In a real project, `cohort_pnrs` is a vector you built in a previous script and
 reload with `readRDS("path/to/full_cohort.rds") %>% pull(pnr)`.
