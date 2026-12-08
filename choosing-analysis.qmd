@@ -220,7 +220,7 @@ logistic regression is explained in [Regression](regression.qmd).*
 <td>Risk with competing events (prediction, absolute risk)</td>
 <td>Unpaired</td>
 <td>Model the cumulative incidence (subdistribution hazard ratio)</td>
-<td>Semi-parametric</td><td>Fine-Gray (subdistribution hazard)</td><td>Independent right censoring; proportional subdistribution hazards</td><td><code>library(tidycmprsk)</code>; <code>crr(Surv(time, status) ~ x, data = d)</code> (models the first level after censoring, here "outcome"; <code>failcode =</code> picks another)</td>
+<td>Semi-parametric</td><td>Fine-Gray (subdistribution hazard)</td><td>Independent right censoring; proportional subdistribution hazards</td><td><code>library(tidycmprsk)</code>; <code>crr(Surv(time, status) ~ x, failcode = "outcome", data = d)</code> (always name the event with <code>failcode =</code>: without it <code>crr()</code> models the first level after censoring, which with plain <code>factor()</code> is "death")</td>
 </tr>
 </tbody>
 </table>
