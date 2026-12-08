@@ -31,6 +31,11 @@ md_table <- function(df, align = NULL) {
   c(head, rule, body)
 }
 
+# A column's years count as the register's when the years agree. The register
+# is often given in months (1985-12) and its columns in whole years (1985), and
+# comparing the full strings would call every such column different.
+yr <- function(x) substr(x, 1, 4)
+
 # The guide shows every column name in lower case, because its code reads with
 # rename_with(tolower). The schema keeps DST's own spelling.
 shown <- function(nm) tolower(nm)
@@ -198,7 +203,7 @@ build_register <- function(id, schema = load_schema()) {
     from <- as.character(x$coverage$from %||% "")
     to   <- as.character(x$coverage$to %||% "")
     if (!nzchar(from) && !nzchar(to)) return("")
-    if (from == reg_from && to == reg_to) return("")
+    if (yr(from) == yr(reg_from) && yr(to) == yr(reg_to)) return("")
     # " to ", not a dash: the values are themselves dashed (1985-12, 2004-Q2)
     if (!nzchar(to)) paste0("from ", from)
     else if (!nzchar(from)) paste0("until ", to)
@@ -516,7 +521,7 @@ build_variable_index <- function(schema = load_schema()) {
         rf <- as.character(r$coverage$from %||% ""); rt <- as.character(r$coverage$to %||% "")
         # Same rule as the register tables: years only when they differ from the
         # register's, so the "different period" tag on Find a variable is never false
-        if ((!nzchar(f) && !nzchar(t)) || (f == rf && t == rt)) "null"
+        if ((!nzchar(f) && !nzchar(t)) || (yr(f) == yr(rf) && yr(t) == yr(rt))) "null"
         else json_string(paste0(f, " to ", t))
       }
       rows <- c(rows, paste0(

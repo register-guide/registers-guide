@@ -4,13 +4,13 @@
 
 **More in this guide:** [Socioeconomic variables: education](socioeconomic-variables.qmd#education).
 
-| Column | Type | Role | Label | Years |
-| --- | --- | --- | --- | --- |
-| **`pnr`** | character | join key | Personal identifier | 1980 to 2025 |
-| [`hfaudd`](#var-udda-hfaudd) | character | code | Highest completed education | 1980 to 2025 |
-| [`udd`](#var-udda-udd) | character | code | Education code | 1980 to 2025 |
-| `hf_vfra` | date | date | Date the education was completed | 1980 to 2025 |
-| [`year`](#var-udda-year) | integer | date | Register year |  |
+| Column | Type | Role | Label |
+| --- | --- | --- | --- |
+| **`pnr`** | character | join key | Personal identifier |
+| [`hfaudd`](#var-udda-hfaudd) | character | code | Highest completed education |
+| [`udd`](#var-udda-udd) | character | code | Education code |
+| `hf_vfra` | date | date | Date the education was completed |
+| [`year`](#var-udda-year) | integer | date | Register year |
 
 **Worth knowing about the columns above:**
 
@@ -23,16 +23,16 @@
 
 | Column | Type | Role | Label | Years |
 | --- | --- | --- | --- | --- |
-| [`hf_kilde`](#var-udda-hf_kilde) | character | code | Source of the education record | 1980 to 2025 |
-| [`hfinstnr`](#var-udda-hfinstnr) | character | code | Institution that awarded the education | 1980 to 2025 |
-| [`almaudd`](#var-udda-almaudd) | character | code | Highest completed general education | 1980 to 2025 |
-| `erhaudd` | character | code | Highest completed vocational education | 1980 to 2025 |
-| `alm_vfra` | date | date | Date the general education was obtained | 1980 to 2025 |
-| `erh_vfra` | date | date | Date the vocational education was obtained | 1980 to 2025 |
-| [`ig_vfra`](#var-udda-ig_vfra) | date | date | Start date of the ongoing education | 1980 to 2025 |
-| `alminstnr` | character | code | Institution, general education | 1980 to 2025 |
-| `erhinstnr` | character | code | Institution, vocational education | 1980 to 2025 |
-| `iginstnr` | character | code | Institution, ongoing education | 1980 to 2025 |
+| [`hf_kilde`](#var-udda-hf_kilde) | character | code | Source of the education record |  |
+| [`hfinstnr`](#var-udda-hfinstnr) | character | code | Institution that awarded the education |  |
+| [`almaudd`](#var-udda-almaudd) | character | code | Highest completed general education |  |
+| `erhaudd` | character | code | Highest completed vocational education |  |
+| `alm_vfra` | date | date | Date the general education was obtained |  |
+| `erh_vfra` | date | date | Date the vocational education was obtained |  |
+| [`ig_vfra`](#var-udda-ig_vfra) | date | date | Start date of the ongoing education |  |
+| `alminstnr` | character | code | Institution, general education |  |
+| `erhinstnr` | character | code | Institution, vocational education |  |
+| `iginstnr` | character | code | Institution, ongoing education |  |
 | `cprtjek` | character | code | CPR check | 2005 to 2025 |
 | `cprtype` | character | code | CPR type | 2005 to 2025 |
 | `version` | character | code | Module data version | 2005 to 2025 |
