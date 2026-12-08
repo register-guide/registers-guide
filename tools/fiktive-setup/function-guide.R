@@ -4,7 +4,7 @@ library(fastreg)
 library(arrow)
 library(dplyr)
 library(lubridate)
-lpr_adm <- read_register("lpr_adm") %>% rename_with(tolower)
+lpr_adm <- read_register("lpr_adm")
 large_register <- lpr_adm
 full_cohort <- readRDS("path/to/full_cohort.rds")
 cohort_pnrs <- unique(full_cohort$pnr)

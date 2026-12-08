@@ -12,7 +12,7 @@ aliases:
 ---
 
 Use this page to look up which register holds what, what its columns are called
-after `rename_with(tolower)`, and which of them most studies use. You need it
+(in lower case, as the guide assumes: [Column names in lower case](parquet-and-fastreg.qmd#lower-case-names)), and which of them most studies use. You need it
 when you plan your study and order data, and again when you write the
 extraction code. The registers are grouped by topic, with the most used first.
 To search every column in every register at once, use [Find a
@@ -74,15 +74,15 @@ its name was found in one of these published sources; it has not been checked
 against a real delivery.
 
 Those sources change. Registers are extended, columns are added and retired, and
-a code can change meaning without changing its name. Names here are shown after
-`rename_with(tolower)`, and your own delivery may spell them differently or not
+a code can change meaning without changing its name. Names here are shown in
+lower case, and your own delivery may spell them differently or not
 contain them at all: what DST documents is the register, not what your project
 ordered.
 
 </details>
 
-Key columns, the ones you use in the code, are marked in bold. Names apply after
-`rename_with(tolower)`. A column name that is a link has a note under its table
+Key columns, the ones you use in the code, are marked in bold. Names are shown in
+lower case. A column name that is a link has a note under its table
 with what its codes are and what is worth knowing before you use it. Click the
 name to open a card with that one column: its label, its code system and its
 note.
@@ -241,12 +241,13 @@ match, and note that the two registers overlap for 1970-2001 - so without the
 
 ```r
 library(fastreg) # read_register()
-library(dplyr)   # %>%, rename_with(), select(), collect(), bind_rows(), mutate(), distinct()
+library(dplyr)   # %>%, select(), collect(), bind_rows(), mutate(), distinct()
 
 deaths <- bind_rows(                          # bind_rows() needs tables in R, hence collect()
-  read_register("dod") %>% rename_with(tolower) %>%
+  # column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
+  read_register("dod") %>%
     select(pnr, death_date = doddato) %>% collect(),
-  read_register("dodsaars") %>% rename_with(tolower) %>%
+  read_register("dodsaars") %>%
     select(pnr, death_date = d_dodsdto) %>% collect()
 ) %>%
   mutate(death_date = as.Date(death_date)) %>% # one date type for both
@@ -398,10 +399,9 @@ differ:
 
 ```r
 library(fastreg) # read_register()
-library(dplyr) # %>%, rename_with(), rename(), any_of()
+library(dplyr) # %>%, rename(), any_of()
 
 psyk_adm <- read_register("t_psyk_adm") %>%
-  rename_with(tolower) %>%
   rename(any_of(c(pnr = "v_cpr", recnum = "k_recnum"))) # renames only if your delivery has these names
 ```
 
@@ -411,7 +411,6 @@ psyk_adm <- read_register("t_psyk_adm") %>%
 
 ```r
 psyk_diag <- read_register("t_psyk_diag") %>%
-  rename_with(tolower) %>%
   rename(any_of(c(recnum = "v_recnum"))) # renames only if your delivery has this name
 ```
 
@@ -738,8 +737,8 @@ Registerhistorik](https://www.dst.dk/extranet/ForskningVariabellister/Registerhi
 in Danish), so restrict to full years before you compare years.
 
 Sundhedsdatastyrelsen spells the 2019 column names in mixed case
-(`Vaegt_Barn`). This page shows them in lower case, as they are after
-`rename_with(tolower)`.
+(`Vaegt_Barn`). This page shows them in lower case, as the rest of the guide
+does.
 
 ::: {.callout-warning}
 **Numeric fields use -1 as "not stated", not `NA`.** `vaegt_barn`,

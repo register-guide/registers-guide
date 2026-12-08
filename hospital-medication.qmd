@@ -141,7 +141,7 @@ your question. The sketch below uses the declaration's column names in lower
 case and the monoclonal antibodies as the example, under both their old and
 their new ATC code. `smr` is your opened SMR table, opened in the same way as
 `lmdb` in [Extract the dispensings](medication.qmd#the-pattern): `read_register()`
-with your SMR table's name, then `rename_with(tolower)`. If SMR came as one
+with your SMR table's name. If SMR came as one
 file without a year in its name, fastreg before 0.15.2 cannot find it by name:
 see [When `read_register()` cannot find the
 register](parquet-and-fastreg.qmd#when-read-register-fails). The sketch also
@@ -149,11 +149,10 @@ counts the rows with dose 0, so you can see where and when they occur in your
 delivery.
 
 ```r
-library(dplyr)   # rename_with, filter, select, collect, mutate, count
+library(dplyr)   # filter, select, collect, mutate, count
 library(ggplot2) # ggplot, geom_col, facet_wrap
 
 smr_counts <- smr %>%
-  rename_with(tolower) %>%
   filter(grepl("^L01XC|^L01F", c_atc)) %>%    # monoclonal antibodies: old code L01XC, current code L01F
   select(k_region_id, d_adm, v_adm_dosis, c_slettet) %>% # no c_slettet in your delivery: drop it here
   collect() %>%

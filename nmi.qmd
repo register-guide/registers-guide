@@ -280,8 +280,8 @@ rx_keys <- cohort %>%
   mutate(window_start = index_date - 180L,
          window_end   = index_date - 1L)
 
+# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
 nmi_lmdb <- read_register("lmdb") %>% # not in fastreg's layout: read_parquet_dataset("path/to/lmdb/")
-  rename_with(tolower) %>%
   select(pnr, eksd, atc) %>%
   # Coarse filter first (cheap): narrow to the union of every window in the
   # cohort, before the join - !! injects a single computed value, not a column

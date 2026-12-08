@@ -129,8 +129,8 @@ library(dplyr)   # the verbs are translated to SQL and run in DuckDB
 # pnrs: the children you want parents for. Returns one row per child with at
 # least one registered parent: pnr | foed_dag | mor_id | far_id
 parents_from_bef <- function(pnrs) {
+  # column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
   bef <- read_register("bef") %>%
-    rename_with(tolower) %>%
     semi_join(tibble(pnr = pnrs), by = "pnr", copy = TRUE) %>%
     # a missing id is an empty string, not NA, in parquet converted from SAS
     mutate(mor_id = na_if(mor_id, ""), far_id = na_if(far_id, ""))
@@ -255,7 +255,6 @@ Two limits:
 ```r
 # The parents at birth from MFR (births 1997-2018), beside BEF's -------------
 mfr_parents <- read_register("mfr") %>%
-  rename_with(tolower) %>%
   select(pnr = cpr_barn, mor_mfr = cpr_moder, far_mfr = cpr_fader) %>%
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%
   collect() %>%
@@ -335,7 +334,6 @@ relation is biological. Code 0 means there is no parent in that slot.
 ```r
 # Step 2: adoption markers for the cohort (FTBARN) ------------------------------
 ftbarn <- read_register("ftbarn") %>%
-  rename_with(tolower) %>%
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%
   select(pnr, foedaar, mor1, far1, mor_foed_adop, far_foed_adop) %>% # foedaar: for the before-1991 check
   collect()
@@ -397,7 +395,7 @@ sibling through that parent, even if you keep the "unknown" group.
 
 # 3a: everyone who has the same mother or father as someone in the cohort
 parent_ids <- tibble(id = unique(c(na.omit(parents$mor_id), na.omit(parents$far_id))))
-bef_all    <- read_register("bef") %>% rename_with(tolower)
+bef_all    <- read_register("bef")
 family_pnrs <- union(
   bef_all %>% semi_join(parent_ids, by = c("mor_id" = "id"), copy = TRUE) %>% distinct(pnr),
   bef_all %>% semi_join(parent_ids, by = c("far_id" = "id"), copy = TRUE) %>% distinct(pnr)

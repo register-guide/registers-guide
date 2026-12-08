@@ -50,7 +50,7 @@ DST documents no format for `honuge`. The code assumes four characters, the
 year's last two digits and then the week (`0532` would be week 32 of 2005).
 That is an assumption this guide has not checked against a delivery, so look
 at your own values first:
-`read_register("sssy") %>% rename_with(tolower) %>% count(honuge) %>% head(20) %>% collect()`.
+`read_register("sssy") %>% count(honuge) %>% head(20) %>% collect()`.
 
 ```r
 library(fastreg) # read_register()
@@ -62,8 +62,8 @@ cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort: pnr + index_date
 
 GP_SPEC2 <- sprintf("%02d", 70:80) # general practice in DST's SPEC2 value set: "70" to "80"
 
+# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
 gp <- read_register("sssy") %>%                   # 2005 on
-  rename_with(tolower) %>%
   semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%    # only your cohort
   semi_join(tibble(spec2 = GP_SPEC2), by = "spec2", copy = TRUE) %>%  # only general practice
   filter(kontakt > 0) %>%                         # only services that are contacts

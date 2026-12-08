@@ -33,10 +33,10 @@ name is set up on [Set up register reading](parquet-and-fastreg.qmd).
 
 ```r
 library(fastreg) # read_register()
-library(dplyr) # %>%, rename_with(), filter(), collect()
+library(dplyr) # %>%, filter(), collect()
 
-bef <- read_register("bef") %>% # lazy connection: nothing is read yet
-  rename_with(tolower) # column names to lower case
+# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
+bef <- read_register("bef") # lazy connection: nothing is read yet
 bef_data <- bef %>% filter(year == 2015) %>% collect() # one year, fetched into R
 # One year of BEF can hold up to four rows per person: from 2008 it is
 # delivered quarterly. The shape check below shows whether yours does.
@@ -160,8 +160,7 @@ first:
 library(fastreg) # read_register()
 library(dplyr) # %>%, filter(), select(), collect()
 
-bef <- read_register("bef") %>% # lazy connection - just a name so far
-  rename_with(tolower) # column names to lower case
+bef <- read_register("bef") # lazy connection - just a name so far
 
 # reduce first, then fetch - overwrites bef (never collect() a whole register):
 bef <- bef %>% filter(year == 2015) %>% select(pnr, koen, alder) %>% collect()

@@ -59,14 +59,13 @@ library(dplyr) # summarise, collect
 # Yearly registers (BEF, AKM, UDDA, FAIK ...): look at the year column.
 # If count(year) gives a single value, the register came as one file and
 # year says nothing about the data: use a date column, as for event registers.
+# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
 read_register("akm") %>%
-  rename_with(tolower) %>%
   summarise(first_year = min(year), last_year = max(year)) %>%
   collect()
 
 # Event registers (LMDB, LPR, DOD ...): look at the event date itself
 read_register("lmdb") %>%
-  rename_with(tolower) %>%
   summarise(first_date = min(eksd, na.rm = TRUE), last_date = max(eksd, na.rm = TRUE)) %>%
   collect()
 ```
@@ -83,7 +82,6 @@ the years before it.
 ```r
 # Rows per year of the event date: look for a year that is missing or much smaller
 read_register("lmdb") %>%
-  rename_with(tolower) %>%
   count(eksd) %>% # rows per date, counted in DuckDB: one row per day comes back
   collect() %>%
   mutate(event_year = as.integer(format(eksd, "%Y"))) %>% # the year the event happened, now in R
@@ -122,7 +120,6 @@ register ([Registers and variables](register-reference.qmd#overview) links to ea
 
 ```r
 read_register("lpr_sksube") %>% # replace with the register you need
-  rename_with(tolower) %>%
   head(0) %>% # zero rows: only the structure
   collect() %>%
   names() # the columns you actually have
@@ -143,7 +140,6 @@ expects. Look for the key columns before you write a join.
 
 ```r
 read_register("t_psyk_adm") %>%
-  rename_with(tolower) %>%
   head(0) %>% # zero rows: only the structure
   collect() %>%
   names() # is the person key pnr? is the contact key recnum?
@@ -163,7 +159,6 @@ key you plan to join on.
 
 ```r
 read_register("lpr_a_kontakt") %>% # replace with your table
-  rename_with(tolower) %>%
   summarise(
     rows = n(),
     missing_key = sum(is.na(dw_ek_kontakt)) # replace with your join key
@@ -189,7 +184,6 @@ error.
 
 ```r
 read_register("faik") %>%
-  rename_with(tolower) %>%
   count(familie_id, year) %>% # replace with the key DST documents
   filter(n > 1) %>%
   count() %>% # how many keys have more than one row - expect 0

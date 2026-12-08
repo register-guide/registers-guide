@@ -52,7 +52,8 @@ statistics program) files, convert them first ([Convert SAS files to
 Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)). On some projects
 DOD is delivered only as a raw SAS file, and then `read_register("dod")` does
 not find it: read it with `haven::read_sas()` and the path your data manager
-gives you, then continue from `rename_with(tolower)`.
+gives you, add `%>% rename_with(tolower)` (the data is then an ordinary data
+frame in R, so this works on every version), and continue from `semi_join()`.
 
 ```r
 library(fastreg) # read_register()
@@ -63,8 +64,8 @@ library(tibble) # tibble()
 cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort, saved on Comparison cohort
   select(pnr, index_date)                        # all this page needs from it
 
+# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
 death <- read_register("dod") %>% # not in fastreg's layout: read_parquet_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/dod/")
-  rename_with(tolower) %>%               # standardise column names
   semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%   # only the cohort's pnr's
   select(pnr, death_date = doddato) %>%   # rename doddato to death_date
   collect()                              # fetch into R
@@ -100,7 +101,6 @@ cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort, saved on Compari
 
 # All emigrations for the cohort's persons:
 vnds <- read_register("vnds") %>%              # not in fastreg's layout: read_parquet_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/vnds/")
-  rename_with(tolower) %>%                       # standardise column names
   semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%   # only the cohort's pnr's
   filter(indud_kode == "U") %>%                  # "U" = udvandring/emigration (VNDS holds both in- and out-migration)
   select(pnr, haend_dato) %>%                    # the person and the date of the exit
@@ -219,19 +219,16 @@ cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort, saved on Compari
 # The same three steps for each register: keep the cohort, give the date and
 # the cause the same names, fetch into R.
 cause_1970 <- read_register("dodsaars") %>%      # 1970-2001
-  rename_with(tolower) %>%
   semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%
   select(pnr, death_date = d_dodsdto, cause = c_dod1) %>%
   collect()
 
 cause_2002 <- read_register("dodsaasg") %>%      # 2002-2022
-  rename_with(tolower) %>%
   semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%
   select(pnr, death_date = d_dodsdato, cause = c_dodtilgrundl_acme) %>%
   collect()
 
 cause_2022 <- read_register("dodsaarsager") %>%  # 2022 onwards
-  rename_with(tolower) %>%
   semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%
   select(pnr, death_date = doedsdato, cause = doedsaarsag_tilgrundliggende) %>%
   collect()
@@ -277,7 +274,7 @@ Before you use the codes:
 - **Does DOD reach as far as your study?** Your project received the years it
   ordered. If your study ends later than the last death in your DOD, people who
   died after that look alive. Check the span of your own DOD:
-  `read_register("dod") %>% rename_with(tolower) %>% summarise(first = min(doddato), last = max(doddato)) %>% collect()`.
+  `read_register("dod") %>% summarise(first = min(doddato), last = max(doddato)) %>% collect()`.
   Only if DOD does not reach back far enough do you need `dodsaars` as well
   ([Four death registers](dst-pitfalls.qmd#death-registers)). Do not stack the
   two by default: both cover 1970 to 2001, so the same deaths would be counted

@@ -98,7 +98,7 @@ overview](https://www.dst.dk/extranet/ForskningVariabellister/Oversigt%20over%20
 
 The columns of `DRG_KONTAKTER` and `DRG_SGHFORLOB` are listed on [Registers and
 variables](register-reference.qmd#drg-lpr3). Column names on this page are in
-lower case, as after `rename_with(tolower)`.
+lower case, as the guide assumes ([Column names in lower case](parquet-and-fastreg.qmd#lower-case-names)).
 
 <details>
 <summary>The LPR2 registers, and stays that crossed into LPR3 in 2019</summary>
@@ -186,13 +186,12 @@ person, not that it is the contact the DRG row priced.
 library(fastreg) # read_register()
 library(dplyr)
 
+# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
 lpr_keys <- read_register("lpr_adm") %>%
-  rename_with(tolower) %>%
   distinct(pnr, recnum) %>%
   mutate(found = TRUE)
 
 read_register("drgsoma_hel") %>%
-  rename_with(tolower) %>%
   select(pnr, recnum, v_aar) %>%
   left_join(lpr_keys, by = c("pnr", "recnum")) %>%
   group_by(v_aar) %>%
@@ -367,7 +366,6 @@ PRICE_YEAR  <- 2024                                  # the price year you report
 base_index  <- price_index$index[price_index$year == PRICE_YEAR]
 
 courses <- read_register("drg_sghforlob") %>%
-  rename_with(tolower) %>%
   # year is the tariff year (the year in the file name). Keep each activity year
   # from the file with the same tariff year; 2019 and 2020 come from the 2021 file
   filter(year == aktivitetsaar | (aktivitetsaar %in% c(2019, 2020) & year == 2021)) %>%

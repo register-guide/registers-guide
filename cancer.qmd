@@ -50,8 +50,8 @@ library(tibble)  # tibble()
 cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort: pnr + index_date
   select(pnr, index_date)
 
+# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
 tumours <- read_register("cancer") %>%           # your project's name for the Cancer Register table
-  rename_with(tolower) %>%
   rename(pnr = k_cprnr) %>%                      # the person key has another name here
   semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>% # only your cohort
   select(pnr, k_tumornr, diag_date = d_diagnosedato, icd10 = c_icd10) %>%

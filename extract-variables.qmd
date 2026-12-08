@@ -27,13 +27,13 @@ never pulled into R. Why this matters for speed and memory is explained in
 
 ```r {.fragment}
 library(fastreg) # read_register()
-library(dplyr)   # %>%, rename_with(), semi_join(), select(), collect()
+library(dplyr)   # %>%, semi_join(), select(), collect()
 
 cohort <- readRDS("path/to/full_cohort.rds")
 cohort_pnrs <- unique(cohort$pnr) # vector with ALL pnr (exposed + comparator cohort)
 
+# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
 register <- read_register("registername") %>% # not in fastreg's layout: read_parquet_dataset("path/to/register/")
-  rename_with(tolower) %>%
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>% # keep only the cohort's rows - runs in the database (lazy), see Read a register
   select(pnr, ...) %>% # select only the columns you need
   collect() # ONLY now is data pulled into R

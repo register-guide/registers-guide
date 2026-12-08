@@ -11,7 +11,9 @@ this guide opens a register by name, `read_register("bef")`. That works when
 two things are true: the project's registers are stored as parquet files in
 the layout the R package fastreg writes (one folder per register, with a
 subfolder per year), and your script has told fastreg where they are. The four
-steps below check the first, do the second and end with a test read.
+steps below check the first, do the second and end with a test read. The code
+also assumes that the registers' column names are in lower case ([Column names
+in lower case](#lower-case-names)).
 
 If your registers are in parquet but not in that layout, you can still follow
 the guide: open each register by its full path with fastreg's
@@ -91,8 +93,9 @@ this guide is written for 0.14.1, the version `install.packages()` gives you.
 Two differences are known on the newer versions (tested on synthetic data with
 0.15.4, December 2026):
 
-- `rename_with(tolower)`, which almost every example starts with, stops before
-  `collect()` with "No relational implementation for `rename_with()`".
+- `rename_with()` on a large register stops before `collect()` with "No
+  relational implementation for `rename_with()`". The guide's code does not
+  rename columns after reading ([Column names in lower case](#lower-case-names)).
 - `%in%` directly on a text column works, where 0.14.2 and older stop ([Read a
   register](extraction-step-by-step.qmd#in-text-column)).
 
@@ -144,7 +147,7 @@ Three things that otherwise cost you time:
 
 ```r
 library(fastreg)
-library(dplyr) # %>%, rename_with()
+library(dplyr) # %>%, head(), collect()
 
 # Run the options() call from step 3 first, in the same R session.
 
@@ -153,7 +156,6 @@ list_parquet_datasets()
 
 # Read five rows of one of them. Use a register your project has.
 read_register("bef") %>%
-  rename_with(tolower) %>% # column names in lower case, as in the rest of the guide
   head(5) %>%
   collect()
 ```
@@ -177,6 +179,27 @@ differently.
   | `list_parquet_datasets()` prints `character(0)`, or `read_register()` stops with `` `values` must have at least one element ``, often with a warning `Failed to search directory` | fastreg found no register in its own layout in the folders it searched                      | First check that the `options()` call has been run in this session: `getOption("fastreg.project_workdata_dir")` answers `NULL` if it has not. Without it, fastreg 0.14.1 guesses `E:/[projectnumber]/workdata`, which is not the layout the paths in this guide follow. Then compare your two paths with File Explorer, letter by letter. If they are right, the registers are in parquet but not laid out as fastreg expects: see [When `read_register()` cannot find the register](#when-read-register-fails) |
   | `` `name` must be one of "akm", "bef", ... ``                                                                                                                             | fastreg found registers, but none with the name you wrote                                   | The message lists the names it found. Use one of them, or see [When `read_register()` cannot find the register](#when-read-register-fails)                                                                                                                                                                                                          |
   | `Can't set the rawdata/ path without a project ID` (or `workdata/`)                                                                                                       | The `options()` call has not been run in this session, and your working directory is outside the project folder | Run the `options()` call from [step 3](#fastreg-paths), then the test again                                                                                                                                                                                                                                                                        |
+
+### Column names in lower case {#lower-case-names}
+
+The code in this guide assumes Parquet files whose column names are in lower
+case: `pnr`, `koen`, `foed_dag`, not `PNR`, `KOEN`, `FOED_DAG`. R treats `pnr`
+and `PNR` as two different names, so code written for one stops on the other,
+for example with "Column `pnr` not found". Look at the names in the five rows
+the test printed:
+
+- **Converted with fastreg's `convert()`**: the names are already lower case.
+  `convert()` lower-cases every column name when it writes the files
+  ([fastreg: Get started](https://dp-next.github.io/fastreg/articles/fastreg.html)).
+- **Converted another way**: lower-case the names before you write the Parquet
+  files, while the data is still an ordinary data frame in R, as the [haven and
+  arrow example](#convert-a-whole-file) below does with `rename_with(tolower)`.
+- **Parquet files with upper-case names that you cannot rewrite**, such as
+  files shared by the whole project: add one step right after each read, see
+  [Column names must be in lower case](dst-pitfalls.qmd#tolower).
+- **A register read straight from a SAS file** with `haven::read_sas()`: add
+  `%>% rename_with(tolower)` after the read. The data is then an ordinary data
+  frame in R, so the rest of the guide's code works on it.
 
 ## How often you do what {#how-often}
 
@@ -303,7 +326,7 @@ out_dir <- "E:/workdata/[projectnumber]/[your-parquet-folder]/my_register/"
 # 1. Read the whole SAS file into R - the whole register is now in RAM.
 #    We call it "df", but you can use any name.
 df <- read_sas(sas_file) %>%
-  rename_with(tolower) # column names in lower case, as in the rest of the guide
+  rename_with(tolower) # column names in lower case before writing (#lower-case-names)
 
 # 2. A year column, made from one of the register's own date columns.
 #    EDIT: eksd is the dispensing date in LMDB; use your register's date column.
@@ -456,7 +479,6 @@ table <- read_parquet_file(
 # No year= folders: year is NA or missing altogether (depends on fastreg
 # version), so filter on a date column (eksd below), never on year
 lmdb %>%
-  rename_with(tolower) %>%
   filter(eksd >= as.Date("2010-01-01")) %>%
   select(pnr, atc, eksd) %>%
   collect()
@@ -498,7 +520,7 @@ open_register <- function(name) {
     "CREATE OR REPLACE VIEW ", name, " AS SELECT * FROM read_parquet('",
     parquet_dir, name, "/**/*.parquet', hive_partitioning = true)"
   ))
-  tbl(con, name) %>% rename_with(tolower) # lower-case column names
+  tbl(con, name) # column names in lower case (#lower-case-names)
 }
 
 # 4. Lazy dplyr tables - nothing is loaded into R yet

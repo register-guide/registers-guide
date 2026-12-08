@@ -181,6 +181,10 @@ generate_data <- function() {
         tbl[[col]][rows] <- sample(ex$codes, sum(rows), replace = TRUE)
       }
     }
+    # Column names in lower case, as fastreg's convert() writes them and as the
+    # guide assumes (parquet-and-fastreg.qmd#lower-case-names). The schema keeps
+    # DST's own spelling, which is upper case for some registers (ftbarn).
+    names(tbl) <- tolower(names(tbl))
     write_register(add_year(tbl), file.path(DATA_DIR, id), format = "parquet", hive_year = TRUE)
     made <- c(made, id)
   }

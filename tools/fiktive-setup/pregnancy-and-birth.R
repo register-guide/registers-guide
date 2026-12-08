@@ -2,7 +2,7 @@
 #   ref         "one row per sex and completed week, from the chart you chose"
 library(fastreg)
 library(dplyr)
-mfr <- read_register("mfr") %>% rename_with(tolower) %>% select(cpr_moder, koen_barn) %>% collect()
+mfr <- read_register("mfr") %>% select(cpr_moder, koen_barn) %>% collect()
 
 # A made-up birth-weight chart (grams): any sex coding works, as long as ref
 # uses the same one as births, so the sexes are taken from the register itself.

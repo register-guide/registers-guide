@@ -3,8 +3,8 @@
 # has open from the extract pages.
 library(fastreg)
 library(dplyr)
-bef <- read_register("bef") %>% rename_with(tolower)
-akm <- read_register("akm") %>% rename_with(tolower)
+bef <- read_register("bef")
+akm <- read_register("akm")
 
 # joins.qmd reads path/to/extract_nmi.rds, which nmi.qmd saves. nmi.qmd can run
 # after joins.qmd, so make the file first if it is not there.

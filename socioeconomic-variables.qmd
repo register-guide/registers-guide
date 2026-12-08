@@ -151,7 +151,7 @@ open_register <- function(name) {
     "CREATE OR REPLACE VIEW ", name, " AS SELECT * FROM read_parquet('",
     parquet_dir, name, "/**/*.parquet', hive_partitioning = true)"
   ))
-  tbl(con, name) %>% rename_with(tolower) # lower-case column names
+  tbl(con, name) # column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
 }
 ```
 

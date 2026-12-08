@@ -171,7 +171,8 @@ instructions, before you finally say "send them now" - that is `collect()`.
 
 ```r
 library(fastreg)
-bef <- read_register("bef") %>% rename_with(tolower) # by name - fastreg knows the path
+# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
+bef <- read_register("bef") # by name - fastreg knows the path
 ```
 
 `read_register()` finds the path from your project config (set once) - see
@@ -192,8 +193,7 @@ register](parquet-and-fastreg.qmd#when-read-register-fails).
 library(fastreg)
 bef <- read_parquet_dataset(
   "E:/workdata/[projectnumber]/[your-parquet-folder]/bef/"
-) %>%
-  rename_with(tolower) # standardise column names to lowercase
+)
 ```
 
 Replace the path with your own project's parquet folder; ask your data manager
@@ -203,7 +203,7 @@ on `year` ([why](parquet-and-fastreg.qmd#when-read-register-fails)).
 #### Local synthetic data (fiktive)
 
 ```r
-bef <- open_dataset("synth_data/bef/") %>% rename_with(tolower) # path to locally saved synthetic register
+bef <- open_dataset("synth_data/bef/") # path to locally saved synthetic register
 ```
 
 Generate and save synthetic data locally before use - see [Practice run on
@@ -223,8 +223,7 @@ because DuckDB supports almost all dplyr verbs. Pipe through `to_duckdb()`:
 ```r
 library(arrow) # open_dataset, to_duckdb
 bef <- open_dataset("path/to/bef/") %>%
-  to_duckdb() %>% # hand the data over to DuckDB
-  rename_with(tolower)
+  to_duckdb() # hand the data over to DuckDB
 ```
 
 You do not need this step with `read_register()` (fastreg) - it hands you a
@@ -326,7 +325,8 @@ exists.
 
 ### `rename_with(tolower)`
 
-**What it does:** converts ALL column names to lower case at once.
+**What it does:** converts ALL column names to lower case at once, on a data
+frame that is already in R.
 
 **Analogy:** Imagine receiving a patient list from five different departments.
 One writes "CPR", another "cpr", a third "Cpr". It is the same thing - but the
@@ -334,12 +334,16 @@ computer treats them as three entirely different things. `rename_with(tolower)`
 fixes it in one second: all names become consistent.
 
 ```r
-bef <- open_dataset("path/to/bef") %>% rename_with(tolower) # all columns become lowercase: pnr, koen, foed_dag, ...
+example <- tibble(PNR = "0101011234", KOEN = 1) %>% rename_with(tolower) # the columns become pnr, koen
 ```
 
-**Important:** always call it right after `read_register()`,
-`read_parquet_dataset()` or `open_dataset()`. If you forget it, `semi_join(..., by = "pnr")`
-will fail because the column might be called `PNR`.
+**Where you need it:** this guide assumes Parquet registers whose column names
+are already lower case ([Column names in lower
+case](parquet-and-fastreg.qmd#lower-case-names)), so its code does not rename
+columns after `read_register()`. Use `rename_with(tolower)` on data in R: a
+register read straight from SAS with `haven::read_sas()`, or a table before you
+write it as Parquet. On a register you open lazily that still has upper-case
+names, use `rename_all(tolower)` instead ([why](dst-pitfalls.qmd#tolower)).
 
 ### `rename(new_name = old_name)`
 
