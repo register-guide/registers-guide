@@ -36,9 +36,9 @@ your project (the rest of the pattern is identical whichever you choose):
 
 ```r
 library(fastreg)
-library(dplyr) # %>%, rename_with
+library(dplyr) # %>%
 
-bef <- read_register("bef") %>% rename_with(tolower)
+bef <- read_register("bef") # column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
 ```
 
 This assumes you have pointed fastreg at your registers with one `options()`
@@ -51,11 +51,10 @@ read.
 
 ```r {.dst-only}
 library(arrow) # open_dataset()
-library(dplyr) # %>%, rename_with()
+library(dplyr) # %>%
 bef <- open_dataset(
   "E:/workdata/[projectnumber]/[your-parquet-folder]/bef/"
-) %>%
-  rename_with(tolower)
+)
 ```
 :::
 
@@ -80,10 +79,13 @@ Steps 1 and 2 are instructions only and cost almost no memory. `collect()` in
 step 3 is the only line that moves data.
 
 ::: {.callout-note}
-**Why `rename_with(tolower)` as the first step?** Column names in DST (Statistics Denmark) registers
-are not capitalised consistently (`PNR`, `pnr`, `Pnr`). With everything in lower
-case from the start, the rest of your code can use `pnr` (the pseudonymised person ID) everywhere. Add it
-right after `read_register()` or `open_dataset()`, before you filter or select.
+**Column names in lower case.** Column names in DST (Statistics Denmark)
+registers are not capitalised consistently (`PNR`, `pnr`, `Pnr`). The guide's
+code assumes Parquet files with every name in lower case, so it can use `pnr`
+(the pseudonymised person ID) everywhere and does not rename columns after
+reading. fastreg's `convert()` writes the names that way. Check yours once, and
+see what to do if they are upper case, in [Column names in lower
+case](parquet-and-fastreg.qmd#lower-case-names).
 :::
 
 ## Filter rows and select columns before `collect()` {#filter-before-collect}
@@ -125,7 +127,6 @@ library(dplyr) # filter, select, compute, collect
 
 # compute(): run the query and keep the result as a table inside DuckDB
 lmdb_cohort <- read_register("lmdb") %>%
-  rename_with(tolower) %>%
   filter(year >= 2010) %>% # reduce rows first - compute() is not a shortcut
   select(pnr, atc, eksd) %>% # reduce columns first
   compute()

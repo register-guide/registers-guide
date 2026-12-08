@@ -100,8 +100,8 @@ cohort directly from the BEF register.
 
 ```r {filename="step1_cohort.R"}
 # Open BEF - lazy connection, no data in R yet
-bef_data <- open_dataset("synth_data/bef/") %>%
-  rename_with(tolower)
+# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
+bef_data <- open_dataset("synth_data/bef/")
 
 # 30 people from one snapshot year:
 # quarterly BEF has several rows per person in 2015
@@ -186,8 +186,7 @@ columns, collect.
 
 ```r {filename="step2_extraction.R"}
 # Open lpr_adm - lazy connection
-lpr_adm <- open_dataset("synth_data/lpr_adm/") %>%
-  rename_with(tolower)
+lpr_adm <- open_dataset("synth_data/lpr_adm/")
 
 # Extract: subset to the cohort BEFORE collect - on a real register, collecting first can crash the session
 contacts <- lpr_adm %>%

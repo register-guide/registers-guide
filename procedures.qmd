@@ -59,13 +59,12 @@ SKS_CODES <- c("KJDF10", "KJDF11", "KJDF40", "KJDF41") # your codes, exactly as 
 
 # LPR2 operations (1996 to March 2019): the code and date are in lpr_sksopr,
 # the person in lpr_adm, joined on recnum.
+# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
 proc_lpr2 <- read_register("lpr_sksopr") %>%
-  rename_with(tolower) %>%
   semi_join(tibble(c_opr = SKS_CODES), by = "c_opr", copy = TRUE) %>% # only your codes
   select(recnum, proc_date = d_odto, proc_code = c_opr) %>%
   inner_join(
     read_register("lpr_adm") %>%
-      rename_with(tolower) %>%
       semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>% # only your cohort
       select(recnum, pnr),
     by = "recnum"
@@ -76,13 +75,11 @@ proc_lpr2 <- read_register("lpr_sksopr") %>%
 # LPR3 procedures (from 2019): the code and time are in lpr_a_procregistrering,
 # the person in lpr_a_kontakt, joined on dw_ek_kontakt.
 proc_lpr3 <- read_register("lpr_a_procregistrering") %>%
-  rename_with(tolower) %>%
   filter(lprindberetningssystem == "LPR3") %>%   # read pitfall 13 before you rely on this filter
   semi_join(tibble(proc_kode = SKS_CODES), by = "proc_kode", copy = TRUE) %>%
   select(dw_ek_kontakt, proc_date = proc_starttidspunkt, proc_code = proc_kode) %>%
   inner_join(
     read_register("lpr_a_kontakt") %>%
-      rename_with(tolower) %>%
       filter(lprindberetningssystem == "LPR3") %>%
       semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%
       select(dw_ek_kontakt, pnr),
@@ -113,7 +110,7 @@ the lookback window.
 ## Check before you rely on it {#checks}
 
 - **Do your codes occur?** Count them before you filter, in both periods:
-  `read_register("lpr_sksopr") %>% rename_with(tolower) %>% count(c_opr, sort = TRUE) %>% head(20) %>% collect()`.
+  `read_register("lpr_sksopr") %>% count(c_opr, sort = TRUE) %>% head(20) %>% collect()`.
   A code list with a typo or the wrong case returns zero rows, not an error.
 - **Does `lpr_sksube` have a code column?** DST documents `c_opr` for every
   year 1999-2019, but at least one delivery held only `recnum`, `d_odto` and
@@ -121,7 +118,7 @@ the lookback window.
 - **Procedures without a contact.** A few LPR3 procedures have no contact to
   join to, and DST flags them in `flag_proc_uden_kont`. Count them before the
   join drops them:
-  `read_register("lpr_a_procregistrering") %>% rename_with(tolower) %>% count(flag_proc_uden_kont) %>% collect()`.
+  `read_register("lpr_a_procregistrering") %>% count(flag_proc_uden_kont) %>% collect()`.
 - **The break in 2019.** A change in the number of procedures around 2019 can
   come from the change of register, not from practice ([Diagnosis counts jump
   around 2019-2020](understand-lpr.qmd#lpr3-spike) shows the same for

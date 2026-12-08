@@ -84,8 +84,8 @@ cohort_pnrs <- unique(readRDS("path/to/full_cohort.rds")$pnr) # your cohort, sav
 npu_codes <- c("REPLACE_WITH_YOUR_CODE")
 
 # Earlier projects: read_register("lab_dm_forsker") and rename(pnr = patient_cpr)
+# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
 lab <- read_register("laboratorieproevesvar") %>% # not in fastreg's layout: read_parquet_dataset("path/to/laboratorieproevesvar/")
-  rename_with(tolower) %>%
   rename(pnr = cprnummer, value = samplevalue) %>% # the same names as lab_dm_forsker from here on
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>% # ONLY your cohort
   semi_join(tibble(analysiscode = npu_codes), by = "analysiscode", copy = TRUE) %>% # your codes, BEFORE collect (not %in% on a text column: see Read a register)

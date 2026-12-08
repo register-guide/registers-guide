@@ -184,12 +184,11 @@ library(lubridate) # interval(), time_length() - exact age in years
 # BEF can correct a birth date (or sex) between snapshots, so take each person's
 # latest snapshot, which holds the corrected value. This is not the status on a
 # date (that rule is in DST pitfalls 5): birth date and sex do not depend on one.
+# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
 dod <- read_register("dod") %>%
-  rename_with(tolower) %>%
   select(pnr, death_date = doddato)
 
 persons <- read_register("bef") %>%
-  rename_with(tolower) %>%
   group_by(pnr) %>%
   slice_max(referencetid, n = 1, with_ties = FALSE) %>%   # latest snapshot per person
   ungroup() %>%
@@ -198,7 +197,6 @@ persons <- read_register("bef") %>%
 
 # 1.2 All migration events: one row per immigration ("I") or emigration ("U") --
 migrations <- read_register("vnds") %>%
-  rename_with(tolower) %>%
   select(pnr, indud_kode, haend_dato)
 
 # 1.3 Residence spells: one row per period of residence in Denmark --------------
@@ -288,13 +286,10 @@ read in December 2026. The lists give the names, not the values, so count
 ```r
 # 1.2 with the registers that replaced VNDS -------------------------------------
 migrations <- read_register("vnds_hist") %>%                 # 1973-2004, same columns as the old VNDS
-  rename_with(tolower) %>%
   select(pnr, indud_kode, haend_dato) %>%
   union_all(read_register("vnds_ind") %>%                     # immigrations from 2005
-              rename_with(tolower) %>%
               transmute(pnr, indud_kode = "I", haend_dato)) %>%
   union_all(read_register("vnds_ud") %>%                      # emigrations from 2005
-              rename_with(tolower) %>%
               transmute(pnr, indud_kode = "U", haend_dato))
 ```
 
@@ -354,7 +349,7 @@ Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)).
 # Step 2A: identify the exposed via SKS codes ----------------------------------
 library(fastreg) # read_register - read a register by name
 library(dplyr)   # filter, select, group_by, slice, ungroup, bind_rows, mutate
-# not in fastreg's layout: read_parquet_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/<register>/") %>% rename_with(tolower) for each register
+# not in fastreg's layout: read_parquet_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/<register>/") for each register
 
 # Adapt these codes to your study
 # Code texts from the SKS browser (medinfo.dk/sks/brows.php). Check the validity
@@ -369,10 +364,8 @@ SG       <- c("KJDF40", "KJDF41") # "Sleeve gastrektomi", "Laparoskopisk sleeve 
 BS_CODES <- c(RYGB, SG)           # combined vector
 
 # 1A.1 LPR2: procedures 1996 to 31 March 2019 ----------------------------------
-lpr_sksopr <- read_register("lpr_sksopr") %>%
-  rename_with(tolower)
-lpr_adm    <- read_register("lpr_adm") %>%
-  rename_with(tolower)
+lpr_sksopr <- read_register("lpr_sksopr")
+lpr_adm    <- read_register("lpr_adm")
 
 exp_lpr2 <- lpr_sksopr %>%
   semi_join(tibble(c_opr = BS_CODES), by = "c_opr", copy = TRUE) %>% # only bariatric procedures (not filter(%in%): see Extract from LPR)
@@ -384,10 +377,8 @@ exp_lpr2 <- lpr_sksopr %>%
   collect()
 
 # 1A.2 LPR3: procedures from 2019 onwards --------------------------------------
-proc <- read_register("lpr_a_procregistrering") %>%
-  rename_with(tolower)
+proc <- read_register("lpr_a_procregistrering")
 lpr_a_k  <- read_register("lpr_a_kontakt") %>%
-  rename_with(tolower) %>%
   filter(lprindberetningssystem == "LPR3")                  # only genuine LPR3 contacts, see Understand LPR
 
 exp_lpr3 <- proc %>%
@@ -429,10 +420,8 @@ cohort](comparison-cohort.qmd) and saved as `cohort` - and it is `cohort`, not
 # Step 2B: identify the exposed via ICD diagnosis ------------------------------
 # Same LPR pattern as in Extract from LPR - but without semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE),
 # as the cohort does not yet exist. You query the full population to identify the exposed.
-lpr_diag <- read_register("lpr_diag") %>%
-  rename_with(tolower)
-lpr_adm  <- read_register("lpr_adm") %>%
-  rename_with(tolower)
+lpr_diag <- read_register("lpr_diag")
+lpr_adm  <- read_register("lpr_adm")
 
 exposure_events <- lpr_adm %>%
   inner_join(

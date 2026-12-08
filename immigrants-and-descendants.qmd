@@ -204,9 +204,9 @@ library(dplyr) # select, collect, inner_join, filter, group_by, slice_max, left_
 library(lubridate) # year, make_date
 library(fastreg) # read_register
 
-# BEF, lazily; lower-case column names
-bef <- read_register("bef") %>%
-  rename_with(tolower)
+# BEF, lazily
+# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
+bef <- read_register("bef")
 
 # One row per cohort row: the BEF status on 31 December of the year before index
 # (the baseline year, as in the socioeconomic recipes) = the snapshot with the

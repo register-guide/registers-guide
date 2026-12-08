@@ -104,8 +104,8 @@ library(dplyr)
 cohort_pnrs <- unique(readRDS("path/to/full_cohort.rds")$pnr) # your cohort, saved on Comparison cohort
 
 # Open LMDB once. The later examples on this page use `lmdb` from here.
-lmdb <- read_register("lmdb") %>% # not in fastreg's layout: read_parquet_dataset("path/to/lmdb/")
-  rename_with(tolower)
+# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
+lmdb <- read_register("lmdb") # not in fastreg's layout: read_parquet_dataset("path/to/lmdb/")
 
 medication_rx <- lmdb %>%
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>% # ONLY your cohort
@@ -209,7 +209,7 @@ on DST.
 library(regmorbidity) # mb_extract_medication_batch(), mb_codelist()
 library(DBI)          # dbConnect, dbExecute
 library(duckdb)
-library(dplyr)        # tbl, rename_with
+library(dplyr)        # tbl
 
 # A dbplyr lazy table on one plain DuckDB connection, as in
 # "Several registers on one DuckDB connection". This function's window
@@ -221,7 +221,7 @@ con <- dbConnect(duckdb())
 dbExecute(con, "CREATE VIEW lmdb AS SELECT * FROM read_parquet(
   'path/to/lmdb/**/*.parquet',
   hive_partitioning = true)")
-lmdb <- tbl(con, "lmdb") %>% rename_with(tolower)
+lmdb <- tbl(con, "lmdb")
 
 # from is required. Omitting it is an error, not "start at the beginning".
 # 1997-01-01 is what the package README recommends: children's prescriptions

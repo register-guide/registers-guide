@@ -15,7 +15,7 @@ your methods.
 The columns of each MFR table are in [Registers and
 variables](register-reference.qmd#mfr), and this page
 does not repeat them. The table below spells the names as DST (Statistics Denmark) does. The code
-uses lower case, as after `rename_with(tolower)`. Check the names in your own
+uses lower case, as the guide assumes ([Column names in lower case](parquet-and-fastreg.qmd#lower-case-names)). Check the names in your own
 delivery with `colnames()`.
 
 **Before this page:** nothing for most of the code, which reads the MFR itself.
@@ -102,8 +102,8 @@ library(dplyr)   # mutate, case_when
 
 # The 1997-2018 table; from 2019 it is mfr_nyfoedte, with other column names
 # (see the table at the top of this page)
+# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
 births <- read_register("mfr") %>%
-  rename_with(tolower) %>%
   select(cpr_barn, cpr_moder, foedselsdato, koen_barn, gestationsalder_dage, vaegt_barn, paritet) %>%
   collect()
 
