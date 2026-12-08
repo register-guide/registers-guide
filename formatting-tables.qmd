@@ -325,8 +325,13 @@ have in `hfaudd` and level 5 is the main area. DST's classification web page
 counts from the top, so there the main area is level 1 and the education is
 level 5. The `l1l5` in a filename means "give me the education code, and I
 return its main area". A file named `l1l2` returns the group just above the
-code, which is still very detailed. For short, medium and long education you
-want the main areas, so an `l1l5` file.
+code (eight digits, such as `50893510` in the example below), and its first two
+digits are the main area. SEPLINE uses that route: it converts with
+`$AUDD2023_HOVED_L1L2_KT` and takes the first two digits ([Hjorth et al.
+2025](https://doi.org/10.2147/CLEP.S520772), Table 3, note a, as corrected in
+[2026](https://doi.org/10.2147/CLEP.S612503)). Both routes give the same main
+area. An `l1l5` file gives it directly, without a `substr()` step, which is why
+the code below uses one.
 
 ::: {.callout-tip title="Example: one education through all five levels" collapse="true"}
 Sygeplejerske, prof.bach. (nurse, professional bachelor) in the Hovedområde (main area) dimension, from DST's
