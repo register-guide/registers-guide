@@ -405,7 +405,7 @@ start_part2 <- coef(glm(cost ~ exposure + age + sex,
                         data = filter(df, cost > 0), family = Gamma(link = "log")))
 
 set.seed(2026)
-ids <- unique(df$pnr)                                    # matched sets: use match_id here and in by = below
+ids <- sort(unique(df$pnr))                              # sorted: the seed fixes positions; matched sets: use match_id here and in by = below
 
 boot <- replicate(1000, {
   draw <- data.frame(pnr = sample(ids, replace = TRUE))  # draw persons, not rows

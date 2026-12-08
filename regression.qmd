@@ -120,7 +120,7 @@ for the matched set.
 library(survival) # clogit()
 
 clogit(
-  case ~ exposure + education + strata(match_id), # strata() = the matched set
+  case ~ exposure + education_cat + strata(match_id), # strata() = the matched set
   data = cc
 ) %>% # cc = the saved case-control table with exposure and covariates joined on (Case-control, Next step)
   tbl_regression(exponentiate = TRUE) # -> odds ratios
@@ -134,7 +134,7 @@ clogit(
 - Leave out the variables you matched on (`sex` and `birth_year` on the
   Case-control page). They are the same within each matched set, so the strata
   already handle them. Add only covariates you did not match on, such as
-  `education` above.
+  `education_cat` above.
 - What the odds ratio estimates depends on how the controls were sampled. With
   risk-set (incidence-density) sampling, where each case's controls are drawn
   from those still at risk on the case's date, the matched odds ratio estimates
