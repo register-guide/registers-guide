@@ -47,15 +47,22 @@ registers](parquet-and-fastreg.qmd#fastreg-paths). That call is not repeated in
 the guide's examples: it belongs at the top of the script, once, not before each
 read.
 
-#### arrow (any parquet)
+#### From a path (fastreg)
 
 ```r {.dst-only}
-library(arrow) # open_dataset()
+library(fastreg) # read_parquet_dataset()
 library(dplyr) # %>%
-bef <- open_dataset(
+bef <- read_parquet_dataset(
   "E:/workdata/[projectnumber]/[your-parquet-folder]/bef/"
 )
 ```
+
+Use this when the register is not stored the way fastreg expects, so
+`read_register()` cannot find it by name. You get the same table, but filter on
+a date column rather than `year` if the register has no `year=` subfolders
+([why](parquet-and-fastreg.qmd#when-read-register-fails)). Arrow's
+`open_dataset()` also opens a path, as an Arrow table ([Arrow vs.
+DuckDB](#arrow-vs-duckdb)).
 :::
 
 **Steps 2-3 - filter, select, then fetch.** `bef` is now a lazy connection (no
