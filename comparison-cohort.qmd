@@ -260,14 +260,12 @@ in Step 2 on that page, before one row per person was taken.
 # Extract eligibility dates for the WHOLE population ---------------------------
 library(dplyr)
 
-OUTCOME_REGEX <- "^D(S720|S721|S722)"   # the same outcome codes as on Build your study population, Step 3: starts with D, then S720, S721 or S722
-
 # 2.1 First outcome date for EVERYONE ------------------------------------------
 # outcome_diagnoses.rds is from Build your study population, Step 3 (see the note above): outcome contacts for everyone in BEF.
-# Filter on the outcome codes -> all persons with the diagnosis, regardless of exposure.
+# It holds only the outcome codes (OUTCOME_CODES there), so the codes are set in one place and need no filter here.
+# -> all persons with the diagnosis, regardless of exposure.
 diagnoses <- readRDS("path/to/outcome_diagnoses.rds")
 outcome <- diagnoses %>%
-  filter(grepl(OUTCOME_REGEX, c_diag)) %>%           # the same outcome codes you used to exclude prevalent cases (on c_diag: icd3 is only 3 characters)
   group_by(pnr) %>%
   arrange(date_contact) %>%
   slice(1) %>%                                       # earliest outcome contact per person
@@ -351,7 +349,9 @@ selection bias.
 
 ## Step 3 - Match the comparison group {.step-heading}
 
-Always set a seed before sampling, so the matching is reproducible.
+Always set a seed and sort the rows into a fixed order before sampling, so the
+matching is reproducible: the seed fixes which positions are drawn, and data
+read from Parquet can come back in a different order each run.
 
 Route A and Route B do the same job with one difference: Route A matches on
 calendar birth year, Route B on whole years of age on the index date. Pick one
@@ -444,7 +444,8 @@ all_persons <- pool %>%
                             eligible_from)
   ) %>%
   filter(case_flag == 1L | eligible_from < end_fu) %>%  # drop spells in which the person is never at risk
-  mutate(sex = as.factor(sex), birth_year = as.factor(birth_year))  # 'terms' MUST be factor/character
+  mutate(sex = as.factor(sex), birth_year = as.factor(birth_year)) %>%  # 'terms' MUST be factor/character
+  arrange(spell_id)   # a fixed row order: exposureMatch() draws by row position, and Parquet reads can come back in any order
 
 # Every exposed person must have exactly one case row (the spell that contains the index date)
 stopifnot(sum(all_persons$case_flag) == nrow(exposed))
@@ -529,8 +530,8 @@ For standard register matching (sex, birth year, calendar time, alive/resident/o
 
 ```r
 # Step 3 (Route B): manual risk-set loop ---------------------------------------
-set.seed(20260620)                                       # fixed seed => reproducible sampling
-exp_sorted  <- exposed %>% arrange(index_date)           # earliest exposed first (chronological)
+set.seed(20260620)                                       # fixed seed + fixed row order => reproducible sampling
+exp_sorted  <- exposed %>% arrange(index_date, pnr)      # earliest exposed first (chronological); pnr fixes the order on the same date
 WITHOUT_REPLACEMENT <- FALSE                             # FALSE = with replacement (default, recommended); TRUE = each person used at most once
 used        <- character(0)                              # already-used pnr (only consulted if WITHOUT_REPLACEMENT)
 match_list  <- vector("list", nrow(exp_sorted))          # empty list to collect each matched set
@@ -560,6 +561,7 @@ for (i in seq_len(nrow(exp_sorted))) {                   # loop one exposed pers
   if (n == 0L) next                                      # none eligible? skip to the next exposed
 
   chosen <- eligible %>%
+    arrange(pnr) %>%                                     # a fixed order (one row per pnr in the pool): the seed fixes positions, not people
     slice_sample(n = n) %>%                              # draw n random controls
     mutate(
       match_id       = exp_sorted$pnr[i],                # bind the controls to this case (matched set)
@@ -720,7 +722,7 @@ last two are handled in the analysis.
 - **Exclusion BEFORE sampling and on both groups** (exposed + pool).
 - **Exposure-free ON index, not "never exposed":** do not exclude everyone ever exposed (crossover).
 - **Exclude prevalent outcome** in both groups, each relative to its own index date.
-- **`set.seed()` before sampling:** otherwise the matching is not reproducible.
+- **`set.seed()` and a fixed row order before sampling:** otherwise the matching is not reproducible.
 - **Compute age ONCE** (`time_length(interval())`, as on Build your study population) and reuse the variable, so matching age and Table 1 agree.
 - **One row per person in the pool** (in Route A's matching table, one per residence spell): check it before matching (duplicate rows give duplicate matches).
 - **Avoid over-matching:** match only on confounders.

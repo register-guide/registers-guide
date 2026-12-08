@@ -71,11 +71,10 @@ library(lubridate) # year()
 
 source("00_population.R")  # persons, migrations, residence_spells() (Build your study population, Step 1)
 diagnoses <- readRDS("path/to/outcome_diagnoses.rds") # outcome contacts for everyone (Step 3 there)
-OUTCOME_REGEX <- "^D(S720|S721|S722)"  # the same outcome codes as on Build your study population, Step 3: starts with D, then S720, S721 or S722
+# It holds only the outcome codes (OUTCOME_CODES there), so the codes are set in one place and need no filter here.
 
 # First outcome date per person
 first_outcome <- diagnoses %>%
-  filter(grepl(OUTCOME_REGEX, c_diag)) %>% # match on c_diag, not icd3 (only 3 characters): see Extract from LPR
   group_by(pnr) %>%
   slice_min(date_contact, n = 1, with_ties = FALSE) %>%   # earliest outcome contact per person
   ungroup() %>%
@@ -150,7 +149,8 @@ all_persons <- pool %>%
     #          (end of the spell), death, own outcome (they become a case then) or study end.
     end_fu     = pmin(spell_end, death_date, first_outcome_date, STUDY_END, na.rm = TRUE)
   ) %>%
-  filter(entry < end_fu)                           # never at risk in this spell (e.g. outcome before entry) -> neither case nor control
+  filter(entry < end_fu) %>%                       # never at risk in this spell (e.g. outcome before entry) -> neither case nor control
+  arrange(spell_id)                                # a fixed row order: both routes draw by row position, and Parquet reads can come back in any order
 ```
 
 ## Step 2 - Sample controls {.step-heading}
@@ -197,7 +197,7 @@ cohort <- all_persons %>%
     fail  = case                                  # 1 if the person is a case at exit (0 if outcome after STUDY_END)
   )
 
-set.seed(20260620) # ccwc() samples at random: same seed as Route A, same controls every run
+set.seed(20260620) # ccwc() samples at random: with the seed and the sorted rows from Step 1, the same controls every run
 ncc <- ccwc(
   entry    = entry, exit = exit, fail = fail,     # entry time, exit time, failure at exit
   controls = 5,                                   # controls per case
@@ -284,13 +284,17 @@ extraction ([the join key](data-manipulation.qmd#join-key)):
   | Conditional logistic regression    | [Analysis](analysis.qmd)                                  |
 
 The file has `case` and `match_id` where a cohort study has `exposed`, and a
-case-control study has no follow-up time. So from [Join extracts and define
-follow-up](joins.qmd) you use the joins only: in the first `select()` there,
-write `case` where it says `exposed` (`match_id` is kept as it is), attach each
-extract to `cohort` on `pnr` and `index_date`, and skip the follow-up
-calculation. The joined table
-is the `cc` that [Regression](regression.qmd#matched-case-control-conditional-logistic-regression)
-analyses.
+case-control study has no follow-up. So on [Join extracts and define
+follow-up](joins.qmd) you need only the covariate joins. Start from
+`cohort <- readRDS("path/to/full_cohort.rds") %>% select(pnr, index_date, case, match_id)`,
+then attach the exposure extract and each covariate extract with
+`left_join(..., by = c("pnr", "index_date"))`, as under [Attach covariates
+measured at index](joins.qmd#attach-covariates). Skip the outcome, death and
+emigration joins, the follow-up time and the final `select()`, which are for
+cohorts. The joined table is the `cc` that
+[Regression](regression.qmd#matched-case-control-conditional-logistic-regression)
+analyses, with `case`, `exposure` (your exposure column, named so) and
+`match_id`.
 
 ## See also
 

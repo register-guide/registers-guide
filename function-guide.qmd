@@ -1156,8 +1156,10 @@ where they belong in the workflow:
   [Socioeconomic variables](socioeconomic-variables.qmd)
 - **SAS integer dates** (`origin = "1960-01-01"`): [Pitfalls on
   DST](dst-pitfalls.qmd)
-- **Follow-up time and event variable** (`pmin()`):
-  [Joins](joins.qmd#follow-up-time)
+- **Follow-up time and event variable** (`pmin()`; person-years as
+  `time_days / 365.25`): [Joins](joins.qmd#follow-up-time). Ages and year
+  cutoffs use exact calendar years (`time_length()`). A window that a source
+  defines in days, such as the NMI's 1825-day lookback, keeps the source's days.
 - **Start/stop format** (time-varying covariate): [Time-varying
   variables](time-varying.qmd)
 :::
@@ -1185,11 +1187,13 @@ filter(!is.na(date_hip_fracture)) # remove rows without hip fracture date
 **Analogy:** Imagine shuffling a deck of cards. Without `set.seed()` you will
 shuffle differently every time. With `set.seed(42)` you always shuffle in the
 same way - and can thus reproduce your results exactly. Always call it before
-matching loops to ensure reproducibility.
+matching loops to ensure reproducibility. The seed fixes which positions are
+drawn, so the rows must also be in a fixed order: data read from Parquet can come
+back in a different order each run, so sort before you draw.
 
 ```r
 set.seed(42) # fix random seed for reproducibility
-sample(pool_pnrs, size = 5) # always selects the same 5 random pnr's
+sample(sort(pool_pnrs), size = 5) # sorted first, so the same 5 pnr's every run
 ```
 
 ### `sample(x, size)`
