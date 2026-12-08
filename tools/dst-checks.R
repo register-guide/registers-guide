@@ -47,7 +47,10 @@ cat("\n=== 2. FAIK - one row per family, or one per family member? ===\n")
 # row per family per year. On the project behind the guide that stopped being true from 2022: FAIK
 # also carries pnr, and the row is repeated per family member. Joining on
 # familie_id then multiplies your rows with no error.
-faik <- read_register("faik") %>% rename_with(tolower)
+# rename_all(tolower): this script must run on any project, also one whose
+# Parquet files keep upper-case names. rename_with() stops with an error on
+# large tables from fastreg 0.14.3 or newer; rename_all() runs in DuckDB.
+faik <- read_register("faik") %>% rename_all(tolower)
 
 cat("  has a pnr column:", "pnr" %in% colnames(faik), "\n")
 
@@ -72,7 +75,7 @@ if (requireNamespace("heaven", quietly = TRUE)) {
   data(edu_code, package = "heaven")
 
   udda <- read_register("udda") %>%
-    rename_with(tolower) %>%
+    rename_all(tolower) %>%
     select(pnr, year, hfaudd) %>%
     collect() %>%
     mutate(hfaudd = as.character(hfaudd))
@@ -123,7 +126,7 @@ cat("\n=== 4. LPR3 procedures - which table do you have? ===\n")
 # reported to have a usable dw_ek_kontakt. This checks which you have.
 for (tbl in c("procedurer_kirurgi", "lpr_a_procregistrering")) {
   res <- tryCatch({
-    d <- read_register(tbl) %>% rename_with(tolower)
+    d <- read_register(tbl) %>% rename_all(tolower)
     cat("  ", tbl, "- columns:", paste(colnames(d), collapse = ", "), "\n")
     if ("dw_ek_kontakt" %in% colnames(d)) {
       s <- d %>%
@@ -144,7 +147,7 @@ cat("\n=== 5. Deaths - does dodsaars stop around 2001? ===\n")
 # dodsaars covers only ~1970-2001 on some projects. Deaths after that sit in a
 # separate register (DOD), where the date column is doddato, not d_dodsdto.
 # Run on dodsaars only and everyone who died after 2001 looks alive.
-dodsaars <- read_register("dodsaars") %>% rename_with(tolower)
+dodsaars <- read_register("dodsaars") %>% rename_all(tolower)
 cat("  latest death date in dodsaars:\n")
 dodsaars %>%
   summarise(latest = max(d_dodsdto, na.rm = TRUE)) %>%
@@ -165,7 +168,7 @@ cat("\n=== 6. BEF - one row per person per year? ===\n")
 
 # The guide's panel joins assume (pnr, year) is unique in BEF. Duplicates there
 # multiply rows in every join that uses the year as a key.
-bef <- read_register("bef") %>% rename_with(tolower)
+bef <- read_register("bef") %>% rename_all(tolower)
 bef_dupes <- bef %>%
   count(pnr, year) %>%
   filter(n > 1) %>%
@@ -214,12 +217,12 @@ cat("\n=== 8. LPR3 duplicate filter ===\n")
 # lpr_a_kontakt also holds 2017-2018 contacts that are already in LPR2. Without
 # the filter the same contacts are counted twice. The column is on both the
 # contact table and the diagnosis table; the guide filters both.
-lpr3_k <- read_register("lpr_a_kontakt") %>% rename_with(tolower)
+lpr3_k <- read_register("lpr_a_kontakt") %>% rename_all(tolower)
 cat("  lprindberetningssystem on lpr_a_kontakt:",
     "lprindberetningssystem" %in% colnames(lpr3_k), "\n")
 lpr3_k %>% count(lprindberetningssystem) %>% collect() %>% print()
 
-lpr3_d <- read_register("lpr_a_diagnose") %>% rename_with(tolower)
+lpr3_d <- read_register("lpr_a_diagnose") %>% rename_all(tolower)
 cat("  lprindberetningssystem on lpr_a_diagnose:",
     "lprindberetningssystem" %in% colnames(lpr3_d), "\n")
 
