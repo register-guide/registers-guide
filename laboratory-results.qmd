@@ -18,20 +18,20 @@ results](register-reference.qmd#laboratory-results).
 ## What the laboratory table is: LAB, not DST, not LPR {#not-a-dst-register-and-not-lpr}
 
 **LAB** (Laboratoriedatabasen, the national laboratory database) is held by
-Sundhedsdatastyrelsen (SDS, the Danish Health Data Authority), which becomes
-part of Digital Sundhed Danmark on 1 January 2027, and is delivered to research
-projects through Forskerservice, its research service. Its research table was
+Sundhedsdatastyrelsen (SDS, the Danish Health Data Authority) until the end of
+2026 and by Digital Sundhed Danmark from 1 January 2027. It is delivered to
+research projects through Forskerservice, the research service. Its research table was
 earlier documented as Laboratoriedatabasens Forskertabel (LAB_F). In the
 clinical epidemiology literature it is usually called **RLRR** (Register of
 Laboratory Results for Research). It is not on Statistics Denmark's (DST's) register list.
 
 It is not LPR (the National Patient Register). LPR is hospital contacts. This table is one row per laboratory
-result. It is very large, so `semi_join()` and
-`filter()` have to run before `collect()`.
+result. It is very large, so filter it to your cohort and your codes before
+`collect()`.
 
 ## Which table you have {#one-delivery-several-names}
 
-Since 3 October 2025 Sundhedsdatastyrelsen has delivered laboratory results as
+Since 3 October 2025 laboratory results have been delivered as
 the table `laboratorieproevesvar`, with results from 2008
 ([announcement, archived copy](https://web.archive.org/web/20261206065402/https://sundhedsdatastyrelsen.dk/data-og-registre/forskerservice/om-forskerservice/nyheder-fra-forskerservice/2025/data_laboratoriedatabasen_031025)).
 It replaces the earlier version, documented as `Lab_dm_forsker` in
@@ -65,19 +65,28 @@ Look up the codes for your tests at
 [npu-terminology.org](https://www.npu-terminology.org), and write the list
 and its source into your code.
 
+A code can be replaced by a newer one, so a list of today's codes can miss
+results recorded under an older code. If your project has the lookup table
+`dimnpu`, its columns `erstatter` (the code this code replaced) and
+`erstattet_af` (the code that replaced it) show the chain (Sundhedsdatastyrelsen's [order sheet
+(Excel)](https://filer.sundhedsdata.dk/fskupload/Bestillingsark%20-%20Andet%20databehandlingssted.xlsx),
+sheet LAB).
+
 `read_register()` requires fastreg set up with the path to your registers ([Point fastreg at your
 registers](parquet-and-fastreg.qmd#fastreg-paths)). If they are still SAS (a
 statistics program) files, convert them first ([Convert SAS files to
 Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)). The code reads
 `laboratorieproevesvar` and renames `cprnummer` to `pnr` (the pseudonymised
 person ID) and `samplevalue` to `value`. On an earlier project's
-`lab_dm_forsker`, use the alternatives in the comments.
+`lab_dm_forsker`, use the alternatives in the comments. `copy = TRUE` lets
+`semi_join()` match a list that lives in R against the register ([semi_join()
+in the Function guide](function-guide.qmd#semi-join)).
 
 ```r
 library(fastreg) # read_register()
 library(dplyr)
 
-cohort_pnrs <- unique(readRDS("path/to/full_cohort.rds")$pnr) # your cohort, saved on Comparison cohort
+cohort_pnrs <- unique(readRDS("path/to/full_cohort.rds")$pnr) # your cohort (Comparison cohort or Build your study population)
 
 # Your own list of codes: look them up, the guide gives none.
 # NPU and DNK codes both sit in analysiscode. There is no column called npu.
@@ -154,6 +163,21 @@ with.
 Patients who declined consent are absent from the table. That absence is not a
 coded value, so there is no code to filter on.
 
+The [documentation, version
+4](https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf)
+(pages 2-3) lists more rules that remove results before they reach you:
+
+- analyses a laboratory has marked as confidential are not passed on;
+- a result can arrive in several rounds, and only the final result per sample
+  is kept;
+- results that carry only a replacement CPR (Civil Registration System) number (the person ID field is
+  blank) are removed;
+- a result is kept only if it is a number (digits, and the signs `.`, `-`, `<`
+  and `>`) or one of the listed words ([Results are text](#value-is-text)).
+
+These rules are documented for `lab_dm_forsker`. The documentation does not say
+whether they changed for `laboratorieproevesvar`.
+
 ## Coverage: from 2008, complete by region and specialty from 2010-2016 {#coverage}
 
 The first results are from 2008, not the 1990s. When coverage becomes complete
@@ -172,10 +196,13 @@ The 95 per cent and the consent rule above are in the same documentation.
 See also [Laboratoriedatabasen
 →](https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/laboratoriedatabasen/).
 
-For years before 2008, projects used the separate regional database LABKA
-([Arendt et al. 2020](https://doi.org/10.2147/CLEP.S245060); [Grann et al.
-2011](https://doi.org/10.2147/CLEP.S17901)). Neither paper gives literal
-column names, so the guide gives none.
+For years before 2008, projects used LABKA (the Clinical Laboratory
+Information System Research Database), a separate regional database at Aarhus
+University. It covers the North Denmark Region from 1997 and the Central
+Denmark Region from 2000, and no other region
+([Arendt et al. 2020](https://doi.org/10.2147/CLEP.S245060), Table 1; [Grann
+et al. 2011](https://doi.org/10.2147/CLEP.S17901)). Neither paper gives literal column names,
+so the guide gives none.
 
 ## Results are text: convert `value` with care {#value-is-text}
 
@@ -189,15 +216,19 @@ your own extract (below) rather than matching a fixed list
 4](https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf),
 pages 3 and 8). `as.numeric()` turns every one of them into `NA`. R prints only
 "NAs introduced by coercion", which is easy to miss in a long script, and on a
-DuckDB table before `collect()` there is no warning at all. Either way, exactly
-the samples where something was found are dropped. The
+DuckDB table that `read_register()` returns, before `collect()`
+([collect()](function-guide.qmd#lazy-query)), there is no warning at all. Either way, every
+result written as a word is dropped, the negative ones (`NEG`, `IKKE PÅVIST`)
+as well as the positive ones, so a test reported in words disappears from a
+numeric analysis. The
 same would happen to any result written with a sign, such as `<5`. On `laboratorieproevesvar` the column is called `samplevalue`; the code above renames it to `value`.
 
 A result below or above a limit can also be a plain number in `value`, with
 the direction in a separate column, `operator` (`mindre_end`, less than, or
 `stoerre_end`, greater than, in the [documentation, version
 4](https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf), page 11).
-Such a row converts to 5 without any warning, as if it were exact. Count
+A row with `value` `5` and `operator` `mindre_end` (less than 5) converts to
+5 without any warning, as if it were exact. Count
 `operator` per code before you treat a value as exact. If `operator` is not in
 your delivery, ask for it: without it, a result below a detection limit cannot
 be told from an exact one.
@@ -208,19 +239,21 @@ what each should become:
 ```r
 library(dplyr) # filter, count
 
-lab %>%
+lab %>% # the collected extract from above: suppressWarnings() does not run before collect()
   filter(is.na(suppressWarnings(as.numeric(value)))) %>% # everything as.numeric() would turn into NA
   count(analysiscode, value, sort = TRUE)
 
 lab %>%
-  count(analysiscode, operator) # rows with operator set are not exact values
+  count(analysiscode, operator) # rows with operator set are not exact values; skip if your extract has no operator
 ```
 
 ::: {.callout-warning}
-**Do not compare a numeric result across laboratories, or across time, without
-`unit`.** The same `analysiscode` can mean a different scale when the
-equipment or the sample material differs, including inside one laboratory over
-time. Keep `unit` in the extract.
+**Do not compare a numeric result across laboratories without `unit`.**
+Different equipment, sample material and clinical practice can mean that
+results for the same `analysiscode` must be read differently, and `unit` has no
+fixed set of values ([documentation, version
+4](https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf), pages 3
+and 8). Keep `unit` in the extract and count it per code.
 :::
 
 ## See also
