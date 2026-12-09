@@ -101,6 +101,16 @@ The `filter(lprindberetningssystem == "LPR3")` lines follow [pitfall
 patient-register tables) also hold LPR2 contacts, which `lpr_adm` already
 gives you.
 
+Before 2019 most private hospitals and clinics reported to a separate system,
+MiniPas, so their procedures are not in `lpr_sksopr` or `lpr_sksube`. DST
+keeps them in `priv_sksopr` ("Landspatientregistret private sygehuse -
+operationer") and `priv_sksube` (examinations and treatments), both 2002 to 31
+March 2019 ([DST's register
+overview](https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html)).
+If your procedure is also done privately, check that your project has the
+`priv_*` registers and read [Private hospitals before
+2019](extract-from-lpr.qmd#private-hospitals).
+
 `procedures` has one row per procedure, so a person can have many. What you
 take from it depends on the role: the first procedure after index for an
 outcome, any procedure in a lookback window for a covariate. [Outcomes](outcomes.qmd)
