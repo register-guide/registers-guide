@@ -355,7 +355,8 @@ rx_raw <- readRDS("path/to/nmi_lmdb.rds")       # from the windowed LMDB extract
 
 # 2.1.1 Attach the index date to each diagnosis (inner join, so only cohort members are kept)
 dx <- dx_raw %>%
-  inner_join(cohort %>% select(pnr, index_date), by = "pnr")
+  inner_join(cohort %>% select(pnr, index_date), by = "pnr",
+             relationship = "many-to-many") # a pnr can have several diagnoses AND several index dates
 
 # 2.1.2 Keep only diagnoses inside the 5-year window before index
 dx <- dx %>%

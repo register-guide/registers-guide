@@ -111,7 +111,8 @@ cohort <- readRDS("path/to/full_cohort.rds") # pnr + index_date
 # lpr_diag has no pnr - pnr and contact date live in lpr_adm (join key recnum).
 # get_lpr_diagnoses() from Extract from LPR does that join and keeps ONLY your cohort.
 diagnoses_before_index <- get_lpr_diagnoses(unique(cohort$pnr)) %>%
-  inner_join(cohort %>% select(pnr, index_date), by = "pnr") %>%
+  inner_join(cohort %>% select(pnr, index_date), by = "pnr",
+             relationship = "many-to-many") %>% # a pnr can have several diagnoses AND several index dates
   filter(date_contact <= index_date) # on or before index = baseline
 ```
 
