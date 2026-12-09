@@ -363,6 +363,13 @@ year (see [above](#drg-tariff-year)). It keeps the courses that ended in
 each person's cost window, brings the prices to one price year and sums them
 per person and index date ([the join key](data-manipulation.qmd#join-key)). A course counts in the year it ended, as `aktivitetsaar` does.
 
+A course that was under way on the index date, such as the admission in which
+the index diagnosis was made, ends after the index date and so counts in full.
+If your exposed group is defined by a hospital diagnosis, that course alone can
+make a large part of the difference in costs. Set `COUNT_INDEX_COURSE <- FALSE`
+to keep only courses that started after the index date. Decide this before you
+look at the results, and say in your methods which you did.
+
 The cost window runs from the index date to the end of your horizon, death,
 emigration or the end of your data, whichever comes first. Death ends the
 costs; emigration and the end of the data censor them ([Censored
@@ -391,6 +398,7 @@ emigration <- readRDS("path/to/extract_emigration.rds") # pnr + index_date + emi
 
 HORIZON_YEARS <- 5                       # the horizon of your estimand (Analysing costs)
 study_end     <- as.Date("2022-12-31")   # the last date your data cover
+COUNT_INDEX_COURSE <- TRUE               # FALSE: leave out the course under way at index
 
 # The end of the cost window. Not censor_date, which also stops at the outcome
 cohort <- cohort %>%
@@ -410,10 +418,11 @@ courses <- read_register("drg_sghforlob") %>%
   # from the file with the same tariff year; 2019 and 2020 come from the 2021 file
   filter(year == aktivitetsaar | (aktivitetsaar %in% c(2019, 2020) & year == 2021)) %>%
   semi_join(cohort %>% select(pnr), by = "pnr", copy = TRUE) %>%
-  select(pnr, tariff_year = year, course_end = udtidspunkt_drgsghf,
-         cost = totalpris_drgsghf) %>%
+  select(pnr, tariff_year = year, course_start = indtidspunkt_drgsghf,
+         course_end = udtidspunkt_drgsghf, cost = totalpris_drgsghf) %>%
   collect() %>%
-  mutate(course_end = as.Date(course_end))          # datetime -> date, now in R
+  mutate(course_start = as.Date(course_start),      # datetime -> date, now in R
+         course_end   = as.Date(course_end))
 
 # Costs are counted relative to each index date, so the key is pnr + index_date:
 # a pnr in the cohort twice gets each follow-up period summed on its own.
@@ -421,6 +430,7 @@ hospital_cost <- courses %>%
   inner_join(cohort %>% select(pnr, index_date, cost_end), by = "pnr",
              relationship = "many-to-many") %>%      # every course meets every index date of that pnr
   filter(course_end > index_date, course_end <= cost_end) %>%   # ended in the cost window
+  filter(COUNT_INDEX_COURSE | course_start > index_date) %>%    # see the text above
   left_join(price_index, by = c("tariff_year" = "year")) %>%
   mutate(cost = cost * base_index / index) %>%      # from tariff-year prices to PRICE_YEAR prices
   group_by(pnr, index_date) %>%
