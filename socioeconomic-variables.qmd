@@ -8,8 +8,9 @@ description: "R recipes for education (UDDA, HFAUDD), employment (AKM, SOCIO13) 
 
 Use this page when you need socioeconomic position as a covariate (or an
 exposure): educational level, labour market affiliation or household income at
-baseline. The page gives you three stand-alone recipes, one per dimension, and
-you end with `extract_ses.rds`: one category per cohort row in `education_cat`,
+baseline. The page gives you three stand-alone recipes, one per dimension
+([education](#education), [employment](#employment), [income](#faik-income)),
+and you end with `extract_ses.rds`: one category per cohort row in `education_cat`,
 `occupation_cat` and `income_cat`. Run the recipes you need, in any order.
 
 Every recipe follows the same pattern in its code: open the register → fetch →
@@ -21,9 +22,10 @@ order: what the variable is, SEPLINE's categories, the code, checks and known
 errors in the register, and a fold with the choices SEPLINE leaves open.
 
 **Before this page:** `path/to/full_cohort.rds`, one row per person and index
-date, with `pnr` (the pseudonymised person ID) and `index_date` ([Comparison cohort](comparison-cohort.qmd),
-or [Build your study population](build-study-population.qmd#save-cohort) if
-you have no comparison group). The [Setup](#setup) reads it; run the Setup
+date, with `pnr` (the pseudonymised person ID) and `index_date` ([Comparison
+cohort](comparison-cohort.qmd) or [Case-control](case-control.qmd), or [Build
+your study population](build-study-population.qmd#save-cohort) if you have no
+comparison group). The [Setup](#setup) reads it; run the Setup
 first, also when a link brings you straight to one recipe.
 
 ## SEPLINE: the guideline these recipes follow {#sepline-in-brief}
@@ -79,13 +81,13 @@ dimension:
   | **Employment** | "The latest available status at index date"; with annual AKM, the year prior to index (Table 5 and text) | the year before index                                    |
   | **Income**     | The mean of "the three calendar years preceding the year of index" (Table 8)                    | the year before index and the two years before that              |
 
-For education and an index date on or before 30 September, the year before
+For education and an index date before 30 September, the year before
 index is not a stricter choice than SEPLINE's:
 UDDA holds the status on 30 September each year ([documentation from DST
 (Statistics Denmark)](https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/hoejest-fuldfoert-uddannelse/indhold);
-SEPLINE's Table 1 says 1 October), so for an index date on or before 30
-September the index year's value does not yet exist at index. If your index
-dates fall after 30 September, you may include the index year (see the
+SEPLINE's Table 1 says 1 October), so for an index date before 30 September
+the index year's value does not yet exist at index. If your index dates fall
+on or after 30 September, you may include the index year (see the
 [education recipe](#education)). This holds from 2008: DST's files for
 1980-2007 are labelled December, and DST does not say which date they are
 measured on.
@@ -270,20 +272,16 @@ tables](formatting-tables.qmd#education-level).
 
 Step 4 builds the lookup from code to main area.
 
-**Format: L1L5, where SEPLINE's example is L1L2.** SEPLINE (Table 3, as
+**Format, L1L5 where SEPLINE's example is L1L2:** SEPLINE (Table 3, as
 corrected in 2026) formats `hfaudd` with DST's newest `AUDD..._HOVED_...`
 format and reads the main area from the first two digits of the *formatted*
 value, not of `hfaudd` itself. Its example is `$AUDD2023_HOVED_L1L2_KT`, found
 on DST's servers under the desktop shortcut "DST – Formater", "Uddannelser
 (DISCED - Hovedområder med historik)" (corrigendum, Table 3 note a). This
 recipe uses the `L1L5` format of the same dimension, which returns the
-two-digit main area directly (`10` Grundskole, primary and lower secondary
-school; `20` Gymnasiale uddannelser, general upper secondary; ... `80` Ph.d.),
-so there are no digits to cut. Both give the same main area: in DST's
-DISCED-15 classification every group code in the hierarchy starts with its
-main area, while the education code itself, the value in `hfaudd`, usually
-does not (the warning above). How to read the file names is in [What a code
-means: DST's format tables](formatting-tables.qmd#education-level).
+two-digit main area directly, and gives the same main area. Why the two
+routes agree, and how to read the file names: [The five
+levels](formatting-tables.qmd#disced-levels).
 
 Use DST's format on the server, which is what SEPLINE names. The `heaven` tab
 gives the same kind of table outside DST, for testing the code. Both make
@@ -321,7 +319,7 @@ edu_lookup <- edu_format %>%
 
 ```r
 # 4. The lookup, from heaven (for testing outside DST)
-library(heaven) # pre-installed on DST
+library(heaven) # for edu_code; installing heaven: packages-overview.qmd
 library(stringr) # str_pad()
 data(edu_code) # one row per education code
 
@@ -403,9 +401,10 @@ The imputed education is one of the sources DST builds `hfaudd` from ([DST's
 documentation of
 `HF_KILDE`](https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/Hoejst-fuldfoerte-uddannelse/HF-KILDE)).
 It is written into `hfaudd` as an ordinary code, so an imputed record looks
-exactly like an observed one, and every delivery with `hfaudd` contains
-them. The only marker is `hf_kilde`, the source of the record: in DST's
-value set, `9`, `10` and `18` are immigrants' education imputed by DST.
+exactly like an observed one, and any delivery with `hfaudd` that includes
+immigrants can contain them. The only marker is `hf_kilde`, the source of the
+record: in DST's value set, `9`, `10` and `18` are immigrants' education
+imputed by DST.
 
 SEPLINE recommends grouping these as Missing in individual-level analyses
 (Table 2 and 3): imputed values are reliable for groups, where the errors even
@@ -515,8 +514,8 @@ stopifnot(nrow(education_ses_sensitivity) == nrow(cohort))
   elevregister*, which holds each person's education spells), or the
   parents' education, for them (Table 2).
   [Family links](family-links.qmd) shows how to find the parents.
-- **Index date after 30 September:** this recipe uses the year before index.
-  For an index date after 30 September the index year's UDDA status
+- **Index date on or after 30 September:** this recipe uses the year before
+  index. For an index date on or after 30 September the index year's UDDA status
   already exists at index, and you may use `year(index_date)` instead of
   `year_baseline` in step 3 (and fetch one more year in step 2).
 - **Categories:** SEPLINE's three levels plus Missing are its recommendation,
@@ -644,7 +643,7 @@ year's counts with a neighbouring year before you trust it:
 `akm %>% filter(year %in% c(2013, 2014)) %>% count(year, socio13) %>% collect()`.
 :::
 
-**AKM versions.** DST has delivered a corrected version 2 of AKM for 1991 to
+**AKM versions:** DST has delivered a corrected version 2 of AKM for 1991 to
 2014 and, for a different error, for 2021 ([DST's register history for
 AKM](https://www.dst.dk/extranet/ForskningVariabellister/Registerhistorik/AKM.html)).
 For 2021 DST says version 2 "erstatter" (replaces) the earlier one; for
@@ -664,11 +663,15 @@ akm %>% count(year, version) %>% arrange(year) %>% collect()
   data. Nothing to do.
 - **Versions 1 and 2 for the same years:** each person-year then has more than
   one row. Keep the highest version, as in "Check your AKM" below.
-- **Version 1 only for any of those years, or no `version` column:** the
-  errors are in your data, and the recipe cannot correct them. Ask whoever
-  manages your project's data whether version 2 can be added. If not, and
-  your baseline years fall in 1991-2014, report the efterløn
-  misclassification as a limitation.
+- **Version 1 only for any of those years:** the errors are in your data, and
+  the recipe cannot correct them. Ask whoever manages your project's data
+  whether version 2 can be added. If not, and your baseline years fall in
+  1991-2014, report the efterløn misclassification as a limitation.
+- **No `version` column:** you cannot tell from your data which version you
+  have. `VERSION` is in [DST's variable list for
+  AKM](https://www.dst.dk/extranet/ForskningVariabellister/AKM%20-%20Arbejdsklassifikationsmodulet.html)
+  for every year from 1991, so it was left out of your delivery or your
+  files. Ask whoever manages your project's data which version you have.
 
 <details>
 <summary>Check your AKM: one row per person per year</summary>
@@ -685,7 +688,15 @@ akm_data %>% count(pnr, year) %>% filter(n > 1)
 2. **The same person-year has different codes:** check the `version` column
    (step 2 dropped it: rerun step 2 with `select(pnr, year, socio13,
    version)`). If more than one version is present, keep the highest (DST
-   gives no rule for this; it is our reading).
+   gives no rule for this; it is our reading), then rerun step 3:
+
+   ```r
+   akm_data <- akm_data %>%
+     group_by(pnr, year) %>%
+     filter(version == max(version)) %>% # the highest version per person-year
+     ungroup() %>%
+     select(-version) # step 3 needs only pnr, year and socio13
+   ```
 3. **The codes still differ within one version:** neither SEPLINE nor DST says
    which to keep. Pick a documented priority (for example A > B > C > D, by
    attachment to the labour market) and report it as your own choice.
@@ -830,23 +841,23 @@ stopifnot(max(income_mean$n_years) <= 3)
 income_mean %>% summarise(n_negative = sum(mean_income < 0, na.rm = TRUE), total = n())
 ```
 
-**Negative means: count them, then decide.** Negative income values are
+**Negative means:** count them, then decide. Negative income values are
 possible, especially for the self-employed (Table 8), but they are rare:
 SEPLINE reports that in 2022, 0.3% of the population had a negative income,
 most often from interest expenses (45%), losses from self-employment (27%) or
 losses on investments (19%), and cites a high correlation between negative
 income and high wealth (income section, "Inaccuracy and Misclassification").
-A row's 3-year mean is
-negative only when its negative years outweigh the others. SEPLINE suggests
-excluding rows with a negative mean, or two sensitivity analyses with them
-counted as Low and as High. Because they are rare, it expects minimal impact
-on the estimates, but says this should be tested in your own study (Table
-8). As written,
-the recipe does neither: it keeps them, they count in the population
-cutpoints in step 7, and step 8 classifies a negative mean like any other
-mean, which in practice puts it in Low unless its group's 20th percentile is
-lower still. That follows from the code, not from SEPLINE, so decide which
-you use and report it.
+A row's 3-year mean is negative only when its negative years outweigh the
+others. SEPLINE suggests excluding rows with a negative mean, or two
+sensitivity analyses with them counted as Low and as High. Because they are
+rare, it expects minimal impact on the estimates, but says this should be
+tested in your own study (Table 8).
+
+As written, the recipe does neither: it keeps them, they count in the
+population cutpoints in step 7, and step 8 classifies a negative mean like
+any other mean, which in practice puts it in Low unless its group's 20th
+percentile is lower still. That follows from the code, not from SEPLINE, so
+decide which you use and report it.
 
 Step 7 computes the cutpoints from the whole population. This is the step
 that has to run inside the database: it joins BEF and FAIK for everyone in
@@ -874,7 +885,8 @@ population <- bef %>%
 ref_years <- tibble(ref_year = unique(cohort$year_baseline))
 
 # Reduce(union_all, ...) does the stacking. Do not write union_all(a, b, c):
-# union_all() takes two tables and silently ignores a third.
+# union_all() takes two tables (checked with dbplyr 2.5.2: a third table
+# goes to its `copy` argument and is silently left out).
 cutpoints <- Reduce(union_all, list(
   population %>% mutate(ref_year = year),
   population %>% mutate(ref_year = year + 1L),
@@ -884,8 +896,6 @@ cutpoints <- Reduce(union_all, list(
   group_by(ref_year, pnr, koen, foed_dag) %>%
   summarise(mean_income = mean(famaekvivadisp_13, na.rm = TRUE), .groups = "drop") %>% # each person's 3-year mean
   # year() runs inside DuckDB here: dbplyr turns it into SQL (EXTRACT(year ...)).
-  # That holds for this plain DuckDB connection, not necessarily for a
-  # duckplyr table such as read_register() from newer fastreg versions.
   mutate(age_group = floor((ref_year - year(foed_dag)) / 5) * 5) %>% # 5-year bands: 0, 5, 10, ...
   group_by(koen, age_group, ref_year) %>%
   summarise(
