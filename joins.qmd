@@ -12,7 +12,7 @@ Use this page to turn your cohort and your separate extracts into the one
 analysis-ready dataset that every analysis page starts from. Your extracts from
 [Extract from LPR (the National Patient Register)](extract-from-lpr.qmd) and
 [Extract variables](extract-variables.qmd) are stored as separate RDS (R's own file format, .rds) files. Once each
-extract is down to one row per person ([Long ↔ wide format](long-wide.qmd)),
+extract is down to one row per key ([Long ↔ wide format](long-wide.qmd)),
 you join them onto the cohort, check the joins, and calculate follow-up time and
 the event variable. When you are done you have `analysis.rds`.
 
@@ -33,11 +33,11 @@ as "no event", "alive" or "did not emigrate".
 *Paths and variable names in the examples are generic - replace them with your own.*
 
 ::: {.callout-important}
-**First get each extract down to one row per person.** `left_join()` only
+**First get each extract down to one row per key.** `left_join()` only
 behaves predictably when the table you join on has **one row per key**
 (`pnr`, the pseudonymised person ID, or `pnr` + `index_date`). Many register
 extracts have multiple rows per person (long format). Reduce them to one row per
-person with `group_by() + slice()` or `pivot_wider()` - explained in [Long ↔
+key with `group_by() + slice()` or `pivot_wider()` - explained in [Long ↔
 wide format](long-wide.qmd). This page assumes your extracts are already in
 that shape.
 :::
@@ -142,7 +142,7 @@ sum(is.na(cohort$event_date)) # number without - expected censored?
 
 # Check 3: who did NOT match? (diagnostic - not necessarily an error)
 missing <- anti_join(cohort, hip_fracture, by = c("pnr", "index_date")) # cohort rows not found in hip_fracture
-nrow(missing) # > 0 is expected for an outcome extract (no row = no event); for a covariate extract, investigate
+nrow(missing) # outcome extract: 0 if it keeps every cohort row (event_date = NA for no event), > 0 if it holds only the events; covariate extract: > 0 means investigate
 
 # Check 4: did every join actually add the columns you expected?
 names(cohort)
@@ -368,7 +368,7 @@ replacement, crossover), even with the same index date in two matched sets
 ## See also
 
 - [Long ↔ wide format](long-wide.qmd): get each extract down to one row per
-  person
+  key
 - [Functions: joins](function-guide.qmd#join-assemble-tables): the join types,
   joins on several keys and `bind_rows()`
 - [Functions: overview](function-guide.qmd): all functions for transforming data
