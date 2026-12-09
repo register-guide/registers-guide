@@ -61,10 +61,15 @@ the outcome (case), not an exposure.
 ## Step 0 - Build the pool {.step-heading #step-0}
 
 The pool is everyone who could be a case or a control, with the dates their
-eligibility depends on. It comes from the person table on [Build your study
-population](build-study-population.qmd), restricted to the sex and birth years
-of the people with the outcome: a control must match a case on both, so nobody
-else is needed. The filter runs in DuckDB, before anything is collected.
+eligibility depends on. It comes from the person table `persons` on [Build your
+study population](build-study-population.qmd): one row per `pnr` (the
+pseudonymised person ID) with `foed_dag` (date of birth), `koen` (sex, 1 = male,
+2 = female) and `death_date`. It is restricted to the sex and birth years of the
+people with the outcome: a control must match a case on both, so nobody else is
+needed. `persons` is a lazy table: `read_register()` hands the register to
+DuckDB, a database engine, and nothing is read into R until `collect()`
+([lazy queries](function-guide.qmd#lazy-query)). So the filter runs in DuckDB,
+and only the pool is read into R.
 
 ```r
 # Step 0: the pool for case-control --------------------------------------------
@@ -273,7 +278,7 @@ cohort <- cohort %>%
 saveRDS(cohort, "path/to/full_cohort.rds")
 ```
 
-The same `pnr` (the pseudonymised person ID) can be on several rows (a control drawn for several cases, or a
+The same `pnr` can be on several rows (a control drawn for several cases, or a
 control who later becomes a case), each with its own `index_date`. So join on
 `pnr` and `index_date` together, never on `pnr` alone ([why, on Comparison
 cohort](comparison-cohort.qmd#pnr-not-safe-key)).
