@@ -734,8 +734,8 @@ guesses from the Danish variable names alone, not sourced facts.
 The current MFR, delivered by DST as grunddata (DST's standard research data;
 [Nyt om grunddata, 1st quarter 2025](https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-1-kvartal-2025),
 in Danish). One row per newborn, live-born or stillborn, in one table
-(for 1997-2018 DST delivers live births and stillbirths as separate datasets,
-see [`MFRDFOED`](#mfrdfoed)).
+(for 1997-2018 DST's main dataset `mfr` is titled live births, and stillbirth
+detail has its own dataset, see [`MFRDFOED`](#mfrdfoed)).
 Join `Barn_*` satellite tables via `dw_ek_nyfoedt`, `Mor_*` satellite tables
 via `dw_ek_foedsel` (see the ten satellite tables below). `Nyfoedte` itself
 already carries a curated subset of medical facts (diagnosis, weight, Apgar
@@ -872,11 +872,10 @@ near-identical three-column tables.
 
 ### MFRDFOED - stillbirth detail, 1997-2018 {#mfrdfoed}
 
-For 1997-2018 DST delivers live births and stillbirths from the Medical Birth
-Register as separate datasets:
-`mfr`, which DST titles "Levendefødte fra det medicinske fødselsregister" (live
-births), and `mfrdfoed`, titled "Dødsfødsler fra det medicinske
-fødselsregister" (stillbirths) ([DST's register
+For 1997-2018 DST titles its main Medical Birth Register dataset `mfr`
+"Levendefødte fra det medicinske fødselsregister" (live births) and delivers
+stillbirth detail in a separate dataset, `mfrdfoed`, titled "Dødsfødsler fra
+det medicinske fødselsregister" (stillbirths) ([DST's register
 overview](https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html)).
 Both have a column `levende_eller_doedfoedt`, for which DST gives no values,
 and `mfrdfoed` has the key `fk_mfr`, same as the marker sub-cuts above. DST's
