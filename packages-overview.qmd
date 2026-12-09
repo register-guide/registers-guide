@@ -539,7 +539,8 @@ result <- BuyseTest(
   data = cohort,
   method.inference = "u-statistic"
 )
-summary(result) # win ratio, net benefit, win probability
+summary(result)                         # net benefit
+summary(result, statistic = "winRatio") # win ratio
 ```
 
 `powerBuyseTest()` calculates the required sample size given desired power and
