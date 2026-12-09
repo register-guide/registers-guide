@@ -108,7 +108,16 @@ Cases are identified here, from each person's first outcome date. A first
 outcome before the person entered the risk set makes them neither a case nor a
 control (the last line of the code below). You need one row per person and
 residence spell, with matching variables and the dates eligibility depends on:
-the `pool` and `spells` from Step 0. Compared with a comparison cohort:
+the `pool` and `spells` from Step 0.
+
+The study starts at `STUDY_START`, and nobody is at risk before it. Choose it so
+that `diagnoses` has some years before it: a person whose outcome falls in
+those years already had it, so they drop out instead of counting as a new case.
+The outcome codes are ICD-10, which LPR has used since 1994 ([before 1994 the
+codes are ICD-8](understand-lpr.qmd#icd8)), so an outcome before 1994 is not in
+`diagnoses` at all.
+
+Compared with a comparison cohort:
 
 - **Exposure is not an eligibility criterion here:** unlike the comparison
   cohort, where a control must be exposure-free at index. In case-control,
@@ -124,7 +133,8 @@ the `pool` and `spells` from Step 0. Compared with a comparison cohort:
 #          first_outcome_date) and 'spells' = one row per residence spell, both
 #          from Step 0. incidenceMatch() allows only one at-risk interval per row,
 #          so a person who left and came back gets one row per spell.
-STUDY_END <- as.Date("2022-12-31")                # we choose: last day of the study
+STUDY_START <- as.Date("2000-01-01")              # we choose: first day a case can occur (years of diagnoses before it)
+STUDY_END   <- as.Date("2022-12-31")              # we choose: last day of the study
 
 all_persons <- pool %>%
   inner_join(spells, by = "pnr", relationship = "one-to-many") %>%
@@ -132,8 +142,10 @@ all_persons <- pool %>%
     spell_id   = paste(pnr, spell_start),          # one id per row (incidenceMatch needs a unique id)
     pnr,
     # 1 = case: the outcome falls within the study period AND within this spell (resident
-    # when it happened); 0 = potential control. An outcome after STUDY_END is NOT a case.
-    case       = if_else(!is.na(first_outcome_date) & first_outcome_date <= STUDY_END &
+    # when it happened); 0 = potential control. An outcome before STUDY_START or after
+    # STUDY_END is NOT a case.
+    case       = if_else(!is.na(first_outcome_date) &
+                           first_outcome_date >= STUDY_START & first_outcome_date <= STUDY_END &
                            spell_start <= first_outcome_date &
                            (is.na(spell_end) | spell_end > first_outcome_date), 1L, 0L),
     sex        = as.factor(sex),                   # matching variable MUST be factor/character
@@ -141,9 +153,11 @@ all_persons <- pool %>%
     case_index = if_else(case == 1L, first_outcome_date, as.Date(NA)),  # the case index = outcome date (NA if not a case)
     # Entry = the date the person first meets the inclusion criteria within this spell:
     # here age >= 18 and 5 years continuous residence, in calendar years as
-    # time_length() counts them on Build your study population - adapt
+    # time_length() counts them on Build your study population - adapt - and
+    # never before the study starts
     entry      = pmax(add_with_rollback(foed_dag,    years(18), roll_to_first = TRUE),   # 18th birthday
-                      add_with_rollback(spell_start, years(5),  roll_to_first = TRUE)),  # 5 years in this spell
+                      add_with_rollback(spell_start, years(5),  roll_to_first = TRUE),   # 5 years in this spell
+                      STUDY_START),                                                       # study start
     entry_term = entry - 1,                        # for heaven's date.terms, which compare with a strict <: counts a person from entry itself
     # end_fu = when this row leaves the risk set: the EARLIEST of the next migration event
     #          (end of the spell), death, own outcome (they become a case then) or study end.
