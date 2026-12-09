@@ -20,7 +20,17 @@ and understand your data](inspect-data.qmd).
 
 Register data almost always have missing values. Some are **structural** (a
 variable was not collected in all years) - that is not random, so think about
-*why* a value is missing before you handle it.
+*why* a value is missing before you handle it. In register data, three things
+look like gaps and are not, or not yet:
+
+- **No row in an event register** (prescriptions, hospital contacts) usually
+  means no event, not an unknown value ([Inspect and understand your
+  data](inspect-data.qmd) has the details).
+- **Death or emigration** ends follow-up. That is censoring, handled by the
+  [censoring date](joins.qmd#follow-up-time) and the time-to-event model, not
+  a missing outcome to impute.
+- **An "unknown" code** is a value until you turn it into `NA`; naniar and mice
+  only see `NA` (see [Inspect missingness](#inspect-missingness)).
 
 *Paths and variable names in the examples are generic - replace them with your own.*
 `naniar` and `mice` must be installed in your R environment on DST (Statistics Denmark).
