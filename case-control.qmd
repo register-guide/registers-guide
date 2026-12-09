@@ -30,7 +30,7 @@ on real register data**, so treat them as a starting point: check the column nam
 against your own delivery, and check the logic against your analysis plan.
 Confirm too that [`heaven`](packages-overview.qmd#heaven---danish-register-data-toolkit)
 (for `incidenceMatch()`) and `Epi` (for `ccwc()`) are installed on your project.
-The code was checked with heaven 2026.9.4 and Epi 2.66; another version can
+The code was checked with heaven 2026.11.24 and Epi 2.66; another version can
 behave differently.
 :::
 
@@ -165,7 +165,7 @@ all_persons <- pool %>%
     entry      = pmax(add_with_rollback(foed_dag,    years(18), roll_to_first = TRUE),   # 18th birthday
                       add_with_rollback(spell_start, years(5),  roll_to_first = TRUE),   # 5 years in this spell
                       STUDY_START),                                                       # study start
-    entry_term = entry - 1,                        # for heaven's date.terms, which compare with a strict < (heaven 2026.9.4): counts a person from entry itself
+    entry_term = entry - 1,                        # for heaven's date.terms, which compare with a strict < (heaven 2026.11.24): counts a person from entry itself
     # end_fu = when this row leaves the risk set: the EARLIEST of the next migration event
     #          (end of the spell), death, own outcome (they become a case then) or study end.
     end_fu     = pmin(spell_end, death_date, first_outcome_date, STUDY_END, na.rm = TRUE)
@@ -227,7 +227,7 @@ ncc <- ccwc(
 )
 # Output: the matched-set id is called 'Set' here (not 'case.id') and the case
 # indicator 'Fail' (1 = case, 0 = control).
-# Where Route B differs from Route A (Epi 2.66 and heaven 2026.9.4):
+# Where Route B differs from Route A (Epi 2.66 and heaven 2026.11.24):
 # - cases in one stratum with the same date share one Set, with 5 controls each
 #   (ccwc() warns "there were tied failure times"); clogit() handles that
 # - a person whose exit is the case's date can be its control here, not in Route A
