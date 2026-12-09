@@ -6,8 +6,8 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
-<meta name="description" content="OSDC finds the people in the Danish registers with type 1 or type 2 diabetes from BEF, LPR, LMDB, the health insurance registers and lab data. Run the osdc R package, or use a pre-computed population if your project has one.">
+<meta name="dcterms.date" content="2026-12-09">
+<meta name="description" content="OSDC finds the people in the Danish registers with type 1 or type 2 diabetes from BEF, LPR, LMDB, the health insurance registers and lab data. What it gives you, what it needs, and the decisions you must make before you use it.">
 
 <title>OSDC - Open Source Diabetes Classifier – Register Guide</title>
 <style>
@@ -119,7 +119,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <meta property="og:title" content="OSDC - Open Source Diabetes Classifier – Register Guide">
-<meta property="og:description" content="OSDC finds the people in the Danish registers with type 1 or type 2 diabetes from BEF, LPR, LMDB, the health insurance registers and lab data. Run the osdc R package, or use a pre-computed population if your project has one.">
+<meta property="og:description" content="OSDC finds the people in the Danish registers with type 1 or type 2 diabetes from BEF, LPR, LMDB, the health insurance registers and lab data. What it gives you, what it needs, and the decisions you must make before you use it.">
 <meta property="og:site_name" content="Register Guide">
 </head>
 
@@ -631,8 +631,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
   <li><a href="#what-does-osdc-give-you" id="toc-what-does-osdc-give-you" class="nav-link active" data-scroll-target="#what-does-osdc-give-you">What OSDC gives you</a></li>
-  <li><a href="#run-osdc" id="toc-run-osdc" class="nav-link" data-scroll-target="#run-osdc">Run osdc on your project</a></li>
   <li><a href="#registers-osdc-needs" id="toc-registers-osdc-needs" class="nav-link" data-scroll-target="#registers-osdc-needs">The registers osdc needs</a></li>
+  <li><a href="#run-osdc" id="toc-run-osdc" class="nav-link" data-scroll-target="#run-osdc">Run osdc on your project</a></li>
   <li><a href="#type-uses-future-data" id="toc-type-uses-future-data" class="nav-link" data-scroll-target="#type-uses-future-data">The type is decided with data from after your index date</a></li>
   <li><a href="#next-step" id="toc-next-step" class="nav-link" data-scroll-target="#next-step">Next step</a></li>
   </ul>
@@ -644,12 +644,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./extract-variables.html">Data by subject</a></li><li class="breadcrumb-item"><a href="./osdc.html">Diabetes: a ready-made classifier (OSDC)</a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title">OSDC - Open Source Diabetes Classifier</h1>
-<p class="subtitle lead">Find the people with type 1 or type 2 diabetes in the Danish registers, with an inclusion date, using the osdc R package</p>
+<p class="subtitle lead">Find the people with type 1 or type 2 diabetes in the Danish registers with the osdc R package, and the study decisions its output leaves to you</p>
 </div>
 
 <div>
   <div class="description">
-    OSDC finds the people in the Danish registers with type 1 or type 2 diabetes from BEF, LPR, LMDB, the health insurance registers and lab data. Run the osdc R package, or use a pre-computed population if your project has one.
+    OSDC finds the people in the Danish registers with type 1 or type 2 diabetes from BEF, LPR, LMDB, the health insurance registers and lab data. What it gives you, what it needs, and the decisions you must make before you use it.
   </div>
 </div>
 
@@ -660,7 +660,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -672,9 +672,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Use this page when diabetes is part of your study: as an exposure, an inclusion or exclusion criterion, or a covariate, and especially when you need to tell type 1 from type 2 diabetes, which diagnosis codes in LPR (the National Patient Register) alone do not do reliably. OSDC (Open Source Diabetes Classifier) is an open source algorithm, published as the R package <code>osdc</code>, that classifies diabetes from diagnoses, prescriptions, podiatrist services and HbA1c (glycated haemoglobin) results. You need access to five registers (listed <a href="#registers-osdc-needs">below</a>). You end with one row per person with diabetes, their type and the date they enter the diabetes population.</p>
-<p><strong>Article:</strong> <a href="https://doi.org/10.2147/CLEP.S407019">Isaksen et al.&nbsp;2023</a>, <em>Clinical Epidemiology</em> <strong>Documentation and code:</strong> <a href="https://steno-aarhus.github.io/osdc/">steno-aarhus.github.io/osdc</a></p>
-<p>The package README says that minor changes have been made to the algorithm since the validated version in the article, and that more are expected; the changes are listed in the repository.</p>
+<p>Use this page when diabetes is part of your study: as an exposure, an inclusion or exclusion criterion, or a covariate, and especially when you need to tell type 1 from type 2 diabetes. OSDC (Open Source Diabetes Classifier) is an open source algorithm, published as the R package <code>osdc</code>. It finds people with diabetes from diagnoses, prescriptions, podiatrist services and HbA1c (glycated haemoglobin) results, and decides the type from insulin purchases and type-specific hospital diagnoses together. You end with one row per person with diabetes, their type and the date they enter the diabetes population.</p>
+<p>How to run it is documented by the package itself. This page covers what you need to decide before you use the result.</p>
+<ul>
+<li><strong>Article:</strong> Isaksen et al.&nbsp;2023, <a href="https://doi.org/10.2147/CLEP.S407019">Validation of register-based diabetes classifiers in Danish data</a>, <em>Clinical Epidemiology</em> 15:569-581</li>
+<li><strong>Documentation and code:</strong> <a href="https://steno-aarhus.github.io/osdc/">steno-aarhus.github.io/osdc</a></li>
+</ul>
+<p>The validation was in Central Denmark Region, in people aged 18-74 on 31 December 2018, against self-reported diabetes. The type was least reliable in type 1 diabetes starting after age 40 and type 2 diabetes starting before 40. The package README says that minor changes have been made to the algorithm since the validated version, and that more are expected; the changes are listed in the repository.</p>
 <section id="what-does-osdc-give-you" class="level2">
 <h2 class="anchored" data-anchor-id="what-does-osdc-give-you">What OSDC gives you</h2>
 <p><code>classify_diabetes()</code> returns one row per person classified as having diabetes, with five columns. People without diabetes are not in the output: “no diabetes” means “not in the table”.</p>
@@ -692,7 +696,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td><code>pnr</code></td>
-<td>Personal identifier</td>
+<td>The pseudonymised person ID</td>
 </tr>
 <tr class="even">
 <td><code>raw_inclusion_date</code></td>
@@ -712,115 +716,30 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>The inclusion events are HbA1c of 48 mmol/mol or more, a hospital diagnosis of diabetes, a diabetes-specific podiatrist service and a purchase of glucose-lowering drugs. The dates are inclusion dates, the date a person enters the diabetes population, not a date of disease onset, and there is no age at onset.</p>
+<p>The inclusion events are HbA1c of 48 mmol/mol or more (or 6.5% for results in the older percent unit), a hospital diagnosis of diabetes, a diabetes-specific podiatrist service and a purchase of glucose-lowering drugs. The dates are inclusion dates, the date a person enters the diabetes population, not a date of disease onset, and there is no age at onset.</p>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Choosing between the two dates is a study decision.</strong> Before 1998 the register data may not be good enough to tell new (incident) cases from existing (prevalent) ones, so <code>stable_inclusion_date</code> is blank for inclusions before then. The 1998 default is one year after pregnancy data in LPR became usable for dropping purchases related to gestational diabetes. Filter on <code>stable_inclusion_date</code> and every case included before 1998 leaves your cohort without an error. Use <code>raw_inclusion_date</code> and you keep them, at the cost of dates the package’s authors flag as uncertain. Decide which, and say which in your methods section. The cutoff is an argument, <code>stable_inclusion_start_date</code>, if your LPR and LMDB (the prescription register) data start later than 1997.</p>
-</div>
-</div>
-</div>
-</section>
-<section id="run-osdc" class="level2">
-<h2 class="anchored" data-anchor-id="run-osdc">Run osdc on your project</h2>
-<p><code>osdc</code> is on CRAN (the Comprehensive R Archive Network, where R packages are published). Install it, then load it:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"osdc"</span>)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(<span class="st">"osdc"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><code>install.packages()</code> installs dependencies that are missing, but it does not update ones that are already installed; R’s own help advises running <code>update.packages()</code> first. The pre-installed packages on DST (Statistics Denmark) may be old, so if <code>library("osdc")</code> stops with a version error, update the package it names.</p>
-<p><code>classify_diabetes()</code> takes one argument per data source: <code>lpr</code> (LPR2 and LPR3 together), <code>hsr</code> (the health insurance registers <code>sysi</code> and <code>sssy</code> together), <code>lab_forsker</code> (your laboratory table), <code>bef</code> and <code>lmdb</code>. Each must be a DuckDB table (class <code>tbl_duckdb_connection</code>) covering all the years you have. Each must also have the column names and types osdc expects (<a href="https://steno-aarhus.github.io/osdc/articles/data-sources.html">data sources vignette</a>). LPR2 and LPR3 are first prepared with <code>prepare_lpr2()</code> and <code>prepare_lpr3a()</code>, then stacked with <code>join_registers()</code>. The block below does all of it. Check the column names in your own delivery first: the names here are from one delivery and may differ in yours.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(osdc)     <span class="co"># prepare_lpr2, prepare_lpr3a, join_registers, classify_diabetes</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># duckplyr:: rather than library(duckplyr): attaching it changes how dplyr runs on every data frame</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)    <span class="co"># filter, mutate, select, rename, distinct, collect</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>register_dir <span class="ot">&lt;-</span> <span class="st">"path/to/parquet-registers"</span> <span class="co"># the folder that holds one parquet folder per register</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># column names in lower case (parquet-and-fastreg.qmd#lower-case-names)</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># osdc only accepts a DuckDB table ("tbl_duckdb_connection"), so open each</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># register folder with DuckDB itself rather than with read_register()</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>open_for_osdc <span class="ot">&lt;-</span> <span class="cf">function</span>(register) {</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">file.path</span>(register_dir, register) <span class="sc">%&gt;%</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    duckplyr<span class="sc">::</span><span class="fu">read_parquet_duckdb</span>(<span class="at">options =</span> <span class="fu">list</span>(<span class="at">union_by_name =</span> <span class="cn">TRUE</span>, <span class="at">hive_partitioning =</span> <span class="cn">TRUE</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    duckplyr<span class="sc">::</span><span class="fu">as_tbl</span>()</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Each input must have the column names and types osdc expects</span></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">open_for_osdc</span>(<span class="st">"bef"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">koen =</span> <span class="fu">as.integer</span>(koen)) <span class="sc">%&gt;%</span>                  <span class="co"># osdc wants an integer</span></span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, koen, <span class="at">foed_dato =</span> foed_dag) <span class="sc">%&gt;%</span>          <span class="co"># osdc calls the birth date foed_dato</span></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>()                                           <span class="co"># BEF has one row per person per year; osdc joins on pnr,</span></span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>                                                       <span class="co"># so duplicates would repeat each drug purchase.</span></span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>                                                       <span class="co"># Check that koen and foed_dag are constant per pnr</span></span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>lmdb <span class="ot">&lt;-</span> <span class="fu">open_for_osdc</span>(<span class="st">"lmdb"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">substr</span>(atc, <span class="dv">1</span>, <span class="dv">3</span>) <span class="sc">==</span> <span class="st">"A10"</span>) <span class="sc">%&gt;%</span>               <span class="co"># only glucose-lowering drugs are used</span></span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">volume =</span> <span class="fu">as.numeric</span>(volume)) <span class="sc">%&gt;%</span></span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, eksd, atc, volume, apk, indo)</span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>lab_forsker <span class="ot">&lt;-</span> <span class="fu">open_for_osdc</span>(<span class="st">"lab_dm_forsker"</span>) <span class="sc">%&gt;%</span>     <span class="co"># your lab table may have another name</span></span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(analysiscode <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"NPU27300"</span>, <span class="st">"NPU03835"</span>),  <span class="co"># the two HbA1c codes osdc uses</span></span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>         <span class="fu">grepl</span>(<span class="st">"^[0-9]"</span>, value)) <span class="sc">%&gt;%</span>                   <span class="co"># drop results that are not numbers</span></span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">value =</span> <span class="fu">as.numeric</span>(value)) <span class="sc">%&gt;%</span>                <span class="co"># check first: a decimal comma ("6,5") becomes NA here</span></span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="at">pnr =</span> patient_cpr, samplingdate, analysiscode, value)</span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>hsr <span class="ot">&lt;-</span> <span class="fu">list</span>(                                           <span class="co"># hsr = sysi and sssy stacked</span></span>
-<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">open_for_osdc</span>(<span class="st">"sysi"</span>) <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">barnmak =</span> <span class="fu">as.integer</span>(barnmak)) <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, barnmak, speciale, honuge),</span>
-<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">open_for_osdc</span>(<span class="st">"sssy"</span>) <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">barnmak =</span> <span class="fu">as.integer</span>(barnmak)) <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, barnmak, speciale, honuge)</span>
-<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
-<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">join_registers</span>()</span>
-<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>lpr <span class="ot">&lt;-</span> <span class="fu">list</span>(                                           <span class="co"># LPR2 and LPR3, each prepared, then stacked</span></span>
-<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prepare_lpr2</span>(</span>
-<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>    <span class="at">lpr_adm  =</span> <span class="fu">open_for_osdc</span>(<span class="st">"lpr_adm"</span>),</span>
-<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>    <span class="at">lpr_diag =</span> <span class="fu">open_for_osdc</span>(<span class="st">"lpr_diag"</span>)</span>
-<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>  ),</span>
-<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>  <span class="fu">prepare_lpr3a</span>(</span>
-<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>    <span class="at">lpr3a_kontakt =</span> <span class="fu">open_for_osdc</span>(<span class="st">"lpr_a_kontakt"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR3"</span>) <span class="sc">%&gt;%</span>     <span class="co"># drop the LPR2 contacts LPR_A also holds</span></span>
-<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>      <span class="fu">mutate</span>(<span class="at">kont_starttidspunkt =</span> <span class="fu">as.Date</span>(kont_starttidspunkt)), <span class="co"># a date, not a date-time</span></span>
-<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>    <span class="at">lpr3a_diagnose =</span> <span class="fu">open_for_osdc</span>(<span class="st">"lpr_a_diagnose"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>      <span class="fu">rename</span>(<span class="at">diag_type =</span> diag_kode_type)               <span class="co"># osdc calls the diagnosis type diag_type</span></span>
-<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
-<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a>  <span class="fu">join_registers</span>()</span>
-<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a>diabetes <span class="ot">&lt;-</span> <span class="fu">classify_diabetes</span>(</span>
-<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>  <span class="at">lpr =</span> lpr, <span class="at">hsr =</span> hsr, <span class="at">lab_forsker =</span> lab_forsker, <span class="at">bef =</span> bef, <span class="at">lmdb =</span> lmdb</span>
-<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
-<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()                                            <span class="co"># one row per person with diabetes</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The <code>lprindberetningssystem</code> filter has a caveat: check that your LPR2 files reach the end of March 2019 (<a href="./extract-from-lpr.html#lpr3-filter-caveat">Hospital diagnoses (LPR)</a>).</p>
-<p>Do not pass <code>read_register()</code> output directly: with fastreg 0.14.3 or newer osdc rejects it (add <code>duckplyr::as_tbl()</code> to pass the check), and with fastreg 0.14.1 it can fail later with an Arrow filter-pushdown error (duckdb 1.5.2). Open the files as in the block above. This route needs a current duckplyr and duckdb (<a href="./log-in-dst.html#update-duckplyr">Log in to DST</a>).</p>
-<p>The getting-started guide, <a href="https://steno-aarhus.github.io/osdc/articles/osdc.html">steno-aarhus.github.io/osdc/articles/osdc.html</a>, walks through this step by step.</p>
-<div class="callout callout-style-simple callout-note">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p><strong>Is <code>osdc</code> available on your project?</strong> It is on CRAN, but whether it can be installed has not been checked on every project. Check with <code>"osdc" %in% rownames(available.packages())</code> on your own server (the package is not pre-installed, so <code>available.packages()</code> shows whether it can be installed). If it is missing, you can ask DST to install it.</p>
+<p><strong>Choosing between the two dates is a study decision.</strong> Before 1998 the register data may not be good enough to tell new (incident) cases from existing (prevalent) ones, so <code>stable_inclusion_date</code> is blank for inclusions before then. The 1998 default is one year after pregnancy data in LPR (the National Patient Register) became usable for dropping purchases related to gestational diabetes. Filter on <code>stable_inclusion_date</code> and every case included before 1998 leaves your cohort without an error. Use <code>raw_inclusion_date</code> and you keep them, at the cost of dates the package’s authors flag as uncertain. Decide which, and say which in your methods section.</p>
+<p>The cutoff is an argument, <code>stable_inclusion_start_date</code>. If your LPR and LMDB (the prescription register) data start later than 1997, set it to one year after your data start, for example <code>"2001-01-01"</code> if they start in 2000.</p>
+<p>One inclusion source starts late: HbA1c results cover the whole country only from the end of 2015. The osdc authors judged prescriptions enough to find incident cases, but if your study looks at trends over time or compares regions, people found through HbA1c alone enter later in some regions than in others (<a href="https://steno-aarhus.github.io/osdc/articles/design.html">design vignette</a>).</p>
 </div>
 </div>
 </div>
 </section>
 <section id="registers-osdc-needs" class="level2">
 <h2 class="anchored" data-anchor-id="registers-osdc-needs">The registers osdc needs</h2>
-<p><code>classify_diabetes()</code> uses BEF (the population register), LPR, LMDB, the health insurance registers (<code>sysi</code>/<code>sssy</code>) and laboratory results, and needs all five: it has one argument for each (<a href="https://steno-aarhus.github.io/osdc/articles/design.html">osdc design vignette</a>).</p>
-<div class="callout callout-style-simple callout-warning">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p><strong>Missing one of the five?</strong> Two different reasons, two different fixes:</p>
+<p><code>classify_diabetes()</code> has one argument for each of five data sources and needs all five:</p>
 <ul>
-<li><strong><code>sysi</code>/<code>sssy</code>:</strong> these are ordinary DST registers. If they are missing, your project has not requested them; ask for them to be added.</li>
-<li><strong>Laboratory results:</strong> these are not a DST register. They come from the Danish Health Data Authority (Sundhedsdatastyrelsen) through a separate Forskerservice (the Health Data Authority’s research service) application, so they never appear in DST’s own overview. See <a href="./laboratory-results.html">Laboratory results</a> for the table names and how the data are reached.</li>
+<li><code>bef</code>: BEF (the population register); osdc uses sex and birth date.</li>
+<li><code>lpr</code>: LPR2 and LPR3, each prepared and then stacked into one table.</li>
+<li><code>lmdb</code>: LMDB.</li>
+<li><code>hsr</code>: the health insurance registers <code>sysi</code> and <code>sssy</code> stacked (see <a href="./primary-care.html">Primary care</a>); osdc uses only podiatrist services from them. They are ordinary DST (Statistics Denmark) registers: if they are missing, your project has not requested them.</li>
+<li><code>lab_forsker</code>: your laboratory results. These are not a DST register and never appear in DST’s own overview: they come from the Danish Health Data Authority (Sundhedsdatastyrelsen) through a separate application. See <a href="./laboratory-results.html">Laboratory results</a> for the table names and how the data are reached.</li>
 </ul>
-</div>
-</div>
-</div>
 <div class="callout callout-style-simple callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -835,7 +754,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="callout-body-container callout-body">
 <p>Not every purchase of a glucose-lowering drug (ATC, Anatomical Therapeutic Chemical, code <code>A10</code>) counts:</p>
 <ul>
-<li>All GLP-1 receptor agonists (GLP-1 is glucagon-like peptide-1) are dropped, because this drug class is used extensively for weight loss in people without diabetes.</li>
+<li>GLP-1 receptor agonists (GLP-1 is glucagon-like peptide-1; ATC group <code>A10BJ</code>) are dropped, because this drug class is used extensively for weight loss in people without diabetes. Tirzepatide (<code>A10BX16</code>), a dual GIP/GLP-1 receptor agonist also used for weight loss, is not in <code>A10BJ</code> and is not dropped, so its purchases count as inclusion events.</li>
 <li>Dapagliflozin and empagliflozin, two SGLT-2 inhibitors (sodium-glucose co-transporter 2), are dropped when bought on their own, because Danish guidelines recommend them for heart and kidney failure in people without diabetes.</li>
 <li>Combination drugs with a GLP-1 receptor agonist or an SGLT-2 inhibitor together with another glucose-lowering drug do count.</li>
 <li>Purchases during pregnancy are dropped, and so is metformin bought by women under 40 or with a polycystic ovary syndrome indication code.</li>
@@ -845,6 +764,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </section>
+<section id="run-osdc" class="level2">
+<h2 class="anchored" data-anchor-id="run-osdc">Run osdc on your project</h2>
+<p><code>osdc</code> is on CRAN (the Comprehensive R Archive Network, where R packages are published). Whether it can be installed has not been checked on every project, so check on your own server first with <code>"osdc" %in% rownames(available.packages())</code>, then install it with <code>install.packages("osdc")</code>. The pre-installed packages on DST may be too old for osdc, and the servers reset to them, so update duckplyr and duckdb at the start of each session (<a href="./log-in-dst.html#update-duckplyr">Log in to DST</a>).</p>
+<p>Then follow the package’s own example for DST, “Example of end-to-end classification pipeline from Parquet” in the <a href="https://steno-aarhus.github.io/osdc/articles/osdc.html">getting-started guide</a>. It reads each raw register and renames and converts the columns to what osdc expects. Its table and column names are from one delivery, so check them against your own first. Four things to add or keep:</p>
+<ul>
+<li><strong>Open the files with DuckDB, not <code>read_register()</code>.</strong> osdc accepts only a DuckDB table (class <code>tbl_duckdb_connection</code>). The example opens each folder with <code>duckplyr::read_parquet_duckdb()</code> and <code>duckplyr::as_tbl()</code>; do the same.</li>
+<li><strong>Cut every register at the same end date.</strong> The example stops the lab data at the end of 2024, where its other registers end. Use the last date all five of yours cover.</li>
+<li><strong>Keep the save step.</strong> The example ends by saving the result as a Parquet file. Keep it: the osdc authors report a run of about 1 h 45 min and up to 130 GB of memory for the whole population on DST, so run it once and read the saved file from then on.</li>
+<li><strong>Keep one BEF row per person.</strong> BEF has one row per person per year (per quarter since 2008), and osdc joins drug purchases to BEF by <code>pnr</code>, so duplicate rows repeat each purchase. The example does not remove them. After its BEF step, add the block below (<code>bef_ddb</code> is the example’s name for the BEF table).</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)  <span class="co"># rename_with, distinct, count, filter, collect</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>bef_ddb <span class="ot">&lt;-</span> bef_ddb <span class="sc">%&gt;%</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span>  <span class="co"># the example keeps PNR in capitals; osdc does not mind either way</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>()                <span class="co"># one row per pnr, as long as koen and foed_dato never change between versions</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>bef_ddb <span class="sc">%&gt;%</span> <span class="fu">count</span>(pnr) <span class="sc">%&gt;%</span> <span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span> <span class="fu">collect</span>() <span class="co"># should return 0 rows</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The example keeps only the LPR3 contacts in <code>lpr_a_kontakt</code>, which also holds LPR2 contacts, by filtering on <code>lprindberetningssystem</code>. That filter has a caveat: check that your LPR2 files reach the end of March 2019 (<a href="./extract-from-lpr.html#lpr3-filter-caveat">Hospital diagnoses (LPR)</a>).</p>
+</section>
 <section id="type-uses-future-data" class="level2">
 <h2 class="anchored" data-anchor-id="type-uses-future-data">The type is decided with data from after your index date</h2>
 <div class="callout callout-style-simple callout-warning">
@@ -853,15 +791,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Run on all years, the type classification uses information from after your index date.</strong> Type 1 versus type 2 is decided from the person’s whole record: the share of diagnoses that are type 1, and insulin purchase patterns. A person’s type can therefore depend on events that had not happened on your index date. If you use the type as a baseline variable, you classify people with information from the future (look-ahead misclassification). This applies to a pre-computed population too, since it is run on all years.</p>
-<p>To avoid it, run <code>classify_diabetes()</code> yourself on register data filtered to before your index date, so the classification only sees pre-index information. If you change the algorithm itself, for example to count GLP-1 receptor agonists, the published validation no longer applies.</p>
+<p><strong>Run on all years, the type classification uses information from after your index date.</strong> Type 1 versus type 2 is decided from the person’s whole record: the share of diagnoses that are type 1, and insulin purchase patterns. A person’s type can therefore depend on events that had not happened on your <a href="./build-study-population.html">index date</a>. If you use the type as a baseline variable, you classify people with information from the future (look-ahead misclassification). This applies to any diabetes population someone else has already run for your project, since it is run on all years: ask which data years it used.</p>
+<p>To avoid it, classify on data from before the index date only. If everyone has the same calendar index date, filter each register to dates before it and run <code>classify_diabetes()</code> on the filtered tables. If index dates differ per person, join each register to your cohort by <code>pnr</code> and keep only the rows dated before that person’s <code>index_date</code> (for <code>sysi</code>/<code>sssy</code> the date is <code>honuge</code>, year and week as text). If one <code>pnr</code> has several index dates, osdc counts by <code>pnr</code> and cannot keep them apart: run it once per index date, or use the type from a pre-index run only as a sensitivity analysis. If you change the algorithm itself, for example to count GLP-1 receptor agonists, the published validation no longer applies.</p>
 </div>
 </div>
 </div>
 </section>
 <section id="next-step" class="level2">
 <h2 class="anchored" data-anchor-id="next-step">Next step</h2>
-<p>Diabetes status is one variable among the others you extract in <a href="./extract-variables.html">Extract variables</a>. When you have them all, join them onto the cohort in <a href="./data-manipulation.html">Assemble and prepare the dataset</a>.</p>
+<p>If diabetes defines who is in your study, use the result when you <a href="./build-study-population.html">build the study population</a>. If it is a covariate or an outcome, it is one of the variables in <a href="./extract-variables.html">Extract variables</a>: join it onto the cohort by <code>pnr</code> in <a href="./joins.html">Join extracts and define follow-up</a>.</p>
 
 
 </section>
