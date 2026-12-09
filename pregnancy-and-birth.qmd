@@ -105,12 +105,16 @@ births_2019 <- births_2019 %>%
 
 ### Missing values and cleaning {#ga-quality}
 
-Gestational age is missing for 8% of births in 1997 and 1% from 2001. SDS does
-not clean the register after entry, so unrealistic gestational ages and birth
-weights stay in the data ([Bliddal et al.
-2018](https://doi.org/10.1007/s10654-018-0356-1)). Look at the distribution
-before you categorise, and decide on a rule for implausible values that you
-can describe in the methods.
+Gestational age is missing for 8% of deliveries in 1997 and for 1 to 2% from
+2001 ([Bliddal et al. 2018](https://doi.org/10.1007/s10654-018-0356-1), Table
+5). Bliddal et al. write that SDS does not clean the register after entry, so
+unrealistic gestational ages and birth weights stay in the data. From 2019 SDS
+sets birth weights outside 100-9998 g, and some other measurements outside a
+set range, to -1 ("not stated"). Its documentation gives no such range for
+gestational age ([SDS, documentation from
+2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx),
+sheet "Kolonner"). Look at the distribution before you categorise, and decide
+on a rule for implausible values that you can describe in the methods.
 
 ### Preterm categories {#preterm}
 
@@ -135,6 +139,8 @@ library(dplyr)   # mutate, case_when
 # The 1997-2018 table; from 2019 it is mfr_nyfoedte, with other column names
 # (see the table at the top of this page)
 # column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
+# This collects every child born 1997-2018: filter() before collect() if your
+# study needs fewer years
 births <- read_register("mfr") %>%
   select(cpr_barn, cpr_moder, foedselsdato, koen_barn, levende_eller_doedfoedt,
          gestationsalder_dage, vaegt_barn, paritet) %>%
@@ -157,6 +163,7 @@ births <- births %>%
   )
 
 count(births, ga_group) # missing values show up as their own row
+count(births, ga_weeks) # the extremes: decide your rule for implausible values here
 ```
 
 ### Stillbirth definition changed in 2004 {#stillbirth-2004}
