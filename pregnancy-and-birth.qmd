@@ -197,8 +197,8 @@ check how much the early years matter.
 
 ## Small and large for gestational age {#sga-lga}
 
-SGA and LGA compare birth weight with a reference for the same gestational age
-and sex. The usual rule is a birth weight below the 10th percentile for SGA and
+Small for gestational age (SGA) and large for gestational age (LGA) compare
+birth weight with a reference for the same gestational age and sex. The usual rule is a birth weight below the 10th percentile for SGA and
 above the 90th for LGA. Some studies use the 3rd percentile for severe SGA. The
 register does not hold a ready-made SGA variable, so you need a reference and
 a rule, and you need to report both.
@@ -236,12 +236,15 @@ inputs. In the MFR, maternal weight, height and BMI (body mass index) exist from
 table](register-reference.qmd#mfr)), so a customised
 reference is only possible for later births.
 
-For very preterm infants the choice of chart changes the SGA prevalence, and
-the chart should be chosen for that age range. Report the chart you used and
-repeat the analysis with a second one.
+The European comparison above covers births from 33 weeks only. If your study
+includes earlier births, check that the chart you choose covers those weeks.
+Report the chart you used and repeat the analysis with a second one.
 
-Once you have chosen a chart, copy its cut-off weights into a small table,
-`ref`, with one row per sex and completed week, and join it onto the births.
+Once you have chosen a chart, copy its cut-off weights from the chart's
+published tables into a small table, `ref`, with one row per sex and completed
+week, and join it onto the births. The cut-offs follow your rule: the 10th and
+90th percentile, or a number of standard deviations from the mean as in
+Marsál's chart.
 The sketch uses `ga_weeks` from the [preterm code](#preterm) above. In the 2019
 table, recode -1 in the birth weight to `NA` first ([Which table holds
 what](#tables)).
@@ -250,16 +253,17 @@ what](#tables)).
 library(dplyr) # left_join, mutate, case_when, count
 
 # ref: one row per sex and completed week, from the chart you chose
-#   koen_barn | ga_weeks | p10 | p90   (p10 and p90 are weights in grams)
+#   koen_barn | ga_weeks | sga_cut | lga_cut   (weights in grams: below sga_cut
+#   is SGA, above lga_cut is LGA, under your rule)
 # koen_barn must be coded the same way in ref as in births: check with count()
 births <- births %>%
-  left_join(ref, by = c("koen_barn", "ga_weeks")) %>% # adds p10 and p90 to each birth
+  left_join(ref, by = c("koen_barn", "ga_weeks")) %>% # adds sga_cut and lga_cut to each birth
   mutate(
     size_for_ga = case_when(
-      is.na(vaegt_barn) | is.na(p10) ~ NA_character_, # no weight, or a week the chart does not cover
-      vaegt_barn < p10 ~ "SGA",                        # below the 10th percentile
-      vaegt_barn > p90 ~ "LGA",                        # above the 90th percentile
-      TRUE ~ "AGA"                                     # appropriate for gestational age
+      is.na(vaegt_barn) | is.na(sga_cut) ~ NA_character_, # no weight, or a week the chart does not cover
+      vaegt_barn < sga_cut ~ "SGA",
+      vaegt_barn > lga_cut ~ "LGA",
+      TRUE ~ "AGA"                                         # appropriate for gestational age
     )
   )
 
