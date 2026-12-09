@@ -160,32 +160,23 @@ object?](r-intro.qmd#what-is-an-object)) so you can reuse it.
 from a lazy Arrow/DuckDB connection. Check with `class(bef)`: if it does not say
 `"data.frame"`/`"tbl_df"`, or it still says `"prudent_duckplyr_df"`, you are missing a `collect()`.
 
-You do **not** rewrite `read_register()`/`open_dataset()` to pull the data in -
-keep working with the object you already made. Reuse the name and store the
-result, usually under the same name, so `bef` is overwritten and is now real
-data. On a real register, always reduce it with `filter()`/`select()`
-first:
+You do **not** read the register again to pull the data in: keep working with
+the lazy `bef` from the top of the page, reduce it with `filter()`/`select()`,
+and store the result under a new name, so `bef` stays the lazy connection:
 
 ```r
-library(fastreg) # read_register()
-library(dplyr) # %>%, filter(), select(), collect()
+# reduce first, then fetch (never collect() a whole register):
+bef_2015 <- bef %>% filter(year == 2015) %>% select(pnr, koen, alder) %>% collect()
 
-bef <- read_register("bef") # lazy connection - just a name so far
-
-# reduce first, then fetch - overwrites bef (never collect() a whole register):
-bef <- bef %>% filter(year == 2015) %>% select(pnr, koen, alder) %>% collect()
-
-# now bef$koen, table(bef$koen), summary(bef) etc. all work
+# now bef_2015$koen, table(bef_2015$koen), summary(bef_2015) etc. all work
 ```
 
-(If you want to keep the lazy connection, give the fetched data a new name
-instead: `bef_2015 <- bef %>% filter(year == 2015) %>% collect()`.)
+The examples below use `bef_data`, the data collected at the top of the page.
 
-`glimpse()`, `head()` and dplyr verbs (`count()`, `filter()`,
-`select()`) do work fine on the lazy connection, though (for column names, use
-the zero-row trick above). So peek lazily,
-`filter()`/`select()` it down, and `collect()` a small slice before you dig into
-the values.
+`glimpse()`, `head()` and dplyr verbs (`count()`, `filter()`, `select()`) work
+on the lazy connection, though (for column names, use the zero-row trick
+above). So peek lazily, `filter()`/`select()` it down, and `collect()` a small
+slice before you dig into the values.
 :::
 
 As noted at the top of the page, `$` is R's way of saying "this column in this
