@@ -3,7 +3,7 @@ title: "Death and emigration"
 subtitle: "The date of death from DOD (the register of deaths) and the first emigration after index from VNDS (the migration register), to end follow-up or with death as the outcome, and the underlying cause of death"
 date: last-modified
 pagetitle: "Death and emigration dates from DOD and VNDS"
-description: "Extract the date of death (DOD) and the first emigration after index (VNDS) for your cohort in R, to end follow-up in a register study or to use death as the outcome."
+description: "Extract the date of death (DOD), the first emigration after index (VNDS) and the underlying cause of death for your cohort in R, to end follow-up in a register study or to use death as the outcome."
 ---
 
 Use this page to extract the two dates on which a person leaves the Danish
@@ -15,7 +15,7 @@ follow-up](joins.qmd#death-emigration) joins onto the cohort, and a third with
 the underlying cause of death if your study needs it.
 
 **Before this page:** `path/to/full_cohort.rds`, your cohort with `pnr` (the pseudonymised person ID) and
-`index_date` ([Comparison cohort](comparison-cohort.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group).
+`index_date` ([Comparison cohort](comparison-cohort.qmd), [Case-control](case-control.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group).
 
 Looking for who was resident in Denmark on the index date? That is not decided
 on this page. The rule is in [Define the source
@@ -29,7 +29,7 @@ person's own index date.
   | ----------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
   | The date of death             | [DOD](register-reference.qmd#dod) (Døde i Danmark, the register of deaths)       | [`doddato`](register-reference.qmd#var-dod-doddato)                                                              |
   | The date of an emigration     | [VNDS](register-reference.qmd#vnds) (the migration register)                     | [`haend_dato`](register-reference.qmd#var-vnds-haend_dato) on the rows where `indud_kode` is `"U"`               |
-  | The date of an immigration    | VNDS                                                                             | `haend_dato` on the rows where `indud_kode` is `"I"`                                                             |
+  | The date of an immigration    | VNDS (or `vnds_hist` and `vnds_ind`, see [below](#vnds-split))                   | `haend_dato` on the rows where `indud_kode` is `"I"`; used on [Immigrants and descendants](immigrants-and-descendants.qmd#migration) |
   | The cause of death            | the cause-of-death registers, three of them, split by period (two overlap in 2022) | [The underlying cause of death](#cause-of-death) below |
 
 Two things to know before you start:
@@ -51,11 +51,12 @@ DOD has one row per person who has died. `read_register()` requires fastreg set
 up with the path to your registers ([Point fastreg at your
 registers](parquet-and-fastreg.qmd#fastreg-paths)). If they are still SAS (a
 statistics program) files, convert them first ([Convert SAS files to
-Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)). On some projects
-DOD is delivered only as a raw SAS file, and then `read_register("dod")` does
-not find it: read it with `haven::read_sas()` and the path your data manager
+Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)). If only DOD is
+left as a SAS file, `read_register("dod")` does not find it; you can also read
+that one file directly with `haven::read_sas()` and the path your data manager
 gives you, add `%>% rename_with(tolower)` (the data is then an ordinary data
-frame in R, so this works on every version), and continue from `semi_join()`.
+frame in R, so this does not depend on fastreg), and continue from
+`semi_join()`.
 
 ```r
 library(fastreg) # read_register()
@@ -63,7 +64,7 @@ library(dplyr) # %>%, semi_join(), select(), collect(), left_join()
 library(tibble) # tibble()
 
 # Date of death (DOD) for the cohort -------------------------------------------
-cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort, saved on Comparison cohort
+cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort file, with pnr and index_date
   select(pnr, index_date)                        # all this page needs from it
 
 # column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
@@ -87,7 +88,11 @@ Emigration ends follow-up just as death does: the person leaves the study on
 the day they emigrate. VNDS has one row per migration event, so one person can
 have several. Take the first exit **after the index date**, not simply the first
 ever: a person may have left and come back, and an exit *before* index censors
-nothing.
+nothing. An exit on the index date itself is not taken either: the residence
+code in [Build your study population](build-study-population.qmd#person-table)
+(`eligible_on()`) counts an emigration on the index date as not resident, so if your cohort applied
+that rule, such a person is not in it. If you built the cohort another way,
+count them.
 
 Count the event codes in your own VNDS before you filter on them, see [Check
 before you rely on the dates](#checks).
@@ -98,7 +103,7 @@ library(dplyr) # %>%, semi_join(), filter(), left_join(), slice()
 library(tibble) # tibble()
 
 # Emigration date (VNDS) for the cohort ----------------------------------------
-cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort, saved on Comparison cohort
+cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort file, with pnr and index_date
   select(pnr, index_date)                        # all this block needs from it
 
 # All emigrations for the cohort's persons:
@@ -216,7 +221,7 @@ library(dplyr)   # semi_join(), select(), collect(), bind_rows(), distinct()
 library(tibble)  # tibble()
 
 # Underlying cause of death for the cohort -----------------------------------
-cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort, saved on Comparison cohort
+cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort file, with pnr and index_date
   select(pnr)                                    # all this block needs from it
 
 # The same three steps for each register: keep the cohort, give the date and
