@@ -192,27 +192,36 @@ stay can be calculated from the migration events or taken from
 ## Count the groups in your cohort {#count}
 
 Check by eye on your own data before you build on it. The sketch reads the BEF
-status at the end of the year before index, the same baseline year as the
-[socioeconomic recipes](socioeconomic-variables.qmd), so the status is fixed
-before follow-up starts. The status on that date is the snapshot with the
-latest `referencetid` on or before it, the guide's rule for any BEF status on a
-date ([DST pitfalls 5](dst-pitfalls.qmd#bef-row-at-date)). It keeps unknown as its own category, as on the
-[socioeconomic variables page](socioeconomic-variables.qmd#missing), and keeps
-people with no BEF row in that period apart from DST's own unknown.
+status on the index date: the snapshot with the latest `referencetid` on or
+before it, the guide's rule for any BEF status on a date ([Which BEF row
+applies on a date](dst-pitfalls.qmd#bef-row-at-date)). It does not use the year
+before index, as the [socioeconomic recipes](socioeconomic-variables.qmd#row-id)
+do: origin is not measured over a year, and the year before would leave out
+everyone who came to Denmark, or was born, during the index year.
+
+Someone who arrived shortly before index may still have no snapshot: BEF
+counts the population on fixed dates, once a year before 2008 and every quarter
+from 2008 ([DST's variable list for
+BEF](https://www.dst.dk/extranet/ForskningVariabellister/BEF%20-%20Befolkningen.html)).
+For them the sketch takes the first snapshot in the year after index, as
+SEPLINE suggests a nearby year when the index year is missing ([Hjorth et al.
+2025](https://doi.org/10.2147/CLEP.S520772)). Origin can change (see
+[Limitations](#limitations)), so the sketch counts how many statuses it took
+after index, and you report that number. It keeps unknown as its own category, as on
+the [socioeconomic variables page](socioeconomic-variables.qmd#missing), and
+keeps people with no BEF row in that window apart from DST's own unknown.
 
 ```r
-library(dplyr) # select, collect, inner_join, filter, group_by, slice_max, left_join, mutate, count
-library(lubridate) # year, make_date
+library(dplyr) # select, semi_join, distinct, collect, inner_join, mutate, filter, group_by, slice_min, ungroup, left_join, case_when, count
 library(fastreg) # read_register
 
-# BEF, lazily
-# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
+# BEF, lazily (column names in lower case, see Before this page)
 bef <- read_register("bef")
 
-# One row per cohort row: the BEF status on 31 December of the year before index
-# (the baseline year, as in the socioeconomic recipes) = the snapshot with the
-# latest referencetid on or before that date. Sort on referencetid, not year:
-# from 2008 one year holds four quarterly snapshots.
+# One row per pnr and index date: the snapshot nearest the index date, on or
+# before it if there is one, otherwise the first in the year after it.
+# Origin is measured at index, so the key is pnr + index_date
+# (data-manipulation.qmd#join-key).
 origin <- bef %>%
   select(pnr, referencetid, ie_type, opr_land) %>%
   # only the cohort's pnr, filtered in the database: BEF for the whole
@@ -220,31 +229,37 @@ origin <- bef %>%
   semi_join(distinct(cohort, pnr), by = "pnr", copy = TRUE) %>%
   collect() %>%
   inner_join(
-    cohort %>%
-      mutate(baseline_date = make_date(year(index_date) - 1, 12, 31)) %>% # end of the year before index
-      select(row_id, pnr, baseline_date),
+    distinct(cohort, pnr, index_date),
     by = "pnr",
-    relationship = "many-to-many" # a pnr can have several snapshots AND several cohort rows
+    relationship = "many-to-many" # a pnr can have several snapshots AND several index dates
   ) %>%
-  filter(referencetid <= baseline_date) %>%
-  group_by(row_id) %>%
-  slice_max(referencetid, n = 1, with_ties = FALSE) %>% # the latest snapshot per cohort row
-  ungroup()
+  mutate(days_from_index = as.numeric(referencetid - index_date)) %>% # negative = before index
+  filter(days_from_index <= 366) %>% # nothing later than a year after index
+  group_by(pnr, index_date) %>%
+  # keep the snapshots on or before index; if there are none, keep the ones
+  # after it (all within the year)
+  filter(days_from_index <= 0 | all(days_from_index > 0)) %>%
+  slice_min(abs(days_from_index), n = 1, with_ties = FALSE) %>% # the nearest of those kept
+  ungroup() %>%
+  mutate(origin_after_index = days_from_index > 0) %>%
+  select(pnr, index_date, ie_type, opr_land, origin_after_index)
 
+n_rows <- nrow(cohort)
 cohort <- cohort %>%
-  left_join(select(origin, row_id, ie_type, opr_land), by = "row_id") %>%
+  left_join(origin, by = c("pnr", "index_date")) %>%
   mutate(
     origin_group = case_when(
-      !row_id %in% origin$row_id ~ "Not in BEF", # no snapshot up to the baseline date
+      is.na(origin_after_index) ~ "Not in BEF", # no snapshot up to a year after index
       ie_type == 1 ~ "Danish origin",
       ie_type == 2 ~ "Immigrant",
       ie_type == 3 ~ "Descendant",
-      TRUE ~ "Missing" # DST's own unknown code, or no value
+      TRUE ~ "Missing" # DST's own unknown code (9 or 0), or no value
     )
   )
 
-stopifnot(nrow(cohort) == n_distinct(cohort$row_id)) # nobody lost or duplicated
+stopifnot(nrow(cohort) == n_rows) # nobody lost or duplicated
 count(cohort, origin_group)
+count(cohort, origin_after_index) # TRUE = status taken after index; report how many
 ```
 
 To split into Western and non-Western, join `opr_land` to DST's country
