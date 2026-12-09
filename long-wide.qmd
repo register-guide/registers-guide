@@ -19,7 +19,9 @@ and shows the two ways you reshape an extract: `group_by() + slice()` and
 `pnr` (the pseudonymised person ID) and `index_date` (the date that outcomes
 and covariates are measured from) ([Comparison cohort](comparison-cohort.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group); `all_dx`, read from
 `path/to/all_dx.rds` ([Extract from LPR (the National Patient
-Register)](extract-from-lpr.qmd#several-outcomes)).
+Register)](extract-from-lpr.qmd#several-outcomes)); and fastreg pointed at your
+registers, because the BEF example reads `bef` with `read_register()` ([Point
+fastreg at your registers](parquet-and-fastreg.qmd#fastreg-paths)).
 
 *Paths and variable names in the examples are generic - replace them with your own.*
 
@@ -126,7 +128,7 @@ data.frame normal again. Rule of thumb: always end a `group_by()` chain with
 first_hip_fracture <- all_dx %>%
   # only hip fracture codes, ICD-10 (used in LPR from 1994): c_diag starts with D,
   # then S720, S721 or S722. Follow-up before 1994 also needs ICD-8 codes (see Extract from LPR).
-  # Filter first: all_dx holds every diagnosis of the cohort.
+  # Filter first: all_dx holds every A and B (action and secondary) diagnosis of the cohort.
   filter(grepl("^D(S720|S721|S722)", c_diag)) %>%
   inner_join(cohort %>% select(pnr, index_date), by = "pnr",
              relationship = "many-to-many") %>% # a pnr can have several diagnoses AND several index dates
