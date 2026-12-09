@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Compute the Nordic Multimorbidity Index (NMI) in R from LPR diagnoses and LMDB prescriptions: a validated score that predicts 5-year mortality.">
 
 <title>NMI - Nordic Multimorbidity Index – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -631,7 +631,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
   <li><a href="#what-nmi-gives-you" id="toc-what-nmi-gives-you" class="nav-link active" data-scroll-target="#what-nmi-gives-you">What NMI gives you</a></li>
-  <li><a href="#when-to-use-it-and-when-not" id="toc-when-to-use-it-and-when-not" class="nav-link" data-scroll-target="#when-to-use-it-and-when-not">Leave out predictors that are your exposure or outcome</a></li>
+  <li><a href="#drop-predictors" id="toc-drop-predictors" class="nav-link" data-scroll-target="#drop-predictors">Leave out predictors that are your exposure or outcome</a></li>
   <li><a href="#r-implementation" id="toc-r-implementation" class="nav-link" data-scroll-target="#r-implementation">R implementation</a>
   <ul class="collapse">
   <li><a href="#extract-diagnoses-and-prescriptions" id="toc-extract-diagnoses-and-prescriptions" class="nav-link" data-scroll-target="#extract-diagnoses-and-prescriptions">1. Extract diagnoses and prescriptions</a></li>
@@ -665,7 +665,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -678,7 +678,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>Use this page when you want to adjust for, or describe, mortality risk at baseline with one score. NMI (Nordic Multimorbidity Index) is a weighted score built from hospital diagnoses and filled prescriptions. It combines 50 mortality predictors, 29 diagnosis-based and 21 prescription-based, into a single continuous score. You end with <code>extract_nmi.rds</code>: one score per person and index date.</p>
-<p><strong>Before this page:</strong> <code>path/to/full_cohort.rds</code>, your cohort with <code>pnr</code> (the pseudonymised person ID) and <code>index_date</code> (<a href="./comparison-cohort.html">Comparison cohort</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group); <code>get_lpr_diagnoses()</code> (<a href="./extract-from-lpr.html#reusable-function">Extract from LPR</a>).</p>
+<p><strong>Before this page:</strong> <code>path/to/full_cohort.rds</code>, your cohort with <code>pnr</code> (the pseudonymised person ID) and <code>index_date</code> (<a href="./comparison-cohort.html">Comparison cohort</a> or <a href="./case-control.html">Case-control</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group); <code>get_lpr_diagnoses()</code> (<a href="./extract-from-lpr.html#reusable-function">Extract from LPR</a>).</p>
 <p>Looking for baseline conditions as covariates, one flag per condition or the Charlson Comorbidity Index? That is on <a href="./comorbidity.html">Comorbidity</a>.</p>
 <p><strong>Article:</strong> <a href="https://doi.org/10.2147/CLEP.S353398">Kristensen et al.&nbsp;2022</a>, <em>Clinical Epidemiology</em></p>
 <div class="callout callout-style-simple callout-warning">
@@ -689,9 +689,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="callout-body-container">
 <p><strong>Important: NMI was developed to predict mortality; use it with care as a measure of comorbidity burden.</strong> NMI was developed and validated to predict 5-year mortality (<a href="https://doi.org/10.2147/CLEP.S353398">Kristensen et al. 2022</a>, ~425,000 Danish residents aged ≥40). The authors call it a multimorbidity measure and write that it “can be used as a confounder summary score” (Discussion), on the premise that 5-year mortality is a general marker of health and multimorbidity. This guide still does not use it as a measure of disease burden, because its predictors were selected and weighted for how much they added to the mortality model, not to cover disease burden. As a result:</p>
 <ul>
-<li>Several common chronic diseases are not included in the model (e.g. hypertension and type 1 diabetes).</li>
+<li>Several common chronic diseases are not predictors (e.g.&nbsp;hypertension, atrial fibrillation and chronic ischaemic heart disease, all three among the common diagnoses the article lists for its development cohort, Table 1).</li>
 <li>Some items are mortality proxies, not diseases in their own right (e.g. laxatives, iron).</li>
-<li>Some weights are negative (e.g.&nbsp;statins -3, angiotensin II receptor blockers (ARBs) -2), which only makes sense in a mortality model, not in a measure of disease burden.</li>
+<li>Two weights are negative (statins -3, angiotensin II receptor blockers (ARBs) -2), which only makes sense in a mortality model, not in a measure of disease burden.</li>
 </ul>
 <p><strong>If your goal is comorbidity burden, define comorbidity directly instead.</strong> See <a href="./comorbidity.html">Comorbidity</a> for how to define comorbidity from diagnoses and prescriptions. Use NMI when your goal is mortality risk, and if you use it as a confounder summary score, say in your methods that it is a mortality-based score.</p>
 </div>
@@ -699,32 +699,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <section id="what-nmi-gives-you" class="level2">
 <h2 class="anchored" data-anchor-id="what-nmi-gives-you">What NMI gives you</h2>
-<p>A continuous mortality-risk score per person. It was developed and validated in Danish data to predict 5-year mortality, where it discriminated better than the Charlson and Elixhauser indices; the authors say it should still be validated in other Nordic countries (Kristensen et al.&nbsp;2022, abstract). Use it as:</p>
+<p>A continuous mortality-risk score per person. It was developed and validated in Danish data to predict 5-year mortality, where it discriminated better than the Charlson and Elixhauser indices. It was developed in Danish residents aged 40 and over, and the authors write that it “should be validated in other patient populations and other Nordic countries” (Kristensen et al. 2022, abstract). If your cohort includes people under 40, the score is used outside the population it was built in; say so in your methods. Use it as:</p>
 <ul>
 <li><strong>A covariate:</strong> summarising mortality-associated illness in a Cox or logistic model.</li>
 <li><strong>A summary variable:</strong> for mortality risk in Table 1.</li>
 </ul>
 </section>
-<section id="when-to-use-it-and-when-not" class="level2">
-<h2 class="anchored" data-anchor-id="when-to-use-it-and-when-not">Leave out predictors that are your exposure or outcome</h2>
+<section id="drop-predictors" class="level2">
+<h2 class="anchored" data-anchor-id="drop-predictors">Leave out predictors that are your exposure or outcome</h2>
 <p>Your own exposure or outcome should not be one of the score’s predictors. The article advises avoiding items closely related to the exposure under study. In a dementia study, for example, drop the dementia predictors (<code>dx_F00_G319</code> and <code>rx_N06D</code>), since dementia would otherwise be part of the score you adjust for. Say in your methods which predictors you dropped.</p>
+<p>In the code below, set those flags to 0 just before the score is computed: the line <code>mutate(across(any_of(c("dx_F00_G319", "rx_N06D")), ~ 0L))</code> in step 2.3 is commented out; switch it on and change the names to your own predictors. The weights were estimated with all 50 predictors, so a reduced score is no longer the published NMI; say that too.</p>
 </section>
 <section id="r-implementation" class="level2">
 <h2 class="anchored" data-anchor-id="r-implementation">R implementation</h2>
 <p>There is no official R package; the University of Southern Denmark (SDU) publishes a <a href="https://pharmacoepi.sdu.dk/nmi/">Stata implementation</a>. The R version below runs in two steps: extract, then compute. These code examples are based on Pernille Errebo Tonnesen’s translation of the SDU Stata code to R.</p>
-<div class="callout callout-style-simple callout-important">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p><strong>How far this has been checked, and how far it has not.</strong></p>
-<p><strong>Checked (30 August 2026):</strong> every one of the 50 indicators and all 50 weights below were compared against SDU’s own <a href="https://pharmacoepi.sdu.dk/nmi/online_nmi.do"><code>online_nmi.do</code></a>, character by character. All 29 diagnosis patterns and 21 ATC (Anatomical Therapeutic Chemical classification) patterns match, the weights match (including the two negative ones, <code>C09C/C09D</code> at -2 and <code>C10AA</code> at -3), and both assessment windows match: 5 years before index for diagnoses, 6 months for drugs.</p>
-<p><strong>Not checked:</strong> we have not run the two implementations on the same people and compared the resulting scores. Matching code is not the same as matching output. Differences can still arise upstream of the patterns - in which diagnosis sources you feed in, how dates are handled, and how the tables are joined.</p>
-<p>So this is a faithful transcription, not a validated implementation. If the score carries weight in your analysis rather than serving as a covariate among many, compare a sample against the Stata version before you publish.</p>
-</div>
-</div>
-</div>
 <section id="extract-diagnoses-and-prescriptions" class="level3">
 <h3 class="anchored" data-anchor-id="extract-diagnoses-and-prescriptions">1. Extract diagnoses and prescriptions</h3>
 <div class="callout callout-style-simple callout-important">
@@ -735,14 +723,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="callout-body-container">
 <p><strong>What NMI needs, and over which period:</strong></p>
 <ul>
-<li><strong>Diagnoses:</strong> a 5-year lookback before index, from LPR2 somatic and psychiatric (the files at DST, Statistics Denmark, end 31 March 2019) and LPR3 (from February or March 2019, by region; <a href="./understand-lpr.html#lpr-is-split-into-two-periods">Understand LPR</a>). A somatic-only pull (e.g.&nbsp;<code>lpr_adm</code> alone) misses the psychiatric predictors (F00-03, F10, F17). The article used primary and secondary diagnoses, and the example below does the same (types A and B). If you add more types, report it.</li>
-<li><strong>Prescriptions (ATC):</strong> a 6-month lookback before index, from LMDB. Only that window, not the whole register.</li>
+<li><strong>Diagnoses:</strong> a 5-year lookback before index, from both LPR2 (somatic and psychiatric; Statistics Denmark’s (DST’s) files end 31 March 2019) and LPR3 (from February or March 2019, depending on region; <a href="./understand-lpr.html#lpr-is-split-into-two-periods">Understand LPR</a>). <code>get_lpr_diagnoses()</code> reads all of them. A somatic-only pull (e.g.&nbsp;<code>lpr_adm</code> alone) misses every LPR2 diagnosis made in psychiatric departments, which are kept in separate tables (<a href="./understand-lpr.html#psychiatry">Understand LPR</a>), and so part of the dementia (F00-F03), alcohol (F10) and tobacco (F17) predictors. The article used primary and secondary ICD-10 (International Classification of Diseases, 10th revision) diagnoses, and the example below does the same (types A and B). If you add more types, report it.</li>
+<li><strong>Prescriptions (ATC, Anatomical Therapeutic Chemical classification codes):</strong> a 6-month lookback before index, from LMDB. Only that window, not the whole register.</li>
+<li><strong>Index dates:</strong> both windows must lie inside the registers. LPR has outpatient, emergency and psychiatric contacts only from 1995 (<a href="./understand-lpr.html#lpr-is-split-into-two-periods">Understand LPR</a>), and LMDB starts in 1995 (<a href="./medication.html#coverage">What LMDB covers</a>). An index date before about 2000 therefore gets an incomplete window and can get a score that is too low, with no error. The weights were estimated in a cohort followed from 2013 to 2018 (Kristensen et al.&nbsp;2022, abstract), so on LPR2 data, before LPR3 started in 2019.</li>
 </ul>
 </div>
 </div>
 </div>
-<p><em>Diagnoses</em> - You can use the two approaches from <a href="./extract-from-lpr.html">Extract from LPR</a>: either extract <strong>all</strong> diagnoses and ATC codes for the whole cohort (not recommended - time-, RAM- and space-heavy, especially for a large cohort), or <strong>filter to only the codes NMI needs before <code>collect()</code></strong>, so the saved <code>.rds</code> files stay small.</p>
-<p>You can also use the <code>get_lpr_diagnoses()</code> pattern from <a href="./extract-from-lpr.html">Extract from LPR</a> as in the example here:</p>
+<p><em>Diagnoses:</em> filter to the ICD codes NMI needs before <code>collect()</code>, as <code>get_lpr_diagnoses()</code> from <a href="./extract-from-lpr.html">Extract from LPR</a> does in the example below, so the saved <code>.rds</code> file stays small. Extracting all diagnoses for the whole cohort also works, but it is slow and needs much more RAM and disk space.</p>
 <details>
 <summary>
 See the code: extract NMI diagnoses (LPR2 + LPR3)
@@ -750,7 +738,7 @@ See the code: extract NMI diagnoses (LPR2 + LPR3)
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. EXTRACT diagnoses and prescriptions ---------------------------------------</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>) <span class="co"># your cohort, saved on Comparison cohort (pnr + index_date)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>) <span class="co"># your cohort: pnr + index_date</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># NMI diagnosis codes (3-char ICD, no D-prefix).</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># paste0("C", 76:80) makes "C76".."C80" - glues the letter onto each number</span></span>
@@ -822,17 +810,17 @@ See the code: extract NMI diagnoses (LPR2 + LPR3)
 <span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>  <span class="st">"N19"</span> <span class="co"># unspecified kidney failure</span></span>
 <span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a><span class="co"># You can now extract the ICD and ATC codes with the steps in Extract from LPR, or with its get_lpr_diagnoses() helper. With the helper, the code looks like this.</span></span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract with get_lpr_diagnoses() from Extract from LPR (or its step-by-step code).</span></span>
 <span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a><span class="co"># get_lpr_diagnoses() is not a package function: run its definition first</span></span>
 <span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a><span class="co"># (Extract from LPR, "the whole pattern as one function"), or the next line stops with</span></span>
 <span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a><span class="co"># 'could not find function'.</span></span>
 <span id="cb1-80"><a href="#cb1-80" aria-hidden="true" tabindex="-1"></a>nmi_diagnoses <span class="ot">&lt;-</span> <span class="fu">get_lpr_diagnoses</span>(</span>
 <span id="cb1-81"><a href="#cb1-81" aria-hidden="true" tabindex="-1"></a>  <span class="at">pnr_vector =</span> <span class="fu">unique</span>(cohort<span class="sc">$</span>pnr), <span class="co"># all the cohort's pnr</span></span>
 <span id="cb1-82"><a href="#cb1-82" aria-hidden="true" tabindex="-1"></a>  <span class="at">icd_codes =</span> nmi_icd, <span class="co"># only NMI codes are collected</span></span>
-<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>  <span class="at">diagtypes =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>) <span class="co"># action (A) and secondary (B) diagnoses, as the article's "primary and secondary diagnoses"; add more types (e.g. "G") only if you have a reason, and say so in your methods</span></span>
+<span id="cb1-83"><a href="#cb1-83" aria-hidden="true" tabindex="-1"></a>  <span class="at">diagtypes =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>) <span class="co"># action (A) and secondary (B) diagnoses, as in the article; report any other types you add</span></span>
 <span id="cb1-84"><a href="#cb1-84" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb1-85"><a href="#cb1-85" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(nmi_diagnoses) <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="co"># catch an empty extraction here, not three steps later</span></span>
-<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(nmi_diagnoses, <span class="st">"path/to/nmi_diagnoses.rds"</span>) <span class="co"># columns: pnr, date_contact, c_diag, c_diagtype, icd3</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-86"><a href="#cb1-86" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(nmi_diagnoses, <span class="st">"path/to/nmi_diagnoses.rds"</span>) <span class="co"># columns: source, pnr, c_pattype, date_contact, date_end, c_diag, c_diagtype, icd3</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <p><em>Prescriptions:</em> extract LMDB for the cohort, keeping only NMI’s ATC classes and, unlike the diagnosis extraction above, already windowed to each person’s 6 months before <code>index_date</code>. <code>read_register()</code> requires fastreg set up with the path to your registers (<a href="./parquet-and-fastreg.html#fastreg-paths">Point fastreg at your registers</a>). If they are still SAS (a statistics program) files, convert them first (<a href="./parquet-and-fastreg.html#convert-sas-to-parquet">Convert SAS files to Parquet</a>).</p>
 <div class="callout callout-style-simple callout-note callout-titled">
@@ -847,7 +835,7 @@ See the code: extract NMI diagnoses (LPR2 + LPR3)
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>The deciding factor is rows per person in the raw extract, not “prescriptions vs.&nbsp;diagnoses” as such. A handful of common drug classes (painkillers, antidepressants) can mean hundreds of fills per person across LMDB’s full history, refilled roughly monthly for years. Hospital diagnoses are comparatively rare events per person, even for NMI’s more serious conditions. That density difference is what turns the compute step’s join in step 2 below from harmless (diagnoses) into one that has pulled tens of GB into RAM and crashed the R session in practice (prescriptions) - it is not something inherent to either register. If your own diagnosis extraction turns out to be unusually large (a broad International Classification of Diseases, ICD code list, a hospital-heavy cohort), the same fix applies there too: window at extraction instead of after <code>collect()</code>, the same way as below.</p>
+<p>The deciding factor is rows per person in the raw extract, not “prescriptions vs.&nbsp;diagnoses” as such. A handful of common drug classes (painkillers, antidepressants) can mean hundreds of fills per person across LMDB’s full history, refilled roughly monthly for years. Hospital diagnoses are comparatively rare events per person, even for NMI’s more serious conditions. That density difference is what turns the compute step’s join in step 2 below from harmless (diagnoses) into one that has pulled tens of GB into RAM and crashed the R session in practice (prescriptions) - it is not something inherent to either register. If your own diagnosis extraction turns out to be unusually large (a broad ICD code list, a hospital-heavy cohort), the same fix applies there too: window at extraction instead of after <code>collect()</code>, the same way as below.</p>
 </div>
 </div>
 </div>
@@ -916,7 +904,20 @@ See the code: extract NMI prescriptions (LMDB), windowed
 <span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(nmi_lmdb, <span class="st">"path/to/nmi_lmdb.rds"</span>) <span class="co"># pnr, index_date, eksd, atc - already windowed</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<p>You started from <code>full_cohort.rds</code> (<a href="./comparison-cohort.html">Comparison cohort</a>: <code>pnr</code> + <code>index_date</code>) and now have <code>nmi_diagnoses.rds</code> and <code>nmi_lmdb.rds</code>. Save them. Because the extraction is filtered to only NMI’s codes, the files are small, so you rarely need to clean up. If memory is tight anyway, free it with <code>rm()</code> + <code>gc()</code> (see <a href="./extraction-step-by-step.html">Read a register</a>) rather than restarting the whole R session.</p>
+<p>You started from <code>full_cohort.rds</code> and now have <code>nmi_diagnoses.rds</code> and <code>nmi_lmdb.rds</code>. Save them. Because the extraction is filtered to only NMI’s codes, the files are small, so you rarely need to clean up. If memory is tight anyway, free it with <code>rm()</code> + <code>gc()</code> (see <a href="./extraction-step-by-step.html">Read a register</a>) rather than restarting the whole R session.</p>
+<div class="callout callout-style-simple callout-important">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>How far this has been checked, and how far it has not.</strong></p>
+<p><strong>Checked (30 August 2026, re-checked 9 December 2026):</strong> every one of the 50 indicators and all 50 weights below were compared, pattern by pattern, against SDU’s own <a href="https://pharmacoepi.sdu.dk/nmi/online_nmi.do"><code>online_nmi.do</code></a> and Table 2 of the article. The R patterns add the D that LPR puts in front of ICD-10 codes; otherwise all 29 diagnosis patterns and 21 ATC patterns match, the weights match (including the two negative ones, <code>C09C/C09D</code> at -2 and <code>C10AA</code> at -3), and both assessment windows match: 5 years before index for diagnoses, 6 months for drugs.</p>
+<p><strong>Not checked:</strong> we have not run the two implementations on the same people and compared the resulting scores. Matching code is not the same as matching output. Differences can still arise upstream of the patterns - in which diagnosis sources you feed in, how dates are handled, and how the tables are joined.</p>
+<p>So this is a faithful transcription, not a validated implementation. If the score carries weight in your analysis rather than serving as a covariate among many, compare a sample against the Stata version before you publish.</p>
+</div>
+</div>
+</div>
 </section>
 <section id="compute-the-nmi-score" class="level3">
 <h3 class="anchored" data-anchor-id="compute-the-nmi-score">2. Compute the NMI score</h3>
@@ -987,8 +988,8 @@ See the full NMI computation (corrected against the Stata source)
 <span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a><span class="co"># cohort has repeated pnr (e.g. a comparison group matched with replacement,</span></span>
 <span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a><span class="co"># so the same pnr has several index_dates), grouping on pnr alone would merge</span></span>
 <span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a><span class="co"># a person's different index_dates' windows back together and attach the</span></span>
-<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a><span class="co"># wrong flags to each - see comparison-cohort.qmd's replacement-matching</span></span>
-<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a><span class="co"># callout for the general version of this. Since index_date was already</span></span>
+<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a><span class="co"># wrong flags to each (see Comparison cohort, Step 4: why pnr alone is not a</span></span>
+<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a><span class="co"># safe key). Since index_date was already</span></span>
 <span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a><span class="co"># attached in 2.1.1, grouping on both here costs nothing even if your cohort</span></span>
 <span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a><span class="co"># has no repeats.</span></span>
 <span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a>dx <span class="ot">&lt;-</span> dx <span class="sc">%&gt;%</span></span>
@@ -1033,47 +1034,48 @@ See the full NMI computation (corrected against the Stata source)
 <span id="cb3-107"><a href="#cb3-107" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr, index_date) <span class="sc">%&gt;%</span></span>
 <span id="cb3-108"><a href="#cb3-108" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">starts_with</span>(<span class="st">"rx_"</span>), <span class="sc">~</span> <span class="fu">as.integer</span>(<span class="fu">any</span>(.))), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
 <span id="cb3-109"><a href="#cb3-109" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-110"><a href="#cb3-110" aria-hidden="true" tabindex="-1"></a><span class="co"># 2.3 Combine and score (weights from Table 2) ---------------------------------</span></span>
+<span id="cb3-110"><a href="#cb3-110" aria-hidden="true" tabindex="-1"></a><span class="co"># 2.3 Combine and score (weights from Table 2 in Kristensen et al. 2022) -------</span></span>
 <span id="cb3-111"><a href="#cb3-111" aria-hidden="true" tabindex="-1"></a>nmi_data <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span>   <span class="co"># reload your cohort here if needed (the name may be something other than "cohort")</span></span>
 <span id="cb3-112"><a href="#cb3-112" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(dx, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="sc">%&gt;%</span>   <span class="co"># attach the diagnosis flags to every cohort member</span></span>
 <span id="cb3-113"><a href="#cb3-113" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(rx, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="sc">%&gt;%</span>   <span class="co"># and the drug flags</span></span>
 <span id="cb3-114"><a href="#cb3-114" aria-hidden="true" tabindex="-1"></a>  <span class="co"># people with no diagnosis/prescription aren't in dx/rx -&gt; left_join gives NA -&gt; set to 0 (they have none)</span></span>
 <span id="cb3-115"><a href="#cb3-115" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">c</span>(<span class="fu">starts_with</span>(<span class="st">"dx_"</span>), <span class="fu">starts_with</span>(<span class="st">"rx_"</span>)), <span class="sc">~</span> <span class="fu">replace_na</span>(., <span class="dv">0</span>))) <span class="sc">%&gt;%</span></span>
-<span id="cb3-116"><a href="#cb3-116" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb3-117"><a href="#cb3-117" aria-hidden="true" tabindex="-1"></a>    <span class="at">nmi =</span></span>
-<span id="cb3-118"><a href="#cb3-118" aria-hidden="true" tabindex="-1"></a>      <span class="dv">10</span> <span class="sc">*</span> dx_B18 <span class="sc">+</span> <span class="dv">19</span> <span class="sc">*</span> dx_C34 <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> dx_C50 <span class="sc">+</span> <span class="dv">5</span> <span class="sc">*</span> dx_C61 <span class="sc">+</span> <span class="dv">8</span> <span class="sc">*</span> dx_C67 <span class="sc">+</span></span>
-<span id="cb3-119"><a href="#cb3-119" aria-hidden="true" tabindex="-1"></a>      <span class="dv">8</span> <span class="sc">*</span> dx_C70_D432 <span class="sc">+</span> <span class="dv">22</span> <span class="sc">*</span> dx_C76_C80 <span class="sc">+</span> <span class="dv">8</span> <span class="sc">*</span> dx_C91_C95 <span class="sc">+</span> <span class="dv">5</span> <span class="sc">*</span> dx_D50_D64 <span class="sc">+</span></span>
-<span id="cb3-120"><a href="#cb3-120" aria-hidden="true" tabindex="-1"></a>      <span class="dv">2</span> <span class="sc">*</span> dx_E11 <span class="sc">+</span></span>
-<span id="cb3-121"><a href="#cb3-121" aria-hidden="true" tabindex="-1"></a>      <span class="dv">6</span> <span class="sc">*</span> dx_E86 <span class="sc">+</span> <span class="dv">9</span> <span class="sc">*</span> dx_F00_G319 <span class="sc">+</span> <span class="dv">12</span> <span class="sc">*</span> dx_F10 <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> dx_F17 <span class="sc">+</span></span>
-<span id="cb3-122"><a href="#cb3-122" aria-hidden="true" tabindex="-1"></a>      <span class="dv">7</span> <span class="sc">*</span> dx_G20_G22 <span class="sc">+</span> <span class="dv">7</span> <span class="sc">*</span> dx_G35 <span class="sc">+</span> <span class="dv">5</span> <span class="sc">*</span> dx_G40_G41 <span class="sc">+</span></span>
-<span id="cb3-123"><a href="#cb3-123" aria-hidden="true" tabindex="-1"></a>      <span class="dv">2</span> <span class="sc">*</span> dx_I05_35 <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> dx_I110_I50 <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> dx_I60_I69 <span class="sc">+</span></span>
-<span id="cb3-124"><a href="#cb3-124" aria-hidden="true" tabindex="-1"></a>      <span class="dv">5</span> <span class="sc">*</span> dx_I70_I77 <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> dx_I71_I72 <span class="sc">+</span></span>
-<span id="cb3-125"><a href="#cb3-125" aria-hidden="true" tabindex="-1"></a>      <span class="dv">4</span> <span class="sc">*</span> dx_J12_J18 <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> dx_J41_J47 <span class="sc">+</span> <span class="dv">7</span> <span class="sc">*</span> dx_J84 <span class="sc">+</span></span>
-<span id="cb3-126"><a href="#cb3-126" aria-hidden="true" tabindex="-1"></a>      <span class="dv">5</span> <span class="sc">*</span> dx_K02_K08 <span class="sc">+</span></span>
-<span id="cb3-127"><a href="#cb3-127" aria-hidden="true" tabindex="-1"></a>      <span class="dv">13</span> <span class="sc">*</span> dx_K70_K767 <span class="sc">+</span></span>
-<span id="cb3-128"><a href="#cb3-128" aria-hidden="true" tabindex="-1"></a>      <span class="dv">11</span> <span class="sc">*</span> dx_L89 <span class="sc">+</span> <span class="dv">7</span> <span class="sc">*</span> dx_N18_N19 <span class="sc">+</span></span>
-<span id="cb3-129"><a href="#cb3-129" aria-hidden="true" tabindex="-1"></a>      <span class="dv">8</span> <span class="sc">*</span> rx_A06A <span class="sc">+</span> <span class="dv">5</span> <span class="sc">*</span> rx_A07DA <span class="sc">+</span></span>
-<span id="cb3-130"><a href="#cb3-130" aria-hidden="true" tabindex="-1"></a>      <span class="dv">4</span> <span class="sc">*</span> rx_A10A <span class="sc">+</span></span>
-<span id="cb3-131"><a href="#cb3-131" aria-hidden="true" tabindex="-1"></a>      <span class="dv">2</span> <span class="sc">*</span> rx_B01AC <span class="sc">+</span> <span class="dv">5</span> <span class="sc">*</span> rx_B03A <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> rx_C01AA <span class="sc">+</span> <span class="dv">5</span> <span class="sc">*</span> rx_C03C_C03EB <span class="sc">+</span> <span class="dv">3</span> <span class="sc">*</span> rx_C03DA <span class="sc">+</span></span>
-<span id="cb3-132"><a href="#cb3-132" aria-hidden="true" tabindex="-1"></a>      (<span class="sc">-</span><span class="dv">2</span>) <span class="sc">*</span> rx_C09C_C09D <span class="sc">+</span> (<span class="sc">-</span><span class="dv">3</span>) <span class="sc">*</span> rx_C10AA <span class="sc">+</span>   <span class="co"># negative weights: protective in the mortality model (lower the score)</span></span>
-<span id="cb3-133"><a href="#cb3-133" aria-hidden="true" tabindex="-1"></a>      <span class="dv">2</span> <span class="sc">*</span> rx_H02AB <span class="sc">+</span> <span class="dv">1</span> <span class="sc">*</span> rx_J01C <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> rx_N02A <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> rx_N02BE <span class="sc">+</span></span>
-<span id="cb3-134"><a href="#cb3-134" aria-hidden="true" tabindex="-1"></a>      <span class="dv">1</span> <span class="sc">*</span> rx_N05BA_N05CF <span class="sc">+</span> <span class="dv">7</span> <span class="sc">*</span> rx_N05AA_N05AX <span class="sc">+</span> <span class="dv">3</span> <span class="sc">*</span> rx_N06A <span class="sc">+</span> <span class="dv">11</span> <span class="sc">*</span> rx_N06D <span class="sc">+</span></span>
-<span id="cb3-135"><a href="#cb3-135" aria-hidden="true" tabindex="-1"></a>      <span class="dv">7</span> <span class="sc">*</span> rx_N07BC <span class="sc">+</span> <span class="dv">3</span> <span class="sc">*</span> rx_R03AC02_R03AC05 <span class="sc">+</span> <span class="dv">5</span> <span class="sc">*</span> rx_R03BB04_R03BB07</span>
-<span id="cb3-136"><a href="#cb3-136" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb3-137"><a href="#cb3-137" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-138"><a href="#cb3-138" aria-hidden="true" tabindex="-1"></a><span class="co"># Catch a join mistake here, not in the analysis: same number of rows as the</span></span>
-<span id="cb3-139"><a href="#cb3-139" aria-hidden="true" tabindex="-1"></a><span class="co"># cohort you started from (a join that lost or multiplied rows would show up</span></span>
-<span id="cb3-140"><a href="#cb3-140" aria-hidden="true" tabindex="-1"></a><span class="co"># here), and every row actually got a score (a bad join can leave NA instead).</span></span>
-<span id="cb3-141"><a href="#cb3-141" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(nmi_data) <span class="sc">==</span> <span class="fu">nrow</span>(cohort))</span>
-<span id="cb3-142"><a href="#cb3-142" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyNA</span>(nmi_data<span class="sc">$</span>nmi))</span>
-<span id="cb3-143"><a href="#cb3-143" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-144"><a href="#cb3-144" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(nmi_data <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, index_date, nmi), <span class="st">"path/to/extract_nmi.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-116"><a href="#cb3-116" aria-hidden="true" tabindex="-1"></a>  <span class="co"># mutate(across(any_of(c("dx_F00_G319", "rx_N06D")), ~ 0L)) %&gt;%   # drop predictors that are your exposure or outcome (here: dementia)</span></span>
+<span id="cb3-117"><a href="#cb3-117" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb3-118"><a href="#cb3-118" aria-hidden="true" tabindex="-1"></a>    <span class="at">nmi =</span></span>
+<span id="cb3-119"><a href="#cb3-119" aria-hidden="true" tabindex="-1"></a>      <span class="dv">10</span> <span class="sc">*</span> dx_B18 <span class="sc">+</span> <span class="dv">19</span> <span class="sc">*</span> dx_C34 <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> dx_C50 <span class="sc">+</span> <span class="dv">5</span> <span class="sc">*</span> dx_C61 <span class="sc">+</span> <span class="dv">8</span> <span class="sc">*</span> dx_C67 <span class="sc">+</span></span>
+<span id="cb3-120"><a href="#cb3-120" aria-hidden="true" tabindex="-1"></a>      <span class="dv">8</span> <span class="sc">*</span> dx_C70_D432 <span class="sc">+</span> <span class="dv">22</span> <span class="sc">*</span> dx_C76_C80 <span class="sc">+</span> <span class="dv">8</span> <span class="sc">*</span> dx_C91_C95 <span class="sc">+</span> <span class="dv">5</span> <span class="sc">*</span> dx_D50_D64 <span class="sc">+</span></span>
+<span id="cb3-121"><a href="#cb3-121" aria-hidden="true" tabindex="-1"></a>      <span class="dv">2</span> <span class="sc">*</span> dx_E11 <span class="sc">+</span></span>
+<span id="cb3-122"><a href="#cb3-122" aria-hidden="true" tabindex="-1"></a>      <span class="dv">6</span> <span class="sc">*</span> dx_E86 <span class="sc">+</span> <span class="dv">9</span> <span class="sc">*</span> dx_F00_G319 <span class="sc">+</span> <span class="dv">12</span> <span class="sc">*</span> dx_F10 <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> dx_F17 <span class="sc">+</span></span>
+<span id="cb3-123"><a href="#cb3-123" aria-hidden="true" tabindex="-1"></a>      <span class="dv">7</span> <span class="sc">*</span> dx_G20_G22 <span class="sc">+</span> <span class="dv">7</span> <span class="sc">*</span> dx_G35 <span class="sc">+</span> <span class="dv">5</span> <span class="sc">*</span> dx_G40_G41 <span class="sc">+</span></span>
+<span id="cb3-124"><a href="#cb3-124" aria-hidden="true" tabindex="-1"></a>      <span class="dv">2</span> <span class="sc">*</span> dx_I05_35 <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> dx_I110_I50 <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> dx_I60_I69 <span class="sc">+</span></span>
+<span id="cb3-125"><a href="#cb3-125" aria-hidden="true" tabindex="-1"></a>      <span class="dv">5</span> <span class="sc">*</span> dx_I70_I77 <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> dx_I71_I72 <span class="sc">+</span></span>
+<span id="cb3-126"><a href="#cb3-126" aria-hidden="true" tabindex="-1"></a>      <span class="dv">4</span> <span class="sc">*</span> dx_J12_J18 <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> dx_J41_J47 <span class="sc">+</span> <span class="dv">7</span> <span class="sc">*</span> dx_J84 <span class="sc">+</span></span>
+<span id="cb3-127"><a href="#cb3-127" aria-hidden="true" tabindex="-1"></a>      <span class="dv">5</span> <span class="sc">*</span> dx_K02_K08 <span class="sc">+</span></span>
+<span id="cb3-128"><a href="#cb3-128" aria-hidden="true" tabindex="-1"></a>      <span class="dv">13</span> <span class="sc">*</span> dx_K70_K767 <span class="sc">+</span></span>
+<span id="cb3-129"><a href="#cb3-129" aria-hidden="true" tabindex="-1"></a>      <span class="dv">11</span> <span class="sc">*</span> dx_L89 <span class="sc">+</span> <span class="dv">7</span> <span class="sc">*</span> dx_N18_N19 <span class="sc">+</span></span>
+<span id="cb3-130"><a href="#cb3-130" aria-hidden="true" tabindex="-1"></a>      <span class="dv">8</span> <span class="sc">*</span> rx_A06A <span class="sc">+</span> <span class="dv">5</span> <span class="sc">*</span> rx_A07DA <span class="sc">+</span></span>
+<span id="cb3-131"><a href="#cb3-131" aria-hidden="true" tabindex="-1"></a>      <span class="dv">4</span> <span class="sc">*</span> rx_A10A <span class="sc">+</span></span>
+<span id="cb3-132"><a href="#cb3-132" aria-hidden="true" tabindex="-1"></a>      <span class="dv">2</span> <span class="sc">*</span> rx_B01AC <span class="sc">+</span> <span class="dv">5</span> <span class="sc">*</span> rx_B03A <span class="sc">+</span> <span class="dv">4</span> <span class="sc">*</span> rx_C01AA <span class="sc">+</span> <span class="dv">5</span> <span class="sc">*</span> rx_C03C_C03EB <span class="sc">+</span> <span class="dv">3</span> <span class="sc">*</span> rx_C03DA <span class="sc">+</span></span>
+<span id="cb3-133"><a href="#cb3-133" aria-hidden="true" tabindex="-1"></a>      (<span class="sc">-</span><span class="dv">2</span>) <span class="sc">*</span> rx_C09C_C09D <span class="sc">+</span> (<span class="sc">-</span><span class="dv">3</span>) <span class="sc">*</span> rx_C10AA <span class="sc">+</span>   <span class="co"># the two negative weights lower the score; the authors warn they are not protective effects</span></span>
+<span id="cb3-134"><a href="#cb3-134" aria-hidden="true" tabindex="-1"></a>      <span class="dv">2</span> <span class="sc">*</span> rx_H02AB <span class="sc">+</span> <span class="dv">1</span> <span class="sc">*</span> rx_J01C <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> rx_N02A <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> rx_N02BE <span class="sc">+</span></span>
+<span id="cb3-135"><a href="#cb3-135" aria-hidden="true" tabindex="-1"></a>      <span class="dv">1</span> <span class="sc">*</span> rx_N05BA_N05CF <span class="sc">+</span> <span class="dv">7</span> <span class="sc">*</span> rx_N05AA_N05AX <span class="sc">+</span> <span class="dv">3</span> <span class="sc">*</span> rx_N06A <span class="sc">+</span> <span class="dv">11</span> <span class="sc">*</span> rx_N06D <span class="sc">+</span></span>
+<span id="cb3-136"><a href="#cb3-136" aria-hidden="true" tabindex="-1"></a>      <span class="dv">7</span> <span class="sc">*</span> rx_N07BC <span class="sc">+</span> <span class="dv">3</span> <span class="sc">*</span> rx_R03AC02_R03AC05 <span class="sc">+</span> <span class="dv">5</span> <span class="sc">*</span> rx_R03BB04_R03BB07</span>
+<span id="cb3-137"><a href="#cb3-137" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb3-138"><a href="#cb3-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-139"><a href="#cb3-139" aria-hidden="true" tabindex="-1"></a><span class="co"># Catch a join mistake here, not in the analysis: same number of rows as the</span></span>
+<span id="cb3-140"><a href="#cb3-140" aria-hidden="true" tabindex="-1"></a><span class="co"># cohort you started from (a join that lost or multiplied rows would show up</span></span>
+<span id="cb3-141"><a href="#cb3-141" aria-hidden="true" tabindex="-1"></a><span class="co"># here), and every row actually got a score (a bad join can leave NA instead).</span></span>
+<span id="cb3-142"><a href="#cb3-142" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(nmi_data) <span class="sc">==</span> <span class="fu">nrow</span>(cohort))</span>
+<span id="cb3-143"><a href="#cb3-143" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">anyNA</span>(nmi_data<span class="sc">$</span>nmi))</span>
+<span id="cb3-144"><a href="#cb3-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-145"><a href="#cb3-145" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(nmi_data <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, index_date, nmi), <span class="st">"path/to/extract_nmi.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <p>Both <code>dx</code> and <code>rx</code> are keyed on <code>(pnr, index_date)</code> throughout, not <code>pnr</code> alone, and 2.3’s joins onto <code>cohort</code> use both columns too - so if your cohort has repeated <code>pnr</code> (e.g.&nbsp;a comparison group matched with replacement), each occurrence keeps its own flags and its own score, not another occurrence’s. See <a href="./comparison-cohort.html#pnr-not-safe-key">comparison cohort’s callout on it</a> for the general version of this pattern, used the same way elsewhere in the guide.</p>
 </section>
 <section id="look-at-and-describe-the-score" class="level3">
 <h3 class="anchored" data-anchor-id="look-at-and-describe-the-score">3. Look at and describe the score</h3>
-<p>The score is one number per (<code>pnr</code>, <code>index_date</code>) in <code>extract_nmi.rds</code>. It is joined to your analysis dataset in <a href="./joins.html#attach-covariates">Join extracts and define follow-up</a>. Look at its distribution before you use it: NMI is right-skewed (many low, a few high), so median [IQR (interquartile range)] often describes it better than the mean, though mean + CI (confidence interval) is fine for comparing groups.</p>
+<p>The score is one number per (<code>pnr</code>, <code>index_date</code>) in <code>extract_nmi.rds</code>. It is joined to your analysis dataset in <a href="./joins.html#attach-covariates">Join extracts and define follow-up</a>. Look at its distribution before you use it: NMI is right-skewed (many low, a few high). In the development cohort the median was 0, 47% scored 0, and scores ran from -5 to 94 (Kristensen et al. 2022, Table 3), so the score can be negative. The median [IQR (interquartile range)] often describes it better than the mean, though mean + CI (confidence interval) is fine for comparing groups. Minimum, maximum and a histogram are for looking at on the DST server; do not export them as they are (<a href="./export.html#min-max-median">Min, max, median and percentiles</a>).</p>
 <details>
 <summary>
 See the code: describe the NMI score
@@ -1083,8 +1085,8 @@ See the code: describe the NMI score
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>analysis <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/analysis.rds"</span>) <span class="co"># your assembled dataset (Join extracts and define follow-up) - it already holds nmi</span></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Distribution overall</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(analysis<span class="sc">$</span>nmi)</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(analysis<span class="sc">$</span>nmi)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(analysis<span class="sc">$</span>nmi) <span class="co"># Min and Max are single persons' values: look, but do not export them</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(analysis<span class="sc">$</span>nmi)    <span class="co"># check for bars with few people before you export a histogram</span></span>
 <span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># By group (e.g. exposed vs comparison cohort): mean + 95% CI and median [IQR]</span></span>
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>analysis <span class="sc">%&gt;%</span></span>
@@ -1110,21 +1112,10 @@ See the code: describe the NMI score
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Consider whether the 5-year lookback should be an inclusion criterion.</strong> NMI’s diagnosis window needs at least 5 years of register data before the index date. If you make full lookback an inclusion criterion (only people with at least 5 years of prior residency/coverage in Denmark), apply it when you build your cohort, not here, and apply the same requirement to any comparison cohort, so both groups have the same depth of data before index. Decide it in <a href="./plan-your-study.html">Plan your study</a> and apply it in <a href="./build-study-population.html">Build your study population</a>.</p>
+<p><strong>A full 5-year lookback needs 5 years of residence before index.</strong> The article required “continuous Danish residency 5 years prior to the index date” for this reason (Kristensen et al.&nbsp;2022, Methods). The guide’s example already does the same: <a href="./build-study-population.html#step-4">Build your study population, Step 4</a> keeps people with <code>years_resident &gt;= 5</code>, and <a href="./comparison-cohort.html">Comparison cohort</a> and <a href="./case-control.html">Case-control</a> apply the same rule to the comparison persons and controls. Five calendar years are at least 1826 days, so that covers NMI’s 1825-day diagnosis window. If you drop or shorten the requirement, people who moved to Denmark recently have fewer years in the window and get a score that is too low. Residence is not register coverage: see <strong>Index dates</strong> in step 1.</p>
 </div>
 </div>
 </div>
-<details>
-<summary>
-Example: make the 5-year lookback an inclusion criterion (conceptual)
-</summary>
-<p>The idea is to require that each person has resided in Denmark (and is therefore covered by the registers) for the whole diagnosis window, that is from 1825 days (5 years) before their index date. You check this against residence/migration data (VNDS/BEF) and apply it as a filter before you match a comparison cohort:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Conceptual - adapt to your residence data</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">lookback_ok =</span> residence_start <span class="sc">&lt;=</span> index_date <span class="sc">-</span> <span class="fu">days</span>(<span class="dv">1825</span>)) <span class="sc">%&gt;%</span>  <span class="co"># resident on the first day of the 1825-day diagnosis window (Step 2.1.2)</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(lookback_ok)                                                    <span class="co"># keep only full lookback</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Apply the same requirement to the comparison cohort’s assigned index dates, so the two groups are comparable.</p>
-</details>
 </section>
 </section>
 <section id="more-information" class="level2">
@@ -1133,7 +1124,7 @@ Example: make the 5-year lookback an inclusion criterion (conceptual)
 </section>
 <section id="next-step" class="level2">
 <h2 class="anchored" data-anchor-id="next-step">Next step</h2>
-<p>Join <code>extract_nmi.rds</code> onto your cohort with the other extracts in <a href="./data-manipulation.html">Assemble and prepare the dataset</a>.</p>
+<p>Join <code>extract_nmi.rds</code> onto your cohort, by <code>pnr</code> and <code>index_date</code>, in <a href="./joins.html#attach-covariates">Join extracts and define follow-up</a>.</p>
 
 
 </section>

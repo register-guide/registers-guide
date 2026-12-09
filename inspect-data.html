@@ -6,8 +6,8 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
-<meta name="description" content="R commands to inspect a register extract: column types, glimpse, table and summary, missing values, dates, and whether each register covers your follow-up.">
+<meta name="dcterms.date" content="2026-12-09">
+<meta name="description" content="R commands to inspect a register extract you have collected: size, column types, glimpse, table and summary, missing values and dates.">
 
 <title>Inspect your register data in R – Register Guide</title>
 <style>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -119,7 +119,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <meta property="og:title" content="Inspect your register data in R">
-<meta property="og:description" content="R commands to inspect a register extract: column types, glimpse, table and summary, missing values, dates, and whether each register covers your follow-up.">
+<meta property="og:description" content="R commands to inspect a register extract you have collected: size, column types, glimpse, table and summary, missing values and dates.">
 <meta property="og:site_name" content="Register Guide">
 </head>
 
@@ -647,12 +647,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./plan-your-study.html">Start here: set up and read a register</a></li><li class="breadcrumb-item"><a href="./inspect-data.html">Inspect what you got back</a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title">Inspect and understand your data</h1>
-<p class="subtitle lead">Commands to check what an extract contains: columns and types, values, missing values, dates and register coverage</p>
+<p class="subtitle lead">Commands to check what an extract contains: size, columns and types, values, missing values and dates</p>
 </div>
 
 <div>
   <div class="description">
-    R commands to inspect a register extract: column types, glimpse, table and summary, missing values, dates, and whether each register covers your follow-up.
+    R commands to inspect a register extract you have collected: size, column types, glimpse, table and summary, missing values and dates.
   </div>
 </div>
 
@@ -663,7 +663,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -683,13 +683,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong><code>$</code> - access one column in a table</strong> <code>data$koen</code> means: “the column <code>koen</code> in the table <code>data</code>”. Replace <code>data</code> with your own dataset name and <code>koen</code> with your own column name. You will see <code>$</code> everywhere in R code.</p>
+<p><strong><code>$</code>: access one column in a table.</strong> <code>data$koen</code> means: “the column <code>koen</code> in the table <code>data</code>”. Replace <code>data</code> with your own dataset name and <code>koen</code> with your own column name. You will see <code>$</code> everywhere in R code.</p>
 </div>
 </div>
 </div>
 <section id="example-data" class="level2">
 <h2 class="anchored" data-anchor-id="example-data">The example data</h2>
-<p>All examples on the page use <code>bef_data</code>: one year of BEF (the population register) fetched into R, with columns such as <code>koen</code>, <code>alder</code> and <code>foed_dag</code>. To follow along, make it from your own project’s BEF. Reading a register by name is set up on <a href="./parquet-and-fastreg.html">Set up register reading</a>.</p>
+<p>All examples on the page use <code>bef_data</code>: one year of BEF (the population register) fetched into R, with columns such as <code>pnr</code> (the person identifier), <code>koen</code> (sex), <code>alder</code> (age on the snapshot date), <code>foed_dag</code> (date of birth) and <code>civst</code> (marital status). To follow along, make it from your own project’s BEF. Reading a register by name is set up on <a href="./parquet-and-fastreg.html">Set up register reading</a>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;%, filter(), collect()</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -698,7 +698,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>bef_data <span class="ot">&lt;-</span> bef <span class="sc">%&gt;%</span> <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2015</span>) <span class="sc">%&gt;%</span> <span class="fu">collect</span>() <span class="co"># one year, fetched into R</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># One year of BEF can hold up to four rows per person: from 2008 it is</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># delivered quarterly. The shape check below shows whether yours does.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><code>bef</code> is the lazy connection and <code>bef_data</code> is data in R. The page uses both. Without access to DST (Statistics Denmark) you can make them from synthetic data on your own computer: the <a href="./first-extraction.html#preparation-install-fiktive-and-generate-synthetic-data">preparation block</a> on Practice run on synthetic data writes a synthetic BEF, and <code>open_dataset("synth_data/bef/")</code> takes the place of <code>read_register("bef")</code>.</p>
+<p><code>bef</code> is the lazy connection and <code>bef_data</code> is data in R. The page uses both. Without access to DST (Statistics Denmark) you can make them from synthetic data on your own computer: the <a href="./first-extraction.html#preparation-install-fiktive-and-generate-synthetic-data">preparation block</a> on Practice run on synthetic data writes a synthetic BEF. Then run the block above with <code>arrow::open_dataset("synth_data/bef/")</code> in place of <code>read_register("bef")</code>. That page calls its own lazy object <code>bef_data</code>; on this page <code>bef_data</code> is the collected data.</p>
 </section>
 <section id="the-shape" class="level2">
 <h2 class="anchored" data-anchor-id="the-shape">The shape: size, columns and types</h2>
@@ -706,42 +706,44 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(bef_data) <span class="co"># number of rows only</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ncol</span>(bef_data) <span class="co"># number of columns only</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(bef_data) <span class="co"># column names as a vector</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>One row per person?</strong> Compare the number of rows with the number of different people. If they differ, the table has several rows per person, and every join and count on it must take that into account:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(bef_data) <span class="co"># rows</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">n_distinct</span>(bef_data<span class="sc">$</span>pnr) <span class="co"># different people: fewer than the rows = several rows per person</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>bef_data <span class="sc">%&gt;%</span> <span class="fu">count</span>(referencetid) <span class="co"># BEF: one count per snapshot in the year</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>In BEF the usual reason is the quarterly snapshots. Which one to use on a given date is in <a href="./dst-pitfalls.html#bef-row-at-date">DST pitfalls 5</a>.</p>
-<p>Those four work on data that is already in R. On a <strong>lazy</strong> object - one you have opened but not yet <code>collect()</code>ed, called <code>bef</code> in the examples below - checking the column names is fiddlier than it looks, and both of the obvious ways can mislead you:</p>
-<ul>
-<li><code>names()</code> on a lazy DuckDB connection made with <code>to_duckdb()</code> returns the <em>connection’s</em> parts (<code>src</code>, <code>lazy_query</code>), not the table’s columns.</li>
-<li><code>colnames()</code> works on the DuckDB objects <code>read_register()</code> gives you, but on a lazy <strong>Arrow</strong> query that has been through <code>rename_with()</code> it can return <code>NULL</code> without any error, so columns that exist look missing. (Seen with arrow 23.0.1; other arrow versions may behave differently.)</li>
-</ul>
-<p>The reliable version fetches the structure with zero rows:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(<span class="fu">collect</span>(<span class="fu">head</span>(bef, <span class="dv">0</span>))) <span class="co"># column names of a lazy object, nothing read</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><code>arrow::schema(bef)</code> also works on an Arrow connection and gives you the types as well - see <a href="./function-guide.html#arrow-schema"><code>arrow::schema()</code></a>.</p>
 <details>
 <summary>
 Example with simple data
 </summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">pnr        =</span> <span class="fu">c</span>(<span class="st">"001"</span>, <span class="st">"002"</span>, <span class="st">"003"</span>),</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">sex        =</span> <span class="fu">c</span>(<span class="st">"M"</span>, <span class="st">"F"</span>, <span class="st">"M"</span>),</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">index_date =</span> <span class="fu">as.Date</span>(<span class="fu">c</span>(<span class="st">"2015-03-01"</span>, <span class="st">"2016-07-14"</span>, <span class="st">"2014-11-30"</span>))</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(df)</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co"># [1] "pnr"        "sex"        "index_date"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">pnr        =</span> <span class="fu">c</span>(<span class="st">"001"</span>, <span class="st">"002"</span>, <span class="st">"003"</span>),</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">sex        =</span> <span class="fu">c</span>(<span class="st">"M"</span>, <span class="st">"F"</span>, <span class="st">"M"</span>),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">index_date =</span> <span class="fu">as.Date</span>(<span class="fu">c</span>(<span class="st">"2015-03-01"</span>, <span class="st">"2016-07-14"</span>, <span class="st">"2014-11-30"</span>))</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(df)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co"># [1] "pnr"        "sex"        "index_date"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
+<p><strong>One row per person?</strong> Compare the number of rows with the number of different people. If they differ, the table has several rows per person, and every join and count on it must take that into account:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(bef_data) <span class="co"># rows</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">n_distinct</span>(bef_data<span class="sc">$</span>pnr) <span class="co"># different people: fewer than the rows = several rows per person</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>bef_data <span class="sc">%&gt;%</span> <span class="fu">count</span>(referencetid) <span class="co"># BEF: one count per snapshot in the year</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>In BEF the usual reason is the quarterly snapshots. Which one to use on a given date is in <a href="./dst-pitfalls.html#bef-row-at-date">DST pitfalls 5</a>.</p>
+<p><code>dim()</code>, <code>nrow()</code>, <code>ncol()</code> and <code>names()</code> work on data that is already in R. On a <strong>lazy</strong> object (one you have opened but not yet <code>collect()</code>ed, like <code>bef</code> at the top of the page), checking the column names is fiddlier than it looks, because the obvious ways depend on how the object was opened:</p>
+<ul>
+<li><code>names()</code> on what <code>read_register()</code> returns in fastreg 0.14.2 or older (a DuckDB connection made with <code>to_duckdb()</code>) gives the <em>connection’s</em> parts (<code>src</code>, <code>lazy_query</code>), not the table’s columns (<a href="./parquet-and-fastreg.html#fastreg-versions">versions</a>).</li>
+<li><code>colnames()</code> works on what <code>read_register()</code> returns. On a lazy <strong>Arrow</strong> query (from <code>open_dataset()</code>) that has been through <code>rename_with()</code> it can return <code>NULL</code> without any error, so columns that exist look missing. (Seen with arrow 23.0.1 outside DST; not yet confirmed on the server.)</li>
+</ul>
+<p>The version that works on all of them fetches the structure with zero rows:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(<span class="fu">collect</span>(<span class="fu">head</span>(bef, <span class="dv">0</span>))) <span class="co"># column names of a lazy object, nothing read</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>To count the rows without fetching them, let the query do the counting:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>bef <span class="sc">%&gt;%</span> <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2015</span>) <span class="sc">%&gt;%</span> <span class="fu">count</span>() <span class="sc">%&gt;%</span> <span class="fu">collect</span>() <span class="co"># rows in 2015; only the count comes back</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>For the column types as well, use <code>glimpse()</code> (next block), which also works on the lazy <code>bef</code>. <code>arrow::schema()</code> also gives them, but only on an object you opened with <code>arrow::open_dataset()</code> (<a href="./function-guide.html#arrow-schema"><code>arrow::schema()</code></a>): on what <code>read_register()</code> returns it stops with an error.</p>
 <p><strong>What type is each column?</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(bef_data) <span class="co"># column name, type and first values - compact and readable (requires dplyr)</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(bef_data) <span class="co"># same information, but more verbose output</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(bef_data) <span class="co"># object type - is data actually in R, or is it still a connection?</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(bef_data<span class="sc">$</span>alder) <span class="co"># type for one column: "numeric", "character", "Date" etc.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(bef_data) <span class="co"># column name, type and first values - compact and readable (requires dplyr)</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(bef_data) <span class="co"># same information, but more verbose output</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(bef_data) <span class="co"># object type - is data actually in R, or is it still a connection?</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(bef_data<span class="sc">$</span>alder) <span class="co"># type for one column: "numeric", "character", "Date" etc.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>class(bef_data)</code> tells you whether you have real data or still just an unsent query. If it says <code>"data.frame"</code>/<code>"tbl_df"</code> and <em>not</em> <code>"prudent_duckplyr_df"</code>, the data is in R. Anything else (<code>"prudent_duckplyr_df"</code>, <code>"tbl_duckdb_connection"</code>, <code>"FileSystemDataset"</code>, <code>"arrow_dplyr_query"</code>) is a lazy query: you are missing a <code>collect()</code>. What each value means is in <a href="./extraction-step-by-step.html#check-do-you-have-data-or-just-a-connection">Read a register</a>.</p>
 <p><strong>What does a row actually look like?</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(bef_data) <span class="co"># the first 6 rows - do the columns and types look right?</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(bef_data, <span class="dv">10</span>) <span class="co"># the first 10 rows</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span>(bef_data) <span class="co"># the last 6 rows - useful for detecting incomplete datasets</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(bef_data) <span class="co"># the first 6 rows - do the columns and types look right?</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(bef_data, <span class="dv">10</span>) <span class="co"># the first 10 rows</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span>(bef_data) <span class="co"># the last 6 rows</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="the-values" class="level2">
 <h2 class="anchored" data-anchor-id="the-values">The values: what is actually in each column</h2>
@@ -754,26 +756,21 @@ Example with simple data
 <p><strong>Two things must be in place before the commands in the rest of this section work</strong></p>
 <p><strong>1. Give your extraction a name.</strong> If you just write <code>open_dataset(...)</code> or <code>read_register(...)</code> without storing it in an object, R only prints a quick preview and throws the result away - there is nothing to inspect afterwards. Assign it a name with <code>&lt;-</code> (see <a href="./r-intro.html#what-is-an-object">What is an object?</a>) so you can reuse it.</p>
 <p><strong>2. Pull the data into R with <code>collect()</code> first.</strong> Every command that uses <code>$</code> (e.g.&nbsp;<code>table(bef$koen)</code>, <code>unique()</code>, <code>summary()</code>, <code>min()/max()/median()</code>, <code>hist()</code>, <code>colSums(is.na())</code>) needs real data in R - <code>$</code> cannot extract a column from a lazy Arrow/DuckDB connection. Check with <code>class(bef)</code>: if it does not say <code>"data.frame"</code>/<code>"tbl_df"</code>, or it still says <code>"prudent_duckplyr_df"</code>, you are missing a <code>collect()</code>.</p>
-<p>You do <strong>not</strong> rewrite <code>read_register()</code>/<code>open_dataset()</code> to pull the data in - keep working with the object you already made. Reuse the name and store the result, usually under the same name, so <code>bef</code> is overwritten and is now real data. On a real register, always reduce it with <code>filter()</code>/<code>select()</code> first:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;%, filter(), select(), collect()</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"bef"</span>) <span class="co"># lazy connection - just a name so far</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co"># reduce first, then fetch - overwrites bef (never collect() a whole register):</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> bef <span class="sc">%&gt;%</span> <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2015</span>) <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, koen, alder) <span class="sc">%&gt;%</span> <span class="fu">collect</span>()</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co"># now bef$koen, table(bef$koen), summary(bef) etc. all work</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>(If you want to keep the lazy connection, give the fetched data a new name instead: <code>bef_2015 &lt;- bef %&gt;% filter(year == 2015) %&gt;% collect()</code>.)</p>
-<p><code>glimpse()</code>, <code>head()</code> and dplyr verbs (<code>count()</code>, <code>filter()</code>, <code>select()</code>) do work fine on the lazy connection, though (for column names, use the zero-row trick above). So peek lazily, <code>filter()</code>/<code>select()</code> it down, and <code>collect()</code> a small slice before you dig into the values.</p>
+<p>You do <strong>not</strong> read the register again to pull the data in: keep working with the lazy <code>bef</code> from the top of the page, reduce it with <code>filter()</code>/<code>select()</code>, and store the result under a new name, so <code>bef</code> stays the lazy connection:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># reduce first, then fetch (never collect() a whole register):</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>bef_2015 <span class="ot">&lt;-</span> bef <span class="sc">%&gt;%</span> <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2015</span>) <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, koen, alder) <span class="sc">%&gt;%</span> <span class="fu">collect</span>()</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co"># now bef_2015$koen, table(bef_2015$koen), summary(bef_2015) etc. all work</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The examples below use <code>bef_data</code>, the data collected at the top of the page.</p>
+<p><code>glimpse()</code>, <code>head()</code> and dplyr verbs (<code>count()</code>, <code>filter()</code>, <code>select()</code>) work on the lazy connection, though (for column names, use the zero-row trick above). So peek lazily, <code>filter()</code>/<code>select()</code> it down, and <code>collect()</code> a small slice before you dig into the values.</p>
 </div>
 </div>
 </div>
-<p>As noted at the top of the page, <code>$</code> is R’s way of saying “this column in this table”: <code>data$koen</code> is the column <code>koen</code> in the table <code>data</code>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unique</span>(bef_data<span class="sc">$</span>koen) <span class="co"># which unique values exist in the koen column?</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(bef_data<span class="sc">$</span>koen) <span class="co"># frequency table: how many rows have each value?</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(bef_data<span class="sc">$</span>koen, bef_data<span class="sc">$</span>civst) <span class="co"># cross-table: distribution of sex across marital status</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(bef_data<span class="sc">$</span>koen, <span class="at">useNA =</span> <span class="st">"ifany"</span>) <span class="co"># count NAs too - otherwise they are hidden (see warning below)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unique</span>(bef_data<span class="sc">$</span>koen) <span class="co"># which unique values exist in the koen column?</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(bef_data<span class="sc">$</span>koen) <span class="co"># frequency table: how many rows have each value?</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(bef_data<span class="sc">$</span>koen, bef_data<span class="sc">$</span>civst) <span class="co"># cross-table: distribution of sex across marital status</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(bef_data<span class="sc">$</span>koen, <span class="at">useNA =</span> <span class="st">"ifany"</span>) <span class="co"># count NAs too - otherwise they are hidden (see warning below)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>To see what a code such as <code>G</code> in <code>civst</code> means, look the column up in <a href="./find-a-variable.html">Find a variable</a>.</p>
 <div id="table-hides-na" class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -788,24 +785,36 @@ Example with simple data
 <summary>
 Example with simple data
 </summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># A small example with five patients and two variables:</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">sex          =</span> <span class="fu">c</span>(<span class="st">"M"</span>, <span class="st">"F"</span>, <span class="st">"M"</span>, <span class="st">"F"</span>, <span class="st">"M"</span>),</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">age_group    =</span> <span class="fu">c</span>(<span class="st">"18-40"</span>, <span class="st">"18-40"</span>, <span class="st">"41-60"</span>, <span class="st">"41-60"</span>, <span class="st">"41-60"</span>)</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(df<span class="sc">$</span>sex)</span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co">#  F  M</span></span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="co">#  2  3       # 2 women, 3 men</span></span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(df<span class="sc">$</span>sex, df<span class="sc">$</span>age_group)</span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="co">#    18-40  41-60</span></span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="co"># F      1      1    # 1 woman in 18-40, 1 woman in 41-60</span></span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="co"># M      1      2    # 1 man in 18-40, 2 men in 41-60</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># A small example with five patients and two variables:</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">sex          =</span> <span class="fu">c</span>(<span class="st">"M"</span>, <span class="st">"F"</span>, <span class="st">"M"</span>, <span class="st">"F"</span>, <span class="st">"M"</span>),</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">age_group    =</span> <span class="fu">c</span>(<span class="st">"18-40"</span>, <span class="st">"18-40"</span>, <span class="st">"41-60"</span>, <span class="st">"41-60"</span>, <span class="st">"41-60"</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(df<span class="sc">$</span>sex)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="co">#  F  M</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="co">#  2  3       # 2 women, 3 men</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(df<span class="sc">$</span>sex, df<span class="sc">$</span>age_group)</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="co">#    18-40  41-60</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="co"># F      1      1    # 1 woman in 18-40, 1 woman in 41-60</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="co"># M      1      2    # 1 man in 18-40, 2 men in 41-60</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </section>
 <section id="summarise-data" class="level2">
 <h2 class="anchored" data-anchor-id="summarise-data">Summarise data</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(bef_data) <span class="co"># numbers and dates: min, quartiles, mean, max; text columns only show their length - use table() for those</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(bef_data<span class="sc">$</span>foed_dag) <span class="co"># summary of one column</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>For continuous variables:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">min</span>(bef_data<span class="sc">$</span>alder, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># smallest value (na.rm removes NAs - rm = remove)</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(bef_data<span class="sc">$</span>alder, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># largest value</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(bef_data<span class="sc">$</span>alder, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># mean</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="fu">median</span>(bef_data<span class="sc">$</span>alder, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># median</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(bef_data<span class="sc">$</span>alder, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># standard deviation</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="fu">IQR</span>(bef_data<span class="sc">$</span>alder, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># interquartile range (Q3 - Q1)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="check-missing-values" class="level2">
+<h2 class="anchored" data-anchor-id="check-missing-values">Check missing values</h2>
 <div class="callout callout-style-simple callout-note">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -823,20 +832,8 @@ Example with simple data
 <li><strong>NA from a join</strong> means the person was not found in the right-hand dataset. What that means depends on the register. In an event register (prescriptions, hospital contacts) no row usually means no event, so <code>NA</code> is effectively a “no”. In a status register (education, income, employment) no row means the information is unknown for that person, so <code>NA</code> is genuinely missing and must not be recoded to “none”. Check what a missing row means for each register in your own delivery’s documentation (DST’s variable descriptions).</li>
 </ul>
 <p>Always check <code>colSums(is.na(data))</code> immediately after an extraction or a join, so you detect unexpected gaps before they propagate silently through the analysis.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(bef_data) <span class="co"># min, max, median, mean and quartiles for all columns</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(bef_data<span class="sc">$</span>foed_dag) <span class="co"># summary of one column</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>For continuous variables:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">min</span>(bef_data<span class="sc">$</span>alder, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># smallest value (na.rm removes NAs - rm = remove)</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(bef_data<span class="sc">$</span>alder, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># largest value</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(bef_data<span class="sc">$</span>alder, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># mean</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="fu">median</span>(bef_data<span class="sc">$</span>alder, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># median</span></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(bef_data<span class="sc">$</span>alder, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># standard deviation</span></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="fu">IQR</span>(bef_data<span class="sc">$</span>alder, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># interquartile range (Q3 - Q1)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
-<section id="check-missing-values" class="level2">
-<h2 class="anchored" data-anchor-id="check-missing-values">Check missing values</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(bef_data<span class="sc">$</span>koen)) <span class="co"># number of NAs in the koen column - replace with your own column name</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(bef_data)) <span class="co"># number of NAs per column - gives an overview of the entire dataset</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(bef_data<span class="sc">$</span>koen)) <span class="co"># number of NAs in the koen column - replace with your own column name</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(bef_data)) <span class="co"># number of NAs per column - gives an overview of the entire dataset</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>colSums(is.na(bef_data))</code> returns one line with a counter per column:</p>
 <pre><code>#  pnr  koen  alder  foed_dag  year  civst  opr_land  reg
 #    0     0      0         3     0      0         0    0</code></pre>
@@ -847,7 +844,7 @@ Example with simple data
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong><code>colSums(is.na())</code> counts only <em>true</em> <code>NA</code>.</strong> In register data, “missing” is often stored as an <strong>empty or blank string</strong> (whitespace) or a sentinel code - not as <code>NA</code>. A column can therefore show <code>0</code> NAs and <em>still</em> be full of empty values: e.g.&nbsp;a fixed-width key field filled with blanks (a 13-character field that <em>looks</em> empty but is 13 spaces, not <code>NA</code>). So also check for blank values - e.g.&nbsp;<code>sum(trimws(bef_data$pnr) == "", na.rm = TRUE)</code> - and look at <code>nchar()</code>/<code>unique()</code> on a slice. This matters most for <strong>join keys</strong>: a blank-but-not-<code>NA</code> key causes silent join errors (rows that look filled but don’t match).</p>
+<p><strong><code>colSums(is.na())</code> counts only <em>true</em> <code>NA</code>.</strong> In register data, “missing” is often stored as an <strong>empty or blank string</strong> (whitespace) or a sentinel code (a value that stands for “unknown”) - not as <code>NA</code>. A column can therefore show <code>0</code> NAs and <em>still</em> be full of empty values: e.g.&nbsp;a key field filled with spaces, which <em>looks</em> empty but is not <code>NA</code>. So also check for blank values - e.g.&nbsp;<code>sum(trimws(bef_data$pnr) == "", na.rm = TRUE)</code> - and look at <code>nchar()</code>/<code>unique()</code> on a slice. This matters most for <strong>join keys</strong>: a blank-but-not-<code>NA</code> key causes silent join errors (rows that look filled but don’t match).</p>
 </div>
 </div>
 </div>
@@ -855,14 +852,14 @@ Example with simple data
 <section id="check-dates" class="level2">
 <h2 class="anchored" data-anchor-id="check-dates">Check dates</h2>
 <p>Date columns can contain impossible values - dates far outside the study period are a sign of a conversion error or wrong column.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">min</span>(bef_data<span class="sc">$</span>foed_dag, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># is the earliest birth date plausible?</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(bef_data<span class="sc">$</span>foed_dag, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># is the latest birth date plausible?</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Check for dates BEFORE an expected interval:</span></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(bef_data<span class="sc">$</span>foed_dag <span class="sc">&lt;</span> <span class="fu">as.Date</span>(<span class="st">"1900-01-01"</span>), <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># replace the date with your lower bound</span></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Check for dates AFTER an expected interval:</span></span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(bef_data<span class="sc">$</span>foed_dag <span class="sc">&gt;</span> <span class="fu">as.Date</span>(<span class="st">"2015-12-31"</span>), <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># replace the date with your upper bound</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">min</span>(bef_data<span class="sc">$</span>foed_dag, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># is the earliest birth date plausible?</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(bef_data<span class="sc">$</span>foed_dag, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># is the latest birth date plausible?</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Check for dates BEFORE an expected interval:</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(bef_data<span class="sc">$</span>foed_dag <span class="sc">&lt;</span> <span class="fu">as.Date</span>(<span class="st">"1900-01-01"</span>), <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># replace the date with your lower bound</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Check for dates AFTER an expected interval:</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(bef_data<span class="sc">$</span>foed_dag <span class="sc">&gt;</span> <span class="fu">as.Date</span>(<span class="st">"2015-12-31"</span>), <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="co"># replace the date with your upper bound</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>See <a href="./dst-pitfalls.html#4-date-columns-are-not-always-in-date-format">DST pitfalls</a> for the most common date conversion errors and how to fix them.</p>
 </section>
 <section id="more-exploration" class="level2">
@@ -873,29 +870,30 @@ More exploration: count, sort and quick plots
 </summary>
 <p><strong>Count and sort</strong> (dplyr):</p>
 <p>Replace <code>bef_data</code> with your own dataset name and column names with your own.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>bef_data <span class="sc">%&gt;%</span> <span class="fu">count</span>(koen)               <span class="co"># number of rows per category</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>bef_data <span class="sc">%&gt;%</span> <span class="fu">count</span>(koen, civst)        <span class="co"># per combination of two variables</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>bef_data <span class="sc">%&gt;%</span> <span class="fu">arrange</span>(foed_dag)         <span class="co"># sort ascending by birth date</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>bef_data <span class="sc">%&gt;%</span> <span class="fu">arrange</span>(<span class="fu">desc</span>(foed_dag))   <span class="co"># sort descending</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>bef_data <span class="sc">%&gt;%</span> <span class="fu">count</span>(koen)               <span class="co"># number of rows per category</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>bef_data <span class="sc">%&gt;%</span> <span class="fu">count</span>(koen, civst)        <span class="co"># per combination of two variables</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>bef_data <span class="sc">%&gt;%</span> <span class="fu">arrange</span>(foed_dag)         <span class="co"># sort ascending by birth date</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>bef_data <span class="sc">%&gt;%</span> <span class="fu">arrange</span>(<span class="fu">desc</span>(foed_dag))   <span class="co"># sort descending</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Quick visualisations</strong> - for getting an overview, not for publication:</p>
 <p>Replace <code>bef_data</code> with your own dataset name and column names with your own.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Continuous variables:</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(bef_data<span class="sc">$</span>alder)                            <span class="co"># histogram</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(bef_data<span class="sc">$</span>alder)                         <span class="co"># box plot</span></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(alder <span class="sc">~</span> koen, <span class="at">data =</span> bef_data)          <span class="co"># box plot split by sex</span></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Categorical variables:</span></span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="fu">barplot</span>(<span class="fu">table</span>(bef_data<span class="sc">$</span>koen))                   <span class="co"># bar chart</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Continuous variables:</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(bef_data<span class="sc">$</span>alder)                            <span class="co"># histogram</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(bef_data<span class="sc">$</span>alder)                         <span class="co"># box plot</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(alder <span class="sc">~</span> koen, <span class="at">data =</span> bef_data)          <span class="co"># box plot split by sex</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Categorical variables:</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="fu">barplot</span>(<span class="fu">table</span>(bef_data<span class="sc">$</span>koen))                   <span class="co"># bar chart</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </section>
 <section id="next-steps" class="level2">
 <h2 class="anchored" data-anchor-id="next-steps">Next steps</h2>
-<p>You can now inspect a dataset. Next steps are to know <em>which</em> registers contain what:</p>
+<p>You can now inspect a dataset. Next, check your delivery as a whole, then look up what the registers hold:</p>
 <ul>
 <li><a href="./delivery-check.html">Check what your project received</a>: six checks to run once on your own delivery before you build a cohort</li>
 <li><a href="./register-reference.html#overview">Registers and variables</a>: the overview table of what each register holds</li>
+<li><a href="./find-a-variable.html">Find a variable</a>: what each column holds and what its codes mean</li>
 <li><a href="./function-guide.html">Functions: overview</a>: <code>filter()</code>, <code>select()</code>, <code>mutate()</code>, <code>left_join()</code> and more</li>
-<li><a href="./packages-overview.html#datareporter-automatic-data-quality-report"><code>dataReporter</code></a>: automatically generates an HTML report of all columns (distribution, missingness, outliers). Confirmed on DST.</li>
+<li><a href="./packages-overview.html#datareporter-automatic-data-quality-report"><code>dataReporter</code></a>: automatically generates an HTML report of all columns (distribution, missingness, outliers)</li>
 </ul>
 
 

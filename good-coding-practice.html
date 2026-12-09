@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Write reproducible R code for register research: one script per step, run top to bottom, clear names, functions, early data checks and RAM use on DST.">
 
 <title>Good R code practice for register research – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -677,7 +677,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -712,37 +712,38 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 06_analysis.R           # main models
 07_sensitivity.R        # sensitivity analyses</code></pre>
 <p>The script numbers tell anyone who sees the folder the order to run them in. Use subfolders as the project grows - e.g.&nbsp;<code>R/</code>, <code>output/</code>, <code>datasets/</code>.</p>
-<p><strong>A predictable order <em>within</em> each script.</strong> Whatever the script does, the same frame recurs: a header, load packages, import data - then the actual work - and finally save the result. Only the middle part changes from script to script:</p>
+<p><strong>A predictable order <em>within</em> each script.</strong> Whatever the script does, the same frame recurs: a header, packages, register paths (only if the script reads registers), data in, then the actual work, and finally save the result. Only the work changes from script to script:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Project:   Bariatric surgery and hip fracture (example study, illustration only)</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Author:    Your Name</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Date:      2026-06-05</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Purpose:   Main analysis - Cox model for hip fracture</span></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Load packages -------------------------------------------------------------</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(survival)</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tableone) <span class="co"># CreateTableOne()</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gtsummary) <span class="co"># tbl_summary() for Table 1</span></span>
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Point fastreg at the registers --------------------------------------------</span></span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Once per script, right after the library() calls - not before each read.</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Only needed in scripts that read registers. See Set up register reading.</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg)</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">fastreg.project_workdata_dir =</span> <span class="st">"E:/workdata/[projectnumber]/[your-parquet-folder]/"</span>,</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">fastreg.project_rawdata_dir =</span> <span class="st">"E:/rawdata/[projectnumber]/"</span></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Import data ---------------------------------------------------------------</span></span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>analysis_data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/analysis.rds"</span>)</span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. The actual work -----------------------------------------------------------</span></span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="co"># ... varies from script to script - here e.g.: Table 1, Cox model, sensitivity analyses ...</span></span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. Save output ---------------------------------------------------------------</span></span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(cox_model, <span class="st">"datasets/cox_model.rds"</span>) <span class="co"># stays on DST: a model object holds data, so not in output/</span></span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>cox_table <span class="ot">&lt;-</span> broom<span class="sc">::</span><span class="fu">tidy</span>(cox_model, <span class="at">exponentiate =</span> <span class="cn">TRUE</span>, <span class="at">conf.int =</span> <span class="cn">TRUE</span>) <span class="co"># HR with 95% CI, one row per term</span></span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(cox_table, <span class="st">"output/cox_hr.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>) <span class="co"># the table is what you export (see Export)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The same steps - header, packages, paths, data, save - recur in <em>every</em> script; only the actual work changes. The <code>options()</code> call belongs here, once, next to the <code>library()</code> calls: it is what lets <code>read_register("bef")</code> find a register by name, and it is the step people most often discover by getting an error. See <a href="./parquet-and-fastreg.html#fastreg-paths">Point fastreg at your registers</a>. The header at the top tells you in five seconds what the script does, who wrote it and what it needs. More on good section headings and comments in section 5.</p>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Only in scripts that read registers: this one only reads an .rds file and</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="co"># could leave it out. See Set up register reading.</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">fastreg.project_workdata_dir =</span> <span class="st">"E:/workdata/[projectnumber]/[your-parquet-folder]/"</span>,</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">fastreg.project_rawdata_dir =</span> <span class="st">"E:/rawdata/[projectnumber]/"</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Import data ---------------------------------------------------------------</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>analysis_data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/analysis.rds"</span>)</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. The actual work -----------------------------------------------------------</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="co"># ... varies from script to script - here e.g.: Table 1, Cox model, sensitivity analyses ...</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. Save output ---------------------------------------------------------------</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(cox_model, <span class="st">"datasets/cox_model.rds"</span>) <span class="co"># stays on DST: a model object holds data, so not in output/</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>cox_table <span class="ot">&lt;-</span> broom<span class="sc">::</span><span class="fu">tidy</span>(cox_model, <span class="at">exponentiate =</span> <span class="cn">TRUE</span>, <span class="at">conf.int =</span> <span class="cn">TRUE</span>) <span class="co"># HR with 95% CI, one row per term</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(cox_table, <span class="st">"output/cox_hr.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>) <span class="co"># the table is what you export (see Export)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The same frame - header, packages, register paths, data in, save - recurs in <em>every</em> script; only the actual work changes. The <code>options()</code> call belongs here, once, next to the <code>library()</code> calls: it is what lets <code>read_register("bef")</code> find a register by name, and forgetting it is an easy first error. See <a href="./parquet-and-fastreg.html#fastreg-paths">Point fastreg at your registers</a>. The header at the top tells you in five seconds what the script does, who wrote it and what it needs. More on good section headings and comments in section 5.</p>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -782,6 +783,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Start of 04_data_management.R - load it again</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>covariates <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/covariates.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>When you think you are done: restart R (<strong>Session → Restart R</strong>) and run the whole script from line 1 again. Does it run clean? Then it is reproducible.</p>
+<p>At the end of the final analysis script, run <code>sessionInfo()</code> and save its output with your results. It records the R version and the package versions your numbers came from, and DST’s <a href="https://www.dst.dk/ext/14541147055/0/forskning/Hardware-og-software-paa-Danmarks-Statistiks-forskermaskiner-(pdf)--">hardware and software overview</a> (PDF in Danish, November 2024) lists more than one R version on the servers.</p>
 </section>
 <section id="use-meaningful-object-names" class="level2">
 <h2 class="anchored" data-anchor-id="use-meaningful-object-names">3. Use meaningful object names</h2>
@@ -799,8 +801,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Consistent naming makes code far easier to read. Pick <strong>snake_case</strong> (lowercase with underscores) and stick to it:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Good - snake_case</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>body_mass_index</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>participant_age</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>sweetener_intake</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>age_at_index</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>hip_fracture_date</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Avoid mixing styles</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>BodyMassIndex <span class="co"># PascalCase</span></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>bodyMassIndex <span class="co"># camelCase</span></span>
@@ -826,7 +828,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="outline" class="level3">
 <h3 class="anchored" data-anchor-id="outline">Find your way around a long script</h3>
 <p>Your editor keeps an <strong>outline</strong> of the file you are editing: an automatically generated table of contents. You do not write it. The editor builds it from your code, listing every function you define plus every comment line you have marked as a section heading. A 600-line extraction script stops needing to be scrolled.</p>
-<p><strong>Where to find it.</strong> In RStudio the outline is a panel on the right-hand side of the editor. The same list also sits in the dropdown at the <strong>bottom left</strong> of the editor pane, the one that normally reads <code>(Top Level)</code>: it is clickable, and a lot of people have looked past it for years.</p>
+<p><strong>Where to find it.</strong> In RStudio the outline is a panel on the right-hand side of the editor. The same list also sits in the dropdown at the <strong>bottom left</strong> of the editor pane, the one that normally reads <code>(Top Level)</code>: it is clickable.</p>
 <p>Each entry in the outline is a comment line ending in dashes, and the small triangles in the left margin of the editor fold a section away. The dropdown at the bottom left shows the section the cursor is currently in.</p>
 <table class="caption-top table">
 <thead>
@@ -860,12 +862,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="do">#### Load data ####          # also works: any number of # to start</span></span>
 <span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Load data ---              # nothing: only three dashes</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>That trailing run is the entire mechanism. A comment without it never appears in the outline.</p>
-<p>A space before the run is <strong>not</strong> required, it is just easier to read. That has a consequence worth knowing, and it is the subject of the warning below.</p>
+<p>A space before the run is <strong>not</strong> required, it is just easier to read. That has a consequence worth knowing, and it is the subject of the tip below.</p>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>What the outline gives you, and how to get the most out of it
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
 <p><strong>What you get out of it, in order of usefulness:</strong></p>
 <ul>
 <li><strong>Jumping:</strong> click an entry and the cursor goes there. This is the main point.</li>
 <li><strong>Folding:</strong> a triangle appears in the left margin of each section, so you can collapse everything except the part you are working on and see the shape of the whole script on one screen.</li>
-<li><strong>Orientation:</strong> the panel is a map. A colleague opening your script for the first time sees what is in it before reading a single line, which is exactly how register code is usually read.</li>
+<li><strong>Orientation:</strong> the panel is a map. A colleague opening your script for the first time sees what is in it before reading a single line.</li>
 </ul>
 <p><strong>Getting the most out of it:</strong></p>
 <ul>
@@ -874,6 +888,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>Run the dashes out to the right margin</strong> rather than stopping at four. It costs nothing, the heading then doubles as the visual break in the file, and <code>Ctrl+Shift+R</code> writes it for you.</li>
 <li><strong>Keep a contents list in the script header</strong> mirroring the section numbers. The outline only works inside an editor; a contents list also works in a diff, in a code review and on paper.</li>
 </ul>
+</div>
+</div>
+</div>
 <div class="callout callout-style-simple callout-tip">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -882,7 +899,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="callout-body-container">
 <p><strong>Check that it works.</strong> Press <code>Ctrl+Shift+O</code> in a file you have just marked up. If a heading is missing from the panel, its marker is missing or too short (three dashes instead of four).</p>
 <p>If the panel is instead full of entries called <code>(Untitled)</code>, the file has rule lines in it - <code>#-----</code> on a line of its own, usually boxing a heading in. Since no space is required before the marker, each rule line counts as a heading with no text in front of the dashes. Delete them and put the dashes on the heading line instead. You will meet this in scripts you inherit from colleagues.</p>
-<p>The outline is also a check on the script itself. For a simple script it should read as the four steps from <a href="#script-structure">section 1</a>: header, packages, data, save. If it does not, the script does not follow the structure.</p>
+<p>The outline is also a check on the script itself. For a simple script it should read as the numbered sections of the example in <a href="#script-structure">section 1</a>: packages, register paths (if the script reads registers), data in, the work, save. The header is plain comments, so it is not in the outline. If the outline does not read like that, the script does not follow the structure.</p>
 </div>
 </div>
 </div>
@@ -926,23 +943,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="write-functions-for-repeated-tasks">8. Write functions for repeated tasks</h2>
 <p>If you copy the same code more than a few times - e.g.&nbsp;a Table 1 for each exposure group - write a function. Functions reduce errors: fix something once, and it is fixed everywhere.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Bad - the same call repeated, easy to make a mistake in one of them</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>table1_a <span class="ot">&lt;-</span> <span class="fu">CreateTableOne</span>(</span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">vars =</span> baseline_vars,</span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">strata =</span> <span class="st">"operated"</span>,</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> data_a</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>table1_a <span class="ot">&lt;-</span> gtsummary<span class="sc">::</span><span class="fu">tbl_summary</span>(</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  data_a,</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">by =</span> operated,</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">include =</span> <span class="fu">all_of</span>(baseline_vars)</span>
 <span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>table1_b <span class="ot">&lt;-</span> <span class="fu">CreateTableOne</span>(</span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">vars =</span> baseline_vars,</span>
-<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">strata =</span> <span class="st">"operated"</span>,</span>
-<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> data_b</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>table1_b <span class="ot">&lt;-</span> gtsummary<span class="sc">::</span><span class="fu">tbl_summary</span>(</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>  data_b,</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">by =</span> operated,</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">include =</span> <span class="fu">all_of</span>(baseline_vars)</span>
 <span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="co"># ... repeated 10 times ...</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Better - write the function once</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>create_table1 <span class="ot">&lt;-</span> <span class="cf">function</span>(data, exposure) {</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">CreateTableOne</span>(</span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">vars =</span> baseline_vars,</span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">strata =</span> exposure,</span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> data</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  gtsummary<span class="sc">::</span><span class="fu">tbl_summary</span>(</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    data,</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="fu">all_of</span>(exposure), <span class="co"># exposure is a column name as text, e.g. "operated"</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">include =</span> <span class="fu">all_of</span>(baseline_vars)</span>
 <span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a></span>
@@ -974,23 +991,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 class="anchored" data-anchor-id="functions-file">Share functions across scripts with a separate file</h3>
 <p>A function only helps within the script it is defined in. As soon as a <strong>second</strong> script needs it, you copy it over - and now you have two versions that drift apart. You fix a bug in one of them, months pass, and you can no longer tell which analysis was run with which version.</p>
 <p>The fix is one shared file that both scripts read. Three steps:</p>
-<p><strong>1. Put the definitions in their own file</strong>, e.g.&nbsp;<code>00_functions.R</code>. The <code>00_</code> prefix places it first, before the numbered scripts (see <a href="#run-top-to-bottom">section 2</a>).</p>
+<p><strong>1. Put the definitions in their own file</strong>, e.g.&nbsp;<code>00_functions.R</code>. The <code>00_</code> prefix places it first, before the numbered scripts (see <a href="#script-structure">section 1</a>). If you have more than one shared file, for example <code>00_population.R</code> from <a href="./build-study-population.html#person-table">Build your study population</a>, give each its own <code>00_</code> name and source each one at the top of the scripts that need it.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 00_functions.R ---------------------------------------------------------------</span></span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Shared helper functions and constants for the hip fracture project.</span></span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Sourced by the numbered scripts that follow it.</span></span>
 <span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co"># This file must contain only definitions and lazy queries - nothing that loads data.</span></span>
 <span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Constants the functions depend on - they have to live here too, see below</span></span>
-<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>hip_fracture_codes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"S720"</span>, <span class="st">"S721"</span>, <span class="st">"S722"</span>) <span class="co"># hip fracture (ICD-10 S72.0-S72.2)</span></span>
-<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>n_controls_per_case <span class="ot">&lt;-</span> <span class="dv">5</span>L</span>
-<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>get_prior_hip_fracture_pnrs <span class="ot">&lt;-</span> <span class="cf">function</span>(pnr_vector, before_date) {</span>
-<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ... body ...</span></span>
-<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>get_earliest_hip_fracture_dates <span class="ot">&lt;-</span> <span class="cf">function</span>(pnr_vector) {</span>
-<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ... body ...</span></span>
-<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Hip fracture: S72.0-S72.2 in ICD-10 (International Classification of</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Diseases, 10th revision)</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>hip_fracture_codes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"S720"</span>, <span class="st">"S721"</span>, <span class="st">"S722"</span>)</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>n_controls_per_case <span class="ot">&lt;-</span> <span class="dv">5</span>L</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>get_prior_hip_fracture_pnrs <span class="ot">&lt;-</span> <span class="cf">function</span>(pnr_vector, before_date) {</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ... body ...</span></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>get_earliest_hip_fracture_dates <span class="ot">&lt;-</span> <span class="cf">function</span>(pnr_vector) {</span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ... body ...</span></span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>2. Delete the definitions from the scripts</strong> and read the file instead, right after the <code>library()</code> calls:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg)</span>
@@ -1021,7 +1040,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p><strong>The path is relative to your working directory.</strong> <code>source("00_functions.R")</code> looks in the folder R is currently standing in. Open your work through the <code>.Rproj</code> file and that folder is fixed to the project folder, so the short path always works - see <a href="./log-in-dst.html">Log in to DST</a>. If <code>getwd()</code> shows something else, you opened R without the project.</p>
+<p><strong>The path is relative to your working directory, not to the script.</strong> <code>source("00_functions.R")</code> looks in the folder R is currently standing in. Open your work through the <code>.Rproj</code> file and that folder is the project folder (see <a href="./log-in-dst.html#create-your-r-project">Create your R project</a>). So the short path works when <code>00_functions.R</code> sits in the project folder itself. If you keep it in <code>R/</code> with your other scripts, write <code>source("R/00_functions.R")</code>. If <code>getwd()</code> shows something other than your project folder, you opened R without the project.</p>
 </section>
 </section>
 <section id="fail-early---check-your-data-before-the-analysis" class="level2">
@@ -1056,14 +1075,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>analysis_data <span class="ot">&lt;-</span> clean_data <span class="sc">%&gt;%</span></span>
 <span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">bmi =</span> weight <span class="sc">/</span> height<span class="sc">^</span><span class="dv">2</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(covariates, <span class="at">by =</span> <span class="st">"pnr"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Now you can inspect each intermediate step (<code>raw_data</code>, <code>clean_data</code>, <code>analysis_data</code>) separately - invaluable when something looks wrong.</p>
+<p>Now you can inspect each intermediate step (<code>raw_data</code>, <code>clean_data</code>, <code>analysis_data</code>) separately, which helps when something looks wrong. The join here is on <code>pnr</code>, which assumes <code>covariates</code> has one row per person. If a person can have several index dates (after matching, for example), join on <code>pnr</code> and <code>index_date</code> (<a href="./data-manipulation.html#join-key">The join key</a>).</p>
 </section>
 <section id="mind-your-ram" class="level2">
 <h2 class="anchored" data-anchor-id="mind-your-ram">11. Mind your RAM in the shared environment</h2>
-<p>On Forskermaskinen (the shared environment) all users share the same RAM. R loads data directly into RAM, so a single large extraction can slow the server for everyone. That is why DST <strong>automatically kills processes</strong> (RStudio sessions, jobs, etc.) when memory is close to full - and if your session is killed, you lose all unsaved work. DST does not state in its <a href="https://www.dst.dk/Site/Dst/SingleFiles/GetArchiveFile.aspx?fi=4500415120635&amp;fo=0&amp;ext=forskning">RAM guide</a> (PDF, Danish) at what level this happens, so do not plan around a fixed limit.</p>
-<p><strong>Slow code, or a session that was closed?</strong> Most of it is fixed in the first two places on this list, so check them in this order:</p>
+<p>On Forskermaskinen, the servers of DST’s shared research environment, all users share the same RAM (working memory). R loads data directly into RAM, so a single large extraction can slow the server for everyone. That is why DST <strong>automatically closes processes</strong> (RStudio sessions, jobs, etc.) when memory is close to full, and if your session is closed, you can lose unsaved work. DST does not state in its <a href="https://www.dst.dk/Site/Dst/SingleFiles/GetArchiveFile.aspx?fi=4500415120635&amp;fo=0&amp;ext=forskning">RAM guide</a> (PDF in Danish, with code examples in R, Python and Stata) at what level this happens, so do not plan around a fixed limit.</p>
+<p><strong>Slow code, or a session that was closed?</strong> Check these in this order:</p>
 <ol type="1">
-<li><strong>Are the registers in parquet, and read lazily?</strong> A SAS file is read into RAM in whole; parquet is read only as far as you ask (<a href="./file-formats.html#lazy-vs-full">Lazy or full loading</a>). Only SAS files on your project? <a href="./parquet-and-fastreg.html#convert-sas-to-parquet">Convert them to parquet</a>.</li>
+<li><strong>Are the registers in parquet, and read lazily?</strong> A SAS file can be cut by column and by its first rows (<code>read_sas(col_select =, n_max =)</code>), but not filtered on values, so to keep only your cohort you normally read every row into RAM first; parquet is read only as far as you ask (<a href="./file-formats.html#lazy-vs-full">Lazy or full loading</a>). Only SAS files on your project? <a href="./parquet-and-fastreg.html#convert-sas-to-parquet">Convert them to parquet</a>.</li>
 <li><strong>Do you filter and select before <code>collect()</code>?</strong> Only what is left at <code>collect()</code> reaches R (<a href="./extraction-step-by-step.html#filter-before-collect">Filter rows and select columns before <code>collect()</code></a>).</li>
 <li><strong>Do you join two large registers?</strong> Join them inside DuckDB, before anything reaches R (<a href="./parquet-and-fastreg.html#duckdb-views">Several registers on one DuckDB connection</a>).</li>
 <li><strong>Are old objects still in memory?</strong> Remove them as you go, and find the largest ones (below, and <a href="#see-ram-in-r">Seeing your memory use from inside R</a>).</li>
@@ -1075,7 +1094,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Save often, and write to disk along the way.</strong> Save your code continuously, and write intermediate results to disk with <code>saveRDS()</code> (cf.&nbsp;sections 2 and 10), so you do not lose hours of work if your process is killed.</p>
+<p><strong>Save often, and write to disk along the way.</strong> Save your code continuously, and write intermediate results to disk, so you do not lose hours of work if your process is closed. <code>readRDS()</code> brings a whole <code>.rds</code> file back into RAM, so for a large extract consider Parquet, which the next script can open lazily and filter first (<a href="./first-extraction.html#step-4---save-and-reload">Step 4 - Save and reload</a>).</p>
 </div>
 </div>
 </div>
@@ -1086,10 +1105,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span>(raw_data) <span class="co"># remove a large object from RAM</span></span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">gc</span>() <span class="co"># ask R to release the memory</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div></li>
 <li><p><strong>Close unused sessions</strong>, and start a fresh session when you begin a new task (<code>Session → Restart R</code>) - this also clears out old objects.</p></li>
-<li><p><strong>Keep an eye on usage.</strong> Two views, and you want both. The <strong>Task Manager</strong> shortcut on the server’s desktop → the <strong>Users</strong> tab → your project ident → <strong>Memory</strong> tells you what the <em>machine</em> is doing. To see what <em>your R session</em> is holding, see below.</p></li>
+<li><p><strong>Keep an eye on usage.</strong> Two views, and you want both. The <strong>Task Manager</strong> shortcut on the server’s desktop → the <strong>Users</strong> tab → your project ident (the user you log in to the server with, see <a href="./log-in-dst.html">Log in to DST</a>) → <strong>Memory</strong> tells you what the <em>machine</em> is doing. To see what <em>your R session</em> is holding, see below.</p></li>
 </ul>
 <div class="callout callout-style-simple callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1098,15 +1117,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><strong>Loading less comes first.</strong> Filter rows and select columns while the register is still lazy, so DuckDB does the heavy work and only the result reaches R’s memory. Most slow or memory-hungry scripts are fixed there, not by switching package.</p>
+<p><strong>Loading less comes first.</strong> Filter rows and select columns while the register is still lazy, so DuckDB does the heavy work and only the result reaches R’s memory. Many slow or memory-hungry scripts are fixed there, not by switching package.</p>
 <p>Sometimes the table is still large after <code>collect()</code>: every prescription for a whole population, say, with many rows per person. If grouped calculations or joins on such a table are slow in <code>dplyr</code>, the <code>data.table</code> package is worth a look, for two reasons:</p>
 <ul>
 <li><strong>It is fast on large tables in memory.</strong> Grouping, sorting and joining are what it is built for.</li>
 <li><strong>It can change a table in place.</strong> Adding a column with <code>:=</code> changes the existing table, where <code>mutate()</code> hands you a modified copy. On a table of several GB that saves both time and RAM.</li>
 </ul>
-<p>The syntax is <code>table[rows, what to do, by = group]</code>:</p>
+<p>The syntax is <code>table[rows, what to do, by = group]</code>. The example starts from a table <code>prescriptions</code> that is already collected into R: one row per dispensing from LMDB (the prescription register), with <code>pnr</code> and <code>eksd</code>, the dispensing date (how to extract it is on <a href="./medication.html">Medication (ATC)</a>):</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(data.table)</span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="fu">setDT</span>(prescriptions) <span class="co"># make the tibble a data.table, in place (no copy)</span></span>
@@ -1122,8 +1141,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a><span class="co"># dplyr: prescriptions &lt;- prescriptions %&gt;% mutate(purchase_year = year(eksd))</span></span>
 <span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>prescriptions[, purchase_year <span class="sc">:</span><span class="er">=</span> <span class="fu">year</span>(eksd)] <span class="co"># note: no `&lt;-`, the table itself changes</span></span>
 <span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a>per_person <span class="ot">&lt;-</span> <span class="fu">as_tibble</span>(per_person) <span class="co"># back to a tibble, if you prefer</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>You do not have to choose one package for the whole project. A <code>data.table</code> is still a data frame, so <code>filter()</code>, <code>left_join()</code> and the rest keep working on it. Rewrite only the step that is slow, and leave the rest of the script as it is. <code>data.table</code> is on DST, so <code>library(data.table)</code> is all you need. It is also the package <code>heaven</code> is built on (see <a href="./packages-overview.html"><code>heaven</code> in the package overview</a>). An introduction is in <a href="https://www.epirhandbook.com/en/new_pages/data_table.html">Data Table</a> in <em>The Epidemiologist R Handbook</em>.</p>
+<span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a>per_person <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">as_tibble</span>(per_person) <span class="co"># back to a tibble, if you prefer</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>You do not have to choose one package for the whole project. A <code>data.table</code> is still a data frame, so <code>filter()</code>, <code>left_join()</code> and the rest keep working on it. Rewrite only the step that is slow, and leave the rest of the script as it is. <code>data.table</code> is on DST, so <code>library(data.table)</code> is all you need. It is also the package <code>heaven</code> is built on (see <a href="./packages-overview.html#heaven---danish-register-data-toolkit"><code>heaven</code> in the package overview</a>). An introduction is in <a href="https://www.epirhandbook.com/en/new_pages/data_table.html">Data Table</a> in <em>The Epidemiologist R Handbook</em>.</p>
 </div>
 </div>
 </div>
@@ -1166,16 +1185,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>If the shared environment cannot handle your analyses, you can look into a <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/analyseplatform/hosted-server">hosted server</a> or <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/analyseplatform/high-performance-computing">high performance computing</a>. What is actually installed on the shared machine is listed in <a href="https://www.dst.dk/ext/14541147055/0/forskning/Hardware-og-software-paa-Danmarks-Statistiks-forskermaskiner-(pdf)--">DST’s hardware and software overview</a> (PDF, Danish).</p>
-<div class="callout callout-style-simple callout-tip">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p>DST’s official advice, with code examples in R, Python and STATA, is collected in <a href="https://www.dst.dk/Site/Dst/SingleFiles/GetArchiveFile.aspx?fi=4500415120635&amp;fo=0&amp;ext=forskning">DST guide: Reducing RAM use in the shared environment (PDF, Danish)</a>.</p>
-</div>
-</div>
-</div>
 </section>
 </section>
 <section id="see-also" class="level2">
@@ -1183,7 +1192,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li><a href="./file-formats.html">Your project folder and its file types</a>: which file types are lazy</li>
 <li><a href="./data-manipulation.html">Assemble and prepare the dataset</a>: joins and pivots</li>
-<li><a href="./function-guide.html">Functions: overview</a>: functions in depth</li>
+<li><a href="./function-guide.html">Functions: overview</a>: what the functions used in this guide do, including <a href="./function-guide.html#join-assemble-tables">how joins work</a></li>
 <li><a href="./extraction-step-by-step.html">Read a register: open, filter, select, collect</a>: the fundamental pattern</li>
 <li>Inspiration for formatting code: Stack Overflow’s <a href="https://stackoverflow.com/editing-help#code">formatting guide</a></li>
 </ul>
