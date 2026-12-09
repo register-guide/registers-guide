@@ -569,13 +569,6 @@ cat("After prevalence exclusion:", nrow(exposed),
 stopifnot(n_distinct(exposed$pnr) == nrow(exposed))   # check: one row per person
 ```
 
-**Planning a comparison cohort?** Extract the outcome (and exposure) dates for
-the whole population here rather than just for the exposed, and reuse them:
-restricted to the exposed as above, and later for the comparison pool (see
-[Comparison cohort](comparison-cohort.qmd)). Filtering the diagnosis codes
-returns everyone with the diagnosis anyway, so it saves a second query against
-the registers.
-
 ## Step 4 - Apply the inclusion criteria on the index date {.step-heading #step-4}
 
 Criteria such as age and residence in Denmark are decided on each person's own
