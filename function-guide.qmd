@@ -858,8 +858,10 @@ define follow-up](joins.qmd).
 | `semi_join(x, y)` | Only x with match in y | Filter a register to only cohort members |
 | `anti_join(x, y)` | Only x without match in y | Find everyone in BEF (the population register) NOT in the cohort; check a join |
 
-The four the guide uses have an entry below. `semi_join()` and `anti_join()` are filter
-joins: they change the rows of `x` and add no columns.
+The four the guide uses most have an entry below; `right_join()` and
+`full_join()` appear once each ([Socioeconomic
+variables](socioeconomic-variables.qmd), [Family links](family-links.qmd)).
+`semi_join()` and `anti_join()` are filter joins: they change the rows of `x` and add no columns.
 
 Inside a register the key is often another column: the contact and diagnosis
 tables of LPR (the National Patient Register) join on `recnum` or `dw_ek_kontakt`, not `pnr` ([LPR join
@@ -1000,7 +1002,7 @@ December snapshot.
 bef %>% count(pnr, year) %>% filter(n > 1) %>% count() %>% collect()
 
 # One row per person-year: the latest snapshot in each year, not an arbitrary one.
-# collect() first: a grouped slice_max() stops on a lazy register.
+# collect() first: a grouped slice_max() stops on arrow and duckplyr tables (see slice()).
 bef_year <- bef %>%
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>% # the cohort only
   select(pnr, year, referencetid, kom) %>%  # kom (municipality) as the example
@@ -1018,18 +1020,19 @@ the count finds them.
 
 **What it does:** stacks data frames on top of each other (same columns, more
 rows). It is **not** a join: it does not look at `pnr` and does not match.
-Columns are matched by name, a column with the same name must have the same
-type in both tables, and a column that exists in only one of them is filled
-with `NA` for the other's rows.
+Columns are matched by name. A column with the same name must have compatible
+types in both tables (a number and a text column stop with an error; integer
+and double become double), and a column that exists in only one of them is
+filled with `NA` for the other's rows.
 
 **Analogy:** Like taking three piles of paper and putting them in one pile. Use
-it for two versions of the same register, e.g. LPR2 (the patient register up to
-early 2019) + psychiatric LPR2 + LPR3 (from 2019) into one diagnosis table ([step 4 on
+it for parts of the same register, e.g. the LPR2 + psychiatric LPR2 + LPR3
+(from 2019) extracts into one diagnosis table ([step 4 on
 Extract from LPR](extract-from-lpr.qmd#step-4-stack)), or the exposed and the
 comparison persons. Use `left_join()` to attach a new variable.
 
 ```r {.fragment}
-bind_rows(lpr2_results, lpr2_psyk_results, lpr3_results) # combine all three source tables
+bind_rows(lpr2 = lpr2_dm, lpr3 = lpr3_dm, .id = "source") # .id: a column saying where each row came from
 ```
 
 ## Reshaping {#reshaping}
