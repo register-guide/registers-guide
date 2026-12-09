@@ -70,6 +70,12 @@ In a dementia study, for example, drop the dementia predictors (`dx_F00_G319`
 and `rx_N06D`), since dementia would otherwise be part of the score you adjust
 for. Say in your methods which predictors you dropped.
 
+In the code below, set those flags to 0 just before the score is computed: the
+line `mutate(across(any_of(c("dx_F00_G319", "rx_N06D")), ~ 0L))` in step 2.3
+is commented out; switch it on and change the names to your own predictors.
+The weights were estimated with all 50 predictors, so a reduced score is no
+longer the published NMI; say that too.
+
 ## R implementation
 
 There is no official R package; the University of Southern Denmark (SDU)
@@ -443,6 +449,7 @@ nmi_data <- cohort %>%   # reload your cohort here if needed (the name may be so
   left_join(rx, by = c("pnr", "index_date")) %>%   # and the drug flags
   # people with no diagnosis/prescription aren't in dx/rx -> left_join gives NA -> set to 0 (they have none)
   mutate(across(c(starts_with("dx_"), starts_with("rx_")), ~ replace_na(., 0))) %>%
+  # mutate(across(any_of(c("dx_F00_G319", "rx_N06D")), ~ 0L)) %>%   # drop predictors that are your exposure or outcome (here: dementia)
   mutate(
     nmi =
       10 * dx_B18 + 19 * dx_C34 + 4 * dx_C50 + 5 * dx_C61 + 8 * dx_C67 +
