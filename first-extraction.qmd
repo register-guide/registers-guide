@@ -140,7 +140,7 @@ conditions in `filter()`](function-guide.qmd#filter-conditions).
 <summary>Recode BEF variables - what do koen, civst and reg mean?</summary>
 
 The BEF register stores `koen`, `civst` and `reg` as codes - not as text.
-This recoding translates them into analysis-ready variables:
+This recoding turns the codes into readable text:
 
 ```r
 # Continuing from Step 1 - bef_data is already opened with open_dataset()
@@ -152,8 +152,12 @@ bef_clean <- bef_data %>%
   mutate(
     foed_dato    = as.Date(foed_dag),    # date format
 
-    # koen is numeric: 1 = male, 2 = female
-    koen_text    = if_else(koen == 1, "Male", "Female"),
+    # koen is numeric: 1 = male, 2 = female, 9 = not stated (becomes NA)
+    koen_text    = case_when(
+      koen == 1 ~ "Male",
+      koen == 2 ~ "Female",
+      TRUE      ~ NA_character_
+    ),
 
     # civst: marital status
     civil_status = case_when(
@@ -173,18 +177,15 @@ bef_clean <- bef_data %>%
       as.integer(reg) == 84 ~ "Region Hovedstaden",
       as.integer(reg) == 85 ~ "Region Sjælland",
       TRUE                  ~ NA_character_
-    ),
-
-    # partnered: married or in a registered partnership
-    partnered    = civst %in% c("G", "P")
+    )
   )
 
 head(bef_clean)
 ```
 
-The code lists above are an excerpt, adapted from Anders Aasted Isaksen's
-dplyr practice vignette (MIT licence, Steno Diabetes Center Aarhus). The full
-vignette covers more variables and patterns.
+`bef_clean` still has one row per quarterly snapshot, so a person can appear up
+to four times. To keep one row per person, pick one snapshot: see [Which row
+applies on a date](dst-pitfalls.qmd#bef-row-at-date).
 
 </details>
 
@@ -325,7 +326,8 @@ done on your project's own registers:
 
 ## Source and adaptation
 
-Step 1 (cohort construction from BEF) is adapted from Anders Aasted Isaksen's
-dplyr practice vignette (MIT licence, Steno Diabetes Center Aarhus). The
-synthetic tables come from `fiktive`. Steps 2-4 and the checklist are written
-for this guide.
+The BEF recode (`koen`, `civst`, `reg`) is adapted from Anders Aasted Isaksen's
+[dplyr practice
+vignette](https://github.com/steno-aarhus/fakeregs/blob/main/vignettes/common_tasks_dplyr.qmd)
+in the fakeregs package (MIT licence, Steno Diabetes Center Aarhus). The
+synthetic tables come from `fiktive`. The rest is written for this guide.
