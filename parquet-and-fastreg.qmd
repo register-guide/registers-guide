@@ -544,9 +544,10 @@ faik <- open_register("faik")
 dbDisconnect(con, shutdown = TRUE)
 ```
 
-Edit `parquet_dir` to your own project. If a register sits in one flat folder
-with no year subfolders, change `/**/*.parquet` to `/*.parquet` in
-`open_register()` and leave out `hive_partitioning`.
+Edit `parquet_dir` to your own project. The same `open_register()` also reads a
+register stored as one flat folder of parquet files, because `**` also matches
+no subfolder at all. That register then has no `year` column, so filter on a
+date column.
 
 **Why this, and not `read_register()`, for these steps:**
 
