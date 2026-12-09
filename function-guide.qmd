@@ -107,7 +107,7 @@ The most important symbol in all the code is `%>%`, "the pipe".
 ```r
 lpr_adm %>%
   semi_join(tibble(pnr = my_pnrs), by = "pnr", copy = TRUE) %>%
-  select(pnr, recnum) %>%
+  select(pnr, recnum) %>% # recnum: the contact ID in LPR2
   collect()
 ```
 
@@ -267,7 +267,7 @@ moved.
 ```r
 result <- large_register %>%
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>% # only the cohort's pnr's
-  select(pnr, d_inddto) %>% # only the two columns we use
+  select(pnr, d_inddto) %>% # only the two columns we use (d_inddto: admission date, the start of the contact)
   collect() # data is pulled into R's memory
 ```
 
@@ -397,7 +397,8 @@ connection, without reading any data into RAM.
 
 Use it when you want to check what a register really contains before you write
 code against it - which you should, because a delivery only holds the columns
-your project ordered, and LPR_A (DST's `lpr_a_*` patient-register tables) renamed a number of them.
+your project ordered, and LPR_A (DST's `lpr_a_*` tables, which hold LPR3, see
+[Understand LPR](understand-lpr.qmd#lpr-a-files)) renamed a number of them.
 
 ```r
 library(arrow) # open_dataset, schema
@@ -608,7 +609,8 @@ you built the columns yourself with a shared prefix (`dx_`, `rx_`).
 **What it does:** keeps only the rows that satisfy the conditions.
 
 **Analogy:** You have a patient list and only want to see women over 50.
-`filter(koen == 2, alder > 50)` is your sieve - everything else is removed.
+`filter(koen == 2, alder > 50)` is your sieve (`koen` is sex, 2 = women;
+`alder` is age on the register's reference date) - everything else is removed.
 
 **Signs for comparing a column with a value:**
 
@@ -660,14 +662,16 @@ atc %in% !!my_atc # TRUE for all ATC codes on your local list (!! - see below)
 ```
 
 On a register opened with `read_register()` from fastreg 0.14.1, `%in%` on a
-text column such as `atc` stops before anything is collected. Keep the rows
+text column such as `atc` (the drug's ATC code, Anatomical Therapeutic
+Chemical classification) stops before anything is collected. Keep the rows
 with `semi_join(tibble(atc = my_atc), by = "atc", copy = TRUE)` instead, or use
 `%in%` after `collect()` ([why, and which forms
 work](extraction-step-by-step.qmd#in-text-column)).
 
 ::: {.callout-note}
 **Sending a local list into a lazy query - two ways.** The register is not in R
-yet. `filter(c_diag %in% my_codes)` usually works anyway - dbplyr and arrow
+yet. `filter(c_diag %in% my_codes)` usually works anyway - dbplyr (which
+turns dplyr code into SQL, the database query language) and arrow
 use the local vector when no column is called `my_codes` - but if a column has
 that name, the column wins and you quietly get the wrong rows.
 
@@ -715,7 +719,8 @@ Use `slice()` on data that are already in R. On a lazy table (before
   they run in the database.
 - An arrow table (`open_dataset()`) stops too, and so does a grouped
   `slice_max()` ("Slicing grouped data not supported in Arrow").
-- A duckplyr table (`read_register()` in fastreg 0.14.3 or newer) stops on
+- A duckplyr table (duckplyr is a version of dplyr that runs on DuckDB;
+  `read_register()` in fastreg 0.14.3 or newer) stops on
   `slice()`, `slice_max()` and `group_by()` once the table is larger than about
   a million values, which almost every register is.
 
