@@ -1290,7 +1290,7 @@ Used in matching logic to select random control persons from a pool.
 unique group.
 
 **Analogy:** Imagine sorting patient records into piles by year and sex.
-`split(pool, paste(koen, birth_year, sep = "_"))` gives you one pile per
+`split(pool, paste(pool$koen, pool$birth_year, sep = "_"))` gives you one pile per
 combination, so the matching code can work quickly within one pile at a time.
 
 ### `vector("list", n)`
