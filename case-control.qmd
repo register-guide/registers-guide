@@ -196,8 +196,8 @@ matched <- incidenceMatch(
 # dplyr functions work on it as it is; as_tibble(matched) turns it into a tibble
 ```
 
-**Route B: `Epi::ccwc()`.** Simple risk-set sampling from entry and
-exit times; not counter-matching). Confirm arguments with `?Epi::ccwc`.
+**Route B: `Epi::ccwc()`.** Risk-set sampling from each row's entry and exit
+dates. Confirm the arguments with `?Epi::ccwc`.
 
 <details>
 <summary>Route B code: sample with Epi::ccwc() instead of heaven</summary>
@@ -206,11 +206,10 @@ exit times; not counter-matching). Confirm arguments with `?Epi::ccwc`.
 # Step 2 (Route B): sample with Epi::ccwc() ------------------------------------
 library(Epi)   # ccwc - case-control within cohort
 
-cohort <- all_persons %>%
+ccwc_in <- all_persons %>%
   mutate(
-    entry = entry,                                # each row's own entry date (from Step 1)
-    exit  = end_fu,                               # exit time = end of risk time (from Step 1)
-    fail  = case                                  # 1 if the person is a case at exit (0 if outcome after STUDY_END)
+    exit = end_fu,                                # exit time = end of risk time (from Step 1); entry is already there
+    fail = case                                   # 1 if the person is a case at exit (0 if outcome outside the study period)
   )
 
 set.seed(20260620) # ccwc() samples at random: with the seed and the sorted rows from Step 1, the same controls every run
@@ -219,10 +218,16 @@ ncc <- ccwc(
   controls = 5,                                   # controls per case
   match    = list(sex, birth_year),               # matching variables
   include  = list(pnr),                           # keep pnr in the output
-  data     = cohort
+  data     = ccwc_in
 )
 # Output: the matched-set id is called 'Set' here (not 'case.id') and the case
-# indicator 'Fail' (1 = case, 0 = control)
+# indicator 'Fail' (1 = case, 0 = control).
+# Where Route B differs from Route A (Epi 2.66 and heaven 2026.9.4):
+# - cases in one stratum with the same date share one Set, with 5 controls each
+#   (ccwc() warns "there were tied failure times"); clogit() handles that
+# - a person whose exit is the case's date can be its control here, not in Route A
+# - a case with no eligible control is dropped here ("cases could not be
+#   matched"); Route A keeps it as a set of one
 ```
 
 </details>
