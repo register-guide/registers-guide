@@ -5,14 +5,14 @@ subtitle: >-
   follow-up time - one analysis dataset
 date: last-modified
 pagetitle: "Join extracts and define follow-up time"
-description: "Join register extracts onto the cohort on pnr and index_date in R with left_join(), validate the joins, and calculate follow-up time, the censoring date and the event variable."
+description: "Join register extracts onto the cohort on pnr and index_date in R with left_join(), validate the joins, and calculate follow-up time, the end of follow-up and the event variable."
 ---
 
 Use this page to turn your cohort and your separate extracts into the one
 analysis-ready dataset that every analysis page starts from. Your extracts from
 [Extract from LPR (the National Patient Register)](extract-from-lpr.qmd) and
 [Extract variables](extract-variables.qmd) are stored as separate RDS (R's own file format, .rds) files. Once each
-extract is down to one row per person ([Long ↔ wide format](long-wide.qmd)),
+extract is down to one row per key ([Long ↔ wide format](long-wide.qmd)),
 you join them onto the cohort, check the joins, and calculate follow-up time and
 the event variable. When you are done you have `analysis.rds`.
 
@@ -33,11 +33,11 @@ as "no event", "alive" or "did not emigrate".
 *Paths and variable names in the examples are generic - replace them with your own.*
 
 ::: {.callout-important}
-**First get each extract down to one row per person.** `left_join()` only
+**First get each extract down to one row per key.** `left_join()` only
 behaves predictably when the table you join on has **one row per key**
 (`pnr`, the pseudonymised person ID, or `pnr` + `index_date`). Many register
 extracts have multiple rows per person (long format). Reduce them to one row per
-person with `group_by() + slice()` or `pivot_wider()` - explained in [Long ↔
+key with `group_by() + slice()` or `pivot_wider()` - explained in [Long ↔
 wide format](long-wide.qmd). This page assumes your extracts are already in
 that shape.
 :::
@@ -142,7 +142,7 @@ sum(is.na(cohort$event_date)) # number without - expected censored?
 
 # Check 3: who did NOT match? (diagnostic - not necessarily an error)
 missing <- anti_join(cohort, hip_fracture, by = c("pnr", "index_date")) # cohort rows not found in hip_fracture
-nrow(missing) # > 0 is expected for an outcome extract (no row = no event); for a covariate extract, investigate
+nrow(missing) # outcome extract: 0 if it keeps every cohort row (event_date = NA for no event), > 0 if it holds only the events; covariate extract: > 0 means investigate
 
 # Check 4: did every join actually add the columns you expected?
 names(cohort)
@@ -183,50 +183,59 @@ cohort <- cohort %>%
 
 Two habits worth keeping:
 
-- **Compute a variable once** and reuse it, so age at index is the same number in
-  the matching and in Table 1.
+- **Use one formula everywhere.** The age formula above is the one Build your
+  study population and Comparison cohort use for `age_at_index`, so age at index
+  is the same number in the matching and in Table 1.
 - **`if_else()`** for yes/no, **`case_when()`** for several categories - and use
   the same type in every branch (`1L`/`0L`, or text in all of them). Both are in
   the [Function guide](function-guide.qmd).
 
-The censoring date and the event indicator are derived variables too, but they
+The end of follow-up and the event indicator are derived variables too, but they
 need dates from several extracts at once, so they come next.
 
 ## Calculate follow-up time, censoring date and event variable {#follow-up-time}
 
-Before you can analyse, each cohort member needs a **censoring date** (when
-follow-up ends) and an **event variable** (did they experience the outcome?).
+Before you can analyse, each cohort member needs an **end of follow-up**
+(the column `censor_date`) and an **event variable** (did they experience the
+outcome?). Follow-up ends at the outcome or, if that comes first, at censoring.
 A person is **censored** when their follow-up ends before they have had the
-outcome: at death (unless death is the outcome), emigration, crossover or the
-end of the study. You know they had not had the outcome by that date, and
-nothing about what came after it.
+outcome: at death (unless death is the outcome or a competing event),
+emigration, crossover or the end of the study. You know they had not had the
+outcome by that date, and nothing about what came after it. So for a person
+with the outcome, `censor_date` holds the outcome date; the column keeps that
+name because the analysis pages read it.
 
-The censoring date is the *earliest* of: event date, date of death, emigration
+The end of follow-up is the *earliest* of: event date, date of death, emigration
 date, the date a comparison person becomes exposed themselves (crossover) and
 end of study period. `event_date`, `death_date` and `emigration_date` were
 attached [above](#death-emigration). Three things in the code below:
 
-- **Study end** is the last date your data cover. If you matched a comparison
-  cohort, use the same end date as in the matching.
+- **Study end** is a date you choose, no later than the last date that DOD,
+  VNDS (the migration register) and your outcome register all cover ([check
+  how far they reach](death-and-emigration.qmd#checks)): after that date a
+  missing death date no longer means alive. If you matched a comparison cohort, use the same
+  end date as in the matching (`STUDY_END` on Comparison cohort).
 - **The earliest date per row** comes from `pmin()`, the vectorised version of
   `min()`. With `na.rm = TRUE` a missing date (no death date = alive) is
-  skipped instead of making the censoring date `NA`.
-- **The outcome counts only up to the censoring date** (`event_date <=
+  skipped instead of making the end of follow-up `NA`.
+- **The outcome counts only up to the end of follow-up** (`event_date <=
   censor_date`), so a diagnosis recorded after the person emigrated does not
   count.
 
 ```r
-# Calculate follow-up time, censoring date and event variable ------------------
-study_end <- as.Date("2022-12-31") # replace with your study end ("yyyy-mm-dd", R's date format)
+# Calculate follow-up time, end of follow-up and event variable ----------------
+study_end <- as.Date("2022-12-31") # your study end ("yyyy-mm-dd"); if you matched, STUDY_END from Comparison cohort
 
 cohort <- cohort %>%
   mutate(
-    # Censoring date = the earliest of all possible stopping reasons
+    # End of follow-up = the earliest of the event and every censoring reason
     censor_date = pmin(
       event_date,
       death_date,
       emigration_date,
-      crossover_date, # comparison person becomes exposed (NA for everyone else)
+      crossover_date, # comparison person becomes exposed (NA for everyone else).
+                      # No crossover_date column (no comparison group)? Delete this
+                      # line, or the block stops with "object 'crossover_date' not found"
       study_end,
       na.rm = TRUE
     ),
@@ -235,7 +244,7 @@ cohort <- cohort %>%
     time_days = as.numeric(censor_date - index_date),
     followup_years = time_days / 365.25,
 
-    # Outcome variable: 1 = outcome on or before the censoring date, 0 = censored
+    # Outcome variable: 1 = outcome on or before the end of follow-up, 0 = censored
     outcome = as.integer(!is.na(event_date) & event_date <= censor_date)
   ) %>%
   filter(time_days > 0) # drop zero/negative follow-up (see below)
@@ -249,16 +258,18 @@ their own exposure is counted as unexposed time. If your cohort has no
 `crossover_date` column (no comparison group, or one that can never become
 exposed), leave the line out. The alternative to censoring is to let the person
 **switch group** at crossover and contribute exposed time from then on. That
-needs a dataset with several rows per person, see [Time-varying
-exposure](time-varying.qmd).
+needs start/stop data with several rows per person; [Time-varying
+variables](time-varying.qmd) builds them with `tmerge()`, there for a measured
+covariate.
 
 **Zero or negative follow-up.** The outcome and emigration dates are taken
 only *after* index when they are extracted, and both are joined on `pnr` +
 `index_date`, so they cannot give `time_days <= 0`. A death date on or before
 the index date can, and so can an index date after `study_end`. Such a person
 was never at risk, and zero or negative time breaks the analysis (a Poisson
-model fails on `log(0)`; a Cox model runs without a warning and gives a wrong
-answer), so the `filter()` above drops them.
+model with `offset(log(time))` stops with an error on `log(0)`;
+`survival::coxph()` runs without a warning, tested with R 4.5 and survival
+3.8, and gives a wrong answer), so the `filter()` above drops them.
 Count how many, and look at a death on or before index: it points to a problem
 in the cohort or the death register.
 
@@ -312,7 +323,7 @@ cohort <- cohort %>%
     status_code = case_when(
       !is.na(event_date) & event_date <= censor_date ~ 1, # outcome first (also on a tie with death)
       !is.na(death_date) & death_date <= censor_date ~ 2, # death first (competing risk)
-      TRUE ~ 0 # otherwise censored (emigration/study end)
+      TRUE ~ 0 # otherwise censored (emigration, crossover or study end)
     )
   )
 ```
@@ -359,7 +370,7 @@ replacement, crossover), even with the same index date in two matched sets
 ## See also
 
 - [Long ↔ wide format](long-wide.qmd): get each extract down to one row per
-  person
+  key
 - [Functions: joins](function-guide.qmd#join-assemble-tables): the join types,
   joins on several keys and `bind_rows()`
 - [Functions: overview](function-guide.qmd): all functions for transforming data
