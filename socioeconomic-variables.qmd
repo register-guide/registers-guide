@@ -79,13 +79,13 @@ dimension:
   | **Employment** | "The latest available status at index date"; with annual AKM, the year prior to index (Table 5 and text) | the year before index                                    |
   | **Income**     | The mean of "the three calendar years preceding the year of index" (Table 8)                    | the year before index and the two years before that              |
 
-For education and an index date on or before 30 September, the year before
+For education and an index date before 30 September, the year before
 index is not a stricter choice than SEPLINE's:
 UDDA holds the status on 30 September each year ([documentation from DST
 (Statistics Denmark)](https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/hoejest-fuldfoert-uddannelse/indhold);
-SEPLINE's Table 1 says 1 October), so for an index date on or before 30
-September the index year's value does not yet exist at index. If your index
-dates fall after 30 September, you may include the index year (see the
+SEPLINE's Table 1 says 1 October), so for an index date before 30 September
+the index year's value does not yet exist at index. If your index dates fall
+on or after 30 September, you may include the index year (see the
 [education recipe](#education)). This holds from 2008: DST's files for
 1980-2007 are labelled December, and DST does not say which date they are
 measured on.
@@ -515,8 +515,8 @@ stopifnot(nrow(education_ses_sensitivity) == nrow(cohort))
   elevregister*, which holds each person's education spells), or the
   parents' education, for them (Table 2).
   [Family links](family-links.qmd) shows how to find the parents.
-- **Index date after 30 September:** this recipe uses the year before index.
-  For an index date after 30 September the index year's UDDA status
+- **Index date on or after 30 September:** this recipe uses the year before
+  index. For an index date on or after 30 September the index year's UDDA status
   already exists at index, and you may use `year(index_date)` instead of
   `year_baseline` in step 3 (and fetch one more year in step 2).
 - **Categories:** SEPLINE's three levels plus Missing are its recommendation,
