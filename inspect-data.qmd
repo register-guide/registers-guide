@@ -179,9 +179,6 @@ above). So peek lazily, `filter()`/`select()` it down, and `collect()` a small
 slice before you dig into the values.
 :::
 
-As noted at the top of the page, `$` is R's way of saying "this column in this
-table": `data$koen` is the column `koen` in the table `data`.
-
 ```r
 unique(bef_data$koen) # which unique values exist in the koen column?
 table(bef_data$koen) # frequency table: how many rows have each value?
@@ -225,6 +222,24 @@ table(df$sex, df$age_group)
 
 ## Summarise data
 
+```r
+summary(bef_data) # min, max, median, mean and quartiles for all columns
+summary(bef_data$foed_dag) # summary of one column
+```
+
+For continuous variables:
+
+```r
+min(bef_data$alder, na.rm = TRUE) # smallest value (na.rm removes NAs - rm = remove)
+max(bef_data$alder, na.rm = TRUE) # largest value
+mean(bef_data$alder, na.rm = TRUE) # mean
+median(bef_data$alder, na.rm = TRUE) # median
+sd(bef_data$alder, na.rm = TRUE) # standard deviation
+IQR(bef_data$alder, na.rm = TRUE) # interquartile range (Q3 - Q1)
+```
+
+## Check missing values
+
 ::: {.callout-note}
 **What is NA?** `NA` (*Not Available*) is R's term for a missing or unknown
 value. A cell can have `NA` because the information was not recorded, not
@@ -252,24 +267,6 @@ NAs"). `is.na(x)` returns `TRUE` for NA values and `FALSE` for everything else.
 Always check `colSums(is.na(data))` immediately after an extraction or a join,
 so you detect unexpected gaps before they propagate silently through the
 analysis.
-
-```r
-summary(bef_data) # min, max, median, mean and quartiles for all columns
-summary(bef_data$foed_dag) # summary of one column
-```
-
-For continuous variables:
-
-```r
-min(bef_data$alder, na.rm = TRUE) # smallest value (na.rm removes NAs - rm = remove)
-max(bef_data$alder, na.rm = TRUE) # largest value
-mean(bef_data$alder, na.rm = TRUE) # mean
-median(bef_data$alder, na.rm = TRUE) # median
-sd(bef_data$alder, na.rm = TRUE) # standard deviation
-IQR(bef_data$alder, na.rm = TRUE) # interquartile range (Q3 - Q1)
-```
-
-## Check missing values
 
 ```r
 sum(is.na(bef_data$koen)) # number of NAs in the koen column - replace with your own column name
