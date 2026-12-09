@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Build a matched comparison cohort from Danish registers: risk-set matching on the index date with BEF data and heaven::exposureMatch() or a manual loop in R.">
 
 <title>Matched comparison cohort in Danish registers – Register Guide</title>
@@ -682,7 +682,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -1160,7 +1160,7 @@ Route B on a large pool: pre-split it by sex and birth year for speed
 </div>
 </div>
 </div>
-<p><code>bind_rows()</code> here, and the <code>left_join()</code> you use next to attach outcomes and covariates, are explained in <a href="./joins.html#joins-link-two-tables">Join extracts and define follow-up</a>.</p>
+<p><code>bind_rows()</code> is explained in the <a href="./function-guide.html#bind-rows">Function guide</a>, and the <code>left_join()</code> you use next to attach outcomes and covariates in <a href="./joins.html#joins-link-two-tables">Join extracts and define follow-up</a>.</p>
 <p><strong>Keep the matched-set id</strong> (<code>match_id</code>; <code>exposureMatch()</code> calls it <code>case.id</code>, and Route A renames it). It tells you which comparison persons belong to which exposed person. This matters when the analysis must respect the matching: stratified or conditional analysis (e.g.&nbsp;stratified Cox by matched set, or conditional logistic regression in <a href="./case-control.html">case-control</a>), or at least clustered standard errors. Without <code>match_id</code> you cannot run a correct matched analysis. See <a href="./analysis.html">Analysis</a>.</p>
 </section>
 <section id="without-matching-an-unmatched-comparison-group" class="level2">

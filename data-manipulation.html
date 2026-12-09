@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Turn register extracts (LPR, LMDB, BEF) into one analysis-ready dataset in R: reduce each to one row per person, reshape where needed, then join them.">
 
 <title>Assemble an analysis-ready dataset in R – Register Guide</title>
@@ -629,7 +629,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -660,7 +660,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="what-is-an-analysis-ready-dataset" class="level2">
 <h2 class="anchored" data-anchor-id="what-is-an-analysis-ready-dataset">What is an analysis-ready dataset?</h2>
-<p>An analysis-ready dataset has <strong>one row per person</strong> (per person and index date, if a <code>pnr</code> repeats) and <strong>one column per variable</strong> - what we call <em>wide format</em>:</p>
+<p>An analysis-ready dataset has <strong>one row per cohort row</strong> (one per person, or one per person and index date if a <code>pnr</code> is in the cohort more than once) and <strong>one column per variable</strong> - what we call <em>wide format</em>:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 5%">
@@ -830,7 +830,7 @@ ul.task-list li input[type="checkbox"] {
 <p>Two <strong>core pages</strong> take you from separate extracts to one analysis-ready dataset:</p>
 <ol type="1">
 <li><strong><a href="./long-wide.html">Long ↔︎ wide format</a>:</strong> get each extract down to <strong>one row per person</strong>. Understand the difference between long and wide format, and use either <code>group_by() + slice()</code> (one representative value per person) or <code>pivot_wider()</code> (several time points side by side).</li>
-<li><strong><a href="./joins.html">Join extracts and define follow-up</a>:</strong> join the extracts on <code>pnr</code> (<code>left_join()</code>, <code>inner_join()</code>, <code>semi_join()</code>, <code>anti_join()</code>), stack two versions of the same register vertically (<code>bind_rows()</code>), validate the join, and calculate follow-up time and event variable. <strong>This is where the final dataset is assembled.</strong></li>
+<li><strong><a href="./joins.html">Join extracts and define follow-up</a>:</strong> join the extracts onto the cohort with <code>left_join()</code>, validate the joins, and calculate follow-up time and the event variable. <strong>This is where the final dataset is assembled.</strong> The join types, joins on several keys and <code>bind_rows()</code> are in the <a href="./function-guide.html#join-assemble-tables">Function guide</a>.</li>
 </ol>
 <p>The order is deliberate: <strong>reshape first, then join</strong>. You cannot join predictably until each extract has one row per person.</p>
 <p>One <strong>optional add-on page</strong> you only take if your project needs it:</p>
