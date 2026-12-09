@@ -435,6 +435,15 @@ exposed <- exposure_events %>%
 nrow(exposed)                                              # number of unique operated individuals
 ```
 
+Before 2019 the code reads `lpr_sksopr` only. DST has a separate register for
+operations at private hospitals, `priv_sksopr` ("Landspatientregistret private
+sygehuse - operationer", 2002 to 31 March 2019, [DST's
+register
+overview](https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html)).
+If your exposure is also done privately, check that your project has the
+`priv_*` registers and read [Private hospitals before
+2019](extract-from-lpr.qmd#private-hospitals).
+
 </details>
 
 <details>
