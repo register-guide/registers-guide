@@ -15,8 +15,8 @@ statistical methods: for that you need a statistician, a course, or the
 packages' own documentation.
 
 The code examples are sketches: each assumes a table with the columns named
-in its comments (LPR2 names for hospital diagnoses), not the output of
-another block.
+in its comments (LPR2 names for hospital diagnoses; for LPR3 see
+[Comorbidity](comorbidity.qmd#charlson)), not the output of another block.
 
 ## 1. Published algorithms and guidelines
 
@@ -132,7 +132,7 @@ charlson_data <- charlsonIndex(data = lpr_diag_data, ptid = "pnr",
 # The window runs up to AND INCLUDING the index date, so diagnoses from that
 # day (e.g. the index admission itself) count. To stop the day before, as on
 # the Comorbidity page, make a column with index_date - 1 and pass that name
-# as charlson.date.
+# as charlson.date; the result is then keyed by that column, not index_date.
 # Returns: a list of two data.tables - [[1]] the Charlson index per (pnr,
 # index_date), [[2]] binary indicators per Charlson disease group. People with
 # no Charlson diagnosis are missing from both: set them to 0 after joining.
@@ -191,10 +191,10 @@ income <- averageIncome(
 ```r
 data(edu_code)  # 4,621 rows: hfaudd -> education category
 # Columns: hfaudd (an integer: pad it to four characters before joining),
-# number (the two-digit main area), edu_uk / edu_dk (15 categories),
+# number (the main area: 5, 10, ..., 90), edu_uk / edu_dk (15 categories),
 # code5 / code5txt (5 levels; NA for labour market (AMU) courses, "not stated"
 # and pre-school), isced / isced_code (International Standard Classification
-# of Education, ISCED 0-9). The text columns end in spaces: trimws() them
+# of Education, ISCED 0-9). edu_uk, edu_dk and isced end in spaces: trimws() them
 # before you filter on them.
 # edu_code is a copy of the classification made at one point in time: use it
 # to test code, and DST's current format for the analysis (see
@@ -687,7 +687,7 @@ prediction), but no page in the guide uses them, nor `pec` or `BuyseTest`.
 **Community and courses:** the prioritised help list is on
 [Troubleshooting](troubleshooting.qmd#where-to-ask) (colleague, Google, Stack
 Overflow, Zheer's R Coding Café), and the courses and books are on [Learning
-resources](learning-resources.qmd) (the DDEA course, R for Data Science, The
+resources](learning-resources.qmd) (the DDEA (Danish Diabetes and Endocrine Academy) course, R for Data Science, The
 Epidemiologist R Handbook). The *Epidemiologist R
 Handbook* also has a list of [suggested
 packages](https://www.epirhandbook.com/en/new_pages/packages_suggested.html).
