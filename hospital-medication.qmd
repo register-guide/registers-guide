@@ -191,9 +191,7 @@ smr_counts <- smr %>%
   select(k_region_id, d_adm, v_adm_dosis, c_slettet) %>% # no c_slettet in your delivery: drop it here
   collect() %>%
   filter(c_slettet == 0) %>%                  # ... and drop this line
-  # format() keeps d_adm's own time zone; as.Date() on a datetime uses UTC and
-  # can move an administration just after midnight into the previous month
-  mutate(month = as.Date(format(d_adm, "%Y-%m-01"))) %>%
+  mutate(month = as.Date(format(d_adm, "%Y-%m-01"))) %>% # first day of the month of d_adm
   count(k_region_id, month,
         dose_0 = v_adm_dosis == 0)            # administrations per region and month, dose 0 or not
 
