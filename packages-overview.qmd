@@ -3,7 +3,7 @@ title: "Algorithms & special packages"
 subtitle: "Which published algorithm or R package solves which task, and whether it is on Statistics Denmark (DST)"
 date: last-modified
 pagetitle: "R packages and algorithms for register data"
-description: "R packages and validated algorithms for Danish register research, and whether they are on DST: heaven, fastreg, survival, gtsummary, riskRegression, OSDC, NMI."
+description: "R packages and published algorithms for Danish register research, and whether they are on DST: heaven, fastreg, survival, gtsummary, riskRegression, OSDC, NMI."
 ---
 
 Look things up here when you need a tool for a task: a published algorithm
@@ -14,7 +14,7 @@ to it from whichever page you are on. The guide does not teach the
 statistical methods: for that you need a statistician, a course, or the
 packages' own documentation.
 
-## 1. Validated algorithms
+## 1. Published algorithms and guidelines
 
 Published, peer-reviewed methods you can use directly to construct covariates.
 SEPLINE (the national guideline on socioeconomic position in register research) is a guideline rather than a package: worked, not yet validated code
@@ -403,7 +403,7 @@ outline_table(cohort, "group") %>%
   build_table()
 ```
 
-### `prodlim` - Kaplan--Meier and Aalen--Johansen cumulative incidence
+### `prodlim` - Kaplan-Meier and Aalen-Johansen cumulative incidence
 
 *(CRAN - [github.com/tagteam/prodlim](https://github.com/tagteam/prodlim))*
 
@@ -413,23 +413,23 @@ competing risks with a single status variable: 0 = censored, 1 = primary event,
 `riskRegression` for regression.
 
 <details>
-<summary>Example: KM (Kaplan-Meier) curve and Aalen–Johansen</summary>
+<summary>Example: KM (Kaplan-Meier) curve and Aalen-Johansen</summary>
 
 ```r
 library(prodlim)
 
-# Kaplan–Meier:
+# Kaplan-Meier:
 fit_km <- prodlim(Hist(time, event) ~ group, data = cohort)
 plot(fit_km)
 
-# Aalen–Johansen cumulative incidence (competing risks):
+# Aalen-Johansen cumulative incidence (competing risks):
 # status: 0 = censored, 1 = primary event, 2 = competing event (e.g. death)
 fit_aj <- prodlim(Hist(time, status) ~ group, data = cohort)
 plot(fit_aj, cause = 1)   # cumulative incidence for primary event
 ```
 
 ::: {.callout-note}
-KM alone overestimates cumulative incidence in the presence of competing risks. Use Aalen–Johansen (`cause = 1`) instead.
+KM alone overestimates cumulative incidence in the presence of competing risks. Use Aalen-Johansen (`cause = 1`) instead.
 :::
 
 </details>
@@ -553,7 +553,7 @@ expected effect - useful before data collection or grant applications.
 *(CRAN -
 [cran.r-project.org/web/packages/kinship2](https://cran.r-project.org/web/packages/kinship2/index.html))*
 
-Creates pedigree objects from parent--child relationships and computes kinship
+Creates pedigree objects from parent-child relationships and computes kinship
 coefficients (probability that alleles drawn at random from the two people are
 identical by descent: 0.25 for parent/child and for full siblings). Useful for multi-generational family studies. By Jason Sinnwell and
 Terry Therneau (Mayo Clinic).
@@ -636,7 +636,7 @@ relationship type. Relevant for family linkage across generations in Danish
 register data. By Luke Johnston.
 
 **[`plotsurv`](https://github.com/zheer-kejlberg/plotsurv)** *(GitHub, not on
-DST)*: publication-ready Kaplan--Meier and Aalen--Johansen competing-risks
+DST)*: publication-ready Kaplan-Meier and Aalen-Johansen competing-risks
 plots with at-risk table, CI bands and censoring ticks.
 `plotsurv(survfit_object)`.
 
