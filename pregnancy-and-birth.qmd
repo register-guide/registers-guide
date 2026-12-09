@@ -54,7 +54,7 @@ the other two eras ([Bliddal et al.
 | Gestational age         | `gestationsalder_dage` (days)        | `gestationsalder` (days), `gestationsalderuger` (full weeks) |
 | Birth weight (g)        | `vaegt_barn`                         | `vaegt_barn`                        |
 | Parity                  | `paritet`                            | `paritet`                           |
-| Multiple births         | `flerfoldsfoedsel_beregnet`, `barnsnummer_flerfoldsfoedsel` (child's number) | `antalboernifoedslen` (children in the birth), `barnsnummerifoedslen` (child's number) |
+| Multiple births         | `flerfoldsfoedsel_beregnet`, `barnsnummer_flerfoldsfoedsel` (both the child's number in the birth) | `antalboernifoedslen` (children in the birth), `barnsnummerifoedslen` (child's number) |
 | Birth serial number     | `foedselsloebenummer`                | `dw_ek_foedsel` (birth event key)   |
 
 For 1997-2018 DST delivers two datasets: `mfr`, which DST titles
@@ -482,9 +482,9 @@ You can identify them in three ways. Use the column names as your delivery spell
 
 | Source | Column | Note |
 | ------ | ------ | ---- |
-| Number of children | `antalboernifoedslen` (2019 onwards) | Number of children in the birth: 1, 2, 3 ([SDS, documentation from 2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx)). For 1997-2018, count the rows per mother and birth date. |
+| Number of children | `antalboernifoedslen` (2019 onwards) | Number of children in the birth: 1, 2, 3 ([SDS, documentation from 2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx)). For 1997-2018, count the children per `delivery_id` from [the parity code](#parity-derive). |
 | Child's order | `flerfoldsfoedsel_beregnet`, `barnsnummer_flerfoldsfoedsel` (1997-2018), `barnsnummerifoedslen` (2019 onwards) | The child's number within the birth ([SDS, documentation 1997-2018](https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx)). |
-| Diagnosis | `flerfoldsgraviditet` | An ICD-10 code. O30 is multiple gestation: O30.0 twin, O30.1 triplet, O30.2 quadruplet, O30.8 other, O30.9 unspecified ([WHO ICD-10](https://icd.who.int/browse10/2019/en#/O30)). Check how the code is written in your delivery with `count()`. |
+| Diagnosis | `flerfoldsgraviditet` (1997-2018) | A code from the International Classification of Diseases, 10th revision (ICD-10). O30 is multiple gestation: O30.0 twin, O30.1 triplet, O30.2 quadruplet, O30.8 other, O30.9 unspecified ([WHO ICD-10](https://icd.who.int/browse10/2019/en#/O30)). Check how the code is written in your delivery with `count()`. |
 
 Use two of them and check that they agree. In the fertility data, `flerfold` in
 `ftbarn` is 1 single, 2 twin, 3 triplet and 4 quadruplet. DST derives it from
