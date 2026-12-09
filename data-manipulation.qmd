@@ -19,7 +19,8 @@ with one analysis-ready dataset ready for [Analysis](analysis.qmd).
 Before you can analyse, you need to:
 
 1. Shape each extract into **one row per key**: one row per person, or
-   per person and index date if a `pnr` (the pseudonymised person ID) is in your cohort more than once (most
+   per person and index date (the date everything for that row is measured
+   from, see [Index date](plan-your-study.qmd#index-date)) if a `pnr` (the pseudonymised person ID) is in your cohort more than once (most
    registers are in long format with many rows per person)
 2. Assemble them into **one analysis-ready dataset** with `left_join()`
 
@@ -90,12 +91,12 @@ register, one topic. Example of what you typically have:
 
   | File                     | Contents                         | Key columns                                   |
   | ------------------------ | -------------------------------- | --------------------------------------------- |
-  | `full_cohort.rds`        | Cohort with index date           | `pnr`, `index_date`, `exposed` (or `case`), `sex`, `foed_dag`, and `match_id` if you matched |
+  | `full_cohort.rds`        | Cohort with index date           | `pnr`, `index_date`, `exposed` (or `case`), `sex`, `foed_dag` (date of birth), and `match_id` if you matched |
   | `extract_hip_fracture.rds` | First hip fracture after index | `pnr`, `index_date`, `event_date` (no row, or `NA`, = no event) |
   | `extract_death.rds`      | Date of death                    | `pnr`, `death_date`                           |
   | `extract_emigration.rds` | First emigration after index     | `pnr`, `index_date`, `emigration_date`        |
-  | `extract_nmi.rds`        | Mortality risk (NMI) at baseline | `pnr`, `index_date`, `nmi`                    |
-  | `extract_ses.rds`        | Socioeconomic variables          | `pnr`, `index_date`, `education_cat`, `occupation_cat`, `income_cat` |
+  | `extract_nmi.rds`        | Mortality risk at baseline: Nordic Multimorbidity Index (NMI) | `pnr`, `index_date`, `nmi`                    |
+  | `extract_ses.rds`        | Socioeconomic status (SES) variables | `pnr`, `index_date`, `education_cat`, `occupation_cat`, `income_cat` |
 
 The goal of these pages is to assemble them into one dataset with `left_join()` -
 one new column per file. The cohort is the backbone: each extract is joined on
