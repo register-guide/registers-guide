@@ -198,7 +198,7 @@ interval** and a **p-value**:
   For a ratio: if the interval includes 1, the effect is not statistically
   significant at the 5% level. (For `glm`, `tbl_regression()` gives
   profile-likelihood intervals but Wald p-values, so when p is very close to
-  0.05 the two can disagree.)
+  0.05 the two can disagree; checked in R 4.5 with broom 1.0.12.)
 - **The p-value** is the probability of seeing an effect at least as extreme as
   yours *if there were truly none* (and the model is right). A small p (typically < 0.05) argues against
   "no effect", but does **not** tell you how large or important the effect is -
@@ -236,7 +236,8 @@ model %>%
 ```
 
 - `exposure * sex` means "both variables plus their interplay". The
-  **interaction term** is the row `exposure * Male` in the table: how many
+  **interaction term** is the row `exposure * Male` in the table (as gtsummary
+  2.6.1 labels it): how many
   times larger the exposure's OR is in men than in women.
 - With the interaction in the model, the `exposure` row is the OR **in the
   reference group only** (here women, because "Female" comes first in
