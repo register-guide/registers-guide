@@ -937,6 +937,16 @@ to one row per key first ([Long ↔ wide format](long-wide.qmd)), and compare
 the row count before and after the join ([Validate your
 join](joins.qmd#validate-your-join)).
 
+**`relationship =` says what you expect.** On data frames in R (dplyr 1.1.0 or
+newer), `relationship = "many-to-one"` makes the join stop when `y` has more
+than one row per key: the catch above, turned into a check.
+`relationship = "many-to-many"`, which several pages in this guide use, says
+that the repeats are intended (for example every snapshot of a person times
+every index date of that person) and turns the warning off. Before `collect()`
+it is no check: a DuckDB table from `read_register()` (fastreg 0.14.1) accepts
+only `"many-to-many"` and stops on the other values, and Arrow ignores it.
+Compare row counts there.
+
 ### `anti_join(y, by = "key")` {#anti-join}
 
 **What it does:** keeps the rows from the left table that have **no** match in
