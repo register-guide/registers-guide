@@ -688,10 +688,10 @@ columns `pnr`, `index_date`, `exposed`, `sex` and `foed_dag`:
 
 ```r
 # No comparison group: save the cohort file the later pages read ---------------
-library(dplyr) # mutate, select
+library(dplyr) # mutate, case_when, select
 
 cohort <- exposed %>%
-  mutate(sex = if_else(koen == 1L, "Male", "Female")) %>%   # the sex code (1/2) as readable text
+  mutate(sex = case_when(koen == 1 ~ "Male", koen == 2 ~ "Female")) %>%   # 1 = male, 2 = female; 9 (not stated) becomes NA
   select(pnr, index_date, exposed, sex, foed_dag)
 
 stopifnot(n_distinct(cohort$pnr) == nrow(cohort)) # check: one row per person
