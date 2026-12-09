@@ -12,9 +12,21 @@ priced in its own way. This page says where the costs are, and how to read the
 DRG (Diagnosis Related Groups) registers at Statistics Denmark (DST), which
 put a price on hospital contacts.
 
-**Before this page:** `cohort`, one row per person (per person and index date,
-if a `pnr` repeats) with `pnr` (the pseudonymised person ID), `index_date` and `censor_date` ([Join extracts
-and define follow-up](joins.qmd#follow-up-time)).
+**In short:** for hospital costs from 2019, take the course prices
+(`totalpris_drgsghf`) in `DRG_SGHFORLOB`, each activity year from the file of
+the same tariff year, bring them to one price year, discount them and sum them
+over each person's cost window ([the recipe](#cost-per-person)). Hospital costs before
+2019 are in other registers ([LPR2 DRG costs](#drg-lpr2-dates)), and
+psychiatry, general practice and medication are priced in other ways ([where
+costs come from](#sources)).
+
+**Before this page:** `path/to/analysis.rds`, one row per cohort row, keyed by
+`pnr` (the pseudonymised person ID) and `index_date` ([Join extracts and define
+follow-up](joins.qmd#follow-up-time); the same `pnr` and `index_date` can
+appear twice when a person was drawn into two matched sets on the same date); `path/to/extract_death.rds` and
+`path/to/extract_emigration.rds` ([Death and
+emigration](death-and-emigration.qmd)); and a price index file with one row per
+year and the columns `year` and `index` ([Prices](analysing-costs.qmd#price-year)).
 
 Looking for how to analyse costs once you have them: models, censoring, price
 year? That is on [Analysing costs](analysing-costs.qmd).
@@ -41,7 +53,8 @@ years can change. Compare with `colnames()` in your own data.
   outpatient grouping system) ([SDS, DRG-grouped
   LPR](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=12)).
   Today somatic patients treated at the main and regional function levels
-  are settled (priced for payment between regions) with DRG tariffs, while
+  (hovedfunktions- and regionsfunktionsniveau, the two less specialised
+  levels) are settled (priced for payment between regions) with DRG tariffs, while
   treatment at the highly specialised level is settled at rates set locally
   ([Takstvejledning
   2024](https://www.digitalsundheddanmark.dk/assets-dsd/media/vwvfpv53/takstvejledning_2024.pdf),
@@ -59,25 +72,37 @@ years can change. Compare with `colnames()` in your own data.
   register from 2019). Keep somatic and
   psychiatric costs apart.
 - **Primary sector** (general practice, specialists etc.): fees in
-  `sysi`/`sssy` ([Registers and
-  variables](register-reference.qmd#sysi-sssy)). These are the fees tied to a
-  service. General practitioners are also paid a basic fee and a practice fee
-  per listed patient, and these are not in `sssy` ("basishonoraret ikke angivet i SSSY", [DST,
-  Lægebesøg, statistical
-  processing](https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/laegebesoeg/statistisk-behandling)).
-  DST spreads them over the patients in a separate aggregated fee,
-  `BRUHONAGG` in `SSHO` (2005 onwards, [DST,
+  `sysi` (1990-2005) and `sssy` (2005 on), the Health Insurance Register
+  ([Registers and variables](register-reference.qmd#sysi-sssy); how to read
+  it: [Primary care](primary-care.qmd)). These are the fees tied to a
+  service. The fee column, `bruhon`, is in øre for 1990 to 2004 and in whole
+  kroner from 2005, and it leaves out what the patient pays ([DST,
   BRUHON](https://www.dst.dk/da/Statistik/dokumentation/Times/sygesikringsstatistik/bruhon)).
-  From 2018 the chronic-care fee (kronikerhonorar) is missing as well: it is
-  paid manually, "hvorfor det ikke kan ses i sygesikringsregistret", and the
-  services it covers are not registered ([DST, Lægebesøg,
+  Both tables hold 2005, so take that year from one of them. General
+  practitioners are also paid a basic fee and a practice fee per listed
+  patient, and these are not in `sssy` ("basishonoraret ikke angivet i SSSY",
+  the basic fee is not given in SSSY, [DST, Lægebesøg, statistical
+  processing](https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/laegebesoeg/statistisk-behandling)).
+  From 2005 DST spreads them over the persons who received services from a
+  general practitioner, in proportion to each person's fees, in a separate
+  aggregated fee, `bruhonagg` in the register `ssho` (Sygesikring, honorarer
+  2-cifret, fees at the two-digit level) ([DST,
+  BRUHON](https://www.dst.dk/da/Statistik/dokumentation/Times/sygesikringsstatistik/bruhon)).
+  A listed patient who never saw the doctor gets none of it. From 2018 a
+  differentiated basic fee and the chronic-care fee (kronikerhonorar) are paid
+  manually, "hvorfor det ikke kan ses i sygesikringsregistret" (which is why
+  they cannot be seen in the Health Insurance Register), and the services the
+  chronic-care fee covers are not registered ([DST, Lægebesøg,
   comparability](https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/laegebesoeg/sammenlignelighed)).
   General practice costs from `sssy` are therefore too low, and from 2018
   most for patients with chronic disease. If your exposed group has more
   chronic disease, that biases a difference in costs.
-- **Prescription medication:** patient co-payment and reimbursement in the
-  prescription register, [LMDB](register-reference.qmd#lmdb)
-  (Lægemiddeldatabasen).
+- **Prescription medication:** in the prescription register,
+  [LMDB](register-reference.qmd#lmdb) (Lægemiddeldatabasen): `eksp`
+  (Ekspeditionspris, the price of the dispensing), `ptp` (Patientbetaling, the
+  patient's payment) and `tska` (Amtskommunalt tilskud, the county, now regional, subsidy)
+  ([DST's variable
+  list](https://www.dst.dk/extranet/ForskningVariabellister/LMDB%20-%20L%C3%A6gemiddeldatabasen.html)).
 - **Medication given in hospital:** [Hospital medication](hospital-medication.qmd)
   (the Hospital Medication Register, SMR), but read [What a DRG price
   covers](#drg-price-covers) before you add it to DRG prices.
@@ -98,8 +123,26 @@ overview](https://www.dst.dk/extranet/ForskningVariabellister/Oversigt%20over%20
 
 DST's LPR2 DRG registers end with 2018, and its LPR3 DRG registers hold LPR3
 activity only. So hospital courses that were only in LPR2 and ended in early
-2019, before the switch to LPR3, may have no DRG price at DST: check your own
-data (see the fold-out below).
+2019, before the switch to LPR3, may have no DRG price at DST. Check it in
+your own data: count the courses in `DRG_SGHFORLOB` for activity year 2019 by
+month of `udtidspunkt_drgsghf`. If January and February are far below the
+later months, costs for those months are missing, and a follow-up that covers
+them comes out too low (the sources are in the fold-out below).
+
+**The price units may differ.** SDS documents `v_pris` and, for inpatients,
+`v_totpris` (the DRG tariff plus the value of the long-stay days), the price
+columns of `DRGSOMA_HEL` and `DRGSOMA_AMB`, as given in 1,000 kr. ("Angivet i
+1.000 kr.", given in 1,000 kr.) in its own DRG-grouped LPR ([SDS, DRG-grouped
+LPR](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=12)); check
+the size of the values in your delivery. SDS's
+documentation of the LPR3 data gives no unit for its price columns ([SDS,
+tariff system
+2025](https://www.digitalsundheddanmark.dk/assets-dsd/media/01ag3yns/drg-grupperet-lpr3-data-takstsystem-2025-dokumentation.pdf),
+Tabel 25), while its tariffs are set in kroner, for example a long-stay rate
+of 2,469 kr. per bed day ([Takstsystem
+2026](https://www.digitalsundheddanmark.dk/assets-dsd/media/raylbt1s/takstsystem-2026.pdf),
+section 3.1.1). Before you add LPR2 and LPR3 costs together, compare the prices
+of a few common DRG groups in each period with SDS's published tariffs.
 
 The columns of `DRG_KONTAKTER` and `DRG_SGHFORLOB` are listed on [Registers and
 variables](register-reference.qmd#drg-lpr3). Column names on this page are in
@@ -108,9 +151,9 @@ lower case, as the guide assumes ([Column names in lower case](parquet-and-fastr
 <details>
 <summary>The LPR2 registers, and stays that crossed into LPR3 in 2019</summary>
 
-- In `DRGSOMA_HEL` and `DRGSOMA_AMB`, `v_pris` is given in 1,000 kr. ("Angivet
-  i 1.000 kr."), and for inpatients `v_aar` is the year of discharge from the
-  last contact of the course, so costs follow the discharge year ([SDS,
+- In `DRGSOMA_HEL` and `DRGSOMA_AMB`, for inpatients `v_aar` is the year of
+  discharge from the last contact of the course, so costs follow the discharge
+  year ([SDS,
   DRG-grouped
   LPR](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=12)).
 - SDS prices a stay that crossed from LPR2 to LPR3 (February or March 2019)
@@ -137,87 +180,7 @@ lower case, as the guide assumes ([Column names in lower case](parquet-and-fastr
   2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/4rkhqegz/drg_grupperet_lpr3_data_2019.pdf),
   sections 2 and 3.4.3.3). DST's LPR2 DRG registers end with 2018. So a course
   that was only in LPR2 and ended in 2019 before the switch seems to be in no
-  DST DRG register. Check it in your own data: count the courses in
-  `DRG_SGHFORLOB` for activity year 2019 by month of `udtidspunkt_drgsghf`. If
-  January and February are far below the later months, costs for those months
-  are missing, and a follow-up that covers them comes out too low.
-
-</details>
-
-## LPR2 DRG costs: dates, and the link to LPR {#drg-lpr2-dates}
-
-To use a cost from `DRGSOMA_HEL` or `DRGSOMA_AMB` in a study you need to know
-when it happened: before or after the index date, inside or outside follow-up.
-A delivery often holds only a few of these registers' columns, such as `pnr`,
-`v_aar`, the prices, `recnum` and the DRG group. Those give a cost a year
-(for inpatients `v_aar` is the year of discharge, see above) but no date.
-
-**Do not join the DRG registers to LPR on `recnum`.** Both carry a `recnum`
-labelled "LPR-identnummer", so it looks like the key, but DST states that it is
-not. The DRG registers were formed from the yearly locked version of LPR that
-SDS uses for settlement, while DST delivers the living LPR, which is corrected
-back in time: "Anvendelsen af det levende LPR betyder at LPR og DRG ikke kan
-kobles på RECNUM" ([DST, Nyt fra Forskningsservice, 4th quarter
-2017](https://dst.dk/ext/1295185809/0/forskning/Nyt-fra-Forskningsservice-4-kvartal-2017--pdf),
-pages 4-5). A join on `recnum` can find no contact, or potentially the
-contact of another person, and the join itself gives no sign of which. If you have already joined
-on `recnum`, [check how many rows found a contact](#drg-recnum-check), year by
-year.
-
-**Order the dates with the DRG data.** The registers hold them even when a
-delivery does not. DST's variable list for `DRGSOMA_HEL` includes `d_inddto`
-and `d_uddto` (start and end of the contact), and `DRGSOMA_AMB` has both as well as `d_ambdto` (the date of the
-outpatient visit), for every year from 2002 to 2017
-([DRGSOMA_HEL](https://www.dst.dk/extranet/ForskningVariabellister/DRGSOMA_HEL%20-%20Landspatientregistret%20takster%20%E2%80%93%20Station%C3%A6re%20patienter.html),
-[DRGSOMA_AMB](https://www.dst.dk/extranet/ForskningVariabellister/DRGSOMA_AMB%20-%20Landspatientregistret%20takster%20%E2%80%93%20Ambulante%20patienter.html)).
-With the dates in the DRG data, each cost can be placed in time without any
-link to LPR.
-
-**To match DRG rows to LPR contacts**, for instance to add diagnoses, use the
-contact key DST gives instead: `pnr`, `c_pattype`, `c_sgh`, `c_afd`,
-`d_inddto`, `v_indtime` and `v_indminut`. All seven are in the DRG registers
-and in `lpr_adm`, but not in every year: `DRGSOMA_HEL` has `v_indminut` only
-from 2005 and `DRGSOMA_AMB` has `v_indtime` only from 2003, so in the earliest
-years the key is not complete.
-
-**With only `v_aar`**, a cost can be placed by year only. A follow-up window
-that starts or ends during a year then needs a rule for that year, for example
-spreading the year's cost evenly over its days. Such a rule understates costs
-that cluster on one date, such as an admission at diagnosis, so state which
-rule you used and what it does to the first year. When you add to an LPR
-delivery, ask for all of it again ([Understand LPR](understand-lpr.qmd#lpr-redelivery)).
-
-[]{#drg-recnum-check}
-
-<details>
-<summary>Check a `recnum` join in your own delivery</summary>
-
-The share of DRG rows whose `pnr` and `recnum` are found together in `lpr_adm`,
-year by year. A year far below the others means the keys do not match there.
-Even a high share shows only that a contact with that `recnum` exists for the
-person, not that it is the contact the DRG row priced.
-
-```{.r .dst-only}
-library(fastreg) # read_register()
-library(dplyr)
-
-# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
-lpr_keys <- read_register("lpr_adm") %>%
-  distinct(pnr, recnum) %>%
-  mutate(found = TRUE)
-
-read_register("drgsoma_hel") %>%
-  select(pnr, recnum, v_aar) %>%
-  left_join(lpr_keys, by = c("pnr", "recnum")) %>%
-  group_by(v_aar) %>%
-  summarise(rows = n(), share_found = mean(!is.na(found))) %>%
-  arrange(v_aar) %>%
-  collect()
-```
-
-Run it for `drgsoma_amb` as well. The block is marked as DST-only because the
-synthetic registers the guide's code is tested on do not include the DRG
-registers of LPR2.
+  DST DRG register.
 
 </details>
 
@@ -236,7 +199,7 @@ DRG_KONTAKTER](https://www.dst.dk/extranet/ForskningVariabellister/Registerhisto
 14 May 2024). `aktivitetsaar` is the year the last contact of the hospital
 course ended ([SDS, DRG-grouped LPR3 data, tariff system
 2025](https://www.digitalsundheddanmark.dk/assets-dsd/media/01ag3yns/drg-grupperet-lpr3-data-takstsystem-2025-dokumentation.pdf),
-section 3).
+section 3.3).
 
 - **Do not stack the yearly files.** Most activity is in three files, priced
   each time with a different tariff system.
@@ -275,10 +238,11 @@ fits a study whose costs all fall within three years.
 LPR3 records a hospital stay as one or more **contacts**: a patient moved from
 one department to another has a contact in each. SDS joins the contacts of one
 person at the same hospital, in the same course of illness and each starting at
-most four hours after the previous one ended, into one **hospital course**
+most four hours after the previous one ended, and with the same DRG course
+type (DRG forløbstype), into one **hospital course**
 (DRG-sygehusforløb) ([SDS,
 tariff system 2025](https://www.digitalsundheddanmark.dk/assets-dsd/media/01ag3yns/drg-grupperet-lpr3-data-takstsystem-2025-dokumentation.pdf),
-section 3). Both are priced:
+section 3.3). Both are priced:
 
 - `DRG_KONTAKTER` has one row per contact. `pris_drg` is the tariff of the
   contact's DRG group.
@@ -341,8 +305,16 @@ was closed because the psychiatric tariffs are now included with the somatic
 ones "i det nye DRG" (in the new DRG), in `DRG_KONTAKTER` and `DRG_SGHFORLOB`
 ([DST, register history for
 DRGPSYK_HEL](https://www.dst.dk/extranet/ForskningVariabellister/Registerhistorik/DRGPSYK_HEL.html),
-15 January 2024). The two statements do not agree. Tabulate `speciale` (the department's
-specialty) in your own delivery before you assume that psychiatric contacts are present or absent.
+15 January 2024). The two statements do not agree. Before you assume that psychiatric contacts
+are present or absent, tabulate `speciale` in `DRG_KONTAKTER`: the specialty
+of the unit responsible for the contact, or for a contact SDS constructs from
+a procedure, of the unit that performed it ([DST's variable
+list](https://www.dst.dk/extranet/ForskningVariabellister/DRG_KONTAKTER%20-%20Landspatientregistret%20%28LPR3%29%20takster%20%E2%80%93%20DRG%20kontakter.html)).
+`DRG_SGHFORLOB` has no specialty column. A course's contacts are the rows of
+`DRG_KONTAKTER` whose `drgsghforlob_id` is the course's `id` ("Reference til
+DRG-sygehusforløbstabel ID", reference to the ID of the hospital-course
+table, same list). The check for the courses you keep is under the
+[recipe](#cost-per-person).
 
 If they are absent, one way to put a price on psychiatric hospital care from
 2019 is SDS's national rates for psychiatric patients: 4,174 kr. per bed day and
@@ -356,14 +328,34 @@ patient, so say in your methods that you used them.
 
 The recipe below takes the hospital courses in `DRG_SGHFORLOB` (the [course
 price](#drg-price-level)), with each activity year priced in its own tariff
-year (see [above](#drg-tariff-year)). It keeps the courses that ended during
-each person's follow-up, brings the prices to one price year and sums them
+year (see [above](#drg-tariff-year)). It keeps the courses that ended in
+each person's cost window, brings the prices to one price year and sums them
 per person and index date ([the join key](data-manipulation.qmd#join-key)). A course counts in the year it ended, as `aktivitetsaar` does.
+
+The cost window runs from the index date to the end of your horizon, death,
+emigration or the end of your data, whichever comes first. Death ends the
+costs; emigration and the end of the data censor them ([Censored
+costs](analysing-costs.qmd#censoring)). It is not the `censor_date` from Join
+extracts, which also stops at the outcome event: costs after the outcome would
+be lost. If a comparison person who later becomes exposed is censored at
+`crossover_date` on Join extracts, stop their cost window there too (the
+column is in `full_cohort.rds`, not in `analysis.rds`).
+
+A course that was under way on the index date, such as the admission in which
+the index diagnosis was made, usually ends after the index date and then counts
+in full. A course that ends on the index date itself is left out, since the
+window starts the day after.
+If your exposed group is defined by a hospital diagnosis, that course alone can
+make a large part of the difference in costs. Set `COUNT_INDEX_COURSE <- FALSE`
+to keep only courses that started after the index date. Decide this before you
+look at the results, and say in your methods which you did.
+
 This is somatic hospital care only: add the other sources the same way, with
 their gaps in mind ([where costs come from](#sources)). For 2002 to 2017,
-the same filter on follow-up needs the dates of `DRGSOMA_HEL` and
-`DRGSOMA_AMB`, which a delivery may lack ([LPR2 DRG costs](#drg-lpr2-dates)). If your follow-up is
-longer than a year, discount each course before the sum
+the same filter on the cost window needs the dates of `DRGSOMA_HEL` and
+`DRGSOMA_AMB`, which a delivery may lack ([LPR2 DRG costs](#drg-lpr2-dates)). The recipe also
+discounts each course by the number of whole years between the index date and
+the end of the course, so the first year is not discounted
 ([Discounting](analysing-costs.qmd#discounting)).
 
 ```r
@@ -371,46 +363,175 @@ library(fastreg) # read_register()
 library(dplyr)
 library(readr)   # read_csv()
 
-# cohort: one row per person (per person and index date, if a pnr repeats) with
-# pnr, index_date and censor_date (the end of follow-up, defined on Join
-# extracts and define follow-up)
+# The analysis dataset from Join extracts: one row per cohort row (pnr + index_date can repeat)
+cohort     <- readRDS("path/to/analysis.rds")
+death      <- readRDS("path/to/extract_death.rds")      # pnr + death_date
+emigration <- readRDS("path/to/extract_emigration.rds") # pnr + index_date + emigration_date
+
+HORIZON_YEARS <- 5                       # the horizon of your estimand (Analysing costs)
+study_end     <- as.Date("2022-12-31")   # the same study_end as on Join extracts
+COUNT_INDEX_COURSE <- TRUE               # FALSE: leave out the course under way at index
+
+# The end of the cost window. Not censor_date, which also stops at the outcome
+cohort <- cohort %>%
+  left_join(death, by = "pnr") %>%                      # NA = still alive
+  left_join(emigration, by = c("pnr", "index_date")) %>% # NA = no emigration after index
+  mutate(cost_end = pmin(index_date + round(365.25 * HORIZON_YEARS), # end of the horizon
+                         death_date, emigration_date, study_end, na.rm = TRUE))
+
 # price_index: one row per year with the columns year and index, taken from
 # StatBank PRIS8 or the Danish Regions' health price index (see Analysing costs)
 price_index <- read_csv("path/to/price_index.csv")
 PRICE_YEAR  <- 2024                                  # the price year you report in
 base_index  <- price_index$index[price_index$year == PRICE_YEAR]
+DISCOUNT_RATE <- 0.035                               # the rate you chose on Analysing costs (Discounting)
 
 courses <- read_register("drg_sghforlob") %>%
   # year is the tariff year (the year in the file name). Keep each activity year
   # from the file with the same tariff year; 2019 and 2020 come from the 2021 file
   filter(year == aktivitetsaar | (aktivitetsaar %in% c(2019, 2020) & year == 2021)) %>%
   semi_join(cohort %>% select(pnr), by = "pnr", copy = TRUE) %>%
-  select(pnr, tariff_year = year, course_end = udtidspunkt_drgsghf,
-         cost = totalpris_drgsghf) %>%
+  select(pnr, tariff_year = year, course_id = id, course_start = indtidspunkt_drgsghf,
+         course_end = udtidspunkt_drgsghf, cost = totalpris_drgsghf) %>%
   collect() %>%
-  mutate(course_end = as.Date(course_end))          # datetime -> date, now in R
+  mutate(course_start = as.Date(course_start),      # datetime -> date, now in R
+         course_end   = as.Date(course_end))
 
 # Costs are counted relative to each index date, so the key is pnr + index_date:
-# a pnr in the cohort twice gets each follow-up period summed on its own.
-hospital_cost <- courses %>%
-  inner_join(cohort %>% select(pnr, index_date, censor_date), by = "pnr",
+# a pnr in the cohort twice gets each cost window summed on its own.
+courses_kept <- courses %>%
+  # distinct(): a pnr + index_date that repeats across matched sets must count its courses once
+  inner_join(cohort %>% distinct(pnr, index_date, cost_end), by = "pnr",
              relationship = "many-to-many") %>%      # every course meets every index date of that pnr
-  filter(course_end > index_date, course_end <= censor_date) %>%   # ended during follow-up
+  filter(course_end > index_date, course_end <= cost_end) %>%   # ended in the cost window
+  filter(COUNT_INDEX_COURSE | course_start > index_date)        # see the text above
+
+hospital_cost <- courses_kept %>%
   left_join(price_index, by = c("tariff_year" = "year")) %>%
-  mutate(cost = cost * base_index / index) %>%      # from tariff-year prices to PRICE_YEAR prices
+  mutate(cost = cost * base_index / index,          # from tariff-year prices to PRICE_YEAR prices
+         year_since_index = floor(as.numeric(course_end - index_date) / 365.25), # 0 in the first year
+         cost = cost / (1 + DISCOUNT_RATE)^year_since_index) %>%  # discounted to the index date
   group_by(pnr, index_date) %>%
   summarise(hospital_cost = sum(cost), .groups = "drop")
 
-# A person with no course during follow-up has a cost of 0, not a missing value
+# A person with no course in the cost window has a cost of 0, not a missing value
 cohort <- cohort %>%
   left_join(hospital_cost, by = c("pnr", "index_date")) %>%
   mutate(hospital_cost = coalesce(hospital_cost, 0))
+
+# cost: the sum of every source you add (here hospital care only).
+# followup_years is replaced by the length of the cost window, the time
+# Analysing costs needs, not the follow-up for the outcome
+cohort %>%
+  mutate(cost = hospital_cost,
+         followup_years = as.numeric(cost_end - index_date) / 365.25) %>%
+  saveRDS("path/to/cost_analysis.rds")   # read by Analysing costs
 ```
 
 Check before you go on: count the courses per `tariff_year` (each activity
 year should come from one file only), and look at `price_index` for every
 `tariff_year` you have, since a year missing from it gives a missing cost.
+Then count the contacts in the courses you kept by specialty (the count is of
+contacts, not courses), to find out
+whether psychiatric units are among them ([Psychiatry in the LPR3 DRG
+registers](#psychiatry)):
+
+```{.r .dst-only}
+# DRG_SGHFORLOB has no specialty column, so look it up on the courses'
+# contacts in DRG_KONTAKTER, within the same yearly file (year)
+read_register("drg_kontakter") %>%
+  select(year, drgsghforlob_id, speciale) %>%
+  semi_join(courses_kept %>% distinct(year = tariff_year, drgsghforlob_id = course_id),
+            by = c("year", "drgsghforlob_id"), copy = TRUE) %>%
+  count(speciale) %>%
+  arrange(desc(n)) %>%
+  collect()
+```
+
+The block is marked as DST-only because the synthetic registers the guide's
+code is tested on do not hold `drg_kontakter` in the layout `read_register()`
+reads.
+
 How to analyse the result is on [Analysing costs](analysing-costs.qmd).
+
+## Before 2019: LPR2 DRG costs, their dates and the link to LPR {#drg-lpr2-dates}
+
+To use a cost from `DRGSOMA_HEL` or `DRGSOMA_AMB` in a study you need to know
+when it happened: before or after the index date, inside or outside follow-up.
+Some deliveries hold only a few of these registers' columns, such as `pnr`,
+`v_aar`, the prices, `recnum` and the DRG group. Those give a cost a year
+(for inpatients `v_aar` is the year of discharge from the last contact of the
+course) but no date.
+
+**Do not join the DRG registers to LPR on `recnum`.** Both carry a `recnum`
+labelled "LPR-identnummer", so it looks like the key, but DST states that it is
+not. The DRG registers were formed from the yearly locked version of LPR that
+SDS uses for settlement, while DST delivers the living LPR, which is corrected
+back in time: "Anvendelsen af det levende LPR betyder at LPR og DRG ikke kan
+kobles på RECNUM" (using the living LPR means that LPR and DRG cannot be
+linked on RECNUM) ([DST, Nyt fra Forskningsservice, 4th quarter
+2017](https://dst.dk/ext/1295185809/0/forskning/Nyt-fra-Forskningsservice-4-kvartal-2017--pdf),
+pages 4-5). A join on `recnum` can find no contact, or potentially the
+contact of another person, and the join itself gives no sign of which. If you have already joined
+on `recnum`, [check how many rows found a contact](#drg-recnum-check), year by
+year.
+
+**Order the dates with the DRG data.** The registers hold them even when a
+delivery does not. DST's variable list for `DRGSOMA_HEL` includes `d_inddto`
+and `d_uddto` (start and end of the contact), and `DRGSOMA_AMB` has both as well as `d_ambdto` (the date of the
+outpatient visit), for every year from 2002 to 2017
+([DRGSOMA_HEL](https://www.dst.dk/extranet/ForskningVariabellister/DRGSOMA_HEL%20-%20Landspatientregistret%20takster%20%E2%80%93%20Station%C3%A6re%20patienter.html),
+[DRGSOMA_AMB](https://www.dst.dk/extranet/ForskningVariabellister/DRGSOMA_AMB%20-%20Landspatientregistret%20takster%20%E2%80%93%20Ambulante%20patienter.html)).
+With the dates in the DRG data, each cost can be placed in time without any
+link to LPR.
+
+**To match DRG rows to LPR contacts**, for instance to add diagnoses, use the
+contact key DST gives instead: `pnr`, `c_pattype`, `c_sgh`, `c_afd`,
+`d_inddto`, `v_indtime` and `v_indminut`. All seven are in the DRG registers
+and in `lpr_adm`, but not in every year: `DRGSOMA_HEL` has `v_indminut` only
+from 2005 and `DRGSOMA_AMB` has `v_indtime` only from 2003, so in the earliest
+years the key is not complete.
+
+**With only `v_aar`**, a cost can be placed by year only. A follow-up window
+that starts or ends during a year then needs a rule for that year, for example
+spreading the year's cost evenly over its days. Such a rule understates costs
+that cluster on one date, such as an admission at diagnosis, so state which
+rule you used and what it does to the first year. When you add to an LPR
+delivery, ask for all of it again ([Understand LPR](understand-lpr.qmd#lpr-redelivery)).
+
+[]{#drg-recnum-check}
+
+<details>
+<summary>Check a `recnum` join in your own delivery</summary>
+
+The share of DRG rows whose `pnr` and `recnum` are found together in `lpr_adm`,
+year by year. A year far below the others means the keys do not match there.
+Even a high share shows only that a contact with that `recnum` exists for the
+person, not that it is the contact the DRG row priced.
+
+```{.r .dst-only}
+library(fastreg) # read_register()
+library(dplyr)
+
+# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
+lpr_keys <- read_register("lpr_adm") %>%
+  distinct(pnr, recnum) %>%
+  mutate(found = TRUE)
+
+read_register("drgsoma_hel") %>%
+  select(pnr, recnum, v_aar) %>%
+  left_join(lpr_keys, by = c("pnr", "recnum")) %>%
+  group_by(v_aar) %>%
+  summarise(rows = n(), share_found = mean(!is.na(found))) %>%
+  arrange(v_aar) %>%
+  collect()
+```
+
+Run it for `drgsoma_amb` as well. The block is marked as DST-only because the
+synthetic registers the guide's code is tested on do not include the DRG
+registers of LPR2.
+
+</details>
 
 ## See also
 
