@@ -550,12 +550,14 @@ mutate(
 if_else(is.na(death_date), 0L, 1L) # 1 if the person has died, 0 if not
 ```
 
-Stricter than base R's `ifelse()` - both values must have the same type.
+Stricter than base R's `ifelse()`: a number and a text value stop with an
+error, where `ifelse()` quietly turns both into text.
 
 `0L` and `1L` are **integers** in R. The `L` suffix is R's way of specifying
 that a number is an integer rather than a decimal (`0` and `1` without `L` are
-double by default). `if_else()` requires both values to have exactly the same
-type - use either `0L`/`1L` (integer) or `0`/`1` (double), but not a mix.
+double by default). Since dplyr 1.1.0, `if_else()` combines an integer and a
+double into a double; older dplyr stops unless both have exactly the same
+type. `0L`/`1L` (or `0`/`1`) in both places works on every version.
 
 ### `coalesce(x, replacement)`
 
