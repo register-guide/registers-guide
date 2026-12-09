@@ -180,6 +180,42 @@ sum(cc$case)    # number of cases in cc
 **Assumptions:** as for logistic regression (continuous variables linear with
 the log-odds). The matching itself is handled by `strata()`.
 
+## Reading your result {#read-the-output}
+
+For each variable the regression table gives an **estimate**, a **confidence
+interval** and a **p-value**:
+
+- **The estimate** is the effect measure. For logistic regression it is an
+  **odds ratio (OR)**, for log-binomial a **relative risk (RR)**, and for Cox
+  ([Time-to-event](time-to-event.qmd)) a **hazard ratio (HR)** - all are
+  *ratios*, where **1 means no difference** (above 1 = higher odds/risk/rate,
+  below 1 = lower). For **linear** regression the estimate is instead a
+  difference in means, where **0** means no difference. Example: OR = 1.5 → 50%
+  higher odds; OR = 0.8 → 20% lower.
+- **The 95% confidence interval** shows the effect sizes that are compatible
+  with your data, given the model: an interval built this way covers the true
+  value in 95% of repeated studies. Narrow = precise, wide = much uncertainty.
+  For a ratio: if the interval includes 1, the effect is not statistically
+  significant at the 5% level. (For `glm`, `tbl_regression()` gives
+  profile-likelihood intervals but Wald p-values, so when p is very close to
+  0.05 the two can disagree.)
+- **The p-value** is the probability of seeing an effect at least as extreme as
+  yours *if there were truly none* (and the model is right). A small p (typically < 0.05) argues against
+  "no effect", but does **not** tell you how large or important the effect is -
+  the estimate and confidence interval do. In very large register datasets even
+  tiny, unimportant differences often become "significant", so always look at
+  the **size** (the estimate), not just p.
+
+::: {.callout-note}
+**OR and HR are non-collapsible.** Unlike a risk difference or relative risk, an
+adjusted odds ratio (and hazard ratio) can differ from the crude one *even when
+there is no confounding*, purely because you added covariates. So an adjusted OR
+is a *conditional* effect (within strata of the covariates), not the
+population-average effect, and "adjusted ≠ crude" is not by itself evidence of
+confounding. If you need a marginal (population-average) effect, standardization
+or IPTW (inverse probability of treatment weighting) gives one - see [IP weighting](weighting-iptw.qmd).
+:::
+
 ## Interaction (effect modification)
 
 Sometimes an exposure's effect depends on a **third variable**: a drug may work
@@ -296,40 +332,6 @@ plot(age_grid$age, age_grid$risk, type = "l", xlab = "Age at index", ylab = "Pre
   the fitted curve (predicted risk against age), as in the last lines of the
   code above.
 
-## Reading your result {#read-the-output}
-
-For each variable the regression table gives an **estimate**, a **confidence
-interval** and a **p-value**:
-
-- **The estimate** is the effect measure. For logistic regression it is an
-  **odds ratio (OR)**, for log-binomial a **relative risk (RR)**, and for Cox
-  ([Time-to-event](time-to-event.qmd)) a **hazard ratio (HR)** - all are
-  *ratios*, where **1 means no difference** (above 1 = higher odds/risk/rate,
-  below 1 = lower). For **linear** regression the estimate is instead a
-  difference in means, where **0** means no difference. Example: OR = 1.5 → 50%
-  higher odds; OR = 0.8 → 20% lower.
-- **The 95% confidence interval** shows the effect sizes that are compatible
-  with your data, given the model: an interval built this way covers the true
-  value in 95% of repeated studies. Narrow = precise, wide = much uncertainty.
-  For a ratio: if the interval includes 1, the effect is not statistically
-  significant at the 5% level.
-- **The p-value** is the probability of seeing an effect at least as extreme as
-  yours *if there were truly none* (and the model is right). A small p (typically < 0.05) argues against
-  "no effect", but does **not** tell you how large or important the effect is -
-  the estimate and confidence interval do. In very large register datasets even
-  tiny, unimportant differences often become "significant", so always look at
-  the **size** (the estimate), not just p.
-
-::: {.callout-note}
-**OR and HR are non-collapsible.** Unlike a risk difference or relative risk, an
-adjusted odds ratio (and hazard ratio) can differ from the crude one *even when
-there is no confounding*, purely because you added covariates. So an adjusted OR
-is a *conditional* effect (within strata of the covariates), not the
-population-average effect, and "adjusted ≠ crude" is not by itself evidence of
-confounding. If you need a marginal (population-average) effect, standardization
-or IPTW (inverse probability of treatment weighting) gives one - see [IP weighting](weighting-iptw.qmd).
-:::
-
 ## Robust (clustered) standard errors {#clustered-standard-errors}
 
 When the same person appears several times in the dataset - e.g. if the comparison cohort is matched **with replacement**, or a comparison person later becomes exposed (crossover, see [Comparison cohort](comparison-cohort.qmd)) - the rows are not independent. If you ignore this, the confidence intervals can come out too narrow. The fix is **clustered (robust) standard errors**: a way of computing the uncertainty that accounts for rows from the same person being linked. If each person appears only once, you do not need this for repeated persons (other clusters, such as hospitals or siblings, are in the fold-out below).
@@ -357,7 +359,7 @@ exp(cbind(OR = coef(model), coefci(model, vcov. = vc))) # exp() turns log-odds i
 A **cluster** is a group of **rows** that belong together and are therefore more alike than two random rows - a group of *rows*, not necessarily of people. It can be **several rows from the same person** (e.g. repeated measurements over time), all patients at the **same hospital**, or **siblings** in the same family. So a person is a cluster only if they appear in several rows; if you have exactly one row per person, there is no person cluster. Rows in the same cluster are correlated because they share something, and that breaks the assumption of independent rows. You have two choices:
 
 - **Cluster-robust standard errors** (the section above): keep your model, but correct the confidence intervals so they account for the correlation. The effect estimate is **unchanged**; you still get **one overall effect**.
-- **Mixed model (random effects):** let each cluster have **its own baseline level** in the model (a *random intercept*) - e.g. each hospital gets its own baseline risk, instead of the model pretending all hospitals are the same. (To "model the cluster" means exactly that: building the groups' differences into the model instead of ignoring them.) "Mixed" = it mixes **fixed effects** (the usual coefficients, the same for everyone, e.g. the exposure effect) with **random effects** (the variation between clusters). In a logistic mixed model the exposure OR applies *within* a cluster (subject-specific), whereas the OR from the ordinary model with robust standard errors is averaged over the clusters (population-averaged), so the two numbers answer different questions ([Zeger, Liang & Albert 1988](https://doi.org/10.2307/2531734)).
+- **Mixed model (random effects):** let each cluster have **its own baseline level** in the model (a *random intercept*) - e.g. each hospital gets its own baseline risk, instead of the model pretending all hospitals are the same. (To "model the cluster" means exactly that: building the groups' differences into the model instead of ignoring them.) "Mixed" = it mixes **fixed effects** (the usual coefficients, the same for everyone, e.g. the exposure effect) with **random effects** (the variation between clusters). In a logistic mixed model the exposure OR applies *within* a cluster, whereas the OR from the ordinary model with robust standard errors is averaged over the clusters, so the two numbers answer different questions ([Zeger, Liang & Albert 1988](https://doi.org/10.2307/2531734)).
 
 Choose a **mixed model** when the clustering structure is itself of interest, when you have **repeated measurements** or **many small clusters**, or when you want to separate variation *within* and *between* clusters. In R: [`lme4`](https://CRAN.R-project.org/package=lme4) (`glmer()`/`lmer()`), and [`coxme`](https://CRAN.R-project.org/package=coxme) for a Cox model. A thorough treatment is beyond this page.
 
@@ -390,3 +392,12 @@ On mediation (when you want to split an effect into a **direct** part and an
 
 - [`CMAverse`](https://bs1125.github.io/CMAverse/): causal mediation analysis in R.
 :::
+
+## Next steps
+
+- [Time-to-event](time-to-event.qmd): Cox regression when follow-up time
+  differs between people.
+- [Sensitivity analyses](sensitivity-analyses.qmd): check how much your result
+  depends on the choices you made.
+- [Output control and export](export.qmd): what a regression table must pass
+  before it leaves DST.
