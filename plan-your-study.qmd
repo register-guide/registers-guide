@@ -6,7 +6,8 @@ pagetitle: "Plan a Danish register-based study"
 description: "Plan a register-based study before coding: research question, which Danish registers cover exposure and outcome, covariates from a DAG, comparator cohort."
 ---
 
-Use this page before you write any code, ideally before you apply for data. It
+Use this page before you write any code, ideally before you apply for data
+(the application itself is not covered in this guide). It
 takes you through what to settle on paper: a precise research question, which
 registers cover your exposure, outcome and covariates, which covariates to adjust
 for (chosen with a causal diagram), and who your comparison group is. When you
@@ -18,8 +19,7 @@ plan. Nothing here needs R or access to Statistics Denmark (DST).
 Almost all register-based research is observational: you observe what has
 already happened, without intervening. Registers record the past, so you cannot
 randomise anyone. The two classic analytical designs are case-control and
-cohort; [Build your study population](build-study-population.qmd) shows how
-to build a matched cohort study.
+cohort.
 
 <details>
 <summary>Case-control or cohort: what is the difference?</summary>
@@ -31,16 +31,21 @@ The two designs differ in which end you start from:
 | **Starting point** | Exposure | Outcome |
 | **Direction** | Follows forward: exposed → outcome | Looks back: case → prior exposure |
 | **Best when** | Exposure is rare; multiple outcomes | Outcome is rare; single outcome |
-| **Effect measure** | Incidence, relative risk (RR), hazard ratio | Odds ratio (OR) |
+| **Effect measure** | Incidence, relative risk (RR), hazard ratio | Odds ratio (OR); with risk-set sampling it estimates the rate ratio |
 | **In registers** | Define exposed group + comparator cohort, follow forward | Find all cases, select controls, look back at exposure |
 
-A **cohort** study follows people forward in time from the index date and measures how many develop the outcome, which is why you can compute incidence and risk. It is well suited when you have several outcomes (see the `all_dx` approach in [Extract from LPR](extract-from-lpr.qmd)).
+A **cohort** study follows people forward in time from the index date and measures how many develop the outcome, which is why you can compute incidence and risk. It is well suited when you have several outcomes ([Extract from LPR](extract-from-lpr.qmd) shows how to extract all diagnoses once and reuse them for each outcome).
 
-A **case-control** study starts from those who already have the outcome and matches them with controls without it. That is efficient for rare outcomes, but cannot compute absolute risk.
+A **case-control** study starts from those who already have the outcome and matches each case with controls who were still at risk on the case's date (risk-set sampling: a control can become a case later). That is efficient for rare outcomes, but it does not directly give absolute risks.
 
-With register data you can do both, because the entire population's history is available. [Build your study population](build-study-population.qmd) shows a matched cohort study step by step, and [Case-control](case-control.qmd) the other design.
+With register data you can do both, because the whole population is covered, back to each register's start year.
 
 </details>
+
+[Build your study population](build-study-population.qmd) shows a matched
+cohort study step by step, and [Case-control](case-control.qmd) the other
+design. When the person or the family can serve as their own control, see
+[Self-controlled and sibling designs](special-designs.qmd).
 
 ## Key concepts {#key-concepts}
 
@@ -55,8 +60,9 @@ underwent bariatric surgery in the period 2010--2024.
 ### Index date {#index-date}
 
 The start date of follow-up, the point from which you begin counting. For
-operated patients this is typically the date of surgery. For matched
-comparators the same date as the matched operated patient is assigned.
+operated patients this is typically the date of surgery. Matched comparators
+usually get the date of the person they are matched to (a design choice, see
+[Who do you compare with?](#comparator-cohort)).
 In a [case-control study](case-control.qmd) the index date is the case's
 outcome date, and its controls get the same date.
 
@@ -79,7 +85,7 @@ socioeconomic status.
 ## 1. What do I want to investigate?
 
 Formulate your research question precisely before looking at any data. The
-six questions below are the ones every later page assumes you have answered.
+seven questions below are the ones every later page assumes you have answered.
 
 ::: {.callout-note}
 **Example study (illustration only).** The examples on this page, and in many
@@ -90,21 +96,25 @@ there to show the method, not as recommendations for your study.
 
   | Question                                  | Example                                              |
   | ----------------------------------------- | ---------------------------------------------------- |
-  | Who is my population?                     | Adults living in Denmark, 2010–2024                  |
+  | Who is my population?                     | Adults with bariatric surgery 2010–2024, and matched comparators from the general population |
+  | Who is eligible at index?                 | Age 18 or over, 5 years of continuous residence in Denmark, no hip fracture before index |
   | What is my exposure?                      | Bariatric surgery                                    |
-  | What is my outcome?                       | Hip fracture (ICD-10 S72.0-S72.2: femoral neck, pertrochanteric, subtrochanteric) |
+  | What is my outcome?                       | Hip fracture, ICD-10 codes S72.0-S72.2: femoral neck, pertrochanteric, subtrochanteric ([ICD-10](understand-lpr.qmd#icd-codes-and-the-d-prefix) is the International Classification of Diseases) |
   | When does follow-up start?                | Date of surgery (index date)                         |
-  | When does it end?                         | Diagnosis, death, emigration, or end of study period |
+  | When does it end?                         | Hip fracture, death, emigration, or end of study period |
   | Which confounders should be adjusted for? | Age, sex, comorbidity, SES (socioeconomic status)                           |
 
 Make sure follow-up starts at the same moment eligibility and exposure are
 decided. When those drift apart you get [immortal time
-bias](dst-pitfalls.qmd#immortal-time-bias).
+bias](dst-pitfalls.qmd#immortal-time-bias). [Build your study
+population](build-study-population.qmd#step-4) shows how to apply the
+eligibility rules on the index date.
 
-Death ends follow-up, but for any outcome other than death itself it is a
-competing event, not ordinary censoring: a person who has died cannot get the
-outcome later. Decide now whether you estimate a rate ratio or an absolute risk,
-see [Competing risks](time-to-event.qmd#competing-risks).
+Death ends follow-up, but for any outcome other than death from all causes it
+is a competing event, not ordinary censoring: a person who has died cannot get
+the outcome later. Decide now whether you estimate a cause-specific hazard ratio
+(does the exposure change the rate of the outcome?) or an absolute risk (the
+cumulative incidence), see [Competing risks](time-to-event.qmd#competing-risks).
 
 ## 2. Which registers cover what?
 
@@ -118,9 +128,9 @@ guide uses for them.
   | Dispensed prescriptions            | [LMDB](register-reference.qmd#lmdb) - Prescription Register |
   | Date of death (ends follow-up)     | [DOD](register-reference.qmd#dod) - Death Register |
   | Emigration (for censoring)         | [VNDS](register-reference.qmd#vnds) - Migration Register |
-  | Education                          | UDDA - Education Register                     |
-  | Income                             | FAIK - Family Income Register                 |
-  | Employment                         | AKM - Labour Classification Module            |
+  | Education                          | [UDDA](register-reference.qmd#udda) - Education Register |
+  | Income                             | [FAIK](register-reference.qmd#faik) - Family Income Register |
+  | Employment                         | [AKM](register-reference.qmd#akm) - Labour Classification Module |
 
 What each register holds, its join key and its column names are in [Registers
 and variables](register-reference.qmd#overview).
@@ -147,8 +157,10 @@ Rules of thumb:
 
 You do not have to work the rules out by hand.
 [dagitty.net](https://dagitty.net/) takes your drawing and returns the **minimal
-adjustment set**: the smallest group of variables that removes the confounding
-without opening a new bias through a collider.
+sufficient adjustment sets**: sets of variables that remove the confounding
+without opening a new bias through a collider, and from which no variable can be
+dropped. There can be more than one; pick one whose variables you can measure
+well in the registers.
 
 <details>
 <summary>Example study (illustration only): a DAG for surgery and hip fracture, with a confounder, a mediator and a collider</summary>
@@ -246,6 +258,13 @@ End of follow-up:
               End of study period (31 Dec 2024): censoring
 ```
 
+SKS is the Danish health care classification that holds the procedure codes
+([SKS codes](procedures.qmd#sks-codes)). `lpr_sksopr` and
+`lpr_a_procregistrering` are the LPR procedure tables before and after the 2019
+change ([Understand LPR](understand-lpr.qmd#lpr-is-split-into-two-periods)).
+FAIK holds income per family, so you reach it from a person through
+`familie_id`, the family key in BEF.
+
 </details>
 
 ## 6. Write an analysis plan
@@ -257,8 +276,10 @@ decisions.
 - **Skeleton:** use the [STROBE
   checklists](https://www.strobe-statement.org/checklists/) (Strengthening the
   Reporting of Observational Studies in Epidemiology). For studies on routinely
-  collected data, RECORD (REporting of studies Conducted using Observational
-  Routinely-collected health Data) extends STROBE, and
+  collected data,
+  [RECORD](https://www.equator-network.org/reporting-guidelines/record/)
+  (REporting of studies Conducted using Observational Routinely-collected health
+  Data) extends STROBE, and
   [RECORD-PE](https://www.equator-network.org/reporting-guidelines/record-pe/)
   covers pharmacoepidemiology.
 - **Pre-registration:** you can register the plan publicly before you start,
@@ -269,9 +290,12 @@ decisions.
 **Power and sample size.** Even large registers have limited power (the
 ability to detect an effect that is really there) for rare outcomes or small
 subgroups. Already in the plan, consider the smallest effect you could
-meaningfully detect with your expected number of events. The `pwr` package does
-simple power and sample-size calculations; for survival and rate designs it is
-the number of events, more than the number of people, that drives your power.
+meaningfully detect with your expected number of events. The `pwr` package
+covers classic tests (t-tests, proportions, correlations), not survival designs;
+[`powerSurvEpi`](https://cran.r-project.org/package=powerSurvEpi) calculates
+power and sample size for survival analyses of epidemiological studies. For
+survival and rate designs it is the number of events, more than the number of
+people, that drives your power.
 :::
 
 ## Next steps
@@ -280,3 +304,4 @@ Once you have your overview in place:
 
 - **New to R:** [R: the bare essentials](r-intro.qmd)
 - **Ready for the DST server:** [Log in to DST](log-in-dst.qmd)
+- **Already set up on DST:** [Build your study population](build-study-population.qmd)
