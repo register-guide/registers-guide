@@ -427,7 +427,7 @@ saveRDS(exposure_events, "path/to/exposure_events.rds")   # Comparison cohort re
 # The result is called "exposed" - only the exposed group, NOT the full cohort yet
 exposed <- exposure_events %>%
   group_by(pnr) %>%                                        # group per person
-  arrange(index_date) %>%                                   # oldest date first
+  arrange(index_date, sks_code) %>%                         # oldest date first; sks_code decides a same-day tie, so every run keeps the same code
   slice(1) %>%                                              # one procedure per person (the first)
   ungroup() %>%                                             # release grouping (see Long ↔ wide format)
   mutate(exposed = 1L)                                      # mark as exposed (1 = yes)
