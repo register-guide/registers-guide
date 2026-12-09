@@ -24,7 +24,7 @@ Before you can analyse, you need to:
    registers are in long format with many rows per person)
 2. Assemble them into **one analysis-ready dataset** with `left_join()`
 
-That is what this part of the guide is about. The technique for step 1 is either
+The technique for step 1 is either
 `group_by() + slice()` or `pivot_wider()` - the choice depends on what you want
 out of the register. Step 2 is a `left_join()` onto the cohort, so everyone in
 the cohort is kept.
@@ -113,8 +113,7 @@ debug and understand.
 
 ## Two tools for shaping data
 
-The two central operations in this part of the guide are **pivots** and
-**joins** - they sound similar but do fundamentally different things:
+The two central operations in this section are **pivots** and **joins**:
 
   |                  | Pivots                                                             | Joins                                                    |
   | ---------------- | ------------------------------------------------------------------ | -------------------------------------------------------- |
@@ -126,7 +125,7 @@ The two central operations in this part of the guide are **pivots** and
 **Rule of thumb:** Use pivot when you want to change the *shape* of one table.
 Use join when you want to *combine* two tables.
 
-## The pages in this part of the guide {#this-phases-pages}
+## The pages in this section {#pages-in-this-section}
 
 Two **core pages** take you from separate extracts to one analysis-ready
 dataset:
@@ -139,7 +138,7 @@ dataset:
    the cohort with `left_join()`, validate the joins, and calculate follow-up
    time and the event variable. **This is where the final dataset is
    assembled.** The join types, joins on several keys and `bind_rows()` are in
-   the [Function guide](function-guide.qmd#join-assemble-tables).
+   [Functions: overview](function-guide.qmd#join-assemble-tables).
 
 Two kinds of join happen, in this order. For a value measured relative to the
 index date, the extraction itself first joins the cohort's `pnr` and
