@@ -44,13 +44,20 @@ the other two eras ([Bliddal et al.
 | Multiple births         | `flerfoldsfoedsel_beregnet`, `barnsnummer_flerfoldsfoedsel` (child's number) | `antalboernifoedslen` (children in the birth), `barnsnummerifoedslen` (child's number) |
 | Birth serial number     | `foedselsloebenummer`                | `dw_ek_foedsel` (birth event key)   |
 
-Stillbirths from 1997 to 2018 are in a separate dataset, `mfrdfoed`, with
-gestational age in `gestationsalder_uger` and
+For 1997-2018 DST delivers two datasets: `mfr`, which DST titles
+"Levendefødte" (live births), and `mfrdfoed`, titled "Dødsfødsler"
+(stillbirths) ([DST's register
+overview](https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html)).
+In SDS's documentation the stillbirth table links to the main table through
+`fk_mfr`, and the main table has a column `levende_eller_doedfoedt`. In
+`mfrdfoed` gestational age is in `gestationsalder_uger` and
 `gestationsalder_dage_efter_uger` (full weeks and the days after them), not in
-total days ([SDS, documentation 1997-2018, tables
-`Doedsfoedsler_blanket` and
-`Hjemmefoedsler_blanket`](https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx)).
-The 2019 table holds live births and stillbirths together.
+total days ([SDS, documentation 1997-2018, table
+`Doedsfoedsler_blanket`](https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx)).
+DST does not say whether stillborn children also have rows in `mfr`, so check
+`levende_eller_doedfoedt` in your own delivery ([MFRDFOED](register-reference.qmd#mfrdfoed)
+in Registers and variables). The 2019 table holds live births and stillbirths
+together.
 
 Both gestational age columns are in **days**, so divide by 7 for weeks. SDS
 gives the example 283 days for 40 weeks and 3 days ([SDS, documentation from
@@ -85,7 +92,7 @@ can describe in the methods.
 
 ### Preterm categories {#preterm}
 
-WHO (World Health Organization) defines preterm birth as a birth before 37 completed weeks and divides it
+WHO (World Health Organization) defines preterm birth as a live birth before 37 completed weeks and divides it
 into three groups ([WHO fact sheet on preterm
 birth](https://www.who.int/news-room/fact-sheets/detail/preterm-birth)).
 
@@ -107,8 +114,13 @@ library(dplyr)   # mutate, case_when
 # (see the table at the top of this page)
 # column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
 births <- read_register("mfr") %>%
-  select(cpr_barn, cpr_moder, foedselsdato, koen_barn, gestationsalder_dage, vaegt_barn, paritet) %>%
+  select(cpr_barn, cpr_moder, foedselsdato, koen_barn, levende_eller_doedfoedt,
+         gestationsalder_dage, vaegt_barn, paritet) %>%
   collect()
+
+# WHO's preterm groups are for live births. DST gives no value labels for
+# levende_eller_doedfoedt, so look at the values before you filter on them
+count(births, levende_eller_doedfoedt)
 
 births <- births %>%
   mutate(
@@ -227,6 +239,7 @@ count(births, size_for_ga) # missing values show up as their own row
 
 - Which gestational age variable you used and what you did with missing and
   implausible values.
+- Whether stillbirths are in the analysis, and how you identified them.
 - The preterm cut points, and whether you analysed the three groups or one
   composite.
 - The growth reference, the rule (percentile or standard deviation) and the
