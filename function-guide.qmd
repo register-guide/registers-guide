@@ -816,15 +816,29 @@ useful for keeping, say, only the first 3 contacts per person:
 
 This is one of the things that takes the longest to understand, but is essential
 for all register work. A join puts two tables together based on a shared key -
-typically `pnr`.
+typically `pnr`. Which key an extract is joined on (`pnr`, or `pnr` and
+`index_date`) follows one rule: [the join key](data-manipulation.qmd#join-key).
+The recipe that joins your extracts onto the cohort is [Join extracts and
+define follow-up](joins.qmd).
 
-The three joins below (`inner_join`, `semi_join`, `left_join`) are the ones
-this guide actually uses, and are explained here because each has a DST- or
-DuckDB-specific catch worth knowing before you rely on it. `right_join`,
-`full_join` and `anti_join` are real too, just rarely needed here - see
-[Joins - link two registers or tables](joins.qmd#joins-link-two-tables) for the full
-comparison table of all six, multi-key joins, and how to validate a join
-after running it.
+| Function | Keeps rows from | Used for |
+|---|---|---|
+| `left_join(x, y)` | All from x | Add outcomes/covariates to cohort - NA if no match |
+| `inner_join(x, y)` | Only matches in both | Join contacts and diagnoses - only want rows with both |
+| `right_join(x, y)` | All from y | Rarely |
+| `full_join(x, y)` | All from both | Rarely |
+| `semi_join(x, y)` | Only x with match in y | Filter a register to only cohort members |
+| `anti_join(x, y)` | Only x without match in y | Find everyone in BEF (the population register) NOT in the cohort; check a join |
+
+The four the guide uses have an entry below. `semi_join()` and `anti_join()` are filter
+joins: they change the rows of `x` and add no columns.
+
+Inside a register the key is often another column: the contact and diagnosis
+tables of LPR (the National Patient Register) join on `recnum` or `dw_ek_kontakt`, not `pnr` ([LPR join
+keys](understand-lpr.qmd#contact-and-diagnosis-tables)), and `recnum` does not
+join LPR2 (the patient register up to early 2019) to the DRG (Diagnosis Related
+Groups) cost registers, although both carry it ([Healthcare
+costs](healthcare-costs.qmd#drg-lpr2-dates)).
 
 ### `inner_join(y, by = "key")`
 
@@ -844,7 +858,7 @@ inner_join(cohort %>% select(pnr, surgery_date), by = "pnr") # only contacts fro
 but adds **no** columns from `y`. So it is a *filter* where the list of allowed
 values lives in another table.
 
-**Analogy:** You have all of LPR (the National Patient Register) and a list of your cohort. `semi_join` keeps
+**Analogy:** You have all of LPR and a list of your cohort. `semi_join` keeps
 only the LPR rows whose `pnr` is on the cohort list - the same result as
 `filter(pnr %in% ...)`, but faster and more reliable on lazy (Arrow/DuckDB)
 tables.
@@ -869,7 +883,7 @@ there. Without it, the join stops with an error. It does no harm when both
 tables are already in R, which is why every `semi_join()` example in this guide
 includes it.
 
-### `left_join(y, by = "key")`
+### `left_join(y, by = "key")` {#left-join}
 
 **What it does:** keeps **all** rows from the left table. Rows without a match
 in the right table get `NA` for the columns that came from the right.
@@ -884,14 +898,96 @@ full_cohort %>% # start with all cohort members
   left_join(hip_fracture, by = c("pnr", "index_date")) # all retained; only those with a hip fracture get a date
 ```
 
-### `bind_rows(df1, df2, ...)`
+**The catch: one row per key.** `left_join()` does not check that `y` has one
+row per key. If it has several (per `pnr`, or per `pnr` + `index_date`), each
+matching row of `x` is repeated once per match (row explosion). Do not wait for
+a warning: on data frames in R, dplyr gives a `many-to-many relationship`
+warning only when both tables repeat the key, and none when only `y` does. A
+join made before `collect()` gives no warning in either case. So get `y` down
+to one row per key first ([Long ↔ wide format](long-wide.qmd)), and compare
+the row count before and after the join ([Validate your
+join](joins.qmd#validate-your-join)).
+
+### `anti_join(y, by = "key")` {#anti-join}
+
+**What it does:** keeps the rows from the left table that have **no** match in
+`y`, and adds no columns. The opposite of `semi_join()`.
+
+**Used for:** checking a join. `anti_join(cohort, death, by = "pnr")` returns
+the cohort members with no record in the death table: expected for those who
+are alive, or who died outside what DOD (the register of deaths) covers.
+`anti_join(cohort, ses_data, by = c("pnr", "index_date"))` returns those missing
+from a covariate extract, which is unexpected and worth investigating.
+
+```r {.fragment}
+anti_join(cohort, death, by = "pnr") # cohort members with no death record
+```
+
+### Join on several keys: `by = c("pnr", "year")` {#multiple-keys}
+
+**What it does:** a row matches only when **all** the listed columns agree
+(`pnr` *and* `year`, not `pnr` *or* `year`). The recipe joins on `pnr` and
+`index_date` this way.
+
+You need a second key when at least one table has several rows per person,
+typically panel data with one row per person per year, such as AKM (the labour
+classification module), or BEF reduced to one row per year. Join two such
+tables on `pnr` alone and each of the person's rows is paired with *all* of the
+person's rows in the other table: with 5 years in BEF and 5 in AKM you get
+every combination, 5 × 5 = 25 rows instead of 5. Adding the year as an extra
+key keeps the 5 where the year also matches:
+
+```r
+# Join on pnr AND year: a row matches only when BOTH columns are equal
+bef_akm <- bef %>%
+  left_join(akm, by = c("pnr", "year")) # 2018 BEF joins only to 2018 AKM
+```
+
+**Check "one row per person per year", do not assume it.** BEF has been
+delivered quarterly since 2008, so one `year` can hold up to four rows per
+person ([DST pitfalls 5](dst-pitfalls.qmd#bef-snapshot)), and the year key does
+not remove them: a person with two 2018 rows still doubles. Count first, then
+keep the row that applies on the date you need ([which row applies on a
+date](dst-pitfalls.qmd#bef-row-at-date)). For one row per person per year, that
+is the latest snapshot in the year. When another register fixes the date, use
+that date: FAIK assigns family income to the family on 31 December, so
+[Socioeconomic variables](socioeconomic-variables.qmd#faik-income) keeps the
+December snapshot.
+
+```r
+# n > 1 means the same person appears more than once in one year. bef is the
+# lazy register (read_register("bef")): the counting runs in the database, and
+# collect() fetches only the final number into R.
+bef %>% count(pnr, year) %>% filter(n > 1) %>% count() %>% collect()
+
+# One row per person-year: the latest snapshot in each year, not an arbitrary one.
+# collect() first: a grouped slice_max() stops on a lazy register.
+bef_year <- bef %>%
+  semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>% # the cohort only
+  select(pnr, year, referencetid, kom) %>%  # kom (municipality) as the example
+  collect() %>%
+  group_by(pnr, year) %>%
+  slice_max(referencetid, n = 1, with_ties = FALSE) %>%
+  ungroup()
+```
+
+Duplicates in the table you join on give more rows than you started with;
+duplicates in the table you start from leave the row count unchanged, and only
+the count finds them.
+
+### `bind_rows(df1, df2, ...)` {#bind-rows}
 
 **What it does:** stacks data frames on top of each other (same columns, more
-rows).
+rows). It is **not** a join: it does not look at `pnr` and does not match.
+Columns are matched by name, a column with the same name must have the same
+type in both tables, and a column that exists in only one of them is filled
+with `NA` for the other's rows.
 
-**Analogy:** Like taking three piles of paper and putting them in one pile. Used
-e.g. to combine LPR2 (the patient register up to 2019) + psychiatric LPR2 + LPR3 (from 2019) into one combined diagnosis
-table.
+**Analogy:** Like taking three piles of paper and putting them in one pile. Use
+it for two versions of the same register, e.g. LPR2 (the patient register up to
+early 2019) + psychiatric LPR2 + LPR3 (from 2019) into one diagnosis table ([step 4 on
+Extract from LPR](extract-from-lpr.qmd#step-4-stack)), or the exposed and the
+comparison persons. Use `left_join()` to attach a new variable.
 
 ```r {.fragment}
 bind_rows(lpr2_results, lpr2_psyk_results, lpr3_results) # combine all three source tables

@@ -19,3 +19,6 @@ df <- tibble(
   weight_1 = c(70, 85, 102), weight_2 = c(69, 88, 99)
 )
 hip_fracture <- readRDS("path/to/extract_hip_fracture.rds")
+# the multi-key join and the BEF count use the registers the reader has open
+bef <- read_register("bef")
+akm <- read_register("akm")
