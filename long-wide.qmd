@@ -98,19 +98,20 @@ bef_one_per_person <- read_register("bef") %>%
 ```
 
 Sort on `referencetid`, the snapshot's date, not on `year`: from 2008 one
-`year` holds four quarterly snapshots, and `desc(year)` would pick one of them
-at random. For baseline covariates you usually want the snapshot that applied
+`year` holds four quarterly snapshots, and `desc(year)` would keep whichever of
+the four comes first in the data, which can change from one run to the next. For baseline covariates you usually want the snapshot that applied
 at the index date, not the newest one: the latest `referencetid` on or before
 the index date ([DST pitfalls 5](dst-pitfalls.qmd#bef-row-at-date) has the
 code).
 
 ::: {.callout-warning}
-**Always remember `ungroup()`.** `group_by()` puts a "grouped_df" tag on your
-data.frame, which *all* subsequent operations inherit. That means:
+**Always remember `ungroup()`.** `group_by()` marks your table as grouped, and
+the mark stays on until you remove it. Every later `mutate()`,
+`n()` or `slice()` then works per person instead of on the whole table:
 
-- `mutate()` calculates per group, not across the entire dataset
-- `n()` counts rows per group, not in total
-- `summarize()` gives one result per group
+- `mutate(mean_x = mean(x))` gives each person their own mean, not the overall mean
+- `n()` counts rows per person, not in total
+- `slice(1)` keeps one row per person, not one row in total
 
 These errors are hard to detect because the code runs without error messages and
 produces seemingly reasonable numbers. `ungroup()` removes the tag and makes the
