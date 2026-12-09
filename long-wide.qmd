@@ -53,14 +53,16 @@ differently.
 
   | Register                 | Format | Why                                                                          |
   | ------------------------ | ------ | ---------------------------------------------------------------------------- |
-  | BEF (the population register)                      | Long   | One row per person **per snapshot** (quarterly); check which dates your delivery has |
-  | LPR (lpr_adm + lpr_diag) | Long   | One row per **diagnosis per contact** - one admission can have 10 diagnoses  |
+  | BEF (the population register)                      | Long   | One row per person **per snapshot**; check which dates your delivery has |
+  | LPR (contacts + diagnoses, LPR2 and LPR3) | Long   | One row per **diagnosis per contact** - one contact can have several diagnoses |
   | LMDB (the prescription register)                     | Long   | One row per **dispensed prescription** - the same person can have hundreds   |
-  | DOD (the register of deaths)                      | Wide   | One row per **deceased person** - already one-per-person                     |
-  | Your analysis dataset    | Wide   | One row per person - one column per covariate                                |
+  | DOD (the register of deaths)                      | One row per person | One row per **deceased person**: nothing to reshape |
+  | Your analysis dataset    | Wide   | One row per person (per index date, if a person is in the cohort more than once) - one column per covariate |
 
-**Registers are usually in long format. Your analysis dataset should typically
-be in wide format.**
+**Registers are usually in long format. Most analysis datasets are in wide
+format.** The exception is a variable that changes during follow-up: then you
+need one row per person and time interval ([Time-varying
+variables](time-varying.qmd)).
 
 ## Two ways to get one row per person
 
