@@ -26,8 +26,8 @@ clinical epidemiology literature it is usually called **RLRR** (Register of
 Laboratory Results for Research). It is not on Statistics Denmark's (DST's) register list.
 
 It is not LPR (the National Patient Register). LPR is hospital contacts. This table is one row per laboratory
-result. It is very large, so `semi_join()` and
-`filter()` have to run before `collect()`.
+result. It is very large, so filter it to your cohort and your codes before
+`collect()`.
 
 ## Which table you have {#one-delivery-several-names}
 
@@ -77,13 +77,15 @@ statistics program) files, convert them first ([Convert SAS files to
 Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)). The code reads
 `laboratorieproevesvar` and renames `cprnummer` to `pnr` (the pseudonymised
 person ID) and `samplevalue` to `value`. On an earlier project's
-`lab_dm_forsker`, use the alternatives in the comments.
+`lab_dm_forsker`, use the alternatives in the comments. `copy = TRUE` lets
+`semi_join()` match a list that lives in R against the register ([semi_join()
+in the Function guide](function-guide.qmd#semi-join)).
 
 ```r
 library(fastreg) # read_register()
 library(dplyr)
 
-cohort_pnrs <- unique(readRDS("path/to/full_cohort.rds")$pnr) # your cohort, saved on Comparison cohort
+cohort_pnrs <- unique(readRDS("path/to/full_cohort.rds")$pnr) # your cohort (Comparison cohort or Build your study population)
 
 # Your own list of codes: look them up, the guide gives none.
 # NPU and DNK codes both sit in analysiscode. There is no column called npu.
@@ -213,7 +215,8 @@ your own extract (below) rather than matching a fixed list
 4](https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf),
 pages 3 and 8). `as.numeric()` turns every one of them into `NA`. R prints only
 "NAs introduced by coercion", which is easy to miss in a long script, and on a
-DuckDB table before `collect()` there is no warning at all. Either way, every
+DuckDB table that `read_register()` returns, before `collect()`
+([collect()](function-guide.qmd#lazy-query)), there is no warning at all. Either way, every
 result written as a word is dropped, the negative ones (`NEG`, `IKKE PÅVIST`)
 as well as the positive ones, so a test reported in words disappears from a
 numeric analysis. The
