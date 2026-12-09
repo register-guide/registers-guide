@@ -25,9 +25,10 @@ column where the examples filter on `year`
 
 **Parquet** is a file format built for exactly the kind of work this guide
 does: a large table, read many times, usually filtered down to a few columns
-and a cohort's worth of rows. A SAS file (`.sas7bdat`) or an `.rds` file has to
-be read in whole before you can use any of it; parquet
-lets you open a *connection* and read only what you actually ask for.
+and a cohort's worth of rows. With haven's `read_sas()` or base R's
+`readRDS()`, every row of a SAS file (`.sas7bdat`) or an `.rds` file comes into
+R before you can filter it. Parquet lets you open a *connection* and read only
+what you actually ask for.
 
 That is why a filtered, cohort-sized extract from a register with tens of
 millions of rows can come back in seconds, without ever loading the whole
@@ -46,14 +47,17 @@ between projects. Then look in `E:/rawdata/[projectnumber]/`, where DST
 delivers the registers. Open the folder of one register and look at the file
 endings:
 
-- **`.parquet`, in subfolders named `year=2019`, `year=2020` and so on**: the
-  register is converted with fastreg. Note the path of the folder that holds
+- **`.parquet` files named `part-...`, in subfolders named `year=2019`,
+  `year=2020` and so on**: the register is in fastreg's layout (fastreg's own
+  conversion writes it, and so does the arrow code further down this page).
+  Note the path of the folder that holds
   the register folders (the folder where you see `bef/`): you need it in
   step 3.
 - **`.parquet`, but no `year=` subfolders**: the registers are in parquet, but
-  not in fastreg's layout, so `read_register()` cannot find them by name. Do
-  step 2, then go to [When `read_register()` cannot find the
-  register](#when-read-register-fails) instead of steps 3 and 4.
+  not in fastreg's layout, so `read_register()` cannot find them by name. Note
+  the path of the folder that holds the register folders, do steps 2 and 3,
+  then go to [When `read_register()` cannot find the
+  register](#when-read-register-fails) instead of step 4.
 - **`.sas7bdat`, and no parquet copy in either folder**: that register is not
   converted. SAS files under `rawdata/` alone do not tell you that: they are
   the originals, and a converted copy can be under `workdata/`. Look at a few
@@ -84,8 +88,8 @@ Check yours with `packageVersion("fastreg")` and find its row:
 
   | Version | Where it comes from | `read_register()` gives you (`class()` starts with) | Reinstall duckplyr and duckdb every session? | Finds a register with no year in its name? |
   | ------- | ------------------- | --------------------------------------------------- | -------------------------------------------- | ------------------------------------------ |
-  | 0.14.2 or older | CRAN (the Comprehensive R Archive Network, where R packages are published): `install.packages("fastreg")` gives 0.14.1 (December 2026) | `"tbl_duckdb_connection"`: arrow opens the parquet, DuckDB runs the query | No | No: [use the full path](#when-read-register-fails) |
-  | 0.14.3 to 0.15.1 | [GitHub](https://github.com/dp-next/fastreg) | `"prudent_duckplyr_df"`: a duckplyr table, which also says `"data.frame"` although nothing is fetched yet | Yes: [Log in to DST](log-in-dst.qmd#update-duckplyr) | No: [use the full path](#when-read-register-fails) |
+  | 0.14.2 or older | CRAN (the Comprehensive R Archive Network, where R packages are published): `install.packages("fastreg")` gives 0.14.1 (December 2026) | `"tbl_duckdb_connection"`: arrow opens the parquet, DuckDB (a database engine that runs inside R) runs the query | No | No: [use the full path](#when-read-register-fails) |
+  | 0.14.3 to 0.15.1 | [GitHub](https://github.com/dp-next/fastreg) | `"prudent_duckplyr_df"`: a duckplyr table (duckplyr is a DuckDB-backed version of dplyr), which also says `"data.frame"` although nothing is fetched yet | Yes: [Log in to DST](log-in-dst.qmd#update-duckplyr) | No: [use the full path](#when-read-register-fails) |
   | 0.15.2 or newer | [GitHub](https://github.com/dp-next/fastreg) | as 0.14.3 | Yes | Yes |
 
 Both kinds of table are lazy: nothing is in R until `collect()`. The code in
@@ -179,13 +183,15 @@ differently.
   | `list_parquet_datasets()` prints `character(0)`, or `read_register()` stops with `` `values` must have at least one element ``, often with a warning `Failed to search directory` | fastreg found no register in its own layout in the folders it searched                      | First check that the `options()` call has been run in this session: `getOption("fastreg.project_workdata_dir")` answers `NULL` if it has not. Without it, fastreg 0.14.1 guesses `E:/[projectnumber]/workdata`, which is not the layout the paths in this guide follow. Then compare your two paths with File Explorer, letter by letter. If they are right, the registers are in parquet but not laid out as fastreg expects: see [When `read_register()` cannot find the register](#when-read-register-fails) |
   | `` `name` must be one of "akm", "bef", ... ``                                                                                                                             | fastreg found registers, but none with the name you wrote                                   | The message lists the names it found. Use one of them, or see [When `read_register()` cannot find the register](#when-read-register-fails)                                                                                                                                                                                                          |
   | `Can't set the rawdata/ path without a project ID` (or `workdata/`)                                                                                                       | The `options()` call has not been run in this session, and your working directory is outside the project folder | Run the `options()` call from [step 3](#fastreg-paths), then the test again                                                                                                                                                                                                                                                                        |
+  | `There seems to be multiple Parquet datasets with the same name but in different locations`                                                                               | Two folders under your paths hold a register with that name, for example an old and a new conversion | The message lists both paths. Set the two paths in step 3 so that only one copy is below them (fastreg searches both), or read the one you want with `read_parquet_dataset()` and its full path |
 
 ### Column names in lower case {#lower-case-names}
 
 The code in this guide assumes Parquet files whose column names are in lower
 case: `pnr`, `koen`, `foed_dag`, not `PNR`, `KOEN`, `FOED_DAG`. R treats `pnr`
-and `PNR` as two different names, so code written for one stops on the other,
-for example with "Column `pnr` not found". Look at the names in the five rows
+and `PNR` as two different names, so code written for one usually stops on the
+other, for example with "Column `pnr` doesn't exist" from `select()` or "object
+'pnr' not found" from `filter()`. Look at the names in the five rows
 the test printed:
 
 - **Converted with fastreg's `convert()`**: the names are already lower case.
@@ -210,8 +216,8 @@ the test printed:
   | At the start of every session, on fastreg 0.14.3 or newer | Reinstall duckplyr and duckdb ([Log in to DST](log-in-dst.qmd#update-duckplyr), [versions](#fastreg-versions)) |
   | At the top of every script that reads a register | The `options()` call that tells fastreg where the registers are ([step 3](#fastreg-paths))                                             |
 
-The setup is done. Go on to [Read a register: open, filter, select,
-collect](extraction-step-by-step.qmd).
+If the test read worked, the setup is done. Go on to [Read a register: open,
+filter, select, collect](extraction-step-by-step.qmd).
 
 The rest of the page is for special cases: [converting SAS files to
 parquet](#convert-sas-to-parquet) (once per project, and usually one person
@@ -225,8 +231,9 @@ Do [step 1](#check-file-types) first. SAS files under `rawdata/` are the
 originals and do not show that nothing is converted: a parquet copy can be
 under `workdata/`. Ask in the project before you convert anything.
 
-Most projects on DST receive registers as SAS files (`.sas7bdat`). A SAS file
-has to be read in whole before you can use any of it, so to read a register
+Most projects on DST receive registers as SAS files (`.sas7bdat`). R cannot
+filter a SAS file's rows while it reads it (unless SAS itself does it, see the
+tip under [Convert a whole file](#convert-a-whole-file)), so to read a register
 lazily (only the rows and columns you ask for), it must be converted to
 parquet **once**. After that you use it exactly like any other register. If
 your project's registers are already converted, skip this section. When you
@@ -257,7 +264,7 @@ The ways to convert, side by side:
   | [parquetize](#other-converters)                                      | one chunk at a time                                | several files in one folder, no year folders   |
   | [StatTransfer](#other-converters)                                    | not documented                                     | a parquet file                                 |
 
-**Why this guide uses fastreg.** For the conversion itself. It reads the SAS
+**Why this guide uses fastreg.** Mainly for the conversion. It reads the SAS
 file in chunks, so a large register never has to fit in the server's shared
 RAM. It takes the year from the file name, so the yearly files DST delivers
 become one register with a `year` column. And its pipeline converts all of a
@@ -273,8 +280,7 @@ layout above.
 
 ### Convert with fastreg {#recommended-convert-with-fastreg}
 
-The [`fastreg`](https://dp-next.github.io/fastreg/) package (dp-next, on the
-Comprehensive R Archive Network, where R packages are published, CRAN)
+The [`fastreg`](https://dp-next.github.io/fastreg/) package (on CRAN)
 converts SAS registers to Parquet, one folder per year, and lets you read them
 back by **name**.
 
@@ -283,8 +289,7 @@ back by **name**.
 documented - and kept up to date by the maintainers - in fastreg's [Getting
 started vignette](https://dp-next.github.io/fastreg/articles/fastreg.html). We
 link to the relevant section below instead of reproducing code that could drift
-out of date. You install it once with `install.packages("fastreg")` and point it
-at your raw-data and output folders as shown there.
+out of date. Point it at your raw-data and output folders as shown there.
 :::
 
 #### Convert a single file
@@ -297,7 +302,8 @@ call.
 #### Convert many files at once
 
 To convert a **whole workspace**, the fastreg team recommends its **`targets`
-pipeline**: `use_template()` copies a ready-to-run pipeline that converts all
+pipeline** (targets is an R package that runs the steps of a pipeline and skips
+those that are already up to date): `use_template()` copies a ready-to-run pipeline that converts all
 your registers in parallel - reproducibly, and re-runnable when a register is
 updated. See [Converting multiple registers in
 parallel](https://dp-next.github.io/fastreg/articles/fastreg.html#converting-multiple-registers-in-parallel).
@@ -320,7 +326,7 @@ library(arrow) # write_dataset() - writes parquet
 library(dplyr) # %>%, rename_with(), mutate()
 library(lubridate) # year()
 
-sas_file <- "E:/rawdata/[projectnumber]/rawdata/my_register.sas7bdat"
+sas_file <- "E:/rawdata/[projectnumber]/Grunddata/[register-folder]/my_register.sas7bdat" # EDIT: the file's path in File Explorer, with / not backslashes
 out_dir <- "E:/workdata/[projectnumber]/[your-parquet-folder]/my_register/"
 
 # 1. Read the whole SAS file into R - the whole register is now in RAM.
@@ -435,8 +441,10 @@ In that case you use one of fastreg's two other reading functions:
   | `read_parquet_dataset("path/to/folder")`    | the **full path** to the folder | a folder of parquet files        |
   | `read_parquet_file("path/to/file.parquet")` | the **full path** to the file   | a single parquet file            |
 
-All three hand you a lazy **DuckDB table**, and everything after the first line
-works as after `read_register()`, with one exception: **a register that does
+All three hand you a **DuckDB table**, and everything after the first line
+works as after `read_register()`. On fastreg 0.14.2 or older, though,
+`read_parquet_file()` has already read the whole file into memory ([single
+file](#convert-a-whole-file)). There is one exception: **a register that does
 not sit in `year=YYYY` folders has no usable `year`.** Filter on the register's
 own date column instead, as in the code below. What `year` looks like then
 depends on the layout and the fastreg version:
@@ -475,7 +483,7 @@ lmdb <- read_parquet_dataset(
 )
 
 # 3. If it is a single file rather than a folder, use read_parquet_file()
-table <- read_parquet_file(
+my_table <- read_parquet_file(
   "E:/workdata/[projectnumber]/[your-parquet-folder]/my_table.parquet"
 )
 
@@ -537,9 +545,10 @@ faik <- open_register("faik")
 dbDisconnect(con, shutdown = TRUE)
 ```
 
-Edit `parquet_dir` to your own project. If a register sits in one flat folder
-with no year subfolders, change `/**/*.parquet` to `/*.parquet` in
-`open_register()` and leave out `hive_partitioning`.
+Edit `parquet_dir` to your own project. The same `open_register()` also reads a
+register stored as one flat folder of parquet files, because `**` also matches
+no subfolder at all. That register then has no `year` column, so filter on a
+date column.
 
 **Why this, and not `read_register()`, for these steps:**
 
@@ -547,7 +556,8 @@ with no year subfolders, change `/**/*.parquet` to `/*.parquet` in
   `read_register()` hands you a `duckplyr` table. duckplyr uses the same DuckDB
   engine, but when it cannot translate a step it falls back to computing that
   step in R's memory instead, with no warning. fastreg opens registers as
-  "thrifty", so for a large table
+  "thrifty" (duckplyr's setting that only brings a result into R by itself
+  when it is small), so for a large table
   that fallback stops with a materialization error rather than running in the
   database; for a smaller one the data quietly ends up in RAM. A `tbl()` on a plain DBI connection
   uses `dbplyr`, which only ever sends SQL to DuckDB, and `show_query()`
