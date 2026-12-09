@@ -10,13 +10,18 @@ Use this page when a pregnancy or birth variable is your exposure, outcome or
 covariate. It covers three groups of variables from the Medical Birth Register
 (MFR): gestational age and size at birth, parity, and multiple births. For each
 it says which column to use, where the register is weak, and what to write in
-your methods.
+your methods. Mode of delivery and birth complications are not covered here.
+For 1997-2018 they are flags in `mfr`, with the detail in separate datasets
+([MFR marker sub-cuts](register-reference.qmd#mfr-markers)); the 2019 table
+has its own columns, such as `kejsersnit` (caesarean section).
 
 The columns of each MFR table are in [Registers and
-variables](register-reference.qmd#mfr), and this page
-does not repeat them. The table below spells the names as DST (Statistics Denmark) does. The code
-uses lower case, as the guide assumes ([Column names in lower case](parquet-and-fastreg.qmd#lower-case-names)). Check the names in your own
-delivery with `colnames()`.
+variables](register-reference.qmd#mfr). This page shows only the ones it
+discusses. The tables and the code on this page use lower-case names ([Column
+names in lower case](parquet-and-fastreg.qmd#lower-case-names)). DST
+(Statistics Denmark) and the Danish Health Data Authority
+(Sundhedsdatastyrelsen, SDS) spell them in upper or mixed case, so check the
+names in your own delivery with `colnames()`.
 
 **Before this page:** nothing for most of the code, which reads the MFR itself.
 One section needs a small table that you make yourself, because no page in the
@@ -25,32 +30,52 @@ guide makes it: `ref`, the cut-off weights from the growth chart you choose
 
 ## Which table holds what {#tables}
 
-The MFR has three eras (1973-1996, 1997-2018 and 2019 onwards), and the
-variable names differ between them. For the first era DST holds `lprmfrlf`
+The MFR has three eras (1973-1996, 1997-2018 and 2019 onwards), each with its
+own data model and variable names. The first era was built from notification
+forms, the later two mainly from the National Patient Register (LPR) ([SDS,
+documentation from
+2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx),
+sheet "Register"). For the first era DST holds `lprmfrlf`
 (live births) and `lprmfrdf` (stillbirths), with gestational age in weeks from
 1978 (`v_svlangde`) and birth weight in grams (`v_vagt`) ([DST, variable
-list](https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRLF%20-%20Levendef%C3%B8dte%20ud%20fra%20LPR.html); see [Family links](family-links.qmd#mfr)). The table below shows
+list](https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRLF%20-%20Levendef%C3%B8dte%20ud%20fra%20LPR.html); see [Family links](family-links.qmd#mfr)).
+The variable list documents only the 1996 version, so check which birth years
+your delivery holds. The table below shows
 the other two eras ([Bliddal et al.
 2018](https://doi.org/10.1007/s10654-018-0356-1);
-[Danish Health Data Authority (Sundhedsdatastyrelsen, SDS), register page](https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/)).
+[SDS, register page](https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/)).
 
 | Variable                | 1997-2018 (`mfr`)                    | 2019 onwards (`mfr_nyfoedte`)       |
 | ----------------------- | ------------------------------------ | ----------------------------------- |
+| Child's pnr             | `cpr_barn`                           | `cprnummer_barn`                    |
+| Mother's pnr            | `cpr_moder`                          | `cprnummer_mor`                     |
+| Birth date              | `foedselsdato`                       | `foedselsdato_barn`                 |
+| Child's sex             | `koen_barn`                          | `koen_barn` (K, M, Ukendt)          |
+| Live or stillborn       | `levende_eller_doedfoedt`            | `levendefoedtdoedfoedt` (1 live, 2 stillborn) |
 | Gestational age         | `gestationsalder_dage` (days)        | `gestationsalder` (days), `gestationsalderuger` (full weeks) |
 | Birth weight (g)        | `vaegt_barn`                         | `vaegt_barn`                        |
 | Parity                  | `paritet`                            | `paritet`                           |
-| Multiple births         | `flerfoldsfoedsel_beregnet`, `barnsnummer_flerfoldsfoedsel` (child's number) | `antalboernifoedslen` (children in the birth), `barnsnummerifoedslen` (child's number) |
+| Multiple births         | `flerfoldsfoedsel_beregnet`, `barnsnummer_flerfoldsfoedsel` (both the child's number in the birth) | `antalboernifoedslen` (children in the birth), `barnsnummerifoedslen` (child's number) |
 | Birth serial number     | `foedselsloebenummer`                | `dw_ek_foedsel` (birth event key)   |
 
-Stillbirths from 1997 to 2018 are in a separate dataset, `mfrdfoed`, with
-gestational age in `gestationsalder_uger` and
+For 1997-2018 DST splits births between `mfr`, which DST titles
+"Levendefødte fra det medicinske fødselsregister" (live births), and
+`mfrdfoed`, titled "Dødsfødsler fra det medicinske fødselsregister"
+(stillbirths) ([DST's register
+overview](https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html)).
+In SDS's documentation the stillbirth table links to the main table through
+`fk_mfr`, and the main table has a column `levende_eller_doedfoedt`. In
+`mfrdfoed` gestational age is in `gestationsalder_uger` and
 `gestationsalder_dage_efter_uger` (full weeks and the days after them), not in
-total days ([SDS, documentation 1997-2018, tables
-`Doedsfoedsler_blanket` and
-`Hjemmefoedsler_blanket`](https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx)).
-The 2019 table holds live births and stillbirths together.
+total days ([SDS, documentation 1997-2018, table
+`Doedsfoedsler_blanket`](https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx)).
+DST does not say whether stillborn children also have rows in `mfr`, so check
+`levende_eller_doedfoedt` in your own delivery ([MFRDFOED](register-reference.qmd#mfrdfoed)
+in Registers and variables). The 2019 table holds live births and stillbirths
+together.
 
-Both gestational age columns are in **days**, so divide by 7 for weeks. SDS
+`gestationsalder_dage` (1997-2018) and `gestationsalder` (2019 onwards) are in
+**days**, so divide by 7 for weeks. SDS
 gives the example 283 days for 40 weeks and 3 days ([SDS, documentation from
 2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx)).
 
@@ -70,20 +95,34 @@ preterm groups (see [Births before 1978](#early-years)). The fertility datasets 
   compute anything, or a mean is pulled down ([the Nyfoedte
   section](register-reference.qmd#mfr-nyfoedte) lists the fields).
 
+```r
+library(dplyr) # mutate, across, na_if
+
+# births_2019 = your mfr_nyfoedte table: read_register("mfr_nyfoedte") %>% collect()
+# Add the other -1 fields you use
+births_2019 <- births_2019 %>%
+  mutate(across(c(vaegt_barn, paritet), ~ na_if(.x, -1))) # -1 = not stated
+```
+
 ## Gestational age and preterm birth {#gestational-age}
 
 ### Missing values and cleaning {#ga-quality}
 
-Gestational age is missing for 8% of births in 1997 and 1% from 2001. SDS does
-not clean the register after entry, so unrealistic gestational ages and birth
-weights stay in the data ([Bliddal et al.
-2018](https://doi.org/10.1007/s10654-018-0356-1)). Look at the distribution
-before you categorise, and decide on a rule for implausible values that you
-can describe in the methods.
+Gestational age is missing for 8% of deliveries in 1997 and for 1 to 2% in the later
+years Bliddal et al. tabulate (2001-2016) ([Bliddal et al.
+2018](https://doi.org/10.1007/s10654-018-0356-1), Table 5). Bliddal et al. write that SDS does not clean the register after entry, so
+unrealistic gestational ages and birth weights stay in the data. From 2019 SDS
+sets birth weights outside 100-9998 g, and some other measurements outside a
+set range, to -1 ("not stated"). Its documentation gives no such range for
+gestational age ([SDS, documentation from
+2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx),
+sheet "Kolonner"). Look at the distribution of completed
+weeks (the last line of the preterm code below), and decide on a rule for
+implausible values that you can describe in the methods.
 
 ### Preterm categories {#preterm}
 
-WHO (World Health Organization) defines preterm birth as a birth before 37 completed weeks and divides it
+WHO (World Health Organization) defines preterm birth as a live birth before 37 completed weeks and divides it
 into three groups ([WHO fact sheet on preterm
 birth](https://www.who.int/news-room/fact-sheets/detail/preterm-birth)).
 
@@ -104,9 +143,16 @@ library(dplyr)   # mutate, case_when
 # The 1997-2018 table; from 2019 it is mfr_nyfoedte, with other column names
 # (see the table at the top of this page)
 # column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
+# This collects every child born 1997-2018: filter() before collect() if your
+# study needs fewer years
 births <- read_register("mfr") %>%
-  select(cpr_barn, cpr_moder, foedselsdato, koen_barn, gestationsalder_dage, vaegt_barn, paritet) %>%
+  select(cpr_barn, cpr_moder, foedselsdato, koen_barn, levende_eller_doedfoedt,
+         gestationsalder_dage, vaegt_barn, paritet) %>%
   collect()
+
+# WHO's preterm groups are for live births. DST gives no value labels for
+# levende_eller_doedfoedt, so look at the values before you filter on them
+count(births, levende_eller_doedfoedt)
 
 births <- births %>%
   mutate(
@@ -121,6 +167,7 @@ births <- births %>%
   )
 
 count(births, ga_group) # missing values show up as their own row
+count(births, ga_weeks) # the extremes: decide your rule for implausible values here
 ```
 
 ### Stillbirth definition changed in 2004 {#stillbirth-2004}
@@ -139,9 +186,11 @@ gestational age was coded in the variable `fuldb` (DST's variable list has a
 `c_fuldb`, "Fuldbyrdet", next to `v_svlangde`; check that yours is the same
 variable), with 0 for 40 weeks or more and 1 to 8 for
 increasing prematurity. For 1974 to 1977, 89.6% of children were coded 0,
-against 70.0% in the later years, so the groups are too coarse to use as
-weeks. Gestational age in completed weeks (`svlengde`) is used from 1978 ([á
-Rogvi et al. 2011](https://doi.org/10.1371/journal.pone.0016668)). The same
+against 70.0% expected from the distribution observed in 1978, so too many
+children were coded as term. Gestational age in completed weeks (`svlengde`)
+is used from 1978, but from 1978 to 1981 it is missing for 13 to 30% of
+children ([á Rogvi et al. 2011](https://doi.org/10.1371/journal.pone.0016668),
+Tables 1 and 3). The same
 paper found that small for gestational age (SGA) in the early years was classified with 49% false
 positives, mainly because of these intervals. A cut-off of 3 standard
 deviations below the mean brought the false positives down to 9%, at the cost
@@ -152,9 +201,10 @@ check how much the early years matter.
 
 ## Small and large for gestational age {#sga-lga}
 
-SGA and LGA compare birth weight with a reference for the same gestational age
-and sex. The usual rule is a birth weight below the 10th percentile for SGA and
-above the 90th for LGA. Some studies use the 3rd percentile for severe SGA. The
+Small for gestational age (SGA) and large for gestational age (LGA) compare
+birth weight with a reference for the same gestational age and sex. The usual
+rule is a birth weight below the 10th percentile for SGA and above the 90th
+for LGA. Some studies use the 3rd percentile for severe SGA. The
 register does not hold a ready-made SGA variable, so you need a reference and
 a rule, and you need to report both.
 
@@ -181,7 +231,7 @@ reclassified from SGA to normal growth by the international chart still had a
 higher perinatal mortality than other normally grown infants (odds ratio 2.7)
 ([Hocquette et al. 2021](https://doi.org/10.1016/j.lanepe.2021.100167)). The
 authors conclude that an international chart can classify growth-restricted
-infants as normally grown. The paper includes births from 33 weeks.
+infants as normally grown.
 
 **Customised references.** These adjust the expected weight for maternal
 height, weight, parity and ethnic group ([Gardosi et al.
@@ -191,12 +241,15 @@ inputs. In the MFR, maternal weight, height and BMI (body mass index) exist from
 table](register-reference.qmd#mfr)), so a customised
 reference is only possible for later births.
 
-For very preterm infants the choice of chart changes the SGA prevalence, and
-the chart should be chosen for that age range. Report the chart you used and
-repeat the analysis with a second one.
+The European comparison above covers births from 33 weeks only. If your study
+includes earlier births, check that the chart you choose covers those weeks.
+Report the chart you used and repeat the analysis with a second one.
 
-Once you have chosen a chart, copy its cut-off weights into a small table,
-`ref`, with one row per sex and completed week, and join it onto the births.
+Once you have chosen a chart, copy its cut-off weights from the chart's
+publication into a small table, `ref`, with one row per sex and completed
+week, and join it onto the births. The cut-offs follow your rule: the 10th and
+90th percentile, or a number of standard deviations from the mean as in
+Marsál's chart.
 The sketch uses `ga_weeks` from the [preterm code](#preterm) above. In the 2019
 table, recode -1 in the birth weight to `NA` first ([Which table holds
 what](#tables)).
@@ -205,16 +258,17 @@ what](#tables)).
 library(dplyr) # left_join, mutate, case_when, count
 
 # ref: one row per sex and completed week, from the chart you chose
-#   koen_barn | ga_weeks | p10 | p90   (p10 and p90 are weights in grams)
+#   koen_barn | ga_weeks | sga_cut | lga_cut   (weights in grams: below sga_cut
+#   is SGA, above lga_cut is LGA, under your rule)
 # koen_barn must be coded the same way in ref as in births: check with count()
 births <- births %>%
-  left_join(ref, by = c("koen_barn", "ga_weeks")) %>% # adds p10 and p90 to each birth
+  left_join(ref, by = c("koen_barn", "ga_weeks")) %>% # adds sga_cut and lga_cut to each birth
   mutate(
     size_for_ga = case_when(
-      is.na(vaegt_barn) | is.na(p10) ~ NA_character_, # no weight, or a week the chart does not cover
-      vaegt_barn < p10 ~ "SGA",                        # below the 10th percentile
-      vaegt_barn > p90 ~ "LGA",                        # above the 90th percentile
-      TRUE ~ "AGA"                                     # appropriate for gestational age
+      is.na(vaegt_barn) | is.na(sga_cut) ~ NA_character_, # no weight, or a week the chart does not cover
+      vaegt_barn < sga_cut ~ "SGA",
+      vaegt_barn > lga_cut ~ "LGA",
+      TRUE ~ "AGA"                                         # appropriate for gestational age
     )
   )
 
@@ -225,6 +279,7 @@ count(births, size_for_ga) # missing values show up as their own row
 
 - Which gestational age variable you used and what you did with missing and
   implausible values.
+- Whether stillbirths are in the analysis, and how you identified them.
 - The preterm cut points, and whether you analysed the three groups or one
   composite.
 - The growth reference, the rule (percentile or standard deviation) and the
@@ -241,18 +296,22 @@ SDS defines `paritet` as the number of completed pregnancies including
 stillbirths at the end of the current delivery, so 1 is a first birth
 ([SDS, documentation
 1997-2018](https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx)).
-The 2019 documentation uses the same wording, with -1 for not stated. It counts
+The 2019 documentation defines it as the number of completed pregnancies for
+the mother including the current one, with -1 for not stated, and does not
+mention stillbirths. It counts
 deliveries, not children, so a twin delivery adds one. The variable is not
 gravidity: miscarriages and induced abortions are not part of it.
 
-The midwife records the number of previous live births on the notification form
-for the register. A comparison with the parity calculated in DST's fertility
-database found that more than 99.5% of women with parity one, who had given
-birth from 1978, were classified as such by both ([Knudsen
-1993](https://pubmed.ncbi.nlm.nih.gov/8212355/), abstract in English). That is
-the evidence for first births only. It does not cover higher parity.
+In the years Knudsen (1993) studied, the midwife recorded the woman's number of
+previous live births on the notification form, not completed pregnancies
+including stillbirths as SDS defines `paritet` for 1997-2018. A comparison with the
+parity calculated in DST's fertility database found that more than 99.5% of
+women with parity one, who had given birth from 1978, were classified as such
+by both ([Knudsen 1993](https://pubmed.ncbi.nlm.nih.gov/8212355/), abstract in
+English). That is the evidence for first births under the old form only. It
+does not cover higher parity or the current definition.
 
-Parity is missing for 1 to 3% of births in the years Bliddal et al. tabulate
+Parity is missing for 1 to 3% of deliveries in the years Bliddal et al. tabulate
 ([Bliddal et al. 2018](https://doi.org/10.1007/s10654-018-0356-1), Table 5).
 
 From 2019, SDS takes parity from the birth report. If it is missing, or lower
@@ -299,7 +358,10 @@ In the 2019 table `dw_ek_foedsel` is the key of the birth event, shared by the
 children of one delivery ([the Nyfoedte
 section](register-reference.qmd#mfr-nyfoedte)). In the 1997-2018 table SDS
 describes `foedselsloebenummer` only as the birth serial number, so check with
-`count()` whether twins share a value before you rely on it.
+`count()` whether twins share a value before you rely on it. In the 2019
+table, `filter(foedsel == 1)` keeps one row per delivery: SDS sets `foedsel`
+to 1 for the first-born child of each birth and 0 for the others ([SDS,
+documentation from 2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx)).
 
 ```r
 library(dplyr) # count, filter, arrange, group_by, mutate, ungroup, select, na_if
@@ -355,7 +417,11 @@ delivery before the index date sets the value at the start of follow-up.
 Parity before a woman's first delivery is 0, not unknown. So write
 `tdc(day, value, init = 0)` in that page's `tmerge()` call: without `init = 0`,
 the follow-up before her first delivery gets parity `NA`, and `coxph()` drops
-it.
+it. This assumes that all her earlier deliveries are in your table. For a
+woman who gave birth before the table starts, or abroad, 0 is too low. A
+recorded `paritet` above 1 at her first delivery in the table can point to
+earlier births ([What the MFR variable means](#parity-definition)). For births
+abroad, see [Women who gave birth abroad](#parity-immigrants).
 
 ```r
 library(dplyr) # transmute
@@ -381,7 +447,12 @@ stillbirth and low Apgar score in later births than migrant women whose first
 birth was in Norway, so the group is not a random subset ([Vik et al.
 2020](https://doi.org/10.1186/s12913-020-05415-y)). The sources on this page do
 not say whether the recorded `paritet` counts births abroad, so do not assume
-that it does.
+that it does. For 1997-2018, `mfr` also has `tidligerefoedsler_i_danmark`, the
+number of previous births in Denmark. SDS's documentation swaps its
+description with that of `tidligerekejsersnit_i_danmark` (previous caesarean
+sections in Denmark) ([SDS, documentation 1997-2018](https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx)), so check which
+column is which before you use it: previous caesareans cannot outnumber
+previous births.
 
 Options, depending on your question:
 
@@ -416,9 +487,9 @@ You can identify them in three ways. Use the column names as your delivery spell
 
 | Source | Column | Note |
 | ------ | ------ | ---- |
-| Number of children | `antalboernifoedslen` (2019 onwards) | Number of children in the birth: 1, 2, 3 ([SDS, documentation from 2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx)). For 1997-2018, count the rows per mother and birth date. |
+| Number of children | `antalboernifoedslen` (2019 onwards) | Number of children in the birth: 1, 2, 3 ([SDS, documentation from 2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx)). For 1997-2018, count the children per `delivery_id` from [the parity code](#parity-derive). |
 | Child's order | `flerfoldsfoedsel_beregnet`, `barnsnummer_flerfoldsfoedsel` (1997-2018), `barnsnummerifoedslen` (2019 onwards) | The child's number within the birth ([SDS, documentation 1997-2018](https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx)). |
-| Diagnosis | `flerfoldsgraviditet` | An ICD-10 code. O30 is multiple gestation: O30.0 twin, O30.1 triplet, O30.2 quadruplet, O30.8 other, O30.9 unspecified ([WHO ICD-10](https://icd.who.int/browse10/2019/en#/O30)). Check how the code is written in your delivery with `count()`. |
+| Diagnosis | `flerfoldsgraviditet` (1997-2018) | A code from the International Classification of Diseases, 10th revision (ICD-10). O30 is multiple gestation: O30.0 twin, O30.1 triplet, O30.2 quadruplet, O30.8 other, O30.9 unspecified ([WHO ICD-10](https://icd.who.int/browse10/2019/en#/O30)). Check how the code is written in your delivery with `count()`. |
 
 Use two of them and check that they agree. In the fertility data, `flerfold` in
 `ftbarn` is 1 single, 2 twin, 3 triplet and 4 quadruplet. DST derives it from
@@ -463,17 +534,24 @@ twins were present ([Sauzet & Peacock
 
 The sketch needs `delivery_id`, which the [parity code](#parity-derive) above
 gives each delivery. In the 2019 table `dw_ek_foedsel` can be used instead.
+`exposure` and `parity_cat` stand for your own variables. For other ways to
+take clusters into account, see [Robust (clustered) standard
+errors](regression.qmd#clustered-standard-errors) in Regression.
 
 ```r {.fragment}
 library(dplyr)   # mutate, arrange
 library(geepack) # geeglm()
 
-# births: one row per child, with delivery_id from the parity code above
+# births: one row per child, with ga_weeks from the preterm code and
+# delivery_id from the parity code above
 births <- births %>%
-  mutate(delivery_id = factor(delivery_id)) %>% # a character id is read as ONE cluster, without an error
-  arrange(delivery_id)                          # geeglm wants the rows of a cluster next to each other
+  mutate(
+    preterm     = as.integer(ga_weeks < 37), # 1 = born before 37 completed weeks, NA if unknown
+    delivery_id = factor(delivery_id)        # geepack 1.3.13 reads a character id as ONE cluster, with only warnings
+  ) %>%
+  arrange(delivery_id)                       # geeglm wants the rows of a cluster next to each other
 
-fit <- geeglm(preterm ~ exposure + parity_cat,  # preterm 0/1, your exposure and covariates
+fit <- geeglm(preterm ~ exposure + parity_cat,  # your exposure and covariates
               id = delivery_id,                 # children of the same delivery form a cluster
               family = binomial,
               corstr = "exchangeable",          # the same correlation between any two children of a delivery
