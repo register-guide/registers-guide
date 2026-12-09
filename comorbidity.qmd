@@ -87,7 +87,9 @@ If you combine the two, the halves normally need different rules:
 
 A single dispensing is weak evidence of treatment, because some people fill a
 prescription once and stop. The pattern for "at least N dispensings within a
-window" is on [Medication](medication.qmd#defining-users).
+window" is on [Medication](medication.qmd#defining-users), and the filter for a
+window before the index date is in [Medication - place the dispensings around
+the index date](medication.qmd#index-date).
 
 Whichever you choose, write the definition into your methods. Two studies that
 define hypertension differently are not measuring the same variable.
@@ -117,7 +119,9 @@ Turning that event log into one 0/1 flag per condition per person is the `any()`
 pattern in [Extract from LPR - from event log to one row per
 person](extract-from-lpr.qmd#one-row-per-person). For a condition that also has
 a prescription half, flag users as on
-[Medication](medication.qmd#defining-users) and combine the two per person.
+[Medication](medication.qmd#defining-users), place the fills before the index
+date as in [Medication - place the dispensings around the index
+date](medication.qmd#index-date), and combine the two per person.
 Save the result as `.rds` and link it in [Assemble and prepare the
 dataset](data-manipulation.qmd).
 
