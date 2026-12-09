@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Define the source population with BEF and VNDS, find exposed or cases via LPR diagnoses or SKS codes, exclude prevalent cases and draw a STROBE flow diagram.">
 
 <title>Build a study population from DST registers – Register Guide</title>
@@ -339,7 +339,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./outcomes.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Outcomes</span></a>
+ <span class="menu-text">Outcomes: first hospital diagnosis after index</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -641,7 +641,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#person-table" id="toc-person-table" class="nav-link" data-scroll-target="#person-table">Code: the person table, migrations and residence</a></li>
   </ul></li>
   <li><a href="#step-2---identify-the-exposed-or-cases" id="toc-step-2---identify-the-exposed-or-cases" class="nav-link" data-scroll-target="#step-2---identify-the-exposed-or-cases">Step 2 - Identify the exposed (or cases)</a></li>
-  <li><a href="#step-3---exclude-prevalent-cases" id="toc-step-3---exclude-prevalent-cases" class="nav-link" data-scroll-target="#step-3---exclude-prevalent-cases">Step 3 - Exclude prevalent cases</a>
+  <li><a href="#step-3" id="toc-step-3" class="nav-link" data-scroll-target="#step-3">Step 3 - Exclude prevalent cases</a>
   <ul class="collapse">
   <li><a href="#code-exclude-prevalent-cases-with-a-function" id="toc-code-exclude-prevalent-cases-with-a-function" class="nav-link" data-scroll-target="#code-exclude-prevalent-cases-with-a-function">Code: exclude prevalent cases with a function</a></li>
   </ul></li>
@@ -676,7 +676,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -1149,8 +1149,8 @@ Example B: exposure defined by a hospital diagnosis (ICD-10 codes)
 </div>
 </details>
 </section>
-<section id="step-3---exclude-prevalent-cases" class="level2 step-heading">
-<h2 class="step-heading anchored" data-anchor-id="step-3---exclude-prevalent-cases">Step 3 - Exclude prevalent cases</h2>
+<section id="step-3" class="level2 step-heading">
+<h2 class="step-heading anchored" data-anchor-id="step-3">Step 3 - Exclude prevalent cases</h2>
 <p>People who already had your outcome before the index date (prevalent cases) must be excluded, otherwise they count as new cases (incident cases) even though they are not. The convention used throughout this guide: a diagnosis on or before the index date is prevalent (<code>&lt;=</code>), and only one after it is an outcome (<code>&gt;</code>). This applies whenever the index date is an exposure date, including a prevalence study without a comparison group, so it belongs here where you build the exposed cohort.</p>
 <p>In a case-control study the index date is the outcome date itself, so the rule is another: a case is a person’s first outcome, and a first outcome before the person entered the risk set makes them neither a case nor a control. <a href="./case-control.html">Case-control</a> applies that rule. From this step it needs only the <code>diagnoses</code> table.</p>
 <p>Count how many drop out at each exclusion step, so you can describe the attrition and later draw a STROBE (Strengthening the Reporting of Observational Studies in Epidemiology) flow diagram (also called a participant or attrition diagram; see the <a href="https://www.strobe-statement.org/checklists/">STROBE checklist</a>). The generic N-counting template is in <a href="./first-extraction.html">Practice run on synthetic data</a>.</p>
