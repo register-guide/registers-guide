@@ -176,7 +176,7 @@ people in your own cohort have a gap before you decide how to treat them.
 
 ### Code: the person table, migrations and residence {#person-table}
 
-This code makes the four things every design builds on. It keeps the registers
+This code makes the four things that Step 4 and the design pages build on. It keeps the registers
 lazy and only fetches the people you ask for, so nothing here pulls the whole
 population into R:
 
@@ -498,7 +498,7 @@ In a case-control study the index date is the outcome date itself, so the rule
 is another: a case is a person's first outcome, and a first outcome before the
 person entered the risk set makes them neither a case nor a control.
 [Case-control](case-control.qmd) applies that rule. From this step it needs
-only the `diagnoses` table.
+only `outcome_diagnoses.rds`, saved below.
 
 Count how many drop out at each exclusion step, so you can describe the
 attrition and later draw a STROBE (Strengthening the Reporting of Observational Studies in Epidemiology) flow diagram (also called a participant or
