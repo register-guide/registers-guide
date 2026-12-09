@@ -9,7 +9,7 @@ description: "Fix R errors in DST register work: six first steps, a stuck consol
 Use this page when something has already gone wrong: a red error message, a
 console that will not respond, or a result that came back empty. Start with the
 six steps, then look your message up in the two error tables, and if you are
-still stuck, the last section says where to ask without breaking Statistics Denmark's (DST's) rules.
+still stuck, [Where to ask](#where-to-ask) says how to get help without breaking Statistics Denmark's (DST's) rules.
 If your code runs fine but you suspect the *answer* is wrong, use [DST
 pitfalls](dst-pitfalls.qmd) instead: it collects the traps that produce a
 plausible-looking result without any error.
@@ -22,14 +22,15 @@ Before you go looking in the code, do this in order:
    appears?
 2. **Run `class(object)`:** is it data (`"data.frame"`) or still a connection
    (`"prudent_duckplyr_df"`, which also says `"data.frame"`, or
-   `"tbl_duckdb_connection"` or `"arrow_dplyr_query"`)? See [Read a register: do
+   `"tbl_duckdb_connection"`, `"FileSystemDataset"` or `"arrow_dplyr_query"`)? See [Read a register: do
    you have data or just a
    connection?](extraction-step-by-step.qmd#check-do-you-have-data-or-just-a-connection)
 3. **Check the column names:** is the column named exactly what you think? A
    single letter or difference in capitalisation is enough to fail. Use
-   `names(object)` on data in R; on a lazy object use
-   `names(collect(head(object, 0)))`, because `names()` and `colnames()` can
-   mislead there (see [Inspect your data](inspect-data.qmd#the-shape)).
+   `colnames(object)`. On some lazy objects `names()` gives the connection's
+   parts (`src`, `lazy_query`) instead of the columns, and if `colnames()`
+   gives `NULL`, use `names(collect(head(object, 0)))` (see [Inspect your
+   data](inspect-data.qmd#the-shape)).
 4. **Isolate the failing line:** run it alone and see what happens.
 5. **Restart the R session** (Ctrl/Cmd+Shift+F10) and run from the top. This
    clears stale objects left behind by earlier runs, which is a surprisingly
@@ -39,13 +40,12 @@ Before you go looking in the code, do this in order:
    in the **Help** panel (bottom right) - what the function does, its arguments,
    and examples.
 
-Still stuck after that? [Where to ask](#where-to-ask) is at the bottom of this
-page.
+Still stuck after that? See [Where to ask](#where-to-ask).
 
 ## The console is stuck {#console-stuck}
 
-Before any of the above: if the console will not give you a `>` back, there is
-no error message to read. R is waiting, not failing.
+If the console will not give you a `>` back, there is no error message to
+read: R is waiting, not failing.
 
 ### R shows `+` instead of `>`
 
@@ -70,7 +70,7 @@ What usually causes it:
 while R is busy. That sends an interrupt and usually returns you to `>`.
 
 If nothing happens, R is inside compiled code that is not checking for
-interrupts. Large `collect()` calls on arrow or DuckDB do this. Then:
+interrupts. Large `collect()` calls on arrow or DuckDB can do this. Then:
 
 1. **Session > Interrupt R.**
 2. If that does not work either, **Session > Restart R**
