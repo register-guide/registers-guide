@@ -144,7 +144,9 @@ library(dplyr) # filter, select, compute, collect
 # compute(): run the query and keep the result as a table inside DuckDB
 lmdb_cohort <- read_register("lmdb") %>%
   filter(year >= 2010) %>% # reduce rows first - compute() is not a shortcut
-  select(pnr, atc, eksd) %>% # reduce columns first: person ID, ATC (Anatomical Therapeutic Chemical) drug code, dispensing date
+  # reduce columns first: person ID, ATC (Anatomical Therapeutic Chemical)
+  # drug code, dispensing date
+  select(pnr, atc, eksd) %>%
   compute()
 
 # lmdb_cohort is still lazy: you can keep filtering and joining on it,
@@ -171,7 +173,7 @@ the rule above still applies: `filter()` and `select()` first.
 
 It works on the DuckDB-backed tables that fastreg's `read_register()` and
 `read_parquet_dataset()`, and duckplyr's `read_parquet_duckdb()`, give you. On
-an `open_dataset()` table (arrow), add `to_duckdb()` before `compute()`.
+an `open_dataset()` dataset (arrow), add `to_duckdb()` before `compute()`.
 
 ## Filter on a list of values {#filter-on-a-list}
 
@@ -194,7 +196,7 @@ The lazy query is not executed by R, but by the database engine (Arrow/DuckDB), 
 Rule of thumb: if you refer to a **column** in the register, write the name directly. If you refer to an **R variable** you created yourself, putting `!!` in front of it is a recommended safeguard against a name clash.
 :::
 
-The other place this comes up is subsetting a register to your cohort's `pnr`. There you use `semi_join(..., copy = TRUE)`, which sends a small local table along with the query and avoids `!!` entirely. See [`semi_join()`](function-guide.qmd#semi-join).
+The other place this comes up is subsetting a register to your cohort's `pnr`. There you use `semi_join(..., copy = TRUE)`, which copies the small local table into the register's source and avoids `!!` entirely. See [`semi_join()`](function-guide.qmd#semi-join).
 
 </details>
 
@@ -202,7 +204,7 @@ The other place this comes up is subsetting a register to your cohort's `pnr`. T
 **`%in%` directly on a text column stops when arrow hands the data to
 DuckDB.** That happens with `read_register()` and `read_parquet_dataset()` from
 fastreg 0.14.1, the CRAN release, and with `open_dataset() %>% to_duckdb()`
-(arrow 23.0.1, duckdb 1.5.2):
+(tested with arrow 23.0.1.2 and duckdb 1.5.2):
 `filter(c_diagtype %in% c("A", "B"))` stops at `collect()` with the error "Arrow
 table filter pushdown ... not supported yet". On fastreg 0.15.4,
 `read_register()` ran the same filter without an error (synthetic data,
@@ -238,13 +240,14 @@ class(my_object)
   | What `class()` returns    | What it means       | What to do              |
   | ------------------------- | ------------------- | ----------------------- |
   | `"tbl_df" "tbl" "data.frame"` (and no `"prudent_duckplyr_df"`) | Data is in R        | Nothing - you are ready |
-  | `"prudent_duckplyr_df" "duckplyr_df" "tbl_df" "tbl" "data.frame"` | Unsent DuckDB query (from duckplyr's `read_parquet_duckdb()`, and from `read_register()` in fastreg 0.14.3 or newer) | `filter()` and `select()` first, then `%>% collect()` |
+  | `"prudent_duckplyr_df" "duckplyr_df" "tbl_df" "tbl" "data.frame"` | Unsent DuckDB query (from duckplyr's `read_parquet_duckdb()`, and from `read_register()` and `read_parquet_dataset()` in fastreg 0.14.3 or newer) | `filter()` and `select()` first, then `%>% collect()` |
   | `"tbl_duckdb_connection"` ... | Unsent DuckDB query (from `read_register()` and `read_parquet_dataset()` in fastreg 0.14.2 or older, and from arrow's `to_duckdb()`) | `filter()` and `select()` first, then `%>% collect()` |
   | `"FileSystemDataset"` ... `"ArrowObject"` | Arrow connection (from `open_dataset()` with nothing after it) | `filter()` and `select()` first, then `%>% collect()` |
   | `"arrow_dplyr_query"`     | Unsent Arrow query  | `filter()` and `select()` first, then `%>% collect()` |
 
-Which of the two DuckDB rows you get from `read_register()` depends on the
-fastreg version ([versions](parquet-and-fastreg.qmd#fastreg-versions)). The
+Which of the two DuckDB rows you get from `read_register()` or
+`read_parquet_dataset()` depends on the fastreg version
+([versions](parquet-and-fastreg.qmd#fastreg-versions)). The
 duckplyr result says `"data.frame"` even though
 nothing has been fetched yet: look for `"prudent_duckplyr_df"`. As long as that
 is in the list, the data has not been collected. (`"Table"` is an Arrow table
@@ -256,7 +259,7 @@ that is already in memory, which you rarely meet in this guide.)
 On DST all users share the server's memory. When the memory bar in RStudio turns red, it slows everyone's sessions.
 
 ```r
-rm(bef_data)   # the collected data frame; removing a lazy connection frees almost nothing
+rm(bef_data)         # the collected data frame; removing a lazy connection frees almost nothing
 gc()                 # frees memory R no longer uses, so it can be handed back
 ```
 
