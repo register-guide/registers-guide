@@ -6,10 +6,10 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-06">
-<meta name="description" content="IPTW vs IPCW in R: inverse probability weights against confounding (WeightIt, cobalt) and against censoring or missing outcomes, with robust standard errors.">
+<meta name="dcterms.date" content="2026-12-09">
+<meta name="description" content="IPTW in R: inverse probability weights against confounding (WeightIt, cobalt), balance checks and robust standard errors, plus when censoring weights (IPCW) apply.">
 
-<title>IP weighting (IPTW and IPCW) – Register Guide</title>
+<title>IPTW in R: inverse probability weighting (and when IPCW applies) – Register Guide</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-2f3db90c57274a9d59765bfc593fb40a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -118,8 +118,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 
 
-<meta property="og:title" content="IP weighting (IPTW and IPCW) – Register Guide">
-<meta property="og:description" content="IPTW vs IPCW in R: inverse probability weights against confounding (WeightIt, cobalt) and against censoring or missing outcomes, with robust standard errors.">
+<meta property="og:title" content="IPTW in R: inverse probability weighting (and when IPCW applies)">
+<meta property="og:description" content="IPTW in R: inverse probability weights against confounding (WeightIt, cobalt), balance checks and robust standard errors, plus when censoring weights (IPCW) apply.">
 <meta property="og:site_name" content="Register Guide">
 </head>
 
@@ -651,7 +651,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div>
   <div class="description">
-    IPTW vs IPCW in R: inverse probability weights against confounding (WeightIt, cobalt) and against censoring or missing outcomes, with robust standard errors.
+    IPTW in R: inverse probability weights against confounding (WeightIt, cobalt), balance checks and robust standard errors, plus when censoring weights (IPCW) apply.
   </div>
 </div>
 
@@ -662,7 +662,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -674,18 +674,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Use this page when you want to control confounding by weighting instead of matching or regression adjustment (inverse probability of treatment weighting, IPTW), or to correct for people whose outcome you do not observe (inverse probability of censoring weighting, IPCW). You end with a weighted estimate, a balance check and robust standard errors. The page does two related jobs, one per part.</p>
-<p><strong>Before this page:</strong> <code>path/to/analysis.rds</code> (<a href="./joins.html">Join extracts and define follow-up</a>).</p>
-<p><strong>IP (inverse probability) weighting</strong> (inverse probability weighting) is one technique with two applications. You model the probability of whatever skews the comparison and weight each person by its <strong>inverse</strong>. This creates a <strong>pseudo-population</strong> in which the skew is gone:</p>
+<p>Use this page when you want to control confounding by weighting instead of matching or regression adjustment (inverse probability of treatment weighting, IPTW), or to correct for people whose outcome you do not observe (inverse probability of censoring weighting, IPCW). You end with a weighted estimate, a balance check and robust standard errors. Part 1 (IPTW) has the code; Part 2 (IPCW) explains when censoring weights apply and where to read more.</p>
+<p><strong>Before this page:</strong> <code>path/to/analysis.rds</code> (<a href="./joins.html">Join extracts and define follow-up</a>), built from an <strong>unmatched</strong> cohort: the exposed plus every eligible unexposed person, each with an index date (<a href="./comparison-cohort.html#without-matching-an-unmatched-comparison-group">Comparison cohort: without matching</a>; the guide has no worked code for that route yet). A matched cohort is already balanced on the matching factors; do not weight it.</p>
+<p><strong>IP weighting</strong> (inverse probability weighting) is one technique with two applications. You model the probability of whatever skews the comparison and weight each person by its <strong>inverse</strong>. This creates a <strong>pseudo-population</strong> in which the skew is gone:</p>
 <ul>
 <li><strong>IPTW</strong> (treatment weighting) against <strong>confounding</strong>: weight by the probability of being <em>exposed</em>.</li>
 <li><strong>IPCW</strong> (censoring weighting) against <strong>selection bias</strong> from censoring, dropout or missing outcomes: weight by the probability of being <em>observed</em>.</li>
 </ul>
 <p>Both are handled in the <strong>analysis</strong> rather than by design.</p>
-<p><em>Paths and variable names in the examples are generic - replace them with your own.</em> <code>WeightIt</code>, <code>cobalt</code>, <code>sandwich</code> and <code>lmtest</code> must be installed in your R environment on DST (Statistics Denmark).</p>
+<p><em>Paths and variable names in the examples are generic - replace them with your own.</em> <code>WeightIt</code>, <code>cobalt</code>, <code>sandwich</code> and <code>lmtest</code> must be installed in your R environment on DST (Statistics Denmark). If they are missing or old, install them from CRAN: <code>install.packages(c("WeightIt", "cobalt"))</code>, and check the version with <code>packageVersion("WeightIt")</code>.</p>
 <section id="part-1-iptw---weighting-against-confounding" class="level2">
 <h2 class="anchored" data-anchor-id="part-1-iptw---weighting-against-confounding">Part 1: IPTW - weighting against confounding</h2>
-<p>Where matching (<a href="./build-study-population.html">Build your study population</a>) balances the groups by <em>selecting</em> people, IPTW weights them: each person gets a weight based on their probability of being exposed (the propensity score), so exposed and unexposed become comparable on the measured confounders.</p>
+<p>Where matching (<a href="./comparison-cohort.html">Comparison cohort</a>) balances the groups by <em>selecting</em> people, IPTW weights them: each person gets a weight based on their probability of being exposed (the propensity score), so exposed and unexposed become comparable on the measured confounders.</p>
 <details>
 <summary>
 Propensity score, three ways - weighting is only one of them
@@ -698,7 +698,7 @@ Propensity score, three ways - weighting is only one of them
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Three assumptions for IPTW to work</strong> (the general identifiability conditions for any causal estimate; choosing the confounders is covered in <a href="./plan-your-study.html#covariates-dag">Choose your covariates using a DAG</a>):</p>
+<p><strong>Three assumptions for IPTW to work</strong> (the general identifiability conditions for any causal estimate; choosing the confounders is covered in <a href="./plan-your-study.html#covariates-dag">Choose your covariates using a DAG</a>, a directed acyclic graph of your assumed causes):</p>
 <ol type="1">
 <li><strong>Exchangeability:</strong> you have measured and included the main confounders (no substantial <em>unmeasured</em> confounding).</li>
 <li><strong>Positivity (overlap):</strong> within each combination of confounders, both exposed and unexposed must be possible. Very large weights are a warning sign of poor overlap.</li>
@@ -712,21 +712,22 @@ Propensity score, three ways - weighting is only one of them
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(WeightIt) <span class="co"># weightit(): computes the weights</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(cobalt) <span class="co"># bal.tab(), love.plot(): check balance</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/analysis.rds"</span>) <span class="co"># analysis-ready dataset, one row per person (per person and index date if matched with replacement)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/analysis.rds"</span>) <span class="co"># analysis-ready dataset from an unmatched cohort, one row per person and index date</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>df<span class="sc">$</span>calendar_year <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(<span class="fu">format</span>(df<span class="sc">$</span>index_date, <span class="st">"%Y"</span>)) <span class="co"># year of the index date</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>W <span class="ot">&lt;-</span> <span class="fu">weightit</span>(</span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  exposure <span class="sc">~</span> age <span class="sc">+</span> sex <span class="sc">+</span> calendar_year <span class="sc">+</span> education_cat <span class="sc">+</span> income_cat, <span class="co"># treatment ~ confounders (NOT the outcome)</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> df,</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"glm"</span>, <span class="co"># propensity score via logistic regression</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">estimand =</span> <span class="st">"ATE"</span> <span class="co"># target: average effect in the whole population</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">estimand =</span> <span class="st">"ATE"</span> <span class="co"># target: ATE, the average treatment effect in the whole population</span></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>The left side of <code>~</code> is the <strong>exposure</strong> (treatment), the right side the <strong>confounders</strong> - never the outcome.</li>
 <li><code>method = "glm"</code> computes the propensity score with logistic regression.</li>
-<li><code>estimand = "ATE"</code> weights so both groups come to resemble the whole population.</li>
+<li><code>estimand = "ATE"</code> (average treatment effect) weights so both groups come to resemble the whole population: what would happen if <em>everyone</em> were exposed versus no one.</li>
+<li><code>estimand = "ATT"</code> (average treatment effect in the treated) instead weights the unexposed to resemble the exposed: the effect <em>in those who were exposed</em>. That is the question a matched comparison cohort answers, and often the relevant one in register studies (the effect of a drug in the people who get it). Choose before you look at the outcome.</li>
 </ul>
-<p>Run <code>weightit()</code> on the eligible population: the exposed and everyone who could have been a comparator, built as in <a href="./build-study-population.html">Build your study population</a> but without a matching step. Weighting takes the place of matching. Matched sets from <a href="./comparison-cohort.html">Comparison cohort</a> are already balanced on the matching factors, and a person matched more than once would be weighted more than once.</p>
+<p>Run <code>weightit()</code> on the eligible population: the exposed and everyone who could have been a comparator, built as in <a href="./comparison-cohort.html#without-matching-an-unmatched-comparison-group">Comparison cohort: without matching</a>. Weighting takes the place of matching. Matched sets from <a href="./comparison-cohort.html">Comparison cohort</a> are already balanced on the matching factors, and a person matched more than once would be weighted more than once.</p>
 </section>
 <section id="step-2-check-balance" class="level3">
 <h3 class="anchored" data-anchor-id="step-2-check-balance">Step 2: check balance</h3>
@@ -736,132 +737,84 @@ Propensity score, three ways - weighting is only one of them
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># difference in proportions, which makes a binary imbalance look smaller).</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">bal.tab</span>(W, <span class="at">un =</span> <span class="cn">TRUE</span>, <span class="at">binary =</span> <span class="st">"std"</span>, <span class="at">thresholds =</span> <span class="fu">c</span>(<span class="at">m =</span> <span class="fl">0.1</span>))</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">love.plot</span>(W, <span class="at">binary =</span> <span class="st">"std"</span>, <span class="at">thresholds =</span> <span class="fu">c</span>(<span class="at">m =</span> <span class="fl">0.1</span>)) <span class="co"># same as a figure; rule of thumb: |SMD| &lt; 0.1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><code>bal.tab()</code> / <code>love.plot()</code> show how far each confounder is from being balanced (SMD = standardised mean difference: the difference between the groups divided by the pooled standard deviation, also for binary covariates) - before and after weighting. The goal is for all of them to sit close to 0 after weighting. If some are still skewed, or a few weights are very large, reconsider the model (more/other confounders) or consider stabilising/trimming the weights.</p>
+<p><code>bal.tab()</code> / <code>love.plot()</code> show how far each confounder is from being balanced (SMD = standardised mean difference: the difference between the groups divided by the pooled standard deviation, also for binary covariates; with <code>estimand = "ATT"</code> the standard deviation in the exposed) - before and after weighting.</p>
+<p>The goal is for all of them to sit close to 0 after weighting. Also look at the weights themselves: <code>summary(W)</code> shows their range, the most extreme ones and the effective sample size. If some covariates are still imbalanced, change the propensity model (other confounders, splines, interactions). If a few weights are very large, that signals poor overlap (positivity). You can cap them at a percentile (truncation), which buys precision at the cost of some bias. Re-check balance afterwards, and report the result with and without truncation as a sensitivity analysis:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(W) <span class="co"># weight range, most extreme weights, effective sample size</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>W_trunc <span class="ot">&lt;-</span> <span class="fu">trim</span>(W, <span class="at">at =</span> <span class="fl">0.99</span>) <span class="co"># truncation: weights above the 99th percentile are set to that value</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bal.tab</span>(W_trunc, <span class="at">un =</span> <span class="cn">TRUE</span>, <span class="at">binary =</span> <span class="st">"std"</span>, <span class="at">thresholds =</span> <span class="fu">c</span>(<span class="at">m =</span> <span class="fl">0.1</span>)) <span class="co"># balance again</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># for the truncated analysis, use W_trunc instead of W in Step 3</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Stabilised weights (<code>stabilize = TRUE</code>) have a narrower range, but with a binary exposure and the model <code>outcome ~ exposure</code> they give the same estimate in a Poisson or logistic model, and nearly the same in a Cox model (<a href="https://miguelhernan.org/whatifbook">Hernán &amp; Robins, <em>What If</em></a>, §12.3), so they do not fix extreme weights.</p>
 </section>
 <section id="step-3-weighted-outcome-model" class="level3">
 <h3 class="anchored" data-anchor-id="step-3-weighted-outcome-model">Step 3: weighted outcome model</h3>
-<p>Once balance is acceptable, fit the outcome model <strong>with the weights</strong>. Weighting requires <strong>robust standard errors</strong> (same idea as in <a href="./regression.html#clustered-standard-errors">Regression</a>). Choose the model by the outcome: logistic regression only fits a binary outcome with a fixed horizon (everyone followed for the same time). With follow-up time, as in <code>analysis.rds</code>, use a weighted Cox or Poisson model (<a href="#weighted-cox-poisson">below</a>).</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sandwich) <span class="co"># vcovHC(): robust variance</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lmtest) <span class="co"># coeftest()</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>df<span class="sc">$</span>w <span class="ot">&lt;-</span> W<span class="sc">$</span>weights <span class="co"># add the weights as a column</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">glm</span>(</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  outcome <span class="sc">~</span> exposure, <span class="co"># weighted model: just the treatment (confounders are "weighted away")</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> df,</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">weights =</span> w,</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> binomial</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="fu">coeftest</span>(model, <span class="at">vcov =</span> <span class="fu">vcovHC</span>(model, <span class="at">type =</span> <span class="st">"HC0"</span>)) <span class="co"># robust (sandwich) standard errors; HC0 - the default is HC3</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Once balance is acceptable, fit the outcome model <strong>with the weights</strong>. Weighting requires <strong>robust standard errors</strong> (same idea as in <a href="./regression.html#clustered-standard-errors">Regression</a>). Choose the model by the outcome. With follow-up time, as in <code>analysis.rds</code>, use a weighted Cox or Poisson model:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(survival) <span class="co"># coxph(), Surv()</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sandwich) <span class="co"># vcovHC(): robust variance</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lmtest) <span class="co"># coefci(), coeftest()</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>df<span class="sc">$</span>w <span class="ot">&lt;-</span> W<span class="sc">$</span>weights <span class="co"># add the weights as a column</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Weighted Cox: hazard ratio. Just the exposure: the weights have balanced the</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co"># measured confounders. robust = TRUE gives robust (sandwich) standard errors.</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>cox_w <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(followup_years, outcome) <span class="sc">~</span> exposure, <span class="at">data =</span> df,</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>               <span class="at">weights =</span> w, <span class="at">robust =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(cox_w)<span class="sc">$</span>conf.int <span class="co"># HR with 95% CI</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Weighted Poisson: rate ratio. The offset makes it a model of events per person-year.</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>pois_w <span class="ot">&lt;-</span> <span class="fu">glm</span>(outcome <span class="sc">~</span> exposure <span class="sc">+</span> <span class="fu">offset</span>(<span class="fu">log</span>(followup_years)), <span class="at">data =</span> df,</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>              <span class="at">weights =</span> w, <span class="at">family =</span> poisson)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">coef</span>(pois_w)) <span class="co"># IRR (incidence rate ratio)</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">coefci</span>(pois_w, <span class="at">vcov =</span> <span class="fu">vcovHC</span>(pois_w, <span class="at">type =</span> <span class="st">"HC0"</span>))) <span class="co"># IRR 95% CI, robust</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The models themselves are explained on <a href="./time-to-event.html">Time-to-event</a> (Cox) and <a href="./rates-poisson.html">Rates and rate ratios (Poisson)</a>. Poisson prints no warning about non-integer weights. If the same person is in the data more than once, add <code>cluster = pnr</code> (the pseudonymised person ID) to <code>coxph()</code>.</p>
+<p><code>type = "HC0"</code> is the basic sandwich estimator, the one <code>glm_weightit()</code> below also uses; the default of <code>vcovHC()</code>, HC3, adds a small-sample correction that makes no practical difference at register sample sizes. These robust standard errors treat the weights as fixed. To account for the weights being estimated too, use <code>WeightIt::glm_weightit()</code> (below; it needs WeightIt 1.0.0 or later) or bootstrap the whole procedure.</p>
+<section id="binary-outcome-with-a-fixed-horizon-weighted-logistic-regression" class="level4">
+<h4 class="anchored" data-anchor-id="binary-outcome-with-a-fixed-horizon-weighted-logistic-regression">Binary outcome with a fixed horizon: weighted logistic regression</h4>
+<p>Logistic regression only fits a binary outcome with a fixed horizon (everyone followed for the same time, for example death within 30 days).</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sandwich) <span class="co"># vcovHC(): robust variance</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lmtest) <span class="co"># coeftest()</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">glm</span>(</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  outcome <span class="sc">~</span> exposure, <span class="co"># just the exposure: the weights have balanced the measured confounders</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> df,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">weights =</span> w,</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> binomial</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="fu">coeftest</span>(model, <span class="at">vcov =</span> <span class="fu">vcovHC</span>(model, <span class="at">type =</span> <span class="st">"HC0"</span>)) <span class="co"># robust (sandwich) standard errors, HC0 as above</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co"># The same model, with standard errors that also account for the weights being</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="co"># estimated (M-estimation: a sandwich estimator that includes the propensity model)</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(WeightIt)</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">glm_weightit</span>(outcome <span class="sc">~</span> exposure, <span class="at">data =</span> df, <span class="at">weightit =</span> W, <span class="at">family =</span> binomial))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-simple callout-tip">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Expected warning.</strong> With non-integer weights, <code>glm(..., family = binomial)</code> prints the warning <em>“non-integer #successes in a binomial glm”</em>. It is harmless here and can be ignored: the estimates are correct, and the robust standard errors take care of the uncertainty. (Don’t switch to <code>family = quasibinomial</code> to remove it - that changes the model’s variance assumption.) The robust standard errors treat the weights as fixed. To account for the weights being estimated too, <code>WeightIt::glm_weightit(outcome ~ exposure, data = df, weightit = W, family = binomial)</code> computes them by M-estimation by default, or you can bootstrap the whole procedure. If the same person is in the data more than once, cluster on <code>pnr</code> (the pseudonymised person ID) as in <a href="./regression.html#clustered-standard-errors">Regression</a>.</p>
+<p><strong>Expected warning.</strong> With non-integer weights, <code>glm(..., family = binomial)</code> prints the warning <em>“non-integer #successes in a binomial glm”</em>. It is harmless here and can be ignored: the estimates are correct, and the robust standard errors take care of the uncertainty. (Don’t switch to <code>family = quasibinomial</code> to remove it - that changes the model’s variance assumption.) If the same person is in the data more than once, cluster on <code>pnr</code> as in <a href="./regression.html#clustered-standard-errors">Regression</a>.</p>
 </div>
 </div>
 </div>
-<section id="weighted-cox-poisson" class="level4">
-<h4 class="anchored" data-anchor-id="weighted-cox-poisson">With follow-up time: weighted Cox or Poisson</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(survival) <span class="co"># coxph(), Surv()</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Weighted Cox: hazard ratio. robust = TRUE gives robust (sandwich) standard errors.</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>cox_w <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(followup_years, outcome) <span class="sc">~</span> exposure, <span class="at">data =</span> df,</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>               <span class="at">weights =</span> w, <span class="at">robust =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(cox_w)<span class="sc">$</span>conf.int <span class="co"># HR with 95% CI</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Weighted Poisson: rate ratio. The offset makes it a model of events per person-year.</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>pois_w <span class="ot">&lt;-</span> <span class="fu">glm</span>(outcome <span class="sc">~</span> exposure <span class="sc">+</span> <span class="fu">offset</span>(<span class="fu">log</span>(followup_years)), <span class="at">data =</span> df,</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>              <span class="at">weights =</span> w, <span class="at">family =</span> poisson)</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">coefci</span>(pois_w, <span class="at">vcov =</span> <span class="fu">vcovHC</span>(pois_w, <span class="at">type =</span> <span class="st">"HC0"</span>))) <span class="co"># IRR 95% CI, robust</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">coef</span>(pois_w))                                        <span class="co"># IRR</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The models themselves are explained on <a href="./time-to-event.html">Time-to-event</a> (Cox) and <a href="./rates-poisson.html">Rates and rate ratios (Poisson)</a>. Poisson prints no warning about non-integer weights. If the same person is in the data more than once, add <code>cluster = pnr</code> to <code>coxph()</code>.</p>
 <details>
 <summary>
 The alternative to weighting: standardization (the g-formula)
 </summary>
-<p>IPTW has a twin for confounding control: <em>standardization</em> (also called g-computation or the parametric g-formula). Instead of weighting, you fit an outcome model and average its predictions over the confounder distribution. It often gives more stable estimates and lets you report marginal risk differences and ratios, not just an odds ratio. The two answer the same causal question and make a good cross-check on each other. See <a href="https://miguelhernan.org/whatifbook">Hernán &amp; Robins, <em>What If</em>, ch.&nbsp;13</a> (and §13.4, “IP weighting or standardization?”).</p>
+<p>IPTW has a twin for confounding control: <em>standardization</em> (also called g-computation or the parametric g-formula). Instead of weighting, you fit an outcome model and average its predictions over the confounder distribution. The two answer the same causal question but rest on different models: standardization models the outcome, IP weighting models the exposure. Model errors therefore affect them differently, and if the two estimates differ a lot, at least one model is wrong. <em>What If</em> advises using both when you can, or a doubly robust method that combines the two. See <a href="https://miguelhernan.org/whatifbook">Hernán &amp; Robins, <em>What If</em>, ch.&nbsp;13</a> (§13.4, “IP weighting or standardization?”).</p>
 </details>
 </section>
 </section>
 </section>
 <section id="part-2-ipcw---weighting-against-censoring-and-missing-outcomes" class="level2">
 <h2 class="anchored" data-anchor-id="part-2-ipcw---weighting-against-censoring-and-missing-outcomes">Part 2: IPCW - weighting against censoring and missing outcomes</h2>
-<p>The same machinery can fix a different skew: <strong>selection bias</strong> from censoring, dropout or missing outcomes. Think of censoring as a <strong>“second treatment”</strong>: instead of asking “what is the effect of the exposure?” (which requires complete data) you ask “what would the effect be <em>if nobody had been censored?</em>”. This converts selection bias into a confounding problem for censoring, and confounding can be weighted away.</p>
-<p>Each observed person is weighted by 1/Pr(observed), so they stand in for the similar people who dropped out. This rebuilds the full population.</p>
-<p><strong>Example</strong> (from <a href="https://miguelhernan.org/whatifbook">Hernán &amp; Robins, <em>What If</em>, ch. 8</a>): a randomised trial of wasabi and death. Dropout is highest among precisely the exposed and the sick, so censoring becomes <strong>uneven</strong>:</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Completers only</th>
-<th>N</th>
-<th>Deaths</th>
-<th>Risk</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Exposed</td>
-<td>9</td>
-<td>4</td>
-<td>44%</td>
-</tr>
-<tr class="even">
-<td>Control</td>
-<td>22</td>
-<td>11</td>
-<td>50%</td>
-</tr>
-</tbody>
-</table>
-<p>The completer analysis gives RR (risk ratio) = 0.89 - wasabi looks <em>protective</em>. But that is an illusion created by the uneven dropout: the exposed who stayed are systematically healthier. Weighted back to the full population, the risk is 57% in both groups, RR = 1.00 - no effect.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sandwich) <span class="co"># vcovHC(): robust variance</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lmtest) <span class="co"># coeftest()</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># For data where the outcome is MISSING for some people (loss to follow-up, a</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># measurement that was never taken). In the example dataset, built on the page</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Join extracts and define follow-up, the outcome is never NA, so there every</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co"># weight would be 1.</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>df<span class="sc">$</span>observed <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(<span class="sc">!</span><span class="fu">is.na</span>(df<span class="sc">$</span>outcome)) <span class="co"># 1 = outcome observed, 0 = censored/missing</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co"># model WHO is observed, from predictors of both dropout AND outcome</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>cens <span class="ot">&lt;-</span> <span class="fu">glm</span>(observed <span class="sc">~</span> exposure <span class="sc">+</span> age <span class="sc">+</span> sex <span class="sc">+</span> education_cat <span class="sc">+</span> income_cat, <span class="at">data =</span> df, <span class="at">family =</span> binomial)</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>df<span class="sc">$</span>p_obs <span class="ot">&lt;-</span> <span class="fu">predict</span>(cens, <span class="at">type =</span> <span class="st">"response"</span>) <span class="co"># Pr(observed | predictors)</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>df<span class="sc">$</span>w_cens <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> df<span class="sc">$</span>p_obs <span class="co"># censoring weight = 1 / Pr(observed)</span></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="co"># fit the outcome model on the observed ONLY (robust SE as for IPTW). In observational</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="co"># data, multiply by the IPTW weight from Part 1 (w) so the model still adjusts for</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="co"># confounding: w * w_cens handles confounding AND missing outcomes (What If, section 8.5).</span></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="co"># With randomised exposure, as in the wasabi trial, w_cens alone is enough.</span></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">glm</span>(</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  outcome <span class="sc">~</span> exposure,</span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> <span class="fu">subset</span>(df, observed <span class="sc">==</span> <span class="dv">1</span>),</span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">weights =</span> w <span class="sc">*</span> w_cens,</span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> binomial</span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="fu">coeftest</span>(fit, <span class="at">vcov =</span> <span class="fu">vcovHC</span>(fit, <span class="at">type =</span> <span class="st">"HC0"</span>)) <span class="co"># same harmless non-integer warning as above</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>This code handles an outcome that is missing for some people. For censoring in time-to-event data it is not enough: the probability of staying uncensored changes over follow-up, so the weights must be time-varying, which this page does not cover.</p>
-<div class="callout callout-style-simple callout-important">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p><strong>The three assumptions apply here too</strong> (Hernán &amp; Robins, ch.&nbsp;8):</p>
+<p>The same idea can correct <strong>selection bias</strong> from censoring, dropout or missing outcomes. Treat staying uncensored as a “second treatment”: model the probability of staying uncensored from the predictors of both censoring and the outcome, and weight each uncensored person by 1/Pr(uncensored), so they stand in for the similar people who were lost. In observational data you multiply this weight by the IPTW weight from Part 1, so one model handles confounding and censoring together (<a href="https://miguelhernan.org/whatifbook">Hernán &amp; Robins, <em>What If</em></a>, ch.&nbsp;8, §8.5). It rests on the same assumptions as IPTW: you must have measured everything that predicts both censoring and the outcome, and nobody can be certain to be censored.</p>
+<p>This page has no code for IPCW. In register data:</p>
 <ul>
-<li><strong>Exchangeability:</strong> the one that fails most often. The predictors in the weight model must contain <em>everything</em> that predicts both dropout AND outcome. We rarely know the true reasons people drop out, and there is no test for whether we caught them all - only substantive judgement.</li>
-<li><strong>Positivity:</strong> everyone must be able to stay observed: Pr(observed) &gt; 0 in every group. If a group is certain to drop out, there is no one left to weight up from.</li>
-<li><strong>Consistency:</strong> a “no censoring” world must be coherent. Fine for loss to follow-up. Not fine for <strong>competing events</strong> (for example death from another cause), where you cannot remove one cause without touching the others.</li>
+<li><strong>Censoring over follow-up</strong> (for example emigration) in a Cox or Poisson model: the probability of staying uncensored changes over time, so the weights must be time-varying, estimated for each interval of follow-up (<em>What If</em> §21.5, “Censoring is a time-varying treatment”). The guide does not cover this.</li>
+<li><strong>Death from another cause</strong> is a competing event, not censoring to weight away: weighting it away estimates the effect in a world without other causes of death, which is usually not the effect you want (<em>What If</em> §8.5). See <a href="./time-to-event.html#competing-risks">Competing risks</a>.</li>
+<li><strong>An outcome missing at a fixed time point</strong>, for example a laboratory value that exists only for people who were tested: one censoring weight per person is enough here, and <em>What If</em> §12.6 works through exactly this case (body weight not measured at the end of follow-up).</li>
 </ul>
-</div>
-</div>
-</div>
-<p>For missing outcomes, IPCW is an alternative to multiple imputation, see <a href="./missing-data.html">Missing data</a>.</p>
+<p><strong>Next:</strong> check how robust the estimate is (<a href="./sensitivity-analyses.html">Sensitivity analyses</a>), and get your tables through output control (<a href="./export.html">Output control and export</a>).</p>
 <div class="callout callout-style-simple callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -874,7 +827,7 @@ The alternative to weighting: standardization (the g-formula)
 <div class="callout-body-container callout-body">
 <ul>
 <li><a href="https://miguelhernan.org/whatifbook">Hernán &amp; Robins, <em>Causal Inference: What If</em></a>: the causal foundation under both halves of this page (free PDF); the relevant chapters are named at each point above.</li>
-<li><a href="https://CRAN.R-project.org/package=WeightIt">The <code>WeightIt</code> package</a> and <a href="https://CRAN.R-project.org/package=cobalt"><code>cobalt</code></a> - the weighting methods and the balance diagnostics, both with worked vignettes.</li>
+<li><a href="https://CRAN.R-project.org/package=WeightIt">The <code>WeightIt</code> package</a> and <a href="https://CRAN.R-project.org/package=cobalt"><code>cobalt</code></a>: the weighting methods and the balance diagnostics, both with worked vignettes.</li>
 </ul>
 </div>
 </div>

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Statistics Denmark’s definitions of persons of Danish origin, immigrants and descendants (IE_TYPE), country of origin (OPR_LAND), the Western and non-Western grouping, and the limits of these variables in register studies.">
 
 <title>Immigrants, descendants and country of origin in Danish registers – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-2f3db90c57274a9d59765bfc593fb40a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -636,7 +636,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#groupings" id="toc-groupings" class="nav-link" data-scroll-target="#groupings">Western and non-Western, and other country groupings</a></li>
   <li><a href="#migration" id="toc-migration" class="nav-link" data-scroll-target="#migration">Migration type and arrival</a></li>
   <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
-  <li><a href="#count" id="toc-count" class="nav-link" data-scroll-target="#count">Count the groups in your cohort</a></li>
+  <li><a href="#count" id="toc-count" class="nav-link" data-scroll-target="#count">Count the groups in your cohort</a>
+  <ul class="collapse">
+  <li><a href="#add-group" id="toc-add-group" class="nav-link" data-scroll-target="#add-group">Add a country group</a></li>
+  </ul></li>
   <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also">See also</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/register-guide/registers-guide/edit/main/immigrants-and-descendants.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/register-guide/registers-guide/blob/main/immigrants-and-descendants.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/register-guide/registers-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -663,7 +666,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -676,8 +679,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>Use this page if your study needs to describe or adjust for immigrant status or country of origin. The registers do not hold ethnicity. They hold what the Civil Registration System (CPR) records about birthplace and citizenship, for the person and for the parents, and Statistics Denmark (DST) derives groups from that. This page says how DST defines the groups and what to check before you use them.</p>
-<p>SEPLINE (the national guideline on socioeconomic position in register research), the national guideline behind the <a href="./socioeconomic-variables.html#sepline-in-brief">socioeconomic variables</a>, says the same: country of origin and immigration status are an attempt to approximate ethnic minority status, not ethnicity itself (<a href="https://doi.org/10.2147/CLEP.S520772">Hjorth et al. 2025</a>, section on ethnicity).</p>
-<p><strong>Before this page:</strong> <code>cohort</code>, with <code>pnr</code> and <code>index_date</code> (<a href="./comparison-cohort.html">Comparison cohort</a>); <code>row_id</code>, one id per cohort row (<a href="./socioeconomic-variables.html#row-id">Socioeconomic variables</a>).</p>
+<p>SEPLINE, the Danish national guideline on socioeconomic position in register research (<a href="https://doi.org/10.2147/CLEP.S520772">Hjorth et al.&nbsp;2025</a>, and the basis of the <a href="./socioeconomic-variables.html#sepline-in-brief">socioeconomic variables</a> page), says the same in its section on ethnicity: country of origin and immigration status approximate ethnic minority status, not ethnicity itself.</p>
+<p><strong>Before this page:</strong> <code>cohort</code>, one row per person and index date, with <code>pnr</code> and <code>index_date</code> (<a href="./comparison-cohort.html">Comparison cohort</a>); BEF readable with fastreg’s <code>read_register()</code> (<a href="./parquet-and-fastreg.html">Set up register reading</a>), with <a href="./parquet-and-fastreg.html#lower-case-names">column names in lower case</a>.</p>
 <section id="variables" class="level2">
 <h2 class="anchored" data-anchor-id="variables">Where the variables are</h2>
 <table class="caption-top table">
@@ -715,21 +718,27 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>1973</td>
 </tr>
 <tr class="even">
-<td>First and latest immigration</td>
+<td>Immigration date</td>
+<td>BEF</td>
+<td><code>van_vtil</code></td>
+<td>1985 to 2003 (not in 1996)</td>
+</tr>
+<tr class="odd">
+<td>First and latest immigration (from 2004, after <code>van_vtil</code> ends)</td>
 <td>BEF</td>
 <td><code>foerste_indvandring</code>, <code>seneste_indvandring</code></td>
 <td>2004</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Months of residence in Denmark</td>
 <td>BEF</td>
 <td><code>opholdmd_dk</code></td>
 <td>1985</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Ground of residence, for example refugee</td>
 <td>OPHG (opholdsgrundlag, ground of residence)</td>
-<td><code>kategori</code>, <code>grundlag</code>, <code>forklar</code></td>
+<td><code>kategori</code>, <code>grundlag</code>, <code>forklar</code>, <code>imputeret</code></td>
 <td>1997</td>
 </tr>
 </tbody>
@@ -775,8 +784,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>The codes and labels are in DST’s classification <a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/herkomst">Herkomst, v1:1980</a>, valid from 1 January 1980 and still valid, where unknown is 9. DST’s own page for IE_TYPE has also shown a value set where unknown is 0, and at other times says the variable has no value set. Run <code>count(ie_type)</code> on your own delivery to see which codes it holds, and treat any code other than 1, 2 and 3 as unknown.</p>
-<p>When no parent is known, DST uses the person’s own information: if there is no information on either parent and the person was born abroad, the person is also counted as an immigrant (our translation). A person with no known parent who is a foreign citizen is a descendant, and a person with no known parent who was born in Denmark is of Danish origin. Read literally, the last two clauses overlap: a person born in Denmark with no known parent who is a foreign citizen fits both, and DST does not say which wins. Such persons are few, but if your study is about origin, look at how <code>ie_type</code> codes them in your delivery.</p>
+<p>The codes and labels are in DST’s classification <a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/herkomst">Herkomst, v1:1980</a>, valid from 1 January 1980 and still valid, where unknown is 9. DST’s own page for IE_TYPE changes: on 5 December 2026 it listed a value set where unknown is 0, and on 9 December 2026 it said the variable has no value set. Run <code>count(ie_type)</code> on your own delivery to see which codes it holds, and treat any code other than 1, 2 and 3 as unknown.</p>
+<p>When no parent is known, DST uses the person’s own information: if there is no information on either parent and the person was born abroad, the person is also counted as an immigrant (our translation). A person with no known parent who is a foreign citizen is a descendant, and a person with no known parent who was born in Denmark is of Danish origin. Read literally, the last two clauses overlap: a person born in Denmark with no known parent who is a foreign citizen fits both, and DST does not say which wins. If your study is about origin, look at how <code>ie_type</code> codes them in your delivery.</p>
 </section>
 <section id="opr-land" class="level2">
 <h2 class="anchored" data-anchor-id="opr-land">Country of origin (<code>opr_land</code>)</h2>
@@ -784,11 +793,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li>A person of Danish origin always has Denmark.</li>
 <li>If no parent is known, the origin is taken from the person’s own information. For an immigrant it is the country of birth, for a descendant the country of citizenship.</li>
-<li>If only one parent is known, it is that parent’s country of birth, or the parent’s country of citizenship if the parent was born in Denmark.</li>
-<li>If both parents are known, it is the mother’s country of birth, or her country of citizenship if she was born in Denmark.</li>
+<li>If only one parent is known, it is that parent’s country of birth, or the parent’s country of citizenship if the parent was born in Denmark (our reading: DST does not say whose citizenship).</li>
+<li>If both parents are known, it is the mother’s country of birth, or her country of citizenship if she was born in Denmark (our reading: DST says “moderens fødeland, henholdsvis statsborgerskabsland”, the mother’s country of birth or of citizenship respectively).</li>
 </ul>
 <p>So a descendant’s country of origin follows the parents, not the place where the descendant was born. DST’s definition does not tell you whether one of the parents was born in Denmark. SEPLINE suggests a separate group for people of Danish origin with one parent born in Denmark and one parent born abroad (Table 14 in <a href="https://doi.org/10.2147/CLEP.S520772">Hjorth et al.&nbsp;2025</a>). The parents are found through <code>mor_id</code> and <code>far_id</code> in BEF. A parent’s <code>opr_land</code> does not give that parent’s birthplace: by the rules above, a parent born abroad to a Danish-born Danish citizen is of Danish origin and has Denmark.</p>
-<p>Some codes are not current countries. DST lists former states such as the Soviet Union, which appear when a person is still recorded in CPR with that country, and areas such as Palestine (5157), Gaza (5223), the West Bank (5393) and East Jerusalem (5437). A number of codes were retired and folded into others, for example East Germany (5184) into Germany (5180) on 3 October 1990. Group through DST’s classification below rather than by hand, and check with <code>anti_join()</code> that every code in your data gets a group.</p>
+<p>Some codes are not current countries. DST lists former states such as the Soviet Union, which appear when a person is still recorded in CPR with that country, and areas such as Palestine (5157), Gaza (5223), the West Bank (5393) and East Jerusalem (5437). A number of codes were retired and folded into others, for example East Germany (5184) into Germany (5180) on 3 October 1990. Group the codes with <a href="#groupings">DST’s classification</a>, not by hand: <a href="#add-group">Add a country group</a> shows how, and how to find codes the classification does not have.</p>
 </section>
 <section id="groupings" class="level2">
 <h2 class="anchored" data-anchor-id="groupings">Western and non-Western, and other country groupings</h2>
@@ -819,21 +828,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>DST’s classification lists the Western countries and gives no definition. They are the EU countries, the United Kingdom, Andorra, Iceland, Liechtenstein, Monaco, Norway, San Marino, Switzerland, the Vatican, Canada, the USA, Australia and New Zealand. Denmark, the Faroe Islands and Greenland form a group of their own. The United Kingdom is Western and not in the EU/EEA group, so the two groupings are not the same. In the EU/EEA grouping, Denmark, the Faroe Islands and Greenland sit inside the EU/EEA group, so set people of Danish origin apart with <code>ie_type</code> first if you compare EU/EEA with the rest.</p>
-<p>DST has used the Western and non-Western grouping since 2002. In 2019 DST concluded that it is still usable for statistics (our translation) and kept it. One reason is that it is written into current legislation. DST describes the aim as groups that differ as much as possible from each other and are fairly uniform within, not groups by culture, and notes that Japan is non-Western. At the same time DST added the EU/EEA grouping, and 93.4 percent of Western immigrants and descendants fall in the EU/EEA group (<a href="https://www.dst.dk/da/presse/rigsstat-klumme/2019/2019-07-11-derfor-inddeler-vi-verden-i-vestlige-og-ikke-vestlige-lande">Elmeskov, DST, 11 July 2019</a>).</p>
+<p>DST’s classification only lists the Western countries. <a href="https://www.dst.dk/da/presse/rigsstat-klumme/2019/2019-07-11-derfor-inddeler-vi-verden-i-vestlige-og-ikke-vestlige-lande">DST’s 2019 column</a> describes them as the EU and associated countries plus the four Anglo-Saxon countries (our translation). In the list they are the EU countries, the United Kingdom, Andorra, Iceland, Liechtenstein, Monaco, Norway, San Marino, Switzerland, the Vatican, Canada, the USA, Australia and New Zealand, plus unspecified North America and some retired codes such as East Germany. Denmark, the Faroe Islands and Greenland form a group of their own. The United Kingdom is Western and not in the EU/EEA group, so the two groupings are not the same. Iceland is not in DST’s EU/EEA group either: code 5106 (Iceland) is outside it, and only code 5105 (“Island, ligeret dansk”) is inside. In the EU/EEA grouping, Denmark, the Faroe Islands and Greenland sit inside the EU/EEA group, so set people of Danish origin apart with <code>ie_type</code> first if you compare EU/EEA with the rest.</p>
+<p>DST has used the Western and non-Western grouping since 2002. In 2019 DST concluded that it is still usable for statistics (our translation) and kept it. One reason DST gave was that the grouping was written into legislation at the time. DST describes the aim as groups that differ as much as possible from each other and are fairly uniform within, not groups by culture, and notes that Japan is non-Western. At the same time DST added the EU/EEA grouping, and 93.4 percent of Western immigrants and descendants fall in the EU/EEA group (<a href="https://www.dst.dk/da/presse/rigsstat-klumme/2019/2019-07-11-derfor-inddeler-vi-verden-i-vestlige-og-ikke-vestlige-lande">Elmeskov, DST, 11 July 2019</a>).</p>
 <p>SEPLINE gives Western and non-Western as one possible split, lists world regions and EU/EEA against the rest as the alternatives from DST, and recommends the most detailed reporting the data allow. If you build your own regional grouping, define it in the methods.</p>
 </section>
 <section id="migration" class="level2">
 <h2 class="anchored" data-anchor-id="migration">Migration type and arrival</h2>
-<p>Which register holds the migration events, and how to use them to decide residence on an index date, are covered in <a href="./build-study-population.html#step-1">Build your study population, Step 1</a> and in the <a href="./register-reference.html#vnds">VNDS section of Registers and variables</a>.</p>
-<p>For the reason for migration, the registers say little. The ground of residence in OPHG is registered from 1997 and can be used to identify refugees. Before 1997 there is a register at DST with mainly imputed values, which SEPLINE does not recommend for small study populations. Some studies approximate refugee status by country of origin and arrival in 1986 to 1992 (<a href="https://doi.org/10.2147/CLEP.S520772">Hjorth et al. 2025</a>, section on ethnicity). Length of stay can be calculated from the migration events or taken from <code>opholdmd_dk</code> in BEF from 1985.</p>
+<p>VNDS (the migration register) has one row per move: the date (<code>haend_dato</code>), whether it was an immigration or an emigration (<code>indud_kode</code>) and the country moved from or to (<code>indud_land</code>). How to use these events to decide residence on an index date is covered in <a href="./build-study-population.html#step-1">Build your study population, Step 1</a> and in the <a href="./register-reference.html#vnds">VNDS section of Registers and variables</a>.</p>
+<p>For the reason for migration, the registers say little. The ground of residence in OPHG is registered from 1997 and can be used to identify refugees. DST imputes the ground of residence when it cannot link the permit to CPR (<a href="https://doi.org/10.2147/CLEP.S520772">Hjorth et al.&nbsp;2025</a>), and OPHG has a column <code>imputeret</code>, “Imputeret opholdstilladelse” (imputed residence permit) in <a href="https://www.dst.dk/extranet/ForskningVariabellister/OPHG%20-%20Opholdsgrundlag.html">DST’s variable list for OPHG</a>: check its values in your delivery before you count refugees. Before 1997 there is a register at DST with mainly imputed values, which SEPLINE does not recommend for small study populations. Some studies approximate refugee status by coding people from the largest refugee-sending countries between 1986 and 1992 (<a href="https://doi.org/10.2147/CLEP.S520772">Hjorth et al. 2025</a>, section on ethnicity). Length of stay can be calculated from the migration events or taken from <code>opholdmd_dk</code> in BEF from 1985.</p>
 </section>
 <section id="limitations" class="level2">
 <h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
 <ul>
 <li><strong>Status can change.</strong> A descendant whose Danish-born parents both keep a foreign citizenship stays a descendant. If one of them becomes a Danish citizen, DST classifies the child as of Danish origin, and the country of origin changes with it. Decide the date at which you fix the status, and report it.</li>
-<li><strong>Before 2008, one status per year.</strong> SEPLINE states that before 2008 <code>ie_type</code> and <code>opr_land</code> are only available for people who lived in Denmark the whole calendar year. DST’s page for IE_TYPE describes the population as people with permanent residence in Denmark on 1 January of the year (our translation). Newly registered residents and people without a Danish CPR number, such as asylum seekers, are missing. After 2008 the information is quarterly. SEPLINE suggests using a nearby year if the index year is missing (<a href="https://doi.org/10.2147/CLEP.S520772">Hjorth et al. 2025</a>).</li>
-<li><strong>Event tables from the second quarter of 2019.</strong> In DST’s event tables, such as births, deaths and migrations, <code>ie_type</code> and <code>opr_land</code> are formed on the event date and not at the end of the quarter.</li>
+<li><strong>Before 2008, one status per year.</strong> SEPLINE states that before 2008 <code>ie_type</code> and <code>opr_land</code> are only available for people who lived in Denmark the whole calendar year. DST’s page for IE_TYPE describes the population as people with permanent residence in Denmark on 1 January of the year (our translation). Newly registered residents and people without a Danish CPR number, such as asylum seekers, are missing. From 2008 the information is quarterly. SEPLINE suggests using a nearby year if the index year is missing (<a href="https://doi.org/10.2147/CLEP.S520772">Hjorth et al. 2025</a>).</li>
+<li><strong>Event tables from the second quarter of 2019.</strong> In DST’s event tables (<code>doede_kvartal</code>, <code>foedte_kvartal</code>, <code>indvandre_kvartal</code>, <code>bef_indvandre_aar</code> and others, listed on DST’s IE_TYPE page), <code>ie_type</code> and <code>opr_land</code> are formed on the event date and not at the end of the quarter. BEF itself is not one of them. Check whether your delivery has any of these tables.</li>
 <li><strong>No history before arrival.</strong> Births, diagnoses and education abroad are not in the Danish registers. For education, see how <a href="./socioeconomic-variables.html#imputed-education">missing education is handled</a>. A sensitivity analysis restricted to people born in Denmark reduces the problem for your outcome, but it also removes the immigrants, who may be the group your question is about.</li>
 <li><strong>Not a measure of ethnicity.</strong> The definitions depend on citizenship and birthplace, and they say nothing about how a person identifies. SEPLINE adds that these variables proxy many other circumstances and are often mediators of socioeconomic differences, not confounders.</li>
 <li><strong>Emigration.</strong> People leave and return. Use the migration events to censor at emigration, see <a href="./death-and-emigration.html#emigration">Death and emigration</a>.</li>
@@ -841,52 +850,85 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="count" class="level2">
 <h2 class="anchored" data-anchor-id="count">Count the groups in your cohort</h2>
-<p>Check by eye on your own data before you build on it. The sketch reads the BEF status at the end of the year before index, the same baseline year as the <a href="./socioeconomic-variables.html">socioeconomic recipes</a>, so the status is fixed before follow-up starts. The status on that date is the snapshot with the latest <code>referencetid</code> on or before it, the guide’s rule for any BEF status on a date (<a href="./dst-pitfalls.html#bef-row-at-date">DST pitfalls 5</a>). It keeps unknown as its own category, as on the <a href="./socioeconomic-variables.html#missing">socioeconomic variables page</a>, and keeps people with no BEF row in that period apart from DST’s own unknown.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># select, collect, inner_join, filter, group_by, slice_max, left_join, mutate, count</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate) <span class="co"># year, make_date</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># BEF, lazily</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># column names in lower case (parquet-and-fastreg.qmd#lower-case-names)</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"bef"</span>)</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># One row per cohort row: the BEF status on 31 December of the year before index</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># (the baseline year, as in the socioeconomic recipes) = the snapshot with the</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># latest referencetid on or before that date. Sort on referencetid, not year:</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># from 2008 one year holds four quarterly snapshots.</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>origin <span class="ot">&lt;-</span> bef <span class="sc">%&gt;%</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, referencetid, ie_type, opr_land) <span class="sc">%&gt;%</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="co"># only the cohort's pnr, filtered in the database: BEF for the whole</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="co"># population over many years is too large to collect</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">distinct</span>(cohort, pnr), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    cohort <span class="sc">%&gt;%</span></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>      <span class="fu">mutate</span>(<span class="at">baseline_date =</span> <span class="fu">make_date</span>(<span class="fu">year</span>(index_date) <span class="sc">-</span> <span class="dv">1</span>, <span class="dv">12</span>, <span class="dv">31</span>)) <span class="sc">%&gt;%</span> <span class="co"># end of the year before index</span></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(row_id, pnr, baseline_date),</span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"pnr"</span>,</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">relationship =</span> <span class="st">"many-to-many"</span> <span class="co"># a pnr can have several snapshots AND several cohort rows</span></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(referencetid <span class="sc">&lt;=</span> baseline_date) <span class="sc">%&gt;%</span></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(row_id) <span class="sc">%&gt;%</span></span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(referencetid, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span> <span class="co"># the latest snapshot per cohort row</span></span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(<span class="fu">select</span>(origin, row_id, ie_type, opr_land), <span class="at">by =</span> <span class="st">"row_id"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">origin_group =</span> <span class="fu">case_when</span>(</span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>      <span class="sc">!</span>row_id <span class="sc">%in%</span> origin<span class="sc">$</span>row_id <span class="sc">~</span> <span class="st">"Not in BEF"</span>, <span class="co"># no snapshot up to the baseline date</span></span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>      ie_type <span class="sc">==</span> <span class="dv">1</span> <span class="sc">~</span> <span class="st">"Danish origin"</span>,</span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>      ie_type <span class="sc">==</span> <span class="dv">2</span> <span class="sc">~</span> <span class="st">"Immigrant"</span>,</span>
-<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>      ie_type <span class="sc">==</span> <span class="dv">3</span> <span class="sc">~</span> <span class="st">"Descendant"</span>,</span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">"Missing"</span> <span class="co"># DST's own unknown code, or no value</span></span>
-<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(cohort) <span class="sc">==</span> <span class="fu">n_distinct</span>(cohort<span class="sc">$</span>row_id)) <span class="co"># nobody lost or duplicated</span></span>
-<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(cohort, origin_group)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>To split into Western and non-Western, join <code>opr_land</code> to DST’s country classification above. Do not type the list of countries by hand.</p>
+<p>Check by eye on your own data before you build on it. The sketch reads the BEF status on the index date: the snapshot with the latest <code>referencetid</code> on or before it, the guide’s rule for any BEF status on a date (<a href="./dst-pitfalls.html#bef-row-at-date">Which BEF row applies on a date</a>). It does not use the year before index, as the <a href="./socioeconomic-variables.html#row-id">socioeconomic recipes</a> do: origin is not measured over a year, and the year before would leave out everyone who came to Denmark, or was born, during the index year.</p>
+<p>Someone who arrived shortly before index may still have no snapshot: BEF counts the population on fixed dates, once a year before 2008 and every quarter from 2008 (<a href="https://www.dst.dk/extranet/ForskningVariabellister/BEF%20-%20Befolkningen.html">DST’s variable list for BEF</a>). For them the sketch takes the first snapshot within a year (366 days) after index, as SEPLINE suggests a nearby year when the index year is missing (<a href="https://doi.org/10.2147/CLEP.S520772">Hjorth et al. 2025</a>). Origin can change (see <a href="#limitations">Limitations</a>), so the sketch counts how many statuses it took after index, and you report that number. It keeps unknown as its own category, as on the <a href="./socioeconomic-variables.html#missing">socioeconomic variables page</a>, and keeps people with no BEF row in that window apart from DST’s own unknown.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># select, semi_join, distinct, collect, inner_join, mutate, filter, group_by, slice_min, ungroup, left_join, case_when, count</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># BEF, lazily (column names in lower case, see Before this page)</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"bef"</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># One row per pnr and index date: the snapshot nearest the index date, on or</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># before it if there is one, otherwise the first in the year after it.</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Origin is measured at index, so the key is pnr + index_date</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># (data-manipulation.qmd#join-key).</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>origin <span class="ot">&lt;-</span> bef <span class="sc">%&gt;%</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, referencetid, ie_type, opr_land) <span class="sc">%&gt;%</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="co"># only the cohort's pnr, filtered in the database: BEF for the whole</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="co"># population over many years is too large to collect</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">distinct</span>(cohort, pnr), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">distinct</span>(cohort, pnr, index_date),</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"pnr"</span>,</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">relationship =</span> <span class="st">"many-to-many"</span> <span class="co"># a pnr can have several snapshots AND several index dates</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">days_from_index =</span> <span class="fu">as.numeric</span>(referencetid <span class="sc">-</span> index_date)) <span class="sc">%&gt;%</span> <span class="co"># negative = before index</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(days_from_index <span class="sc">&lt;=</span> <span class="dv">366</span>) <span class="sc">%&gt;%</span> <span class="co"># nothing later than a year after index</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr, index_date) <span class="sc">%&gt;%</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  <span class="co"># keep the snapshots on or before index; if there are none, keep the ones</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  <span class="co"># after it (all within the year)</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(days_from_index <span class="sc">&lt;=</span> <span class="dv">0</span> <span class="sc">|</span> <span class="fu">all</span>(days_from_index <span class="sc">&gt;</span> <span class="dv">0</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_min</span>(<span class="fu">abs</span>(days_from_index), <span class="at">n =</span> <span class="dv">1</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span> <span class="co"># the nearest of those kept</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">origin_after_index =</span> days_from_index <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, index_date, ie_type, opr_land, origin_after_index)</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>n_rows <span class="ot">&lt;-</span> <span class="fu">nrow</span>(cohort)</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(origin, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>    <span class="at">origin_group =</span> <span class="fu">case_when</span>(</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>      <span class="fu">is.na</span>(origin_after_index) <span class="sc">~</span> <span class="st">"Not in BEF"</span>, <span class="co"># no snapshot up to a year after index</span></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>      ie_type <span class="sc">==</span> <span class="dv">1</span> <span class="sc">~</span> <span class="st">"Danish origin"</span>,</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>      ie_type <span class="sc">==</span> <span class="dv">2</span> <span class="sc">~</span> <span class="st">"Immigrant"</span>,</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>      ie_type <span class="sc">==</span> <span class="dv">3</span> <span class="sc">~</span> <span class="st">"Descendant"</span>,</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">"Missing"</span> <span class="co"># DST's own unknown code (9 or 0), or no value</span></span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(cohort) <span class="sc">==</span> n_rows) <span class="co"># nobody lost or duplicated</span></span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(cohort, origin_group)</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(cohort, origin_after_index) <span class="co"># TRUE = status taken after index; report how many</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="add-group" class="level3">
+<h3 class="anchored" data-anchor-id="add-group">Add a country group</h3>
+<p>To split by Western and non-Western, or by EU/EEA, use DST’s own file rather than typing the countries. On DST’s <a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/lande-psd">Lande i personstatistik</a> page, under <em>Varianter</em>, download the grouping you need as CSV, and bring the file into your project the way you bring in other files. The file lists each group (<code>NIVEAU</code> 1) followed by its countries (<code>NIVEAU</code> 2), with the code in <code>KODE</code> and the name in <code>TITEL</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r dst-only code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># rename_with, arrange, mutate, if_else, filter, transmute, left_join, anti_join, count</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readr) <span class="co"># read_csv2, cols</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyr) <span class="co"># fill</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># DST's CSV is semicolon-separated; read every column as text so the codes stay as written</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>country_groups <span class="ot">&lt;-</span> <span class="fu">read_csv2</span>(<span class="st">"path/to/lande_psd_vestlige.csv"</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>                            <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="st">"c"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">as.numeric</span>(sekvens)) <span class="sc">%&gt;%</span>                                <span class="co"># DST's order: a group, then its countries</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">country_group =</span> <span class="fu">if_else</span>(niveau <span class="sc">==</span> <span class="st">"1"</span>, titel, <span class="cn">NA_character_</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fill</span>(country_group) <span class="sc">%&gt;%</span>                                         <span class="co"># copy each group's name down to its countries</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(niveau <span class="sc">==</span> <span class="st">"2"</span>) <span class="sc">%&gt;%</span>                                       <span class="co"># keep the country rows</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="at">opr_land =</span> <span class="fu">as.numeric</span>(kode), country_group)           <span class="co"># opr_land is a number in BEF</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(country_groups, <span class="at">by =</span> <span class="st">"opr_land"</span>)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Codes in your data that the file does not have, for example retired ones</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>cohort <span class="sc">%&gt;%</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(opr_land)) <span class="sc">%&gt;%</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">anti_join</span>(country_groups, <span class="at">by =</span> <span class="st">"opr_land"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(opr_land)</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(cohort, country_group)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Give any code the file does not have a group by hand, once, and say so in your methods. Look at where the unknown codes land too: in the Western grouping, stateless (5103) and unknown abroad (5102, 5999) are non-Western, and in the EU/EEA grouping the unknown codes it lists are outside the EU/EEA, apart from unspecified Faroe Islands (5901). Set them apart if that matters for your question.</p>
+</section>
 </section>
 <section id="see-also" class="level2">
 <h2 class="anchored" data-anchor-id="see-also">See also</h2>

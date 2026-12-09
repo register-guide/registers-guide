@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Gestational age and preterm birth, SGA and LGA and the choice of growth reference, parity and the immigrant pitfall, and multiple births in the Danish Medical Birth Register (MFR), with what to report.">
 
 <title>Pregnancy and birth variables in the Medical Birth Register (MFR) – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-2f3db90c57274a9d59765bfc593fb40a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -683,7 +683,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -695,12 +695,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Use this page when a pregnancy or birth variable is your exposure, outcome or covariate. It covers three groups of variables from the Medical Birth Register (MFR): gestational age and size at birth, parity, and multiple births. For each it says which column to use, where the register is weak, and what to write in your methods.</p>
-<p>The columns of each MFR table are in <a href="./register-reference.html#mfr">Registers and variables</a>, and this page does not repeat them. The table below spells the names as DST (Statistics Denmark) does. The code uses lower case, as the guide assumes (<a href="./parquet-and-fastreg.html#lower-case-names">Column names in lower case</a>). Check the names in your own delivery with <code>colnames()</code>.</p>
+<p>Use this page when a pregnancy or birth variable is your exposure, outcome or covariate. It covers three groups of variables from the Medical Birth Register (MFR): gestational age and size at birth, parity, and multiple births. For each it says which column to use, where the register is weak, and what to write in your methods. Mode of delivery and birth complications are not covered here. For 1997-2018 they are flags in <code>mfr</code>, with the detail in separate datasets (<a href="./register-reference.html#mfr-markers">MFR marker sub-cuts</a>); the 2019 table has its own columns, such as <code>kejsersnit</code> (caesarean section).</p>
+<p>The columns of each MFR table are in <a href="./register-reference.html#mfr">Registers and variables</a>. This page shows only the ones it discusses. The tables and the code on this page use lower-case names (<a href="./parquet-and-fastreg.html#lower-case-names">Column names in lower case</a>). DST (Statistics Denmark) and the Danish Health Data Authority (Sundhedsdatastyrelsen, SDS) spell them in upper or mixed case, so check the names in your own delivery with <code>colnames()</code>.</p>
 <p><strong>Before this page:</strong> nothing for most of the code, which reads the MFR itself. One section needs a small table that you make yourself, because no page in the guide makes it: <code>ref</code>, the cut-off weights from the growth chart you choose (<a href="#sga-lga">Small and large for gestational age</a>).</p>
 <section id="tables" class="level2">
 <h2 class="anchored" data-anchor-id="tables">Which table holds what</h2>
-<p>The MFR has three eras (1973-1996, 1997-2018 and 2019 onwards), and the variable names differ between them. For the first era DST holds <code>lprmfrlf</code> (live births) and <code>lprmfrdf</code> (stillbirths), with gestational age in weeks from 1978 (<code>v_svlangde</code>) and birth weight in grams (<code>v_vagt</code>) (<a href="https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRLF%20-%20Levendef%C3%B8dte%20ud%20fra%20LPR.html">DST, variable list</a>; see <a href="./family-links.html#mfr">Family links</a>). The table below shows the other two eras (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al. 2018</a>; <a href="https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/">Danish Health Data Authority (Sundhedsdatastyrelsen, SDS), register page</a>).</p>
+<p>The MFR has three eras (1973-1996, 1997-2018 and 2019 onwards), each with its own data model and variable names. The first era was built from notification forms, the later two mainly from the National Patient Register (LPR) (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>, sheet “Register”). For the first era DST holds <code>lprmfrlf</code> (live births) and <code>lprmfrdf</code> (stillbirths), with gestational age in weeks from 1978 (<code>v_svlangde</code>) and birth weight in grams (<code>v_vagt</code>) (<a href="https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRLF%20-%20Levendef%C3%B8dte%20ud%20fra%20LPR.html">DST, variable list</a>; see <a href="./family-links.html#mfr">Family links</a>). The variable list documents only the 1996 version, so check which birth years your delivery holds. The table below shows the other two eras (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al. 2018</a>; <a href="https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/">SDS, register page</a>).</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 24%">
@@ -716,50 +716,81 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
+<td>Child’s pnr</td>
+<td><code>cpr_barn</code></td>
+<td><code>cprnummer_barn</code></td>
+</tr>
+<tr class="even">
+<td>Mother’s pnr</td>
+<td><code>cpr_moder</code></td>
+<td><code>cprnummer_mor</code></td>
+</tr>
+<tr class="odd">
+<td>Birth date</td>
+<td><code>foedselsdato</code></td>
+<td><code>foedselsdato_barn</code></td>
+</tr>
+<tr class="even">
+<td>Child’s sex</td>
+<td><code>koen_barn</code></td>
+<td><code>koen_barn</code> (K, M, Ukendt)</td>
+</tr>
+<tr class="odd">
+<td>Live or stillborn</td>
+<td><code>levende_eller_doedfoedt</code></td>
+<td><code>levendefoedtdoedfoedt</code> (1 live, 2 stillborn)</td>
+</tr>
+<tr class="even">
 <td>Gestational age</td>
 <td><code>gestationsalder_dage</code> (days)</td>
 <td><code>gestationsalder</code> (days), <code>gestationsalderuger</code> (full weeks)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Birth weight (g)</td>
 <td><code>vaegt_barn</code></td>
 <td><code>vaegt_barn</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Parity</td>
 <td><code>paritet</code></td>
 <td><code>paritet</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Multiple births</td>
-<td><code>flerfoldsfoedsel_beregnet</code>, <code>barnsnummer_flerfoldsfoedsel</code> (child’s number)</td>
+<td><code>flerfoldsfoedsel_beregnet</code>, <code>barnsnummer_flerfoldsfoedsel</code> (both the child’s number in the birth)</td>
 <td><code>antalboernifoedslen</code> (children in the birth), <code>barnsnummerifoedslen</code> (child’s number)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Birth serial number</td>
 <td><code>foedselsloebenummer</code></td>
 <td><code>dw_ek_foedsel</code> (birth event key)</td>
 </tr>
 </tbody>
 </table>
-<p>Stillbirths from 1997 to 2018 are in a separate dataset, <code>mfrdfoed</code>, with gestational age in <code>gestationsalder_uger</code> and <code>gestationsalder_dage_efter_uger</code> (full weeks and the days after them), not in total days (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx">SDS, documentation 1997-2018, tables <code>Doedsfoedsler_blanket</code> and <code>Hjemmefoedsler_blanket</code></a>). The 2019 table holds live births and stillbirths together.</p>
-<p>Both gestational age columns are in <strong>days</strong>, so divide by 7 for weeks. SDS gives the example 283 days for 40 weeks and 3 days (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>).</p>
+<p>For 1997-2018 DST splits births between <code>mfr</code>, which DST titles “Levendefødte fra det medicinske fødselsregister” (live births), and <code>mfrdfoed</code>, titled “Dødsfødsler fra det medicinske fødselsregister” (stillbirths) (<a href="https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html">DST’s register overview</a>). In SDS’s documentation the stillbirth table links to the main table through <code>fk_mfr</code>, and the main table has a column <code>levende_eller_doedfoedt</code>. In <code>mfrdfoed</code> gestational age is in <code>gestationsalder_uger</code> and <code>gestationsalder_dage_efter_uger</code> (full weeks and the days after them), not in total days (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx">SDS, documentation 1997-2018, table <code>Doedsfoedsler_blanket</code></a>). DST does not say whether stillborn children also have rows in <code>mfr</code>, so check <code>levende_eller_doedfoedt</code> in your own delivery (<a href="./register-reference.html#mfrdfoed">MFRDFOED</a> in Registers and variables). The 2019 table holds live births and stillbirths together.</p>
+<p><code>gestationsalder_dage</code> (1997-2018) and <code>gestationsalder</code> (2019 onwards) are in <strong>days</strong>, so divide by 7 for weeks. SDS gives the example 283 days for 40 weeks and 3 days (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>).</p>
 <p>Before 1997 gestational age is in <code>lprmfrlf</code>/<code>lprmfrdf</code>: from 1978 in completed weeks (<code>v_svlangde</code>), not days, and before 1978 only as term and preterm groups (see <a href="#early-years">Births before 1978</a>). The fertility datasets (<a href="./register-reference.html#ftbarn"><code>ftbarn</code>, <code>ftforael</code></a>) do not hold it.</p>
 <p><strong>Two things change in 2019.</strong></p>
 <ul>
 <li><strong>The population.</strong> Up to 2018 the register holds births in Denmark to mothers with a Danish CPR (the Civil Registration System) number. From 2019 it holds births in Denmark whether or not the mother has one, so a study that crosses 2019 compares two populations (<a href="./family-links.html#mfr">Family links</a>).</li>
 <li><strong>Missing values.</strong> In the 2019 table numeric fields such as <code>vaegt_barn</code> and <code>paritet</code> use -1 for “not stated”, not <code>NA</code>. Recode -1 to <code>NA</code> before you compute anything, or a mean is pulled down (<a href="./register-reference.html#mfr-nyfoedte">the Nyfoedte section</a> lists the fields).</li>
 </ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># mutate, across, na_if</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># births_2019 = your mfr_nyfoedte table: read_register("mfr_nyfoedte") %&gt;% collect()</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Add the other -1 fields you use</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>births_2019 <span class="ot">&lt;-</span> births_2019 <span class="sc">%&gt;%</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">c</span>(vaegt_barn, paritet), <span class="sc">~</span> <span class="fu">na_if</span>(.x, <span class="sc">-</span><span class="dv">1</span>))) <span class="co"># -1 = not stated</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="gestational-age" class="level2">
 <h2 class="anchored" data-anchor-id="gestational-age">Gestational age and preterm birth</h2>
 <section id="ga-quality" class="level3">
 <h3 class="anchored" data-anchor-id="ga-quality">Missing values and cleaning</h3>
-<p>Gestational age is missing for 8% of births in 1997 and 1% from 2001. SDS does not clean the register after entry, so unrealistic gestational ages and birth weights stay in the data (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al. 2018</a>). Look at the distribution before you categorise, and decide on a rule for implausible values that you can describe in the methods.</p>
+<p>Gestational age is missing for 8% of deliveries in 1997 and for 1 to 2% in the later years Bliddal et al.&nbsp;tabulate (2001-2016) (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al. 2018</a>, Table 5). Bliddal et al.&nbsp;write that SDS does not clean the register after entry, so unrealistic gestational ages and birth weights stay in the data. From 2019 SDS sets birth weights outside 100-9998 g, and some other measurements outside a set range, to -1 (“not stated”). Its documentation gives no such range for gestational age (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>, sheet “Kolonner”). Look at the distribution of completed weeks (the last line of the preterm code below), and decide on a rule for implausible values that you can describe in the methods.</p>
 </section>
 <section id="preterm" class="level3">
 <h3 class="anchored" data-anchor-id="preterm">Preterm categories</h3>
-<p>WHO (World Health Organization) defines preterm birth as a birth before 37 completed weeks and divides it into three groups (<a href="https://www.who.int/news-room/fact-sheets/detail/preterm-birth">WHO fact sheet on preterm birth</a>).</p>
+<p>WHO (World Health Organization) defines preterm birth as a live birth before 37 completed weeks and divides it into three groups (<a href="https://www.who.int/news-room/fact-sheets/detail/preterm-birth">WHO fact sheet on preterm birth</a>).</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -783,29 +814,37 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <p>Report the groups, not only the composite, when your question is about causes or outcomes that differ along the range. In days the cut points are 196, 224 and 259.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)   <span class="co"># mutate, case_when</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># The 1997-2018 table; from 2019 it is mfr_nyfoedte, with other column names</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># (see the table at the top of this page)</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># column names in lower case (parquet-and-fastreg.qmd#lower-case-names)</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>births <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"mfr"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(cpr_barn, cpr_moder, foedselsdato, koen_barn, gestationsalder_dage, vaegt_barn, paritet) <span class="sc">%&gt;%</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>births <span class="ot">&lt;-</span> births <span class="sc">%&gt;%</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">ga_weeks =</span> <span class="fu">floor</span>(gestationsalder_dage <span class="sc">/</span> <span class="dv">7</span>), <span class="co"># completed weeks</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">ga_group =</span> <span class="fu">case_when</span>(</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>      <span class="fu">is.na</span>(ga_weeks) <span class="sc">~</span> <span class="cn">NA_character_</span>,</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>      ga_weeks <span class="sc">&lt;</span> <span class="dv">28</span> <span class="sc">~</span> <span class="st">"extremely preterm"</span>,</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>      ga_weeks <span class="sc">&lt;</span> <span class="dv">32</span> <span class="sc">~</span> <span class="st">"very preterm"</span>,</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>      ga_weeks <span class="sc">&lt;</span> <span class="dv">37</span> <span class="sc">~</span> <span class="st">"moderate to late preterm"</span>,</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">"term or later"</span></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(births, ga_group) <span class="co"># missing values show up as their own row</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)   <span class="co"># mutate, case_when</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># The 1997-2018 table; from 2019 it is mfr_nyfoedte, with other column names</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># (see the table at the top of this page)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># column names in lower case (parquet-and-fastreg.qmd#lower-case-names)</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># This collects every child born 1997-2018: filter() before collect() if your</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># study needs fewer years</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>births <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"mfr"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(cpr_barn, cpr_moder, foedselsdato, koen_barn, levende_eller_doedfoedt,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>         gestationsalder_dage, vaegt_barn, paritet) <span class="sc">%&gt;%</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="co"># WHO's preterm groups are for live births. DST gives no value labels for</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="co"># levende_eller_doedfoedt, so look at the values before you filter on them</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(births, levende_eller_doedfoedt)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>births <span class="ot">&lt;-</span> births <span class="sc">%&gt;%</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">ga_weeks =</span> <span class="fu">floor</span>(gestationsalder_dage <span class="sc">/</span> <span class="dv">7</span>), <span class="co"># completed weeks</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">ga_group =</span> <span class="fu">case_when</span>(</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>      <span class="fu">is.na</span>(ga_weeks) <span class="sc">~</span> <span class="cn">NA_character_</span>,</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>      ga_weeks <span class="sc">&lt;</span> <span class="dv">28</span> <span class="sc">~</span> <span class="st">"extremely preterm"</span>,</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>      ga_weeks <span class="sc">&lt;</span> <span class="dv">32</span> <span class="sc">~</span> <span class="st">"very preterm"</span>,</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>      ga_weeks <span class="sc">&lt;</span> <span class="dv">37</span> <span class="sc">~</span> <span class="st">"moderate to late preterm"</span>,</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">"term or later"</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(births, ga_group) <span class="co"># missing values show up as their own row</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(births, ga_weeks) <span class="co"># the extremes: decide your rule for implausible values here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="stillbirth-2004" class="level3">
 <h3 class="anchored" data-anchor-id="stillbirth-2004">Stillbirth definition changed in 2004</h3>
@@ -822,7 +861,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>This matters if your data include births before 1978, in DST’s <code>lprmfrlf</code>/<code>lprmfrdf</code> or from Sundhedsdatastyrelsen (SDS). Before 1978 gestational age was coded in the variable <code>fuldb</code> (DST’s variable list has a <code>c_fuldb</code>, “Fuldbyrdet”, next to <code>v_svlangde</code>; check that yours is the same variable), with 0 for 40 weeks or more and 1 to 8 for increasing prematurity. For 1974 to 1977, 89.6% of children were coded 0, against 70.0% in the later years, so the groups are too coarse to use as weeks. Gestational age in completed weeks (<code>svlengde</code>) is used from 1978 (<a href="https://doi.org/10.1371/journal.pone.0016668">á Rogvi et al.&nbsp;2011</a>). The same paper found that small for gestational age (SGA) in the early years was classified with 49% false positives, mainly because of these intervals. A cut-off of 3 standard deviations below the mean brought the false positives down to 9%, at the cost of more false negatives. The authors note that data from before 1981 are most often left out. A sensitivity analysis that starts later is a simple way to check how much the early years matter.</p>
+<p>This matters if your data include births before 1978, in DST’s <code>lprmfrlf</code>/<code>lprmfrdf</code> or from Sundhedsdatastyrelsen (SDS). Before 1978 gestational age was coded in the variable <code>fuldb</code> (DST’s variable list has a <code>c_fuldb</code>, “Fuldbyrdet”, next to <code>v_svlangde</code>; check that yours is the same variable), with 0 for 40 weeks or more and 1 to 8 for increasing prematurity. For 1974 to 1977, 89.6% of children were coded 0, against 70.0% expected from the distribution observed in 1978, so too many children were coded as term. Gestational age in completed weeks (<code>svlengde</code>) is used from 1978, but from 1978 to 1981 it is missing for 13 to 30% of children (<a href="https://doi.org/10.1371/journal.pone.0016668">á Rogvi et al.&nbsp;2011</a>, Tables 1 and 3). The same paper found that small for gestational age (SGA) in the early years was classified with 49% false positives, mainly because of these intervals. A cut-off of 3 standard deviations below the mean brought the false positives down to 9%, at the cost of more false negatives. The authors note that data from before 1981 are most often left out. A sensitivity analysis that starts later is a simple way to check how much the early years matter.</p>
 </div>
 </div>
 </div>
@@ -830,34 +869,36 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="sga-lga" class="level2">
 <h2 class="anchored" data-anchor-id="sga-lga">Small and large for gestational age</h2>
-<p>SGA and LGA compare birth weight with a reference for the same gestational age and sex. The usual rule is a birth weight below the 10th percentile for SGA and above the 90th for LGA. Some studies use the 3rd percentile for severe SGA. The register does not hold a ready-made SGA variable, so you need a reference and a rule, and you need to report both.</p>
+<p>Small for gestational age (SGA) and large for gestational age (LGA) compare birth weight with a reference for the same gestational age and sex. The usual rule is a birth weight below the 10th percentile for SGA and above the 90th for LGA. Some studies use the 3rd percentile for severe SGA. The register does not hold a ready-made SGA variable, so you need a reference and a rule, and you need to report both.</p>
 <p>The reference decides who is classified. Three are in common use.</p>
 <p><strong>Marsál (1996).</strong> Curves built from ultrasound estimates of fetal weight in 86 uncomplicated pregnancies at four Scandinavian centres, because curves built from birth weights underestimate growth in the preterm period. The standard deviation is set to 12% of the mean weight, and SGA is below the mean minus 2 standard deviations. That is a different rule from the 10th percentile and classifies a different share of births. Boys weigh 2 to 3% more than girls on average (<a href="https://doi.org/10.1111/j.1651-2227.1996.tb14164.x">Marsál et al. 1996</a>). <a href="https://doi.org/10.1371/journal.pone.0016668">á Rogvi et al. 2011</a> used these curves to define SGA among births in the MFR for 1974 to 1996.</p>
-<p><strong>INTERGROWTH-21st.</strong> An international standard for newborn size from healthy pregnancies in eight populations, with centiles by gestational age and sex (<a href="https://doi.org/10.1016/S0140-6736(14)60932-6">Villar et al.&nbsp;2014</a>). In 15 European countries, SGA and LGA prevalence was near 10% with each country’s own charts. With INTERGROWTH-21st it ranged from 3.0% to 10.1% for SGA and from 8.0% to 24.9% for LGA, along a north to south gradient. Infants who were reclassified from SGA to normal growth by the international chart still had a higher perinatal mortality than other normally grown infants (odds ratio 2.7) (<a href="https://doi.org/10.1016/j.lanepe.2021.100167">Hocquette et al.&nbsp;2021</a>). The authors conclude that an international chart can classify growth-restricted infants as normally grown. The paper includes births from 33 weeks.</p>
+<p><strong>INTERGROWTH-21st.</strong> An international standard for newborn size from healthy pregnancies in eight populations, with centiles by gestational age and sex (<a href="https://doi.org/10.1016/S0140-6736(14)60932-6">Villar et al.&nbsp;2014</a>). In 15 European countries, SGA and LGA prevalence was near 10% with each country’s own charts. With INTERGROWTH-21st it ranged from 3.0% to 10.1% for SGA and from 8.0% to 24.9% for LGA, along a north to south gradient. Infants who were reclassified from SGA to normal growth by the international chart still had a higher perinatal mortality than other normally grown infants (odds ratio 2.7) (<a href="https://doi.org/10.1016/j.lanepe.2021.100167">Hocquette et al.&nbsp;2021</a>). The authors conclude that an international chart can classify growth-restricted infants as normally grown.</p>
 <p><strong>Customised references.</strong> These adjust the expected weight for maternal height, weight, parity and ethnic group (<a href="https://doi.org/10.1016/0140-6736(92)91342-6">Gardosi et al. 1992</a>). They need those inputs. In the MFR, maternal weight, height and BMI (body mass index) exist from 2003 (see <code>bmi_moder</code>, <code>hoejde_moder</code>, <code>vaegt_moder</code> in the <a href="./register-reference.html#mfr">column table</a>), so a customised reference is only possible for later births.</p>
-<p>For very preterm infants the choice of chart changes the SGA prevalence, and the chart should be chosen for that age range. Report the chart you used and repeat the analysis with a second one.</p>
-<p>Once you have chosen a chart, copy its cut-off weights into a small table, <code>ref</code>, with one row per sex and completed week, and join it onto the births. The sketch uses <code>ga_weeks</code> from the <a href="#preterm">preterm code</a> above. In the 2019 table, recode -1 in the birth weight to <code>NA</code> first (<a href="#tables">Which table holds what</a>).</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># left_join, mutate, case_when, count</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ref: one row per sex and completed week, from the chart you chose</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co">#   koen_barn | ga_weeks | p10 | p90   (p10 and p90 are weights in grams)</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># koen_barn must be coded the same way in ref as in births: check with count()</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>births <span class="ot">&lt;-</span> births <span class="sc">%&gt;%</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(ref, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"koen_barn"</span>, <span class="st">"ga_weeks"</span>)) <span class="sc">%&gt;%</span> <span class="co"># adds p10 and p90 to each birth</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">size_for_ga =</span> <span class="fu">case_when</span>(</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>      <span class="fu">is.na</span>(vaegt_barn) <span class="sc">|</span> <span class="fu">is.na</span>(p10) <span class="sc">~</span> <span class="cn">NA_character_</span>, <span class="co"># no weight, or a week the chart does not cover</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>      vaegt_barn <span class="sc">&lt;</span> p10 <span class="sc">~</span> <span class="st">"SGA"</span>,                        <span class="co"># below the 10th percentile</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>      vaegt_barn <span class="sc">&gt;</span> p90 <span class="sc">~</span> <span class="st">"LGA"</span>,                        <span class="co"># above the 90th percentile</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">"AGA"</span>                                     <span class="co"># appropriate for gestational age</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(births, size_for_ga) <span class="co"># missing values show up as their own row</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The European comparison above covers births from 33 weeks only. If your study includes earlier births, check that the chart you choose covers those weeks. Report the chart you used and repeat the analysis with a second one.</p>
+<p>Once you have chosen a chart, copy its cut-off weights from the chart’s publication into a small table, <code>ref</code>, with one row per sex and completed week, and join it onto the births. The cut-offs follow your rule: the 10th and 90th percentile, or a number of standard deviations from the mean as in Marsál’s chart. The sketch uses <code>ga_weeks</code> from the <a href="#preterm">preterm code</a> above. In the 2019 table, recode -1 in the birth weight to <code>NA</code> first (<a href="#tables">Which table holds what</a>).</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># left_join, mutate, case_when, count</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ref: one row per sex and completed week, from the chart you chose</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">#   koen_barn | ga_weeks | sga_cut | lga_cut   (weights in grams: below sga_cut</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">#   is SGA, above lga_cut is LGA, under your rule)</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># koen_barn must be coded the same way in ref as in births: check with count()</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>births <span class="ot">&lt;-</span> births <span class="sc">%&gt;%</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(ref, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"koen_barn"</span>, <span class="st">"ga_weeks"</span>)) <span class="sc">%&gt;%</span> <span class="co"># adds sga_cut and lga_cut to each birth</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">size_for_ga =</span> <span class="fu">case_when</span>(</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">is.na</span>(vaegt_barn) <span class="sc">|</span> <span class="fu">is.na</span>(sga_cut) <span class="sc">~</span> <span class="cn">NA_character_</span>, <span class="co"># no weight, or a week the chart does not cover</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>      vaegt_barn <span class="sc">&lt;</span> sga_cut <span class="sc">~</span> <span class="st">"SGA"</span>,</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>      vaegt_barn <span class="sc">&gt;</span> lga_cut <span class="sc">~</span> <span class="st">"LGA"</span>,</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">"AGA"</span>                                         <span class="co"># appropriate for gestational age</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(births, size_for_ga) <span class="co"># missing values show up as their own row</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <section id="report-ga" class="level3">
 <h3 class="anchored" data-anchor-id="report-ga">What to report</h3>
 <ul>
 <li>Which gestational age variable you used and what you did with missing and implausible values.</li>
+<li>Whether stillbirths are in the analysis, and how you identified them.</li>
 <li>The preterm cut points, and whether you analysed the three groups or one composite.</li>
 <li>The growth reference, the rule (percentile or standard deviation) and the cut-offs for SGA and LGA.</li>
 <li>Whether the analysis is limited to singletons.</li>
@@ -869,9 +910,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="parity">Parity</h2>
 <section id="parity-definition" class="level3">
 <h3 class="anchored" data-anchor-id="parity-definition">What the MFR variable means</h3>
-<p>SDS defines <code>paritet</code> as the number of completed pregnancies including stillbirths at the end of the current delivery, so 1 is a first birth (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx">SDS, documentation 1997-2018</a>). The 2019 documentation uses the same wording, with -1 for not stated. It counts deliveries, not children, so a twin delivery adds one. The variable is not gravidity: miscarriages and induced abortions are not part of it.</p>
-<p>The midwife records the number of previous live births on the notification form for the register. A comparison with the parity calculated in DST’s fertility database found that more than 99.5% of women with parity one, who had given birth from 1978, were classified as such by both (<a href="https://pubmed.ncbi.nlm.nih.gov/8212355/">Knudsen 1993</a>, abstract in English). That is the evidence for first births only. It does not cover higher parity.</p>
-<p>Parity is missing for 1 to 3% of births in the years Bliddal et al.&nbsp;tabulate (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al.&nbsp;2018</a>, Table 5).</p>
+<p>SDS defines <code>paritet</code> as the number of completed pregnancies including stillbirths at the end of the current delivery, so 1 is a first birth (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx">SDS, documentation 1997-2018</a>). The 2019 documentation defines it as the number of completed pregnancies for the mother including the current one, with -1 for not stated, and does not mention stillbirths. It counts deliveries, not children, so a twin delivery adds one. The variable is not gravidity: miscarriages and induced abortions are not part of it.</p>
+<p>In the years Knudsen (1993) studied, the midwife recorded the woman’s number of previous live births on the notification form, not completed pregnancies including stillbirths as SDS defines <code>paritet</code> for 1997-2018. A comparison with the parity calculated in DST’s fertility database found that more than 99.5% of women with parity one, who had given birth from 1978, were classified as such by both (<a href="https://pubmed.ncbi.nlm.nih.gov/8212355/">Knudsen 1993</a>, abstract in English). That is the evidence for first births under the old form only. It does not cover higher parity or the current definition.</p>
+<p>Parity is missing for 1 to 3% of deliveries in the years Bliddal et al.&nbsp;tabulate (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al.&nbsp;2018</a>, Table 5).</p>
 <p>From 2019, SDS takes parity from the birth report. If it is missing, or lower than the number of births the mother has in the MFR, SDS replaces it with the number of births in the MFR, and the documentation says that only births from 2005 onwards are included in that count (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>). Check the minimum value in your own file before you use the column.</p>
 <div id="parity-ftforael" class="callout callout-style-simple callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
@@ -894,60 +935,60 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="parity-derive" class="level3">
 <h3 class="anchored" data-anchor-id="parity-derive">Deriving parity from successive births</h3>
 <p>You can count the mother’s earlier deliveries yourself, to check <code>paritet</code> or when it is missing. The MFR has one row per child, so a twin delivery gives two rows. The code below treats births to the same mother less than 30 days apart as one delivery, the rule DST uses for <code>flerfold</code> for births registered in the MFR (<a href="#multiples-records">Multiple births</a>), so twins born either side of midnight, or days apart, stay together. It also gives each delivery an id, <code>delivery_id</code>, which the <a href="#multiples-approaches">multiple-births code</a> uses.</p>
-<p>In the 2019 table <code>dw_ek_foedsel</code> is the key of the birth event, shared by the children of one delivery (<a href="./register-reference.html#mfr-nyfoedte">the Nyfoedte section</a>). In the 1997-2018 table SDS describes <code>foedselsloebenummer</code> only as the birth serial number, so check with <code>count()</code> whether twins share a value before you rely on it.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># count, filter, arrange, group_by, mutate, ungroup, select, na_if</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># births = your mfr table, collected, lower-case column names, one row per child</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>births <span class="ot">&lt;-</span> births <span class="sc">%&gt;%</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">cpr_moder    =</span> <span class="fu">na_if</span>(cpr_moder, <span class="st">""</span>),    <span class="co"># after conversion from SAS a missing id can be "" instead of NA</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">foedselsdato =</span> <span class="fu">as.Date</span>(foedselsdato)    <span class="co"># a date: on a datetime, diff() below would count hours</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co"># A row without the mother's number or the birth date cannot be placed in a</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co"># delivery. Count them, so you can report how many you leave out</span></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(births, <span class="at">no_mother_or_date =</span> <span class="fu">is.na</span>(cpr_moder) <span class="sc">|</span> <span class="fu">is.na</span>(foedselsdato))</span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>births <span class="ot">&lt;-</span> births <span class="sc">%&gt;%</span></span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(cpr_moder), <span class="sc">!</span><span class="fu">is.na</span>(foedselsdato)) <span class="sc">%&gt;%</span> <span class="co"># one NA would make every later count NA</span></span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(cpr_moder, foedselsdato) <span class="sc">%&gt;%</span>                 <span class="co"># each mother's children in date order</span></span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(cpr_moder) <span class="sc">%&gt;%</span></span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># TRUE for the first child of a delivery: the mother's first child in the</span></span>
-<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="co"># table, or a child born 30 days or more after her previous child</span></span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">new_delivery   =</span> <span class="fu">c</span>(<span class="cn">TRUE</span>, <span class="fu">diff</span>(foedselsdato) <span class="sc">&gt;=</span> <span class="dv">30</span>),</span>
-<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="co"># running count of her deliveries: 1 = her first delivery in the table</span></span>
-<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">parity_derived =</span> <span class="fu">cumsum</span>(new_delivery)</span>
-<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  <span class="co"># one id per delivery, shared by twins: the mother plus her delivery number</span></span>
-<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">delivery_id =</span> <span class="fu">paste</span>(cpr_moder, parity_derived))</span>
-<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a><span class="co"># one row per delivery (its first child), for the time-varying code below</span></span>
-<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>deliveries <span class="ot">&lt;-</span> births <span class="sc">%&gt;%</span></span>
-<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(new_delivery) <span class="sc">%&gt;%</span></span>
-<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(cpr_moder, foedselsdato, parity_derived)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>In the 2019 table <code>dw_ek_foedsel</code> is the key of the birth event, shared by the children of one delivery (<a href="./register-reference.html#mfr-nyfoedte">the Nyfoedte section</a>). In the 1997-2018 table SDS describes <code>foedselsloebenummer</code> only as the birth serial number, so check with <code>count()</code> whether twins share a value before you rely on it. In the 2019 table, <code>filter(foedsel == 1)</code> keeps one row per delivery: SDS sets <code>foedsel</code> to 1 for the first-born child of each birth and 0 for the others (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>).</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># count, filter, arrange, group_by, mutate, ungroup, select, na_if</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># births = your mfr table, collected, lower-case column names, one row per child</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>births <span class="ot">&lt;-</span> births <span class="sc">%&gt;%</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">cpr_moder    =</span> <span class="fu">na_if</span>(cpr_moder, <span class="st">""</span>),    <span class="co"># after conversion from SAS a missing id can be "" instead of NA</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">foedselsdato =</span> <span class="fu">as.Date</span>(foedselsdato)    <span class="co"># a date: on a datetime, diff() below would count hours</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co"># A row without the mother's number or the birth date cannot be placed in a</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="co"># delivery. Count them, so you can report how many you leave out</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(births, <span class="at">no_mother_or_date =</span> <span class="fu">is.na</span>(cpr_moder) <span class="sc">|</span> <span class="fu">is.na</span>(foedselsdato))</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>births <span class="ot">&lt;-</span> births <span class="sc">%&gt;%</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(cpr_moder), <span class="sc">!</span><span class="fu">is.na</span>(foedselsdato)) <span class="sc">%&gt;%</span> <span class="co"># one NA would make every later count NA</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(cpr_moder, foedselsdato) <span class="sc">%&gt;%</span>                 <span class="co"># each mother's children in date order</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(cpr_moder) <span class="sc">%&gt;%</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># TRUE for the first child of a delivery: the mother's first child in the</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="co"># table, or a child born 30 days or more after her previous child</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">new_delivery   =</span> <span class="fu">c</span>(<span class="cn">TRUE</span>, <span class="fu">diff</span>(foedselsdato) <span class="sc">&gt;=</span> <span class="dv">30</span>),</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    <span class="co"># running count of her deliveries: 1 = her first delivery in the table</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">parity_derived =</span> <span class="fu">cumsum</span>(new_delivery)</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>  <span class="co"># one id per delivery, shared by twins: the mother plus her delivery number</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">delivery_id =</span> <span class="fu">paste</span>(cpr_moder, parity_derived))</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a><span class="co"># one row per delivery (its first child), for the time-varying code below</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>deliveries <span class="ot">&lt;-</span> births <span class="sc">%&gt;%</span></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(new_delivery) <span class="sc">%&gt;%</span></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(cpr_moder, foedselsdato, parity_derived)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The count only sees deliveries that are in your table. A table that starts in 1997 undercounts parity for women who gave birth earlier. Compare the derived value with <code>paritet</code>: derived values below the recorded ones are expected for women with earlier births outside your table.</p>
 </section>
 <section id="parity-time-varying" class="level3">
 <h3 class="anchored" data-anchor-id="parity-time-varying">Parity that changes during follow-up</h3>
 <p>If you follow women across several pregnancies, parity changes at each delivery, and a baseline value is wrong after the next one. Hand the deliveries to <code>tmerge()</code> as in <a href="./time-varying.html#a-time-varying-covariate">Time-varying variables</a>, with each delivery as a measurement. That page needs a table with <code>pnr</code>, <code>meas_date</code> and <code>value</code>. It joins the table onto your cohort and counts days from each index date, so a delivery before the index date sets the value at the start of follow-up.</p>
-<p>Parity before a woman’s first delivery is 0, not unknown. So write <code>tdc(day, value, init = 0)</code> in that page’s <code>tmerge()</code> call: without <code>init = 0</code>, the follow-up before her first delivery gets parity <code>NA</code>, and <code>coxph()</code> drops it.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># transmute</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># measurements in the shape Time-varying variables expects: pnr, meas_date, value.</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># That page joins them onto your cohort and times them from each index date.</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>measurements <span class="ot">&lt;-</span> deliveries <span class="sc">%&gt;%</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">pnr       =</span> cpr_moder,      <span class="co"># the mother's pnr</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">meas_date =</span> foedselsdato,   <span class="co"># the delivery day</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">value     =</span> parity_derived  <span class="co"># parity after this delivery</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Parity before a woman’s first delivery is 0, not unknown. So write <code>tdc(day, value, init = 0)</code> in that page’s <code>tmerge()</code> call: without <code>init = 0</code>, the follow-up before her first delivery gets parity <code>NA</code>, and <code>coxph()</code> drops it. This assumes that all her earlier deliveries are in your table. For a woman who gave birth before the table starts, or abroad, 0 is too low. A recorded <code>paritet</code> above 1 at her first delivery in the table can point to earlier births (<a href="#parity-definition">What the MFR variable means</a>). For births abroad, see <a href="#parity-immigrants">Women who gave birth abroad</a>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># transmute</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># measurements in the shape Time-varying variables expects: pnr, meas_date, value.</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># That page joins them onto your cohort and times them from each index date.</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>measurements <span class="ot">&lt;-</span> deliveries <span class="sc">%&gt;%</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">pnr       =</span> cpr_moder,      <span class="co"># the mother's pnr</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">meas_date =</span> foedselsdato,   <span class="co"># the delivery day</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">value     =</span> parity_derived  <span class="co"># parity after this delivery</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="parity-immigrants" class="level3">
 <h3 class="anchored" data-anchor-id="parity-immigrants">Women who gave birth abroad</h3>
-<p>The MFR does not include births that took place abroad (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al. 2018</a>). A woman who immigrated after earlier births has a first MFR birth that looks like a first birth when you derive parity from the table. In the Norwegian register, migrant women whose first birth was before arrival had higher odds of preterm birth, stillbirth and low Apgar score in later births than migrant women whose first birth was in Norway, so the group is not a random subset (<a href="https://doi.org/10.1186/s12913-020-05415-y">Vik et al. 2020</a>). The sources on this page do not say whether the recorded <code>paritet</code> counts births abroad, so do not assume that it does.</p>
+<p>The MFR does not include births that took place abroad (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al. 2018</a>). A woman who immigrated after earlier births has a first MFR birth that looks like a first birth when you derive parity from the table. In the Norwegian register, migrant women whose first birth was before arrival had higher odds of preterm birth, stillbirth and low Apgar score in later births than migrant women whose first birth was in Norway, so the group is not a random subset (<a href="https://doi.org/10.1186/s12913-020-05415-y">Vik et al. 2020</a>). The sources on this page do not say whether the recorded <code>paritet</code> counts births abroad, so do not assume that it does. For 1997-2018, <code>mfr</code> also has <code>tidligerefoedsler_i_danmark</code>, the number of previous births in Denmark. SDS’s documentation swaps its description with that of <code>tidligerekejsersnit_i_danmark</code> (previous caesarean sections in Denmark) (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx">SDS, documentation 1997-2018</a>), so check which column is which before you use it: previous caesareans cannot outnumber previous births.</p>
 <p>Options, depending on your question:</p>
 <ul>
 <li>Stratify or restrict by origin, for example women of Danish origin. <code>ie_type</code> and <code>opr_land</code> in BEF (the population register) give immigrant status and country of origin, see <a href="./immigrants-and-descendants.html">Immigrants and descendants</a>.</li>
@@ -982,7 +1023,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td>Number of children</td>
 <td><code>antalboernifoedslen</code> (2019 onwards)</td>
-<td>Number of children in the birth: 1, 2, 3 (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>). For 1997-2018, count the rows per mother and birth date.</td>
+<td>Number of children in the birth: 1, 2, 3 (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>). For 1997-2018, count the children per <code>delivery_id</code> from <a href="#parity-derive">the parity code</a>.</td>
 </tr>
 <tr class="even">
 <td>Child’s order</td>
@@ -991,8 +1032,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="odd">
 <td>Diagnosis</td>
-<td><code>flerfoldsgraviditet</code></td>
-<td>An ICD-10 code. O30 is multiple gestation: O30.0 twin, O30.1 triplet, O30.2 quadruplet, O30.8 other, O30.9 unspecified (<a href="https://icd.who.int/browse10/2019/en#/O30">WHO ICD-10</a>). Check how the code is written in your delivery with <code>count()</code>.</td>
+<td><code>flerfoldsgraviditet</code> (1997-2018)</td>
+<td>A code from the International Classification of Diseases, 10th revision (ICD-10). O30 is multiple gestation: O30.0 twin, O30.1 triplet, O30.2 quadruplet, O30.8 other, O30.9 unspecified (<a href="https://icd.who.int/browse10/2019/en#/O30">WHO ICD-10</a>). Check how the code is written in your delivery with <code>count()</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -1011,21 +1052,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>Infant level with clustering.</strong> All children, with the dependence between children of the same delivery taken into account.</li>
 </ul>
 <p>For a binary outcome at the infant level, a simulation study with preterm infants found that generalised estimating equations (GEE) gave the best balance between standard error and parameter estimate at any share of twins. A logistic random-intercept model could not estimate the correlation between siblings when twins were few, and gave results like ordinary logistic regression. Ordinary logistic regression underestimated all parameters when twins were present (<a href="https://doi.org/10.1186/s12874-017-0369-6">Sauzet &amp; Peacock 2017</a>).</p>
-<p>The sketch needs <code>delivery_id</code>, which the <a href="#parity-derive">parity code</a> above gives each delivery. In the 2019 table <code>dw_ek_foedsel</code> can be used instead.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)   <span class="co"># mutate, arrange</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(geepack) <span class="co"># geeglm()</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># births: one row per child, with delivery_id from the parity code above</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>births <span class="ot">&lt;-</span> births <span class="sc">%&gt;%</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">delivery_id =</span> <span class="fu">factor</span>(delivery_id)) <span class="sc">%&gt;%</span> <span class="co"># a character id is read as ONE cluster, without an error</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(delivery_id)                          <span class="co"># geeglm wants the rows of a cluster next to each other</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">geeglm</span>(preterm <span class="sc">~</span> exposure <span class="sc">+</span> parity_cat,  <span class="co"># preterm 0/1, your exposure and covariates</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>              <span class="at">id =</span> delivery_id,                 <span class="co"># children of the same delivery form a cluster</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>              <span class="at">family =</span> binomial,</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>              <span class="at">corstr =</span> <span class="st">"exchangeable"</span>,          <span class="co"># the same correlation between any two children of a delivery</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>              <span class="at">data =</span> births)</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The sketch needs <code>delivery_id</code>, which the <a href="#parity-derive">parity code</a> above gives each delivery. In the 2019 table <code>dw_ek_foedsel</code> can be used instead. <code>exposure</code> and <code>parity_cat</code> stand for your own variables. For other ways to take clusters into account, see <a href="./regression.html#clustered-standard-errors">Robust (clustered) standard errors</a> in Regression.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)   <span class="co"># mutate, arrange</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(geepack) <span class="co"># geeglm()</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># births: one row per child, with ga_weeks from the preterm code and</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co"># delivery_id from the parity code above</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>births <span class="ot">&lt;-</span> births <span class="sc">%&gt;%</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">preterm     =</span> <span class="fu">as.integer</span>(ga_weeks <span class="sc">&lt;</span> <span class="dv">37</span>), <span class="co"># 1 = born before 37 completed weeks, NA if unknown</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">delivery_id =</span> <span class="fu">factor</span>(delivery_id)        <span class="co"># geepack 1.3.13 reads a character id as ONE cluster, with only warnings</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(delivery_id)                       <span class="co"># geeglm wants the rows of a cluster next to each other</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">geeglm</span>(preterm <span class="sc">~</span> exposure <span class="sc">+</span> parity_cat,  <span class="co"># your exposure and covariates</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>              <span class="at">id =</span> delivery_id,                 <span class="co"># children of the same delivery form a cluster</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>              <span class="at">family =</span> binomial,</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>              <span class="at">corstr =</span> <span class="st">"exchangeable"</span>,          <span class="co"># the same correlation between any two children of a delivery</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>              <span class="at">data =</span> births)</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>If twins are the subject of the study, the Danish Twin Registry holds twins from birth cohorts to 2009, linked to the national registers at Statistics Denmark (<a href="https://doi.org/10.1017/thg.2019.72">Pedersen et al.&nbsp;2019</a>). A review of 32 twin studies of early-life exposures describes conditional (within-pair) methods, which adjust by design for shared confounders, and marginal methods such as GEE, which treat pairs as clusters and which the authors say may lead to invalid inference (<a href="https://doi.org/10.3390/ijerph182312696">Fasola et al. 2021</a>).</p>
 </section>
 <section id="multiples-parity" class="level3">

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Logistic, linear and conditional logistic regression (clogit) in R for register data: interaction, splines, reading output and cluster-robust standard errors.">
 
 <title>Logistic and linear regression in R – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-2f3db90c57274a9d59765bfc593fb40a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -634,10 +634,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#logistic-regression-binary-outcome" id="toc-logistic-regression-binary-outcome" class="nav-link" data-scroll-target="#logistic-regression-binary-outcome">Logistic regression (binary outcome)</a></li>
   <li><a href="#linear-regression-continuous-outcome" id="toc-linear-regression-continuous-outcome" class="nav-link" data-scroll-target="#linear-regression-continuous-outcome">Linear regression (continuous outcome)</a></li>
   <li><a href="#matched-case-control-conditional-logistic-regression" id="toc-matched-case-control-conditional-logistic-regression" class="nav-link" data-scroll-target="#matched-case-control-conditional-logistic-regression">Matched case-control: conditional logistic regression</a></li>
+  <li><a href="#read-the-output" id="toc-read-the-output" class="nav-link" data-scroll-target="#read-the-output">Reading your result</a></li>
   <li><a href="#interaction-effect-modification" id="toc-interaction-effect-modification" class="nav-link" data-scroll-target="#interaction-effect-modification">Interaction (effect modification)</a></li>
   <li><a href="#splines" id="toc-splines" class="nav-link" data-scroll-target="#splines">Non-linear relationships (splines)</a></li>
-  <li><a href="#read-the-output" id="toc-read-the-output" class="nav-link" data-scroll-target="#read-the-output">Reading your result</a></li>
   <li><a href="#clustered-standard-errors" id="toc-clustered-standard-errors" class="nav-link" data-scroll-target="#clustered-standard-errors">Robust (clustered) standard errors</a></li>
+  <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps">Next steps</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/register-guide/registers-guide/edit/main/regression.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/register-guide/registers-guide/blob/main/regression.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/register-guide/registers-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -663,7 +664,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -676,17 +677,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>Use this page when you have the analysis-ready dataset and want an adjusted estimate for an outcome without follow-up time: logistic regression for a binary outcome, linear regression for a continuous one, and conditional logistic regression for a matched case-control study. It also covers interaction, splines, how to read the output, and robust standard errors when the same person is in the data more than once. If your outcome is time to an event, go to <a href="./time-to-event.html">Time-to-event</a> or <a href="./rates-poisson.html">Rates and rate ratios (Poisson)</a> instead.</p>
-<p><strong>Before this page:</strong> <code>path/to/analysis.rds</code> (<a href="./joins.html">Join extracts and define follow-up</a>), with <code>outcome</code> (0/1), <code>exposure</code>, <code>age</code>, <code>sex</code> and <code>pnr</code> (the pseudonymised person ID). The conditional model also needs <code>match_id</code> from <a href="./case-control.html">Case-control</a>.</p>
+<p><strong>Before this page:</strong> <code>path/to/analysis.rds</code> (<a href="./joins.html">Join extracts and define follow-up</a>), with <code>outcome</code> (0/1), <code>exposure</code>, <code>age</code>, <code>sex</code> and <code>pnr</code> (the pseudonymised person ID). The conditional model instead uses the table <code>cc</code> that you make at the end of <a href="./case-control.html#what-now">Case-control</a>, with <code>case</code>, <code>match_id</code>, <code>exposure</code> and covariates.</p>
+<p><strong>Does a model without time fit your outcome?</strong> Logistic regression fits an outcome that everyone is followed for over the same fixed window (for example death within 30 days of the index date, with nobody censored before day 30), or one measured at a single time point (for example caesarean section at birth). The <code>analysis.rds</code> from Join extracts and define follow-up has follow-up of different lengths (<code>time_days</code>). If your <code>outcome</code> counts events over that follow-up, or people are censored by death or emigration before they could have the outcome, use <a href="./time-to-event.html">Time-to-event</a> or <a href="./rates-poisson.html">Rates and rate ratios (Poisson)</a> instead.</p>
 <p>Regression relates an outcome to one or more explanatory variables (your exposure plus covariates), and is how you adjust for confounding in the analysis. The outcome is also called the <em>dependent</em> variable and the explanatory variables the <em>independent</em> ones. Explanatory variables can be continuous (e.g.&nbsp;age) or categorical (e.g.&nbsp;sex).</p>
 <ul>
-<li><strong>Linear regression</strong> (<code>lm</code>): when the outcome is <strong>continuous</strong> (e.g.&nbsp;body mass index, BMI or blood pressure). Gives differences in means.</li>
-<li><strong>Logistic regression</strong> (<code>glm</code> with <code>family = binomial</code>): when the outcome is <strong>binary</strong> (yes/no, e.g.&nbsp;whether a person got a diagnosis). Gives <strong>odds ratios</strong>.</li>
+<li><strong>Linear regression</strong> (<code>lm</code>): when the outcome is <strong>continuous</strong> (e.g.&nbsp;body mass index (BMI) or blood pressure). Gives differences in means.</li>
+<li><strong>Logistic regression</strong> (<code>glm</code> with <code>family = binomial</code>): when the outcome is <strong>binary</strong> (yes/no, e.g.&nbsp;whether a person got a diagnosis). Gives <strong>odds ratios</strong>. For a <strong>relative risk</strong> instead, use log-binomial or modified Poisson regression, with code in the binary tab of <a href="./choosing-analysis.html">Choosing an analysis</a>.</li>
 <li><strong>Conditional logistic regression</strong> (<code>survival::clogit()</code>): for <strong>matched</strong> data (e.g.&nbsp;matched case-control), where the analysis must respect the matched sets.</li>
-<li><strong>Cox regression</strong> (<code>survival::coxph()</code>): when the outcome is <strong>time-to-event</strong> (time until an event, with censoring). It models the <em>rate</em> and gives <strong>hazard ratios</strong>. Cox is also a regression, but it lives under <a href="./time-to-event.html">Time-to-event</a> because it needs a <code>Surv(time, event)</code> object and builds on the censoring and survival concepts there. It is <em>not</em> used on a plain continuous or binary outcome without time.</li>
+<li><strong>Cox regression</strong> (<code>survival::coxph()</code>): for time to an event, with censoring. It gives <strong>hazard ratios</strong> and has its own page, <a href="./time-to-event.html">Time-to-event</a>. Which model fits which question is on <a href="./choosing-analysis.html">Choosing an analysis</a>.</li>
 </ul>
 <p><code>glm</code> stands for <em>generalized linear model</em>: one function that, via the <code>family</code> argument, can fit several model types (here <code>binomial</code> = logistic). <code>clogit()</code> is a “conditional” version of logistic regression that accounts for the matching. <code>gtsummary::tbl_regression()</code> shows the result as a publication-ready table.</p>
 <p>Each model also rests on some <strong>assumptions</strong>. They are noted with each model below, together with how to check them; if they do not hold, the estimates can be misleading. What this page does <em>not</em> do is teach the theory behind the models - for that, see <a href="./learning-resources.html">Learning resources</a>.</p>
-<p><em>Paths and variable names in the examples are generic - replace them with your own.</em> <code>gtsummary</code>, <code>survival</code>, <code>sandwich</code> and <code>lmtest</code> must be installed in your R environment on DST (Statistics Denmark).</p>
+<p><em>Paths and variable names in the examples are generic - replace them with your own.</em> <code>gtsummary</code>, <code>survival</code>, <code>sandwich</code> and <code>lmtest</code> must be installed in your R environment on DST (Statistics Denmark); <code>splines</code> comes with R. How to install a package: <a href="./r-intro.html#what-is-a-function-a-package-what-does-library-do">R: the bare essentials</a>.</p>
 <section id="starting-point" class="level2">
 <h2 class="anchored" data-anchor-id="starting-point">Starting point</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;% (pipe)</span></span>
@@ -706,37 +708,70 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="co"># exponentiate = TRUE -&gt; odds ratios (OR)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li><code>family = binomial</code> makes it logistic regression.</li>
-<li><code>exponentiate = TRUE</code> shows <strong>odds ratios</strong> (OR) instead of log-odds coefficients.</li>
+<li><code>exponentiate = TRUE</code> shows <strong>odds ratios</strong> (OR) instead of log-odds coefficients. The model works on the log-odds scale; the exponential of a coefficient is the OR.</li>
+<li>R drops every row with a missing value (<code>NA</code>) in any of the model’s variables, without a warning. Compare <code>nobs(model)</code> with <code>nrow(df)</code>; how to handle missing values is on <a href="./missing-data.html">Missing data</a>.</li>
+<li>For a categorical variable, every OR compares with the <strong>reference</strong> level. For a text column that is the value first in alphabetical order (for <code>sex</code>: “Female”). Choose another with <code>relevel()</code>, for example <code>df &lt;- df %&gt;% mutate(sex = relevel(factor(sex), ref = "Male"))</code>.</li>
 </ul>
 <p><strong>Assumptions:</strong> the observations are independent (one row per person - otherwise use robust standard errors, see below), and continuous variables are linearly related to the <strong>log-odds</strong>. If linearity does not hold, you can let the variable enter as a smooth curve instead of a straight line - see <a href="#splines">Non-linear relationships (splines)</a> below.</p>
-<p>Logistic regression ignores time. In a cohort where people are followed for different lengths of time, or are censored by death or emigration before they could have the outcome, use <a href="./time-to-event.html">Cox</a> or <a href="./rates-poisson.html">Poisson</a> regression instead.</p>
 </section>
 <section id="linear-regression-continuous-outcome" class="level2">
 <h2 class="anchored" data-anchor-id="linear-regression-continuous-outcome">Linear regression (continuous outcome)</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># bmi stands for any continuous outcome. The example dataset has none (it comes</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># from the page Join extracts and define follow-up), so use your own column.</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">lm</span>(bmi <span class="sc">~</span> exposure <span class="sc">+</span> age <span class="sc">+</span> sex, <span class="at">data =</span> df) <span class="sc">%&gt;%</span> <span class="co"># linear model for a continuous outcome</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>() <span class="co"># coefficients (no exponentiation)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Assumptions:</strong> a linear relationship, constant variance (homoscedasticity), roughly normal residuals and independent observations. Save the model to a variable and check with <code>plot(model)</code>, which gives the classic residual plots; if they look skewed, a transformation of the outcome or a different model may be needed.</p>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>model_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(bmi <span class="sc">~</span> exposure <span class="sc">+</span> age <span class="sc">+</span> sex, <span class="at">data =</span> df) <span class="co"># linear model for a continuous outcome</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>model_lm <span class="sc">%&gt;%</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>() <span class="co"># coefficients (no exponentiation)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Assumptions:</strong> a linear relationship, constant variance (homoscedasticity), roughly normal residuals and independent observations. Check with <code>plot(model_lm)</code>, which gives the classic residual plots; if they look skewed, a transformation of the outcome or a different model may be needed.</p>
 </section>
 <section id="matched-case-control-conditional-logistic-regression" class="level2">
 <h2 class="anchored" data-anchor-id="matched-case-control-conditional-logistic-regression">Matched case-control: conditional logistic regression</h2>
 <p>When you have matched in a nested case-control design (<a href="./case-control.html">Case-control</a>), the analysis must respect the matching with <strong>conditional</strong> logistic regression. Use <code>clogit()</code> with a <code>strata()</code> term for the matched set.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(survival) <span class="co"># clogit()</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">clogit</span>(</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  case <span class="sc">~</span> exposure <span class="sc">+</span> education_cat <span class="sc">+</span> <span class="fu">strata</span>(match_id), <span class="co"># strata() = the matched set</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> cc</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span> <span class="co"># cc = the saved case-control table with exposure and covariates joined on (Case-control, Next step)</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="co"># -&gt; odds ratios</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)     <span class="co"># %&gt;%</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gtsummary) <span class="co"># tbl_regression()</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(survival)  <span class="co"># clogit()</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># cc = the table you made at the end of Case-control (Next step): case,</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># match_id, exposure and covariates, joined on pnr + index_date</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>model_cc <span class="ot">&lt;-</span> <span class="fu">clogit</span>(</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  case <span class="sc">~</span> exposure <span class="sc">+</span> education_cat <span class="sc">+</span> <span class="fu">strata</span>(match_id), <span class="co"># strata() = the matched set</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> cc</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>model_cc <span class="sc">%&gt;%</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="co"># -&gt; odds ratios</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>model_cc<span class="sc">$</span>nevent <span class="co"># cases left after rows with NA are dropped</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(cc<span class="sc">$</span>case)    <span class="co"># number of cases in cc</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li><code>strata(match_id)</code> tells the model which rows belong to the same matched set.</li>
+<li>A row with <code>NA</code> in any model variable is dropped, without a warning. If that row is a case, its matched set no longer contributes anything, because the controls are compared only with their own case. The last two lines show how many cases are left against how many you have. A set whose case has no control left (for example a set of one from Route A on Case-control) also contributes nothing, and <code>nevent</code> still counts its case.</li>
+<li><code>education_cat</code> is text, so its reference level is “Long”, the value first in alphabetical order. Choose another with <code>relevel()</code>, as under Logistic regression above.</li>
 <li><code>case</code> = 1 for a case, 0 for a control.</li>
 <li>Both names are the ones given in <a href="./case-control.html#save-cohort">Step 3 on Case-control</a>, whichever function did the sampling.</li>
 <li>Leave out the variables you matched on (<code>sex</code> and <code>birth_year</code> on the Case-control page). They are the same within each matched set, so the strata already handle them. Add only covariates you did not match on, such as <code>education_cat</code> above.</li>
 <li>What the odds ratio estimates depends on how the controls were sampled. With risk-set (incidence-density) sampling, where each case’s controls are drawn from those still at risk on the case’s date, the matched odds ratio estimates the incidence rate ratio (hazard ratio), and no rare-disease assumption is needed (<a href="https://doi.org/10.1093/oxfordjournals.aje.a113439">Greenland &amp; Thomas 1982</a>). Report it as an odds ratio, but interpret it as a rate ratio.</li>
 </ul>
 <p><strong>Assumptions:</strong> as for logistic regression (continuous variables linear with the log-odds). The matching itself is handled by <code>strata()</code>.</p>
+</section>
+<section id="read-the-output" class="level2">
+<h2 class="anchored" data-anchor-id="read-the-output">Reading your result</h2>
+<p>For each variable the regression table gives an <strong>estimate</strong>, a <strong>confidence interval</strong> and a <strong>p-value</strong>:</p>
+<ul>
+<li><strong>The estimate</strong> is the effect measure. For logistic regression it is an <strong>odds ratio (OR)</strong>, for log-binomial a <strong>relative risk (RR)</strong>, and for Cox (<a href="./time-to-event.html">Time-to-event</a>) a <strong>hazard ratio (HR)</strong> - all are <em>ratios</em>, where <strong>1 means no difference</strong> (above 1 = higher odds/risk/rate, below 1 = lower). For <strong>linear</strong> regression the estimate is instead a difference in means, where <strong>0</strong> means no difference. Example: OR = 1.5 → 50% higher odds; OR = 0.8 → 20% lower.</li>
+<li><strong>The 95% confidence interval</strong> shows the effect sizes that are compatible with your data, given the model: an interval built this way covers the true value in 95% of repeated studies. Narrow = precise, wide = much uncertainty. For a ratio: if the interval includes 1, the effect is not statistically significant at the 5% level. (For <code>glm</code>, <code>tbl_regression()</code> gives profile-likelihood intervals but Wald p-values, so when p is very close to 0.05 the two can disagree; checked in R 4.5 with broom 1.0.12.)</li>
+<li><strong>The p-value</strong> is the probability of seeing an effect at least as extreme as yours <em>if there were truly none</em> (and the model is right). A small p (typically &lt; 0.05) argues against “no effect”, but does <strong>not</strong> tell you how large or important the effect is - the estimate and confidence interval do. In very large register datasets even tiny, unimportant differences often become “significant”, so always look at the <strong>size</strong> (the estimate), not just p.</li>
+</ul>
+<div class="callout callout-style-simple callout-note">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>OR and HR are non-collapsible.</strong> Unlike a risk difference or relative risk, an adjusted odds ratio (and hazard ratio) can differ from the crude one <em>even when there is no confounding</em>, purely because you added covariates. So an adjusted OR is a <em>conditional</em> effect (within strata of the covariates), not the population-average effect, and “adjusted ≠ crude” is not by itself evidence of confounding. If you need a marginal (population-average) effect, standardization or IPTW (inverse probability of treatment weighting) gives one - see <a href="./weighting-iptw.html">IP weighting</a>.</p>
+</div>
+</div>
+</div>
 </section>
 <section id="interaction-effect-modification" class="level2">
 <h2 class="anchored" data-anchor-id="interaction-effect-modification">Interaction (effect modification)</h2>
@@ -751,10 +786,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>model <span class="sc">%&gt;%</span></span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="co"># OR for each term, including the interaction term</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
-<li><code>exposure * sex</code> means “both variables plus their interplay”. It is the <strong>interaction term</strong> <code>exposure:sex</code> that you read off.</li>
-<li>If the interaction term’s OR sits close to 1 (and p is large), you have <strong>no clear evidence</strong> that the effect differs between the groups - which is not the same as showing it is equal (interaction tests have low power), so report the stratum-specific estimates regardless. If it differs clearly from 1, the effect (on the odds ratio scale) depends on sex, and you should then report group-specific estimates (e.g.&nbsp;by running the model separately for each sex, or with <code>emmeans</code> / <code>marginaleffects</code>).</li>
+<li><code>exposure * sex</code> means “both variables plus their interplay”. The <strong>interaction term</strong> is the row <code>exposure * Male</code> in the table (as gtsummary 2.6.1 labels it): how many times larger the exposure’s OR is in men than in women.</li>
+<li>With the interaction in the model, the <code>exposure</code> row is the OR <strong>in the reference group only</strong> (here women, because “Female” comes first in alphabetical order), not an overall effect. The OR in men is the <code>exposure</code> OR multiplied by the <code>exposure * Male</code> OR. For the OR in men with its confidence interval, fit the model again with men as the reference (<code>relevel()</code>, see Logistic regression above): the <code>exposure</code> row is then the OR in men.</li>
+<li>If the interaction term’s OR sits close to 1 (and p is large), you have <strong>no clear evidence</strong> that the effect differs between the groups - which is not the same as showing it is equal (interaction tests have low power), so report the stratum-specific estimates regardless. If it differs clearly from 1, the effect (on the odds ratio scale) depends on sex, and you should then report group-specific estimates (from this model as above, with <code>emmeans</code> / <code>marginaleffects</code>, or by running the model separately for each sex, which also lets the other covariates’ effects differ by sex).</li>
 </ul>
-<p>A product term tests interaction on the multiplicative (ratio) scale: does the exposure change the odds ratio differently between groups? For public health the additive scale (differences in absolute risk) is often more relevant, and it is measured with RERI (relative excess risk due to interaction). The two scales can give different answers, so be explicit about which you report. See <a href="#read-more-regression">Further information</a>.</p>
+<p>A product term tests interaction on the multiplicative (ratio) scale: does the exposure’s odds ratio differ between the groups? For public health the additive scale (differences in absolute risk) is often more relevant, and it is measured with RERI (relative excess risk due to interaction). The two scales can give different answers, so be explicit about which you report. See <a href="#read-more-regression">Further information</a>.</p>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -785,52 +821,46 @@ Why “significant in one group, not in the other” shows no difference
 <section id="splines" class="level2">
 <h2 class="anchored" data-anchor-id="splines">Non-linear relationships (splines)</h2>
 <p>By default, the models above assume a continuous variable is related to the outcome in a <strong>straight line</strong> on the model’s scale: in logistic regression each extra year of age changes the log-odds by the same amount (multiplies the odds by the same factor), whether you go from 30 to 31 or from 70 to 71. That often fits poorly - the risk of many outcomes rises only slowly at young ages and steeply later. That is a <strong>curve</strong>, not a straight line.</p>
-<p>A <strong>spline</strong> lets the variable enter as a <strong>smooth curve</strong> instead of a straight line, so the model finds the shape itself. You only decide how bendy the curve may be (via the number of <em>degrees of freedom</em> - how many “bends” the curve may have).</p>
+<p>A <strong>spline</strong> lets the variable enter as a <strong>smooth curve</strong> instead of a straight line, so the model finds the shape itself. You only decide how bendy the curve may be, via the number of <em>degrees of freedom</em>: more means a more flexible curve. With <code>df = 3</code>, <code>ns()</code> joins three pieces of curve at two points (knots), placed at the 33rd and 67th percentiles of the variable.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(splines) <span class="co"># ns() = "natural spline" (a smooth curve)</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">glm</span>(</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>model_spline <span class="ot">&lt;-</span> <span class="fu">glm</span>(</span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  outcome <span class="sc">~</span> <span class="fu">ns</span>(age, <span class="at">df =</span> <span class="dv">3</span>) <span class="sc">+</span> exposure <span class="sc">+</span> sex, <span class="co"># age as a smooth curve instead of a straight line</span></span>
 <span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> df,</span>
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> binomial</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co"># The curve: predicted risk across age, for one group (unexposed women)</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>age_grid <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">age      =</span> <span class="fu">seq</span>(<span class="fu">min</span>(df<span class="sc">$</span>age, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="fu">max</span>(df<span class="sc">$</span>age, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">length.out =</span> <span class="dv">100</span>),</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">exposure =</span> <span class="dv">0</span>,       <span class="co"># unexposed</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">sex      =</span> <span class="st">"Female"</span> <span class="co"># women</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>age_grid<span class="sc">$</span>risk <span class="ot">&lt;-</span> <span class="fu">predict</span>(model_spline, <span class="at">newdata =</span> age_grid, <span class="at">type =</span> <span class="st">"response"</span>) <span class="co"># risk, not log-odds</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(age_grid<span class="sc">$</span>age, age_grid<span class="sc">$</span>risk, <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">xlab =</span> <span class="st">"Age at index"</span>, <span class="at">ylab =</span> <span class="st">"Predicted risk"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
-<li><code>ns(age, df = 3)</code> replaces the straight line for <code>age</code> with a smooth curve. <code>df = 3</code> controls the bendiness: more degrees of freedom = a more flexible curve. <strong>3-4</strong> is a common starting point.</li>
+<li><code>ns(age, df = 3)</code> replaces the straight line for <code>age</code> with a smooth curve. <strong>3-4</strong> degrees of freedom is a common starting point.</li>
 <li>It works in all the models on these pages (logistic, linear, Cox, Poisson) - just wrap the continuous variable in <code>ns(...)</code>.</li>
 <li>Especially useful when the variable is your <strong>exposure</strong> (so you see the dose-response shape itself) or a <strong>strong confounder</strong> (so a too-rigid straight line does not leave <em>residual confounding</em>, i.e.&nbsp;confounding left after adjustment).</li>
-<li><strong>You no longer read off a single number.</strong> A spline variable has no single odds ratio, because the effect changes across the values. Instead you <strong>plot</strong> the fitted curve (e.g.&nbsp;predicted risk against age) to show the relationship. The <code>ggeffects</code> or <code>marginaleffects</code> packages do this in a few lines.</li>
+<li><strong>You no longer read off a single number.</strong> A spline variable has no single odds ratio, because the effect changes across the values. Instead you <strong>plot</strong> the fitted curve (predicted risk against age), as in the last lines of the code above.</li>
 </ul>
-</section>
-<section id="read-the-output" class="level2">
-<h2 class="anchored" data-anchor-id="read-the-output">Reading your result</h2>
-<p>For each variable the regression table gives an <strong>estimate</strong>, a <strong>confidence interval</strong> and a <strong>p-value</strong>:</p>
-<ul>
-<li><strong>The estimate</strong> is the effect measure. For logistic regression it is an <strong>odds ratio (OR)</strong>, for log-binomial a <strong>relative risk (RR)</strong>, and for Cox (<a href="./time-to-event.html">Time-to-event</a>) a <strong>hazard ratio (HR)</strong> - all are <em>ratios</em>, where <strong>1 means no difference</strong> (above 1 = higher odds/risk/rate, below 1 = lower). For <strong>linear</strong> regression the estimate is instead a difference in means, where <strong>0</strong> means no difference. Example: OR = 1.5 → 50% higher odds; OR = 0.8 → 20% lower.</li>
-<li><strong>The 95% confidence interval</strong> shows the effect sizes that are compatible with your data, given the model: an interval built this way covers the true value in 95% of repeated studies. Narrow = precise, wide = much uncertainty. For a ratio: if the interval includes 1, the effect is not statistically significant at the 5% level.</li>
-<li><strong>The p-value</strong> is the probability of seeing an effect at least as extreme as yours <em>if there were truly none</em> (and the model is right). A small p (typically &lt; 0.05) argues against “no effect”, but does <strong>not</strong> tell you how large or important the effect is - the estimate and confidence interval do. In very large register datasets even tiny, unimportant differences often become “significant”, so always look at the <strong>size</strong> (the estimate), not just p.</li>
-</ul>
-<div class="callout callout-style-simple callout-note">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p><strong>OR and HR are non-collapsible.</strong> Unlike a risk difference or relative risk, an adjusted odds ratio (and hazard ratio) can differ from the crude one <em>even when there is no confounding</em>, purely because you added covariates. So an adjusted OR is a <em>conditional</em> effect (within strata of the covariates), not the population-average effect, and “adjusted ≠ crude” is not by itself evidence of confounding. If you need a marginal (population-average) effect, standardization or IPTW (inverse probability of treatment weighting) gives one - see <a href="./weighting-iptw.html">IP weighting</a>.</p>
-</div>
-</div>
-</div>
 </section>
 <section id="clustered-standard-errors" class="level2">
 <h2 class="anchored" data-anchor-id="clustered-standard-errors">Robust (clustered) standard errors</h2>
-<p>When the same person appears several times in the dataset - e.g.&nbsp;if the comparison cohort is matched <strong>with replacement</strong>, or a comparison person later becomes exposed (crossover, see <a href="./comparison-cohort.html">Comparison cohort</a>) - the rows are not independent. If you ignore this, the confidence intervals come out too narrow. The fix is <strong>clustered (robust) standard errors</strong>: a way of computing the uncertainty that accounts for rows from the same person being linked. If each person appears only once, you do not need this.</p>
+<p>When the same person appears several times in the dataset - e.g.&nbsp;if the comparison cohort is matched <strong>with replacement</strong>, or a comparison person later becomes exposed (crossover, see <a href="./comparison-cohort.html">Comparison cohort</a>) - the rows are not independent. If you ignore this, the confidence intervals can come out too narrow. The fix is <strong>clustered (robust) standard errors</strong>: a way of computing the uncertainty that accounts for rows from the same person being linked. If each person appears only once, you do not need this for repeated persons (other clusters, such as hospitals or siblings, are in the fold-out below).</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(sandwich)                        <span class="co"># vcovCL(): "sandwich" estimator of the variance</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lmtest)                          <span class="co"># coeftest(): test the coefficients with a chosen variance</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">glm</span>(outcome <span class="sc">~</span> exposure <span class="sc">+</span> age <span class="sc">+</span> sex, <span class="at">data =</span> df, <span class="at">family =</span> binomial)</span>
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="fu">coeftest</span>(model,                          <span class="co"># show the coefficients ...</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">vcov =</span> <span class="fu">vcovCL</span>(model, <span class="at">cluster =</span> <span class="sc">~</span> pnr))  <span class="co"># ... with SEs clustered on person id</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>vc <span class="ot">&lt;-</span> <span class="fu">vcovCL</span>(model, <span class="at">cluster =</span> <span class="sc">~</span> pnr)     <span class="co"># covariance matrix clustered on person id</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="fu">coeftest</span>(model, <span class="at">vcov =</span> vc)               <span class="co"># coefficients with clustered standard errors (log-odds scale)</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">cbind</span>(<span class="at">OR =</span> <span class="fu">coef</span>(model), <span class="fu">coefci</span>(model, <span class="at">vcov. =</span> vc))) <span class="co"># exp() turns log-odds into OR with 95% CI</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li><code>vcovCL(model, cluster = ~ pnr)</code> is the cluster-robust covariance matrix (clustered on <code>pnr</code>). “Sandwich” only refers to the shape of the formula - the point is that it does not assume independent rows.</li>
+<li><code>coeftest()</code> shows log-odds, like the model itself; the last line gives the odds ratios. <code>broom::tidy()</code> on a <code>coeftest</code> result ignores <code>exponentiate = TRUE</code> (it says so in a message, broom 1.0.12), so exponentiate yourself as above.</li>
 <li>For a Cox model you do it with the <code>cluster</code> argument in <code>coxph()</code> instead (see <a href="./time-to-event.html">Time-to-event</a>).</li>
 </ul>
 <details>
@@ -840,7 +870,7 @@ Mixed models: when each cluster should have its own baseline level
 <p>A <strong>cluster</strong> is a group of <strong>rows</strong> that belong together and are therefore more alike than two random rows - a group of <em>rows</em>, not necessarily of people. It can be <strong>several rows from the same person</strong> (e.g.&nbsp;repeated measurements over time), all patients at the <strong>same hospital</strong>, or <strong>siblings</strong> in the same family. So a person is a cluster only if they appear in several rows; if you have exactly one row per person, there is no person cluster. Rows in the same cluster are correlated because they share something, and that breaks the assumption of independent rows. You have two choices:</p>
 <ul>
 <li><strong>Cluster-robust standard errors</strong> (the section above): keep your model, but correct the confidence intervals so they account for the correlation. The effect estimate is <strong>unchanged</strong>; you still get <strong>one overall effect</strong>.</li>
-<li><strong>Mixed model (random effects):</strong> let each cluster have <strong>its own baseline level</strong> in the model (a <em>random intercept</em>) - e.g.&nbsp;each hospital gets its own baseline risk, instead of the model pretending all hospitals are the same. (To “model the cluster” means exactly that: building the groups’ differences into the model instead of ignoring them.) “Mixed” = it mixes <strong>fixed effects</strong> (the usual coefficients, the same for everyone, e.g.&nbsp;the exposure effect) with <strong>random effects</strong> (the variation between clusters).</li>
+<li><strong>Mixed model (random effects):</strong> let each cluster have <strong>its own baseline level</strong> in the model (a <em>random intercept</em>) - e.g.&nbsp;each hospital gets its own baseline risk, instead of the model pretending all hospitals are the same. (To “model the cluster” means exactly that: building the groups’ differences into the model instead of ignoring them.) “Mixed” = it mixes <strong>fixed effects</strong> (the usual coefficients, the same for everyone, e.g.&nbsp;the exposure effect) with <strong>random effects</strong> (the variation between clusters). In a logistic mixed model the exposure OR applies <em>within</em> a cluster, whereas the OR from the ordinary model with robust standard errors is averaged over the clusters, so the two numbers answer different questions (<a href="https://doi.org/10.2307/2531734">Zeger, Liang &amp; Albert 1988</a>).</li>
 </ul>
 <p>Choose a <strong>mixed model</strong> when the clustering structure is itself of interest, when you have <strong>repeated measurements</strong> or <strong>many small clusters</strong>, or when you want to separate variation <em>within</em> and <em>between</em> clusters. In R: <a href="https://CRAN.R-project.org/package=lme4"><code>lme4</code></a> (<code>glmer()</code>/<code>lmer()</code>), and <a href="https://CRAN.R-project.org/package=coxme"><code>coxme</code></a> for a Cox model. A thorough treatment is beyond this page.</p>
 </details>
@@ -874,6 +904,14 @@ Mixed models: when each cluster should have its own baseline level
 </ul>
 </div>
 </div>
+</section>
+<section id="next-steps" class="level2">
+<h2 class="anchored" data-anchor-id="next-steps">Next steps</h2>
+<ul>
+<li><a href="./time-to-event.html">Time-to-event</a>: Cox regression when follow-up time differs between people.</li>
+<li><a href="./sensitivity-analyses.html">Sensitivity analyses</a>: check how much your result depends on the choices you made.</li>
+<li><a href="./export.html">Output control and export</a>: what a regression table must pass before it leaves DST.</li>
+</ul>
 
 
 </section>

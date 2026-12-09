@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Extract drug exposure from LMDB, the Danish Prescription Register, in R: filter ATC codes for your cohort, define users, and tell products apart with vnr.">
 
 <title>Medication (ATC) from LMDB – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-2f3db90c57274a9d59765bfc593fb40a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -633,6 +633,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#coverage" id="toc-coverage" class="nav-link active" data-scroll-target="#coverage">What LMDB covers, and what it does not</a></li>
   <li><a href="#roles" id="toc-roles" class="nav-link" data-scroll-target="#roles">Exposure, outcome or covariate: one extract, different date filters</a></li>
   <li><a href="#the-pattern" id="toc-the-pattern" class="nav-link" data-scroll-target="#the-pattern">Extract the dispensings for your cohort</a></li>
+  <li><a href="#index-date" id="toc-index-date" class="nav-link" data-scroll-target="#index-date">Place the dispensings around the index date</a></li>
   <li><a href="#defining-users" id="toc-defining-users" class="nav-link" data-scroll-target="#defining-users">Define users: at least N dispensings within a window</a></li>
   <li><a href="#atc-columns" id="toc-atc-columns" class="nav-link" data-scroll-target="#atc-columns">Which ATC column?</a>
   <ul class="collapse">
@@ -667,7 +668,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -679,13 +680,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Use this page to extract dispensed prescriptions for your cohort and turn them into a variable: a first dispensing date, a user/non-user flag, or the raw material for exposure time. You end with an <code>.rds</code> file of dispensings, one row per fill, that the later steps on this page reduce to one row per person.</p>
+<p>Use this page to extract dispensed prescriptions for your cohort and turn them into a variable: a first dispensing date, a user/non-user flag, or the raw material for exposure time. You end with two <code>.rds</code> files: every dispensing, one row per fill, and one row per person and index date with medication at baseline and the first dispensing after index, ready to join onto the cohort.</p>
 <p><strong>Before this page:</strong> <code>path/to/full_cohort.rds</code>, your cohort (<a href="./comparison-cohort.html">Comparison cohort</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group).</p>
 <p>Looking for medication given in hospital (the Hospital Medication Register, SMR)? That is on <a href="./hospital-medication.html">Hospital medication (SMR)</a>.</p>
 <p>Prescriptions are in LMDB (Lægemiddeldatabasen). In the literature the same data are described as the Danish National Prescription Registry, the part of the Register of Medicinal Product Statistics that holds prescriptions filled by individuals at community pharmacies (<a href="https://doi.org/10.1093/ije/dyw213">Pottegård et al. 2017</a>). LMDB has one row per dispensed prescription, so one person can have hundreds of rows. The two columns you almost always use are:</p>
 <ul>
 <li><strong><code>atc</code>:</strong> the drug’s ATC code (Anatomical Therapeutic Chemical classification), for example <code>"A10BA02"</code> for metformin.</li>
-<li><strong><code>eksd</code>:</strong> the dispensing date, the day the prescription was collected at the pharmacy. Use it as the prescription date, in the same way as <code>date_contact</code> in LPR (the National Patient Register).</li>
+<li><strong><code>eksd</code>:</strong> the dispensing date, the day the prescription was collected at the pharmacy. Use it as the prescription date, in the same way as the contact date for diagnoses in LPR (the National Patient Register), called <code>date_contact</code> on <a href="./extract-from-lpr.html">Extract from LPR</a>.</li>
 </ul>
 <p>The full column list is in <a href="./register-reference.html#lmdb">Registers and variables</a>.</p>
 <section id="coverage" class="level2">
@@ -705,7 +706,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Until 1996, a child’s prescriptions were recorded under the mother, not the child.</strong> Prescriptions for children were issued in the mother’s name until 1996, and in the child’s own name after that (<a href="https://doi.org/10.1093/ije/dyw213">Pottegård et al. 2017</a>). If your cohort includes children with drug exposure in those years, filtering LMDB by the child’s own <code>pnr</code> (the pseudonymised person ID) misses those prescriptions without any error: they are in the register, but under another person’s <code>pnr</code>. The source gives no exact date in 1996, so the cautious choice is to treat a child’s dispensings as reliable from 1997.</p>
+<p><strong>Until 1996, a child’s prescriptions were recorded under the mother, not the child.</strong> Prescriptions for children were issued in the mother’s name until 1996, and in the child’s own name after that (<a href="https://doi.org/10.1093/ije/dyw213">Pottegård et al. 2017</a>). If your cohort includes children with drug exposure in those years, filtering LMDB by the child’s own <code>pnr</code> (the pseudonymised person ID) misses those prescriptions without any error: they are in the register, but under another person’s <code>pnr</code>. Children got their own health insurance card from 1 January 1996, and only from summer 1996 was the child’s own card used almost always (<a href="https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=14">Sundhedsdatastyrelsen’s documentation of the register</a>, variable <code>bald</code>, in Danish). So treat a child’s dispensings as reliable from 1997. Even after that, a few stay under a parent’s <code>pnr</code>, for example for newborns who are not yet named. On those rows <code>bald</code> holds the child’s age (the column runs until March 2011), and <code>pnr</code>, sex and age are the parent’s. The same documentation says the child’s age is not always filled in, so children’s use is undercounted and young women’s overcounted. If your cohort is young children, count the rows with <code>bald</code> filled in before you trust a “non-user”.</p>
 </div>
 </div>
 </div>
@@ -749,11 +750,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
+<p>The code for the covariate and the outcome is in <a href="#index-date">Place the dispensings around the index date</a>, once you have extracted the dispensings.</p>
 <p>If the first dispensing defines the index date, require a period before it with no dispensing of the drug (a washout). Otherwise people who have been on the drug for years enter as new users. LMDB starts in 1995, so nobody has a washout that reaches further back than that.</p>
 </section>
 <section id="the-pattern" class="level2">
 <h2 class="anchored" data-anchor-id="the-pattern">Extract the dispensings for your cohort</h2>
-<p>ATC codes have no D-prefix (unlike the ICD codes, International Classification of Diseases, in LPR, see <a href="./understand-lpr.html#icd-codes-and-the-d-prefix">Understand LPR</a>), so you match directly on the start of the code. <code>read_register()</code> requires fastreg set up with the path to your registers (<a href="./parquet-and-fastreg.html#fastreg-paths">Point fastreg at your registers</a>). If they are still SAS (a statistics program) files, convert them first (<a href="./parquet-and-fastreg.html#convert-sas-to-parquet">Convert SAS files to Parquet</a>).</p>
+<p>ATC codes have no D-prefix, unlike the ICD codes (International Classification of Diseases) in LPR (<a href="./understand-lpr.html#icd-codes-and-the-d-prefix">Understand LPR</a>), so you match directly on the start of the code. <code>read_register()</code> requires fastreg set up with the path to your registers (<a href="./parquet-and-fastreg.html#fastreg-paths">Point fastreg at your registers</a>). If they are still SAS (a statistics program) files, convert them first (<a href="./parquet-and-fastreg.html#convert-sas-to-parquet">Convert SAS files to Parquet</a>).</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -770,38 +772,73 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="co"># only HERE is data pulled into RAM - ALL dispensings, one row per fill</span></span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>medication <span class="ot">&lt;-</span> medication_rx <span class="sc">%&gt;%</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(eksd) <span class="sc">%&gt;%</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="co"># first dispensing per person</span></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(medication_rx, <span class="st">"path/to/extract_medication_rx.rds"</span>) <span class="co"># keep all fills: the user definition below needs them</span></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(medication, <span class="st">"path/to/extract_medication.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><code>substr(atc, 1, 5) == "A10BJ"</code> matches the whole ATC group (all GLP-1 analogues; GLP-1 is glucagon-like peptide-1). For several groups at once, use a regular expression as in LPR: <code>grepl("^A10BJ|^A10BA", atc)</code>. Code matching (regex, <code>%in%</code> with a code list, <code>!!</code>) is explained in <a href="./extract-from-lpr.html">Extract from LPR</a> and <a href="./function-guide.html#filter-conditions">Functions: overview</a>. Reducing to one row per person is explained in <a href="./long-wide.html">Long ↔︎ wide format</a>. Here it is <code>slice(1)</code> for the first dispensing, but it could also be ever/never or a count in a window (see the role table above).</p>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="co"># A fixed order: with two fills on the first day, which atc and vnr are</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="co"># kept would otherwise depend on the order the query returned.</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(pnr, eksd, atc, vnr) <span class="sc">%&gt;%</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="co"># first dispensing per person</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(medication_rx, <span class="st">"path/to/extract_medication_rx.rds"</span>) <span class="co"># keep all fills: the steps below need them</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>substr(atc, 1, 5) == "A10BJ"</code> matches the whole ATC group (all GLP-1 analogues; GLP-1 is glucagon-like peptide-1). For several groups at once, use a regular expression as in LPR: <code>grepl("^A10BJ|^A10BA", atc)</code>. Code matching (regex, <code>%in%</code> with a code list, <code>!!</code>) is explained in <a href="./extract-from-lpr.html">Extract from LPR</a> and <a href="./function-guide.html#filter-conditions">Functions: overview</a>. Reducing to one row per person is explained in <a href="./long-wide.html">Long ↔︎ wide format</a>. Here it is <code>slice(1)</code> for the first dispensing ever, which is what you need when the first dispensing defines the index date. For a covariate or an outcome, the dispensing has to be placed relative to the index date, which is the next step.</p>
+</section>
+<section id="index-date" class="level2">
+<h2 class="anchored" data-anchor-id="index-date">Place the dispensings around the index date</h2>
+<p>For a covariate or an outcome, the role table comes down to one filter on <code>eksd</code> against the cohort’s <code>index_date</code>. Join on <code>pnr</code>, then keep <code>pnr</code> and <code>index_date</code> together: with matching with replacement one person can have several index dates (<a href="./data-manipulation.html#join-key">the join key</a>), and grouping by <code>pnr</code> alone would merge them.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># select, distinct, inner_join, filter, mutate, group_by, summarise, left_join</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date) <span class="co"># one row per person and index date</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Every fill for every index date of the same person</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>rx_by_index <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(medication_rx, <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">relationship =</span> <span class="st">"many-to-many"</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Covariate: any fill in the year before index. A fill ON the index day counts</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co"># as baseline here; decide this once and write it into your methods.</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>baseline_use <span class="ot">&lt;-</span> rx_by_index <span class="sc">%&gt;%</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(eksd <span class="sc">&lt;=</span> index_date, eksd <span class="sc">&gt;</span> index_date <span class="sc">-</span> <span class="dv">365</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date) <span class="sc">%&gt;%</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">rx_baseline =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Outcome: the first fill after index</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>first_rx_after <span class="ot">&lt;-</span> rx_by_index <span class="sc">%&gt;%</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(eksd <span class="sc">&gt;</span> index_date) <span class="sc">%&gt;%</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr, index_date) <span class="sc">%&gt;%</span> <span class="co"># one row per person AND index date</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">first_rx_after =</span> <span class="fu">min</span>(eksd), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="co"># One row per cohort row: no fill means FALSE or NA, not a missing row</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>medication_by_index <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(baseline_use, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(first_rx_after, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">rx_baseline =</span> <span class="fu">coalesce</span>(rx_baseline, <span class="cn">FALSE</span>)) <span class="co"># no fill in the window = not a user</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(medication_by_index, <span class="st">"path/to/extract_medication.rds"</span>) <span class="co"># pnr + index_date, rx_baseline, first_rx_after</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The window (365 days) is your choice, like the numbers in the user definition below. If the outcome is <em>new</em> treatment, people with <code>rx_baseline == TRUE</code> were already treated, so exclude them or analyse them separately. A year without a fill does not by itself make the others new users: see the washout paragraph under <a href="#roles">Exposure, outcome or covariate</a>. Join the file onto the cohort on <code>pnr</code> and <code>index_date</code>, as in <a href="./joins.html#attach-covariates">Attach covariates measured at index</a>.</p>
 </section>
 <section id="defining-users" class="level2">
 <h2 class="anchored" data-anchor-id="defining-users">Define users: at least N dispensings within a window</h2>
 <p>One dispensing is weak evidence of treatment, because some people fill a prescription once and stop. A common definition is therefore at least two dispensings within a window, with the onset date being the date the definition is first met.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># group_by, mutate, lag, filter, summarise</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Does the person have `min_dispensings` fills inside `window_days`?</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># lag() looks back to the (min_dispensings - 1)th previous fill for that person,</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># so the gap between them is the span of the whole qualifying run.</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>flag_users <span class="ot">&lt;-</span> <span class="cf">function</span>(data, <span class="at">min_dispensings =</span> <span class="dv">2</span>, <span class="at">window_days =</span> <span class="dv">365</span>) {</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  data <span class="sc">%&gt;%</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">arrange</span>(pnr, eksd) <span class="sc">%&gt;%</span>                       <span class="co"># lag() needs the rows in date order</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">lookback =</span> <span class="fu">lag</span>(eksd, <span class="at">n =</span> min_dispensings <span class="sc">-</span> <span class="dv">1</span>),</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>      <span class="at">gap_days =</span> <span class="fu">as.numeric</span>(eksd <span class="sc">-</span> lookback)</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(gap_days), gap_days <span class="sc">&lt;=</span> window_days) <span class="sc">%&gt;%</span>  <span class="co"># the run is short enough</span></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="at">onset_date =</span> <span class="fu">min</span>(eksd), <span class="at">.groups =</span> <span class="st">"drop"</span>)    <span class="co"># first date the rule is met</span></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>users <span class="ot">&lt;-</span> <span class="fu">flag_users</span>(medication_rx, <span class="at">min_dispensings =</span> <span class="dv">2</span>, <span class="at">window_days =</span> <span class="dv">365</span>) <span class="co"># ALL fills, not the first-only table</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># group_by, mutate, lag, filter, summarise</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Does the person have `min_dispensings` fills inside `window_days`?</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># lag() looks back to the (min_dispensings - 1)th previous fill for that person,</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># so the gap between them is the span of the whole qualifying run.</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>flag_users <span class="ot">&lt;-</span> <span class="cf">function</span>(data, <span class="at">min_dispensings =</span> <span class="dv">2</span>, <span class="at">window_days =</span> <span class="dv">365</span>) {</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  data <span class="sc">%&gt;%</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">arrange</span>(pnr, eksd) <span class="sc">%&gt;%</span>                       <span class="co"># lag() needs the rows in date order</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">lookback =</span> <span class="fu">lag</span>(eksd, <span class="at">n =</span> min_dispensings <span class="sc">-</span> <span class="dv">1</span>),</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>      <span class="at">gap_days =</span> <span class="fu">as.numeric</span>(eksd <span class="sc">-</span> lookback)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(gap_days), gap_days <span class="sc">&lt;=</span> window_days) <span class="sc">%&gt;%</span>  <span class="co"># the run is short enough</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="at">onset_date =</span> <span class="fu">min</span>(eksd), <span class="at">.groups =</span> <span class="st">"drop"</span>)    <span class="co"># first date the rule is met</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>users <span class="ot">&lt;-</span> <span class="fu">flag_users</span>(medication_rx, <span class="at">min_dispensings =</span> <span class="dv">2</span>, <span class="at">window_days =</span> <span class="dv">365</span>) <span class="co"># ALL fills, not the first-only table</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -820,39 +857,40 @@ Many ATC conditions at once: <code>regmorbidity::mb_extract_medication_batch()</
 </summary>
 <p>The recipe above is the one to keep for one drug, or a few. It opens LMDB with <code>read_register()</code>, filters, collects, and calls <code>flag_users()</code>. Use this fold-out only when you need many ATC conditions, each with its own “N dispensings within a window” rule. Doing that with the recipe above scans LMDB once per condition.</p>
 <p><code>mb_extract_medication_batch()</code> in <a href="https://github.com/sara-schwartz/regmorbidity"><code>regmorbidity</code></a> puts every condition that shares the same <code>(min_prescriptions, window_days)</code> into one query, and only the onset rows come back to R. In the bundled code list, pain is 4 dispensings within 365 days. The other ATC conditions are 2 within 365 days, so those are one query and pain is a second. Onset is the dispensing that meets the rule. The package is on GitHub only and in development; it computes no score and is not a comorbidity index.</p>
-<p>On 26 September 2026 the 15 ATC conditions then in the bundled list (14 on the 2-within-365 rule, plus pain) matched <code>mb_flag_users()</code> on the real LMDB at DST (Statistics Denmark). Conditions have been added to the list since. The DST check covers those 15, not automatically a condition added later.</p>
+<p>On 26 September 2026 a prototype script of this batched design ran on the real LMDB at DST (Statistics Denmark), for the 15 ATC conditions then in the bundled list (14 on the 2-within-365 rule, plus pain). On the first 3,000 matching people per condition, its onsets matched those of an earlier one-condition script. The package functions themselves have not yet run on DST, and conditions have been added to the list since.</p>
 <p>Do not use <code>mb_extract_diagnosis_batch()</code> from this page. It has not been run on DST.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># remotes::install_github("sara-schwartz/regmorbidity")</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(regmorbidity) <span class="co"># mb_extract_medication_batch(), mb_codelist()</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(DBI)          <span class="co"># dbConnect, dbExecute</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(duckdb)</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)        <span class="co"># tbl</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># A dbplyr lazy table on one plain DuckDB connection, as in</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co"># "Several registers on one DuckDB connection". This function's window</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># step is written for dbplyr. duckplyr::read_parquet_duckdb() gives a</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co"># duckplyr table, and so does read_register() from fastreg 0.14.3 on</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co"># (see the fastreg versions on Set up registers). The plain connection</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co"># works whichever fastreg version you have.</span></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>con <span class="ot">&lt;-</span> <span class="fu">dbConnect</span>(<span class="fu">duckdb</span>())</span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="fu">dbExecute</span>(con, <span class="st">"CREATE VIEW lmdb AS SELECT * FROM read_parquet(</span></span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="st">  'path/to/lmdb/**/*.parquet',</span></span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="st">  hive_partitioning = true)"</span>)</span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>lmdb <span class="ot">&lt;-</span> <span class="fu">tbl</span>(con, <span class="st">"lmdb"</span>)</span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="co"># from is required. Omitting it is an error, not "start at the beginning".</span></span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="co"># 1997-01-01 is what the package README recommends: children's prescriptions</span></span>
-<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="co"># were recorded under the mother until 1996 (see the warning higher up on</span></span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="co"># this page). Pass a later date if your own study starts later.</span></span>
-<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>rx <span class="ot">&lt;-</span> <span class="fu">mb_extract_medication_batch</span>(</span>
-<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  lmdb,</span>
-<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  <span class="at">codes =</span> <span class="fu">mb_codelist</span>(),          <span class="co"># or conditions = c("diabetes", "pain")</span></span>
-<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>  <span class="at">ids =</span> cohort_pnrs,              <span class="co"># the same cohort as the recipe above</span></span>
-<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  <span class="at">code_col =</span> <span class="st">"atc"</span>,               <span class="co"># the full code, not atc2 or atc4</span></span>
-<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>  <span class="at">date_col =</span> <span class="st">"eksd"</span>,</span>
-<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>  <span class="at">from =</span> <span class="fu">as.Date</span>(<span class="st">"1997-01-01"</span>),</span>
-<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">outdir =</span> <span class="st">"path/to/medication-conditions"</span></span>
-<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The code opens LMDB as a view on one plain DuckDB connection, as in <a href="./parquet-and-fastreg.html#duckdb-views">Several registers on one DuckDB connection</a>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># remotes::install_github("sara-schwartz/regmorbidity")</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(regmorbidity) <span class="co"># mb_extract_medication_batch(), mb_codelist()</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(DBI)          <span class="co"># dbConnect, dbExecute</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(duckdb)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)        <span class="co"># tbl</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co"># A dbplyr lazy table on one plain DuckDB connection, as linked above.</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co"># This function's window step is written for dbplyr.</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># duckplyr::read_parquet_duckdb() gives a</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co"># duckplyr table, and so does read_register() from fastreg 0.14.3 on</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co"># (see "Which fastreg version you have" on Set up register reading). The plain connection</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="co"># works whichever fastreg version you have.</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>con <span class="ot">&lt;-</span> <span class="fu">dbConnect</span>(<span class="fu">duckdb</span>())</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="fu">dbExecute</span>(con, <span class="st">"CREATE VIEW lmdb AS SELECT * FROM read_parquet(</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="st">  'path/to/lmdb/**/*.parquet',</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="st">  hive_partitioning = true)"</span>)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>lmdb <span class="ot">&lt;-</span> <span class="fu">tbl</span>(con, <span class="st">"lmdb"</span>)</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="co"># from is required. Omitting it is an error, not "start at the beginning".</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="co"># 1997-01-01 is what the package README recommends: children's prescriptions</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="co"># were recorded under the mother until 1996 (see the warning higher up on</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="co"># this page). Pass a later date if your own study starts later.</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>rx <span class="ot">&lt;-</span> <span class="fu">mb_extract_medication_batch</span>(</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>  lmdb,</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>  <span class="at">codes =</span> <span class="fu">mb_codelist</span>(),          <span class="co"># or conditions = c("diabetes", "pain")</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>  <span class="at">ids =</span> cohort_pnrs,              <span class="co"># the same cohort as the recipe above</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>  <span class="at">code_col =</span> <span class="st">"atc"</span>,               <span class="co"># the full code, not atc2 or atc4</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>  <span class="at">date_col =</span> <span class="st">"eksd"</span>,</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>  <span class="at">from =</span> <span class="fu">as.Date</span>(<span class="st">"1997-01-01"</span>),</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">outdir =</span> <span class="st">"path/to/medication-conditions"</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>code_col</code> has to be <code>atc</code>. The shorter columns (<code>atc1</code> to <code>atc4</code>) do not hold the full code the list is matched against.</p>
 <p>The result is one <code>.rds</code> per condition in <code>outdir</code>. Resume skips a rule-batch only when every condition in that batch already has a file. If one file in the batch is missing, the whole batch runs again and overwrites the files that were already there.</p>
 </details>
@@ -927,13 +965,13 @@ Many ATC conditions at once: <code>regmorbidity::mb_extract_medication_batch()</
 </div>
 </div>
 <p>So filter on <code>atc</code>, not on the level columns. It is seven characters, it contains every level as a prefix, and <code>substr(atc, 1, 3)</code> gives you exactly what <code>atc2</code> holds. There is no case where a level column lets you filter something <code>atc</code> cannot:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># filter, select, collect</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Ischaemic heart disease treatment, defined as organic nitrates (C01DA):</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>ihd <span class="ot">&lt;-</span> lmdb <span class="sc">%&gt;%</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">grepl</span>(<span class="st">"^C01DA"</span>, atc)) <span class="sc">%&gt;%</span> <span class="co"># the full definition, in one filter</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, atc, eksd) <span class="sc">%&gt;%</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># filter, select, collect</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Ischaemic heart disease treatment, defined as organic nitrates (C01DA):</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>ihd <span class="ot">&lt;-</span> lmdb <span class="sc">%&gt;%</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">grepl</span>(<span class="st">"^C01DA"</span>, atc)) <span class="sc">%&gt;%</span> <span class="co"># the full definition, in one filter</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, atc, eksd) <span class="sc">%&gt;%</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Use <code>^</code> to anchor the pattern at the start of the code. It costs nothing and it is the right habit from LPR, where a code genuinely can turn up mid-string.</p>
 <section id="which-way-should-you-write-the-filter" class="level3">
 <h3 class="anchored" data-anchor-id="which-way-should-you-write-the-filter">Which way should you write the filter?</h3>
@@ -965,29 +1003,29 @@ Many ATC conditions at once: <code>regmorbidity::mb_extract_medication_batch()</
 </tbody>
 </table>
 <p><strong>All codes the same length.</strong> Cut <code>atc</code> down to that length, then keep the rows whose result is on your list. <code>semi_join()</code> does the “is it on my list” part. <code>filter(substr(atc, 1, 3) %in% !!my_codes)</code> does the same in one line; it works because <code>%in%</code> is used on the result of <code>substr()</code>, not directly on the text column <code>atc</code> (<a href="./extraction-step-by-step.html#in-text-column">which <code>%in%</code> forms work</a>):</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># filter, select, collect</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Four drug groups, all three characters long</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>my_codes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"A10"</span>, <span class="st">"C09"</span>, <span class="st">"N02"</span>, <span class="st">"M01"</span>)</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>lmdb <span class="sc">%&gt;%</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">atc3 =</span> <span class="fu">substr</span>(atc, <span class="dv">1</span>, <span class="dv">3</span>)) <span class="sc">%&gt;%</span>                              <span class="co"># the first 3 characters</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">atc3 =</span> my_codes), <span class="at">by =</span> <span class="st">"atc3"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="co"># keep those on your list</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, atc, eksd) <span class="sc">%&gt;%</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># filter, select, collect</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Four drug groups, all three characters long</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>my_codes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"A10"</span>, <span class="st">"C09"</span>, <span class="st">"N02"</span>, <span class="st">"M01"</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>lmdb <span class="sc">%&gt;%</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">atc_start =</span> <span class="fu">substr</span>(atc, <span class="dv">1</span>, <span class="dv">3</span>)) <span class="sc">%&gt;%</span> <span class="co"># the first 3 characters, in a new column: LMDB's own atc3 is level 3</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">atc_start =</span> my_codes), <span class="at">by =</span> <span class="st">"atc_start"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="co"># keep those on your list</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, atc, eksd) <span class="sc">%&gt;%</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>substr(atc, 1, 3)</code> means “the first three characters of <code>atc</code>”. Change the <code>3</code> to match your codes: use <code>1, 5</code> for five-character codes such as <code>A10BA</code>.</p>
 <p><strong>Codes of different lengths.</strong> One <code>substr()</code> cannot serve <code>N02</code> and <code>A10BA</code> at the same time, because they need different cut lengths. Use <code>grepl()</code> instead, which matches whatever you give it:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>lmdb <span class="sc">%&gt;%</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">grepl</span>(<span class="st">"^N02|^A10BA|^C09AA"</span>, atc)) <span class="sc">%&gt;%</span> <span class="co"># ^ means "starts with", | means "or"</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, atc, eksd) <span class="sc">%&gt;%</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>lmdb <span class="sc">%&gt;%</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">grepl</span>(<span class="st">"^N02|^A10BA|^C09AA"</span>, atc)) <span class="sc">%&gt;%</span> <span class="co"># ^ means "starts with", | means "or"</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, atc, eksd) <span class="sc">%&gt;%</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-simple callout-tip">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>In doubt? Use <code>grepl()</code>.</strong> It works for every code length and every fastreg version, so it is never wrong.</p>
+<p><strong>In doubt? Use <code>grepl()</code> with <code>^</code>.</strong> It works for every code length.</p>
 </div>
 </div>
 </div>
@@ -1012,9 +1050,9 @@ Many ATC conditions at once: <code>regmorbidity::mb_extract_medication_batch()</
 <section id="atc-level-grouping" class="level3">
 <h3 class="anchored" data-anchor-id="atc-level-grouping">What the level columns are for: grouping</h3>
 <p>When you want a descriptive breakdown by therapeutic subgroup, <code>atc2</code> is a ready-made grouping column and saves you a <code>substr()</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>lmdb <span class="sc">%&gt;%</span> <span class="co"># the register itself: atc2 was not selected into medication_rx</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(atc2, <span class="at">sort =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="co"># dispensings per therapeutic subgroup</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>lmdb <span class="sc">%&gt;%</span> <span class="co"># the register itself: atc2 was not selected into medication_rx</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(atc2, <span class="at">sort =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="co"># dispensings per therapeutic subgroup</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-simple callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1026,44 +1064,44 @@ Many ATC conditions at once: <code>regmorbidity::mb_extract_medication_batch()</
 </div>
 <div class="callout-body-container callout-body">
 <p>Two minutes, and it settles both whether the columns exist and how they are coded:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># select, collect</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(lmdb) <span class="co"># do you even have atc1-atc4? Not every delivery does</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>lmdb <span class="sc">%&gt;%</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(atc, atc1, atc2, atc3, atc4) <span class="sc">%&gt;%</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">20</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># select, collect</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(lmdb) <span class="co"># do you even have atc1-atc4? Not every delivery does</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>lmdb <span class="sc">%&gt;%</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(atc, atc1, atc2, atc3, atc4) <span class="sc">%&gt;%</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">20</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Expect <code>C</code> / <code>C09</code> / <code>C09A</code> / <code>C09AA</code> / <code>C09AA05</code> across a row: each column repeating the one before it. If instead you see isolated fragments (<code>09</code> in <code>atc2</code>), every <code>^</code>-anchored pattern in this section is wrong for your delivery and you should filter on <code>atc</code> only.</p>
 <p>Note that <code>names(lmdb)</code> may not answer this. On a dbplyr table (what <code>read_register()</code> from fastreg 0.14.1 returns) it gives the object’s own parts (<code>src</code>, <code>lazy_query</code>), not the table’s columns, so it looks as though the columns are missing. <code>colnames()</code> works on what <code>read_register()</code> and <code>read_parquet_dataset()</code> return; more on this in <a href="./inspect-data.html#the-shape">Inspect your data</a>.</p>
 </div>
 </div>
-<p><code>atc3</code> and <code>atc4</code> are not filled in for every product. Not all preparations are classified to that depth, so do not assume the columns are complete. Count the blanks in your own extract before you build anything on them.</p>
+<p>Do not assume that <code>atc3</code> and <code>atc4</code> are filled in for every product: count the blanks for the codes you need in your own extract before you build anything on them.</p>
 </section>
 </section>
 <section id="same-atc-different-product" class="level2">
 <h2 class="anchored" data-anchor-id="same-atc-different-product">Tell products apart when they share an ATC code: <code>vnr</code> and <code>indo</code></h2>
-<p>ATC classifies by active substance, not by product or indication. Two brands with the same substance therefore get the same ATC code and cannot be told apart on <code>atc</code> alone. Ozempic (semaglutide, type 2 diabetes) and Wegovy (semaglutide, weight loss) both have <code>A10BJ06</code>: filter on ATC only, and you mix diabetes treatment with weight-loss treatment.</p>
+<p>ATC classifies a product by the main therapeutic use of its main active substance. A substance can get more than one code when it comes in strengths or routes of administration with clearly different uses (<a href="https://atcddd.fhi.no/atc/structure_and_principles/">WHO Collaborating Centre for Drug Statistics Methodology</a>). Two products with the same substance therefore usually share a code, whatever each is prescribed for, and cannot be told apart on <code>atc</code> alone. Ozempic (semaglutide, type 2 diabetes) and Wegovy (semaglutide, weight loss) both have <code>A10BJ06</code>: filter on ATC only, and you mix diabetes treatment with weight-loss treatment.</p>
 <p>Two columns separate them:</p>
 <ul>
 <li><strong><code>vnr</code> (varenummer):</strong> the unique key to the actual product (package). It is the only reliable way to isolate one specific product. <code>name</code>/<code>packtext</code> hold the product text if you want to recognise it by eye.</li>
-<li><strong><code>indo</code> (indication code):</strong> a coded indication, not free text. The approved indications come with the package files the Danish Medicines Agency (Lægemiddelstyrelsen) sends out every 14 days (<a href="https://cdn.sundhedsdatastyrelsen.dk/sundhedsdatastyrelsen/Media/638950737327641167/Antibiotikastatistik,%20forklaring%20til%20l%C3%A6getype%20og%20indikation%20statistikken.pdf">Sundhedsdatastyrelsen, note on the antibiotic statistics</a>, PDF, Danish). The code is recorded only when the prescriber picks an indication from the drop-down menu in the electronic prescription. If the doctor types the indication as free text instead, it is not transferred to the register and <code>indo</code> is left blank. So it can in principle separate the same substance across indications, but it is often empty. Use <code>vnr</code> as the primary product key and <code>indo</code> as a supporting signal, not a clean filter.</li>
+<li><strong><code>indo</code> (indication code):</strong> a coded indication, not free text. The approved indications come with the package files the Danish Medicines Agency (Lægemiddelstyrelsen) sends out every 14 days (<a href="https://cdn.sundhedsdatastyrelsen.dk/sundhedsdatastyrelsen/Media/638950737327641167/Antibiotikastatistik,%20forklaring%20til%20l%C3%A6getype%20og%20indikation%20statistikken.pdf">Sundhedsdatastyrelsen, note on the antibiotic statistics</a>, PDF, Danish). The code is recorded when the prescriber picks an indication from the drop-down menu in the electronic prescription (<a href="https://doi.org/10.1097/EDE.0000000000001666">Harbi &amp; Pottegård 2024</a>, p.&nbsp;1). If the doctor types the indication as free text instead, it is not transferred to the register and <code>indo</code> is left blank. The column exists from 1 April 2004 (on some prescribing systems from 1 April 2005), so it is blank for every earlier dispensing (<a href="https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=14">Sundhedsdatastyrelsen’s documentation of the register</a>, variable <code>indo</code>). So it can in principle separate the same substance across indications, but it is often empty. Use <code>vnr</code> as the primary product key and <code>indo</code> as a supporting signal, not a clean filter.</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Build your own list of the varenumbers that belong to the product</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">#    (look them up in the medicine taxonomy - one product has several varenumbers):</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>ozempic_vnr <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"xxxxxx"</span>, <span class="st">"yyyyyy"</span>) <span class="co"># placeholders - replace with your looked-up numbers</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Keep only the dispensings whose vnr is on your list:</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>medication_rx <span class="sc">%&gt;%</span></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(atc <span class="sc">==</span> <span class="st">"A10BJ06"</span>) <span class="sc">%&gt;%</span> <span class="co"># semaglutide (Ozempic AND Wegovy)</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(vnr <span class="sc">%in%</span> <span class="sc">!!</span>ozempic_vnr) <span class="co"># keep only rows with a vnr from your list</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Keep the two names in the last line apart: <code>vnr</code> on its own is the register’s column holding the varenummer, the product’s ID, just as <code>pnr</code> is the person’s ID. <code>ozempic_vnr</code> is your own R vector of the varenumbers you looked up for Ozempic; you choose the name yourself (same pattern as the code list in <a href="./extraction-step-by-step.html">Read a register</a>). <code>%in%</code> keeps the rows where <code>vnr</code> is found in your list, and <code>!!</code> sends your local list into the lazy query (explained in <a href="./extract-from-lpr.html">Extract from LPR</a> and <a href="./function-guide.html#filter-conditions">Functions: overview</a>).</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Build your own list of the varenumbers that belong to the product</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co">#    (look them up in the medicine taxonomy - one product has several varenumbers):</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>ozempic_vnr <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"xxxxxx"</span>, <span class="st">"yyyyyy"</span>) <span class="co"># placeholders - replace with your looked-up numbers</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Keep only the dispensings whose vnr is on your list:</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>medication_rx <span class="sc">%&gt;%</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(atc <span class="sc">==</span> <span class="st">"A10BJ06"</span>) <span class="sc">%&gt;%</span> <span class="co"># semaglutide (Ozempic AND Wegovy)</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(vnr <span class="sc">%in%</span> ozempic_vnr) <span class="co"># keep only rows with a vnr from your list</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Keep the two names in the last line apart: <code>vnr</code> on its own is the register’s column holding the varenummer, the product’s ID, just as <code>pnr</code> is the person’s ID. <code>ozempic_vnr</code> is your own R vector of the varenumbers you looked up for Ozempic; you choose the name yourself (same pattern as the code list in <a href="./extraction-step-by-step.html">Read a register</a>). <code>%in%</code> keeps the rows where <code>vnr</code> is found in your list. <code>medication_rx</code> is already in R, so no <code>!!</code> is needed here (<a href="./function-guide.html#filter-conditions">Functions: overview</a> explains when it is).</p>
 <div class="callout callout-style-simple callout-note">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p>Which <code>vnr</code> belongs to which product depends on package and strength (one product has several varenumbers). Look them up in the medicine taxonomy for your exact study period rather than assuming, and document the list in your code. For <code>indo</code>, <a href="https://doi.org/10.1097/EDE.0000000000001666">Harbi &amp; Pottegård 2024</a> found a recorded indication code on 82% of prescriptions (about 88% corrected) and almost 100% correct when present. Their data are from 2019 and 2020; the authors expect more missing codes before 1 October 2017, when electronic prescribing became mandatory. Missingness varies by drug class (about 8% missing for systemic anti-infectives versus 28% for blood-related agents). 5.6-36% of codes are nonspecific (e.g.&nbsp;“for the heart” for beta-blockers); whether a nonspecific code is usable depends on your question. The code texts are in DST’s format library on the research machine (<code>indo_tekster</code>, see DST’s <a href="https://www.dst.dk/extranet/ForskningVariabellister/Bemaerkning/LMDB%20-%20L%C3%A6gemiddeldatabasen.html">notes on LMDB</a>). A validly recorded code does not mean the prescriber chose the correct indication: drop-down menus make wrong choices easy, so the code is not necessarily the clinical truth.</p>
+<p>Which <code>vnr</code> belongs to which product depends on package and strength (one product has several varenumbers). Look them up in the medicine taxonomy for your exact study period rather than assuming, and document the list in your code. For <code>indo</code>, <a href="https://doi.org/10.1097/EDE.0000000000001666">Harbi &amp; Pottegård 2024</a> found a recorded indication code on 82% of prescriptions (about 88% corrected) and almost 100% correct when present. Their data are from 2019 and 2020; the authors expect more missing codes before 1 October 2017, when electronic prescribing became mandatory. Missingness varies by drug class (about 8% missing for systemic anti-infectives versus 28% for blood-related agents). Among the recorded codes, the share that was nonspecific ranged from 5.6% (SSRIs, selective serotonin reuptake inhibitors) to 36% (phenoxymethylpenicillin) in the drugs they looked at, and was 13% for beta-blockers, mostly “for the heart”; whether a nonspecific code is usable depends on your question. The code texts are in DST’s format library on the research machine (<code>indo_tekster</code>, see DST’s <a href="https://www.dst.dk/extranet/ForskningVariabellister/Bemaerkning/LMDB%20-%20L%C3%A6gemiddeldatabasen.html">notes on LMDB</a>). A validly recorded code does not mean the prescriber chose the correct indication: drop-down menus make wrong choices easy, so the code is not necessarily the clinical truth.</p>
 </div>
 </div>
 </div>
@@ -1081,7 +1119,8 @@ Many ATC conditions at once: <code>regmorbidity::mb_extract_medication_batch()</
 </div>
 </div>
 <p>For an exposure that lasts over time you need exposure windows built from the amount dispensed, not just a count of dispensings. That covers treatment episodes, grace periods (the gap allowed between two prescriptions before a person counts as having stopped) and adherence measures such as PDC (proportion of days covered: the share of follow-up time covered by medicine) and MPR (medication possession ratio: the amount dispensed divided by the length of the period).</p>
-<p>The LMDB columns for the amount are <code>apk</code> (number of packages), <code>packsize</code> (units per package) and <code>strnum</code> (the numeric strength; the unit is in <code>strunit</code>). <code>volume</code> is the amount in one package, in the unit that <code>voltypecode</code> names (Sundhedsdatastyrelsen’s <a href="https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=14">documentation of the register</a>, variables <code>volume</code> and <code>voltypecode</code>, in Danish). For most products the unit is a defined daily dose (DDD): <code>DW</code>, <code>DWK</code> or <code>DWG</code> for a WHO DDD (from WHO’s index, its list for combination products or its guidelines), and <code>DDK</code> for a Danish daily dose where WHO has none. For other products it is a physical unit, such as <code>MG</code> (milligrams of active substance), <code>ML</code> or <code>PK</code> (packages). Products with DDD-type values made up about 90% of the turnover of human medicines in primary care in 2012. <a href="https://doi.org/10.1093/ije/dyw213">Pottegård et al. 2017</a> describe <code>volume</code> as the number of DDDs per package (table of variables); that holds only for rows where <code>voltypecode</code> is a DDD type. Before 16 November 2009 the column was called DDD. Never use <code>volume</code> without <code>voltypecode</code>. Sundhedsdatastyrelsen attaches the newest value to every year, so a DDD that WHO later changed is applied back in time; DST’s documentation does not say whether LMDB does the same. The DDD is the WHO’s “assumed average maintenance dose per day for a drug used for its main indication in adults”, a unit of measurement and not necessarily the dose your patients were prescribed (<a href="https://atcddd.fhi.no/ddd/definition_and_general_considera/">WHO Collaborating Centre for Drug Statistics Methodology</a>). So <code>apk * volume</code> gives DDDs dispensed only for rows where <code>voltypecode</code> is a DDD type, and is a crude duration only if your patients take one DDD a day. The dosage field <code>doso</code> is essentially empty (recorded for about 0.06% of prescriptions in the validation by Harbi &amp; Pottegård), so dose must be derived from the package columns.</p>
+<p>The LMDB columns for the amount are <code>apk</code> (number of packages), <code>packsize</code> (units per package) and <code>strnum</code> (the numeric strength; the unit is in <code>strunit</code>). <code>volume</code> is the amount in one package, in the unit that <code>voltypecode</code> names (Sundhedsdatastyrelsen’s <a href="https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=14">documentation of the register</a>, variables <code>volume</code> and <code>voltypecode</code>, in Danish). For most products the unit is a defined daily dose (DDD): <code>DW</code>, <code>DWK</code> or <code>DWG</code> for a WHO DDD (from WHO’s index, its list for combination products or its guidelines), and <code>DDK</code> for a Danish daily dose where WHO has none. For other products it is a physical unit, such as <code>MG</code> (milligrams of active substance), <code>ML</code> or <code>PK</code> (packages). Products with DDD-type values made up about 90% of the turnover of human medicines in primary care in 2012. <a href="https://doi.org/10.1093/ije/dyw213">Pottegård et al. 2017</a> describe <code>volume</code> as the number of DDDs per package (table of variables); that holds only for rows where <code>voltypecode</code> is a DDD type. Before 16 November 2009 the column was called DDD. Never use <code>volume</code> without <code>voltypecode</code>. Sundhedsdatastyrelsen attaches the newest value to every year, so a DDD that WHO later changed is applied back in time; DST’s documentation does not say whether LMDB does the same. The DDD is the WHO’s “assumed average maintenance dose per day for a drug used for its main indication in adults”, a unit of measurement and not necessarily the dose your patients were prescribed (<a href="https://atcddd.fhi.no/ddd/definition_and_general_considera/">WHO Collaborating Centre for Drug Statistics Methodology</a>). So <code>apk * volume</code> gives DDDs dispensed only for rows where <code>voltypecode</code> is a DDD type, and is a crude duration only if your patients take one DDD a day. Check the type of <code>volume</code> first: if it arrives as text, use <code>apk * as.numeric(volume)</code>.</p>
+<p>The dosage code <code>doso</code> exists from 1 April 2004. Harbi &amp; Pottegård found it recorded on 0.06% of the prescriptions in their sample from February 2019 and 2020 (<a href="https://doi.org/10.1097/EDE.0000000000001666">Harbi &amp; Pottegård 2024</a>, p.&nbsp;2), while Sundhedsdatastyrelsen’s documentation gives about 57% filled in 2012 (variable <code>doso</code>). The same documentation says the value is often <code>0000000</code> where it should be blank. Count the <code>doso</code> values that are neither blank nor <code>0000000</code> in your own extract before you use it; otherwise derive dose from the package columns.</p>
 <p>Ready-made tools are in <a href="./packages-overview.html"><code>heaven</code></a>: <code>medicinMacro()</code> estimates prescription lengths and average doses from LMDB, and <code>hypertensionMedication()</code> defines hypertension from the use of at least two classes of antihypertensive drugs.</p>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
@@ -1104,7 +1143,7 @@ Many ATC conditions at once: <code>regmorbidity::mb_extract_medication_batch()</
 <li><a href="./packages-overview.html">Algorithms &amp; special packages</a>: <code>heaven</code> for exposure windows; OSDC (Open Source Diabetes Classifier) and NMI (Nordic Multimorbidity Index) already use ATC codes</li>
 <li><a href="./hospital-medication.html">Hospital medication (SMR)</a>: medication given at public hospitals, which LMDB does not hold</li>
 <li><a href="./time-varying.html">Time-varying variables</a>: on/off treatment over time</li>
-<li><a href="./data-manipulation.html">Assemble and prepare the dataset</a>: the next step, joining the medication extract onto the cohort</li>
+<li><a href="./joins.html">Join extracts and define follow-up</a>: the next step, joining <code>extract_medication.rds</code> onto the cohort on <code>pnr</code> and <code>index_date</code></li>
 <li><a href="https://www.equator-network.org/reporting-guidelines/record-pe/">RECORD-PE</a>: reporting standard for pharmacoepidemiology on routinely collected data (extends STROBE, Strengthening the Reporting of Observational Studies in Epidemiology, and its extension for routinely collected data, RECORD)</li>
 </ul>
 

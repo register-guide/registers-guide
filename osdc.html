@@ -28,41 +28,6 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-/* CSS for syntax highlighting */
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-  }
-pre.numberSource { margin-left: 3em;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-}
 </style>
 
 
@@ -84,7 +49,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-2f3db90c57274a9d59765bfc593fb40a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -754,7 +719,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="callout-body-container callout-body">
 <p>Not every purchase of a glucose-lowering drug (ATC, Anatomical Therapeutic Chemical, code <code>A10</code>) counts:</p>
 <ul>
-<li>GLP-1 receptor agonists (GLP-1 is glucagon-like peptide-1; ATC group <code>A10BJ</code>) are dropped, because this drug class is used extensively for weight loss in people without diabetes. Tirzepatide (<code>A10BX16</code>), a dual GIP/GLP-1 receptor agonist also used for weight loss, is not in <code>A10BJ</code> and is not dropped, so its purchases count as inclusion events.</li>
+<li>GLP-1 receptor agonists (GLP-1 is glucagon-like peptide-1; ATC group <code>A10BJ</code>) are dropped, because this drug class is used extensively for weight loss in people without diabetes. Tirzepatide (<code>A10BX16</code>), a dual GIP (glucose-dependent insulinotropic polypeptide) and GLP-1 receptor agonist also used for weight loss, is not in <code>A10BJ</code> and is not dropped, so its purchases count as inclusion events.</li>
 <li>Dapagliflozin and empagliflozin, two SGLT-2 inhibitors (sodium-glucose co-transporter 2), are dropped when bought on their own, because Danish guidelines recommend them for heart and kidney failure in people without diabetes.</li>
 <li>Combination drugs with a GLP-1 receptor agonist or an SGLT-2 inhibitor together with another glucose-lowering drug do count.</li>
 <li>Purchases during pregnancy are dropped, and so is metformin bought by women under 40 or with a polycystic ovary syndrome indication code.</li>
@@ -767,20 +732,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="run-osdc" class="level2">
 <h2 class="anchored" data-anchor-id="run-osdc">Run osdc on your project</h2>
 <p><code>osdc</code> is on CRAN (the Comprehensive R Archive Network, where R packages are published). Whether it can be installed has not been checked on every project, so check on your own server first with <code>"osdc" %in% rownames(available.packages())</code>, then install it with <code>install.packages("osdc")</code>. The pre-installed packages on DST may be too old for osdc, and the servers reset to them, so update duckplyr and duckdb at the start of each session (<a href="./log-in-dst.html#update-duckplyr">Log in to DST</a>).</p>
-<p>Then follow the package’s own example for DST, “Example of end-to-end classification pipeline from Parquet” in the <a href="https://steno-aarhus.github.io/osdc/articles/osdc.html">getting-started guide</a>. It reads each raw register and renames and converts the columns to what osdc expects. Its table and column names are from one delivery, so check them against your own first. Four things to add or keep:</p>
+<p>Then follow the package’s own example for DST, “Example of end-to-end classification pipeline from Parquet” in the <a href="https://steno-aarhus.github.io/osdc/articles/osdc.html">getting-started guide</a>. It reads each raw register and renames and converts the columns to what osdc expects. Its table and column names are from one delivery, so check them against your own first. Three things to add or keep:</p>
 <ul>
 <li><strong>Open the files with DuckDB, not <code>read_register()</code>.</strong> osdc accepts only a DuckDB table (class <code>tbl_duckdb_connection</code>). The example opens each folder with <code>duckplyr::read_parquet_duckdb()</code> and <code>duckplyr::as_tbl()</code>; do the same.</li>
 <li><strong>Cut every register at the same end date.</strong> The example stops the lab data at the end of 2024, where its other registers end. Use the last date all five of yours cover.</li>
 <li><strong>Keep the save step.</strong> The example ends by saving the result as a Parquet file. Keep it: the osdc authors report a run of about 1 h 45 min and up to 130 GB of memory for the whole population on DST, so run it once and read the saved file from then on.</li>
-<li><strong>Keep one BEF row per person.</strong> BEF has one row per person per year (per quarter since 2008), and osdc joins drug purchases to BEF by <code>pnr</code>, so duplicate rows repeat each purchase. The example does not remove them. After its BEF step, add the block below (<code>bef_ddb</code> is the example’s name for the BEF table).</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)  <span class="co"># rename_with, distinct, count, filter, collect</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>bef_ddb <span class="ot">&lt;-</span> bef_ddb <span class="sc">%&gt;%</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span>  <span class="co"># the example keeps PNR in capitals; osdc does not mind either way</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>()                <span class="co"># one row per pnr, as long as koen and foed_dato never change between versions</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>bef_ddb <span class="sc">%&gt;%</span> <span class="fu">count</span>(pnr) <span class="sc">%&gt;%</span> <span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span> <span class="fu">collect</span>() <span class="co"># should return 0 rows</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The example keeps only the LPR3 contacts in <code>lpr_a_kontakt</code>, which also holds LPR2 contacts, by filtering on <code>lprindberetningssystem</code>. That filter has a caveat: check that your LPR2 files reach the end of March 2019 (<a href="./extract-from-lpr.html#lpr3-filter-caveat">Hospital diagnoses (LPR)</a>).</p>
 </section>
 <section id="type-uses-future-data" class="level2">
