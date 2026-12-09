@@ -392,9 +392,10 @@ bef %>% filter(year %in% !!year)
 
 ::: {.callout-note}
 This guide puts `!!` in front of every local R object used inside `filter()`,
-`mutate()` etc. on a lazy Arrow or DuckDB table, typically year lists and dates
-(`year %in% !!my_years`, `>= !!min_date`). A list of values for a text column
-(codes, `pnr`) goes in a `semi_join()` instead, for example
+`mutate()` etc. on a lazy Arrow or DuckDB table, typically year and code lists
+and dates (`year %in% !!my_years`, `substr(c_diag, 1, 4) %in% !!my_codes`,
+`>= !!min_date`). A list of exact values for a text column (`pnr`,
+`diag_kode_type`) goes in a `semi_join()` instead, for example
 `semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE)`: it takes a
 local table directly and needs no `!!`, and `%in%` directly on a text column
 stops on fastreg 0.14.2 and older ([Read a
