@@ -353,7 +353,7 @@ register and filter on the exposure criterion. The exposure can be defined in se
 
   | Type                             | Example                         | Register                                                   |
   | -------------------------------- | ------------------------------- | ---------------------------------------------------------- |
-  | Surgery / procedure (SKS code)   | Bariatric surgery KJDF10/KJDF11 | `lpr_sksopr` (LPR2), `lpr_a_procregistrering` (LPR3)        |
+  | Surgery / procedure (SKS code, the Danish health care classification) | Bariatric surgery KJDF10/KJDF11 | `lpr_sksopr` (LPR2), `lpr_a_procregistrering` (LPR3)        |
   | Hospital diagnosis (ICD-10 code, International Classification of Diseases, 10th revision) | Type 2 diabetes E11             | `lpr_diag` + `lpr_adm`, `lpr_a_diagnose` + `lpr_a_kontakt` |
   | Medication exposure (ATC code, Anatomical Therapeutic Chemical classification) | Metformin A10BA02               | LMDB (the prescription register); washout for new users: see [Medication](medication.qmd#roles) |
   | Clinical measurement / biomarker | BMI (body mass index) > 35, HbA1c (glycated haemoglobin) > 75 mmol/mol   | Laboratory results (HbA1c), clinical quality databases or project-specific data (BMI) |
@@ -361,12 +361,13 @@ register and filter on the exposure criterion. The exposure can be defined in se
 Register names may vary on your project - see [Registers and
 variables](register-reference.qmd#overview).
 
-Whichever example you use, its code saves `exposure_events.rds` after the
-`bind_rows()` or `collect()` step. Keep that line: Comparison cohort reads the
-file.
+Pick the tab that matches your exposure. Whichever example you use, its code
+saves `exposure_events.rds` after the `bind_rows()` or `collect()` step. Keep
+that line: Comparison cohort reads the file.
 
-<details>
-<summary>Example A: exposure defined by a surgery or procedure (SKS codes, the Danish health care classification)</summary>
+::: {.panel-tabset}
+
+### Example A: surgery or procedure (SKS codes)
 
 `lpr_sksopr` holds the procedure code (`c_opr`), its date (`d_odto`) and `recnum`, but not `pnr`; that is in `lpr_adm`. So you join the two on `recnum` to get person and procedure together, the same pattern as for diagnoses, see [Understand LPR](understand-lpr.qmd#contact-and-diagnosis-tables). [Procedures and operations](procedures.qmd) has the tables, the checks and the same pattern for a cohort.
 
@@ -445,10 +446,7 @@ If your exposure is also done privately, check that your project has the
 `priv_*` registers and read [Private hospitals before
 2019](extract-from-lpr.qmd#private-hospitals).
 
-</details>
-
-<details>
-<summary>Example B: exposure defined by a hospital diagnosis (ICD-10 codes)</summary>
+### Example B: hospital diagnosis (ICD-10 codes)
 
 ```r
 # Step 2B: identify the exposed via ICD diagnosis ------------------------------
@@ -482,7 +480,7 @@ exposed <- exposure_events %>%
 This example pulls from LPR2 only (the patient register up to early 2019; LPR3 is its format from 2019, see [Understand LPR](understand-lpr.qmd#lpr-is-split-into-two-periods)). Decide which registers your exposure needs (LPR2, possibly the psychiatric LPR2 tables, and LPR3) and combine them as in [Extract from LPR](extract-from-lpr.qmd). If you leave out a register, you miss the cases that only appear there. That includes LPR2 contacts that never closed, which are in `uaf_adm` and `uaf_diag` and not in `lpr_adm` ([why](understand-lpr.qmd#lpr2-open-contacts)).
 :::
 
-</details>
+:::
 
 ## Step 3 - Exclude prevalent cases {.step-heading}
 
