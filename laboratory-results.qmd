@@ -154,6 +154,21 @@ with.
 Patients who declined consent are absent from the table. That absence is not a
 coded value, so there is no code to filter on.
 
+The [documentation, version
+4](https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf)
+(pages 2-3) lists more rules that remove results before they reach you:
+
+- analyses a laboratory has marked as confidential are not passed on;
+- a result can arrive in several rounds, and only the final result per sample
+  is kept;
+- results that carry only a replacement CPR number (the person ID field is
+  blank) are removed;
+- a result is kept only if it is a number (digits, and the signs `.`, `-`, `<`
+  and `>`) or one of the listed words ([Results are text](#value-is-text)).
+
+These rules are documented for `lab_dm_forsker`. The documentation does not say
+whether they changed for `laboratorieproevesvar`.
+
 ## Coverage: from 2008, complete by region and specialty from 2010-2016 {#coverage}
 
 The first results are from 2008, not the 1990s. When coverage becomes complete
