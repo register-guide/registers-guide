@@ -163,9 +163,9 @@ you do with it:
 - **Censoring:** death ends follow-up for another outcome. This is what [Calculate
   follow-up time, censoring date and event variable](joins.qmd#follow-up-time) does.
 - **Competing event:** death prevents the outcome from ever happening, and you
-  want that handled in the analysis. See the status with three values in
-  [Calculate follow-up time, censoring date and event variable](joins.qmd#follow-up-time) and
-  [Competing risks](time-to-event.qmd#competing-risks).
+  want that handled in the analysis. See [Competing risks: a status with three
+  values](joins.qmd#competing-risks-status) and [Competing
+  risks](time-to-event.qmd#competing-risks).
 - **The outcome:** you study death from any cause (all-cause mortality). Then
   the death date is the event date, and there is no other outcome to join on.
 
@@ -173,7 +173,7 @@ For the third role the change is one line added where follow-up time is
 calculated, and the outcome lines left out where the extracts are attached. Two
 consequences come with it (a death after emigration does
 not count, and a death on the index date gives no follow-up time): see [Death
-as the outcome?](joins.qmd#death-as-outcome) on Join extracts and define
+as the outcome](joins.qmd#death-as-outcome) on Join extracts and define
 follow-up. Death from a specific cause needs the cause-of-death registers as
 well, see [the underlying cause of death](#cause-of-death) below.
 
@@ -284,10 +284,10 @@ Before you use the codes:
 To use the cause on [Join extracts and define follow-up](joins.qmd), attach it
 in [Attach the outcome, date of death and
 emigration](joins.qmd#death-emigration), after the other joins. For
-cause-specific death, follow [Death as the outcome?](joins.qmd#death-as-outcome),
-but give only the deaths from your causes an event date, and build the
-three-value status in "Competing risks?" there, so the other deaths count as
-the competing event:
+cause-specific death, follow [Death as the outcome](joins.qmd#death-as-outcome),
+but give only the deaths from your causes an event date, and build the [status
+with three values](joins.qmd#competing-risks-status) there, so the other deaths
+count as the competing event:
 
 ```r {.fragment}
 # your_codes: three-character codes without a D in front (I21, not DI21), plus
