@@ -129,7 +129,9 @@ medication_rx <- lmdb %>%
   collect() # only HERE is data pulled into RAM - ALL dispensings, one row per fill
 
 medication <- medication_rx %>%
-  arrange(pnr, eksd, atc, vnr) %>% # a fixed order: with two fills on the first day, which atc and vnr are kept would otherwise depend on the order the query returned
+  # A fixed order: with two fills on the first day, which atc and vnr are
+  # kept would otherwise depend on the order the query returned.
+  arrange(pnr, eksd, atc, vnr) %>%
   group_by(pnr) %>%
   slice(1) %>%
   ungroup() # first dispensing per person
@@ -190,9 +192,11 @@ saveRDS(medication_by_index, "path/to/extract_medication.rds") # pnr + index_dat
 
 The window (365 days) is your choice, like the numbers in the user definition
 below. If the outcome is *new* treatment, people with `rx_baseline == TRUE` were
-already treated, so exclude them or analyse them separately. Join the file onto
-the cohort on `pnr` and `index_date`, the same way the other extracts are
-joined in [Join extracts and define follow-up](joins.qmd).
+already treated, so exclude them or analyse them separately. A year without a
+fill does not by itself make the others new users: see the washout paragraph
+under [Exposure, outcome or covariate](#roles). Join the file onto the cohort
+on `pnr` and `index_date`, as in [Attach covariates measured at
+index](joins.qmd#attach-covariates).
 
 ## Define users: at least N dispensings within a window {#defining-users}
 
@@ -278,9 +282,9 @@ library(DBI)          # dbConnect, dbExecute
 library(duckdb)
 library(dplyr)        # tbl
 
-# A dbplyr lazy table on one plain DuckDB connection, as in
-# "Several registers on one DuckDB connection". This function's window
-# step is written for dbplyr. duckplyr::read_parquet_duckdb() gives a
+# A dbplyr lazy table on one plain DuckDB connection, as linked above.
+# This function's window step is written for dbplyr.
+# duckplyr::read_parquet_duckdb() gives a
 # duckplyr table, and so does read_register() from fastreg 0.14.3 on
 # (see "Which fastreg version you have" on Set up register reading). The plain connection
 # works whichever fastreg version you have.
