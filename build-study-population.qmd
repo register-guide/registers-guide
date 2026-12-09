@@ -524,6 +524,8 @@ all_pnrs <- persons %>%            # the person table from Step 1 (one row per p
   select(pnr) %>%
   collect() %>%
   pull(pnr)                        # vector with every pnr in BEF
+# Millions of pnr's are copied into DuckDB for each register the helper reads,
+# so this step can take a while. It runs once: the result is saved below.
 
 diagnoses <- get_lpr_diagnoses(
   pnr_vector = all_pnrs,           # everyone, not only the exposed
