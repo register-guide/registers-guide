@@ -95,6 +95,12 @@ see what to do if they are upper case, in [Column names in lower
 case](parquet-and-fastreg.qmd#lower-case-names).
 :::
 
+::: {.callout-warning}
+**Never write an actual CPR (the Civil Registration System) number (pnr) in your code.** Use only variable names
+and vectors. A CPR number identifies a person, and a script is the file you are
+most likely to show a colleague or bring home.
+:::
+
 ## Filter rows and select columns before `collect()` {#filter-before-collect}
 
 ```r
@@ -163,19 +169,11 @@ It works on the DuckDB-backed tables that fastreg's `read_register()` and
 `read_parquet_dataset()`, and duckplyr's `read_parquet_duckdb()`, give you. On
 an `open_dataset()` table (arrow), add `to_duckdb()` before `compute()`.
 
-::: {.callout-note}
-**Later: keeping only your cohort.** Once you have built a study population, you
-will usually want only your cohort's people from a register. That is done with
-[`semi_join()`](function-guide.qmd#semi-join) against your cohort's `pnr`, and
-it first matters once the cohort exists ([Build your study
-population](build-study-population.qmd)).
-:::
+## Filter on a list of values {#filter-on-a-list}
 
-::: {.callout-warning}
-**Never write an actual CPR (the Civil Registration System) number (pnr) in your code.** Use only variable names
-and vectors. A CPR number identifies a person, and a script is the file you are
-most likely to show a colleague or bring home.
-:::
+Filtering on a list of codes or years is where a lazy query most often
+surprises you: a list you made in R inside `filter()`, and `%in%` on a text
+column.
 
 <details>
 <summary>What `!!` means, and when you need it</summary>
@@ -214,6 +212,14 @@ forms work on 0.14.1:
   which is what the guide's examples use for a text column.
 
 After `collect()`, `%in%` works on every column.
+:::
+
+::: {.callout-note}
+**Later: keeping only your cohort.** Once you have built a study population, you
+will usually want only your cohort's people from a register. That is done with
+[`semi_join()`](function-guide.qmd#semi-join) against your cohort's `pnr`, and
+it first matters once the cohort exists ([Build your study
+population](build-study-population.qmd)).
 :::
 
 ## Check: do you have data or just a connection?
@@ -313,7 +319,7 @@ bef <- open_dataset("path/to/bef/") %>% to_duckdb()   # now queried by DuckDB
 If you hit an error about an *"unsupported function"* in Arrow, that is the coverage gap: switch to DuckDB with `to_duckdb()`, or `collect()` into R first and do the operation there.
 
 The handover has one gap of its own: `%in%` directly on a text column stops
-with an error. See [the warning under Filter rows](#in-text-column).
+with an error. See [the `%in%` warning](#in-text-column).
 
 </details>
 
