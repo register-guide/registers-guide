@@ -584,7 +584,7 @@ exposed <- exposed %>%
   eligible_on(persons, migrations) %>%   # adds foed_dag, koen, death_date, age_at_index, alive, resident, years_resident
   filter(alive, resident) %>%            # alive and resident in Denmark ON the index date
   filter(age_at_index >= 18) %>%         # e.g. adults only - adapt
-  filter(years_resident >= 5)            # 5 years CONTINUOUS residence - adapt, see the fold-out below
+  filter(years_resident >= 5)            # 5 years CONTINUOUS residence - adapt, see below the code
 cat("After inclusion criteria:", nrow(exposed),
     "| excluded:", n_before - nrow(exposed), "\n")
 
@@ -593,24 +593,12 @@ stopifnot(n_distinct(exposed$pnr) == nrow(exposed))   # check: one row per perso
 saveRDS(exposed, "path/to/exposed.rds") # Comparison cohort starts from this file
 ```
 
-<details>
-<summary>How the 5-year residence requirement works, and why not the earliest BEF year</summary>
-
 `years_resident` is the time since the start of the residence spell the index
 date falls in: the latest immigration before index, or the date of birth if
 the person was born in Denmark and has not left since. So `years_resident >= 5`
-means at least 5 years of continuous residence up to the index date.
-
-**Why not use the earliest BEF year?** Because BEF is snapshots and says
-nothing about whether residence was continuous. Someone seen in BEF in 2005, but
-living abroad 2006-2012 and moving home in 2013, has an earliest BEF year of 2005
-and would satisfy a 5-year requirement at index in 2015, even though they have
-only lived here for two years. A BEF-based lookback can also never look further
-back than the BEF years in your delivery. The residence spells from VNDS (the
-migration register) have neither problem, but read the six checks in [Step
-1](#step-1) before you trust them.
-
-</details>
+means at least 5 years of continuous residence up to the index date, not five
+years since the person first appeared in BEF (the example under [Step
+1](#step-1)). Read the checks in Step 1 before you trust it.
 
 ## Participant flow diagram (STROBE)
 
