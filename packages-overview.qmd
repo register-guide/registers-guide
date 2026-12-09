@@ -275,8 +275,9 @@ page.
 
 Automatically generates an HTML/PDF report of all columns in a dataset:
 distribution, missing values, outliers and type checks. Useful for validating a
-new register extraction before starting analysis. Published in Journal of
-Statistical Software.
+new register extraction before starting analysis. Described in the Journal of
+Statistical Software under its former name, dataMaid ([Petersen & Ekstrøm
+2019](https://doi.org/10.18637/jss.v090.i06)).
 
 ```r
 library(dataReporter)
@@ -286,7 +287,7 @@ makeDataReport(my_extract) # opens report in browser
 ```
 
 The report lists single values (minimum, maximum, outliers, and categories with
-fewer than five observations), so it is for checking your data on DST and
+five or fewer observations), so it is for checking your data on DST and
 cannot pass output control: do not export it.
 
 See also [Inspect and understand your data](inspect-data.qmd) for manual
