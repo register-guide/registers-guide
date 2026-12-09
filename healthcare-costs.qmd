@@ -110,8 +110,11 @@ overview](https://www.dst.dk/extranet/ForskningVariabellister/Oversigt%20over%20
 
 DST's LPR2 DRG registers end with 2018, and its LPR3 DRG registers hold LPR3
 activity only. So hospital courses that were only in LPR2 and ended in early
-2019, before the switch to LPR3, may have no DRG price at DST: check your own
-data (see the fold-out below).
+2019, before the switch to LPR3, may have no DRG price at DST. Check it in
+your own data: count the courses in `DRG_SGHFORLOB` for activity year 2019 by
+month of `udtidspunkt_drgsghf`. If January and February are far below the
+later months, costs for those months are missing, and a follow-up that covers
+them comes out too low (the sources are in the fold-out below).
 
 **The price units differ.** In `DRGSOMA_HEL` and `DRGSOMA_AMB`, `v_pris` and,
 for inpatients, `v_totpris` (the DRG tariff plus the value of the long-stay days) are given
@@ -162,10 +165,7 @@ lower case, as the guide assumes ([Column names in lower case](parquet-and-fastr
   2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/4rkhqegz/drg_grupperet_lpr3_data_2019.pdf),
   sections 2 and 3.4.3.3). DST's LPR2 DRG registers end with 2018. So a course
   that was only in LPR2 and ended in 2019 before the switch seems to be in no
-  DST DRG register. Check it in your own data: count the courses in
-  `DRG_SGHFORLOB` for activity year 2019 by month of `udtidspunkt_drgsghf`. If
-  January and February are far below the later months, costs for those months
-  are missing, and a follow-up that covers them comes out too low.
+  DST DRG register.
 
 </details>
 
