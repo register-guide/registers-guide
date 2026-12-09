@@ -112,7 +112,11 @@ RAM (the server's working memory) is shared by everyone on the server. One
 oversized extraction slows the server for all users, and DST closes processes
 automatically when the memory is close to full ([DST's guide on reducing RAM
 use](https://www.dst.dk/Site/Dst/SingleFiles/GetArchiveFile.aspx?fi=4500415120635&fo=0&ext=forskning),
-PDF in Danish), so it can also cost you your unsaved work.
+PDF in Danish), so it can also cost you your unsaved work. On the shared
+application servers you are logged off above 250 GB of RAM, and when a server
+has under 10% free RAM, the user with the largest use is logged off ([Arbejde
+på Forskermaskinen](https://www.dst.dk/ext/2641233193/0/forskning/Arbejde-paa-Forskermaskinen-(pdf)--pdf),
+PDF in Danish, August 2026).
 
 ```r
 library(fastreg) # read_register(), read_parquet_dataset()
@@ -150,8 +154,8 @@ not found", even though the column is there under another spelling.
 
 This guide assumes Parquet files with lower-case column names, and its code
 does not rename columns after reading ([Column names in lower
-case](parquet-and-fastreg.qmd#lower-case-names)). fastreg's `convert()` writes
-the names in lower case; if your project makes its Parquet files another way,
+case](parquet-and-fastreg.qmd#lower-case-names)). fastreg's `convert()` (0.6.0 or
+newer) writes the names in lower case; if your project makes its Parquet files another way,
 lower-case the names before the files are written.
 
 **Check** the names of each register you use:
@@ -188,7 +192,7 @@ differently.
   | Date        | `2020-05-15`            | `"Date"`               | Nothing - can be used directly              |
   | Character   | `"2020-05-15"`          | `"character"`          | `as.Date(column)`                           |
   | Datetime    | `"2020-05-15 14:32:00"` | `"POSIXct" "POSIXt"`   | `as.Date(column)` after `collect()`         |
-  | SAS integer | `21990`                 | `"numeric"`            | `as.Date(column, origin = "1960-01-01")`    |
+  | SAS integer | `22050`                 | `"numeric"`            | `as.Date(column, origin = "1960-01-01")`    |
 
 **The rule:** always check `class()` on a date column before using it in
 calculations.
@@ -526,7 +530,7 @@ extraction is wrong.
 The name suggests these tables hold LPR3 data only. They do not: LPR_A also
 carries older LPR1, LPR2 and MiniPAS (private-hospital) rows, reloaded into
 the same table and tagged by `lprindberetningssystem`, for contacts that ended
-in 2017 or later ([DST's remark on
+in 2017 or later. DST says so for the contact table ([DST's remark on
 LPR_A_KONTAKT](https://www.dst.dk/extranet/ForskningVariabellister/Bemaerkning/LPR_A_KONTAKT%20-%20Landspatientregistret%20%28LPR3%29%20-Kontaktoplysninger%20omkring%20de%20enkelte%20kontakter.html)).
 
 Combine LPR2 (`lpr_adm`) and LPR_A without filtering, and the same contacts
@@ -534,7 +538,7 @@ are counted twice, once from each table. Both LPR_A tables need the filter
 `lprindberetningssystem == "LPR3"`, and that filter can drop real contacts when
 your `lpr_adm` delivery ends before 31 March 2019. Why the tables are mixed is
 in [Understand LPR](understand-lpr.qmd#lpr-a-format), and the code with the
-check on your own delivery is in [Extract from
+check on your own delivery, for both tables, is in [Extract from
 LPR](extract-from-lpr.qmd#lpr3-filter-caveat).
 
 ## 14. LPR2 contacts that never closed are not in `lpr_adm` {#lpr2-open-contacts}
