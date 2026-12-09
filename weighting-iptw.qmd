@@ -12,7 +12,8 @@ Use this page when you want to control confounding by weighting instead of
 matching or regression adjustment (inverse probability of treatment weighting,
 IPTW), or to correct for people whose outcome you do not observe (inverse
 probability of censoring weighting, IPCW). You end with a weighted estimate, a balance check and
-robust standard errors. The page does two related jobs, one per part.
+robust standard errors. Part 1 (IPTW) has the code; Part 2 (IPCW) explains when
+censoring weights apply and where to read more.
 
 **Before this page:** `path/to/analysis.rds` ([Join extracts and define
 follow-up](joins.qmd)), built from an **unmatched** cohort: the exposed plus
@@ -228,89 +229,29 @@ IPTW has a twin for confounding control: *standardization* (also called g-comput
 
 ## Part 2: IPCW - weighting against censoring and missing outcomes
 
-This part covers an outcome that is *missing* for some people at a fixed time
-point, for example a measurement that was not taken for everyone. It does not
-cover censoring over follow-up (death, emigration, end of study) in a Cox or
-Poisson model: there the probability of staying uncensored changes over time,
-so the weights must be time-varying, which this page does not cover ([Hernán &
-Robins, *What If*](https://miguelhernan.org/whatifbook), §12.6 and Part III).
-In register studies a missing fixed-time outcome is the less common case.
+The same idea can correct **selection bias** from censoring, dropout or missing
+outcomes. Treat staying uncensored as a "second treatment": model the
+probability of staying uncensored from the predictors of both censoring and the
+outcome, and weight each uncensored person by 1/Pr(uncensored), so they stand in
+for the similar people who were lost. In observational data you multiply this
+weight by the IPTW weight from Part 1, so one model handles
+confounding and censoring together ([Hernán & Robins, *What
+If*](https://miguelhernan.org/whatifbook), ch. 8, §8.5). It rests on the
+same assumptions as IPTW: you must have measured everything that predicts both
+censoring and the outcome, and nobody can be certain to be censored.
 
-The same machinery can fix a different skew: **selection bias** from censoring,
-dropout or missing outcomes. Think of censoring as a **"second treatment"**:
-instead of asking "what is the effect of the exposure?" (which requires complete
-data) you ask "what would the effect be *if nobody had been censored?*". This
-converts selection bias into a confounding problem for censoring, which
-weighting can handle for the predictors you have measured.
+This page has no code for IPCW. In register data:
 
-Each observed person is weighted by 1/Pr(observed), so they stand in for the
-similar people who dropped out. Under the assumptions below, this rebuilds the
-full population.
-
-**Example** (from [Hernán & Robins, *What If*, ch.
-8](https://miguelhernan.org/whatifbook)): a
-randomised trial of wasabi and death. Dropout is highest among precisely the
-exposed and the sick, so censoring becomes **uneven**:
-
-  | Completers only | N   | Deaths | Risk |
-  | --------------- | --- | ------ | ---- |
-  | Exposed         | 9   | 4      | 44%  |
-  | Control         | 22  | 11     | 50%  |
-
-Everyone randomised (known only because it is a textbook example): 30 per
-group, 17 deaths in each, a risk of 57%.
-
-The completer analysis gives RR (risk ratio) = 0.89 - wasabi looks *protective*. But that is
-an illusion created by the uneven dropout: the exposed who stayed are
-systematically healthier. Weighted back to the full population, the risk is 57%
-in both groups, RR = 1.00 - no effect.
-
-```r
-library(sandwich) # vcovHC(): robust variance
-library(lmtest) # coeftest()
-
-# For data where the outcome is MISSING for some people (a measurement that was
-# never taken). In analysis.rds from Join extracts and define follow-up the
-# outcome is never NA, so there every weight would be 1.
-df$observed <- as.integer(!is.na(df$outcome)) # 1 = outcome observed, 0 = censored/missing
-
-# model WHO is observed, from predictors of both dropout AND outcome
-cens <- glm(observed ~ exposure + age + sex + education_cat + income_cat, data = df, family = binomial)
-
-df$p_obs <- predict(cens, type = "response") # Pr(observed | predictors)
-df$w_cens <- 1 / df$p_obs # censoring weight = 1 / Pr(observed)
-
-# fit the outcome model on the observed ONLY (robust SE as for IPTW). In observational
-# data, multiply by the IPTW weight from Part 1 (w) so the model still adjusts for
-# confounding: w * w_cens handles confounding AND missing outcomes (What If, section 8.5).
-# With randomised exposure, as in the wasabi trial, w_cens alone is enough.
-fit <- glm(
-  outcome ~ exposure,
-  data = subset(df, observed == 1),
-  weights = w * w_cens,
-  family = binomial
-)
-
-coeftest(fit, vcov = vcovHC(fit, type = "HC0")) # same harmless non-integer warning as above
-```
-
-::: {.callout-important}
-**The three assumptions apply here too** (Hernán & Robins, ch. 8):
-
-- **Exchangeability:** the one that fails most often. The predictors in the
-  weight model must contain *everything* that predicts both dropout AND outcome.
-  We rarely know the true reasons people drop out, and there is no test for
-  whether we caught them all - only substantive judgement.
-- **Positivity:** everyone must be able to stay observed: Pr(observed) > 0 in
-  every group. If a group is certain to drop out, there is no one left to weight
-  up from.
-- **Consistency:** a "no censoring" world must be coherent. Fine for loss to
-  follow-up. Not fine for **competing events** (for example death from another
-  cause), where you cannot remove one cause without touching the others.
-:::
-
-For missing outcomes, IPCW is an alternative to multiple imputation, see
-[Missing data](missing-data.qmd).
+- **Censoring over follow-up** (for example emigration) in a Cox or Poisson
+  model: the probability of staying uncensored changes over time, so the weights
+  must be time-varying, estimated for each interval of follow-up (*What If*
+  §12.6 and Part III). The guide does not cover this.
+- **Death from another cause** is a competing event, not censoring to weight
+  away: a world where nobody dies of other causes is not well defined. See
+  [Competing risks](time-to-event.qmd#competing-risks).
+- **An outcome missing at a fixed time point** (a measurement not taken for
+  everyone) is rare in register data. IPCW is then an alternative to multiple
+  imputation, see [Missing data](missing-data.qmd).
 
 **Next:** check how robust the estimate is ([Sensitivity
 analyses](sensitivity-analyses.qmd)), and get your tables through output
