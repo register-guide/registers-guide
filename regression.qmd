@@ -94,7 +94,15 @@ model %>% # pass the model on to a table
 
 - `family = binomial` makes it logistic regression.
 - `exponentiate = TRUE` shows **odds ratios** (OR) instead of log-odds
-  coefficients.
+  coefficients. The model works on the log-odds scale; the exponential of a
+  coefficient is the OR.
+- R drops every row with a missing value (`NA`) in any of the model's
+  variables, without a warning. Compare `nobs(model)` with `nrow(df)`; how to
+  handle missing values is on [Missing data](missing-data.qmd).
+- For a categorical variable, every OR compares with the **reference** level.
+  For a text column that is the value first in alphabetical order (for `sex`:
+  "Female"). Choose another with `relevel()`, for example
+  `df <- df %>% mutate(sex = relevel(factor(sex), ref = "Male"))`.
 
 **Assumptions:** the observations are independent (one row per person -
 otherwise use robust standard errors, see below), and continuous variables are
@@ -107,13 +115,15 @@ the variable enter as a smooth curve instead of a straight line - see
 ```r {.fragment}
 # bmi stands for any continuous outcome. The example dataset has none (it comes
 # from the page Join extracts and define follow-up), so use your own column.
-lm(bmi ~ exposure + age + sex, data = df) %>% # linear model for a continuous outcome
+model_lm <- lm(bmi ~ exposure + age + sex, data = df) # linear model for a continuous outcome
+
+model_lm %>%
   tbl_regression() # coefficients (no exponentiation)
 ```
 
 **Assumptions:** a linear relationship, constant variance (homoscedasticity),
-roughly normal residuals and independent observations. Save the model to a
-variable and check with `plot(model)`, which gives the classic residual plots;
+roughly normal residuals and independent observations. Check with
+`plot(model_lm)`, which gives the classic residual plots;
 if they look skewed, a transformation of the outcome or a different model may be
 needed.
 
@@ -125,16 +135,32 @@ with **conditional** logistic regression. Use `clogit()` with a `strata()` term
 for the matched set.
 
 ```r
-library(survival) # clogit()
+library(dplyr)     # %>%
+library(gtsummary) # tbl_regression()
+library(survival)  # clogit()
 
-clogit(
+# cc = the table you made at the end of Case-control (Next step): case,
+# match_id, exposure and covariates, joined on pnr + index_date
+model_cc <- clogit(
   case ~ exposure + education_cat + strata(match_id), # strata() = the matched set
   data = cc
-) %>% # cc = the saved case-control table with exposure and covariates joined on (Case-control, Next step)
+)
+
+model_cc %>%
   tbl_regression(exponentiate = TRUE) # -> odds ratios
+
+model_cc$nevent # number of cases the model used
+sum(cc$case)    # number of cases in cc
 ```
 
 - `strata(match_id)` tells the model which rows belong to the same matched set.
+- A row with `NA` in any model variable is dropped, without a warning. If that
+  row is a case, its matched set no longer contributes anything, because the
+  controls are compared only with their own case. The last two lines show how
+  many cases were used against how many you have.
+- `education_cat` is text, so its reference level is "Long", the value first in
+  alphabetical order. Choose another with `relevel()`, as under Logistic
+  regression above.
 - `case` = 1 for a case, 0 for a control.
 - Both names are the ones given in [Step 3 on
   Case-control](case-control.qmd#save-cohort), whichever function did the
