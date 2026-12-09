@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Plain-language guide to the R functions used on register data: dplyr filter, mutate, joins and group_by, pivots, lazy queries with arrow, dates and text.">
 
 <title>R functions: overview for register data – Register Guide</title>
@@ -763,7 +763,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -1075,7 +1075,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 class="anchored" data-anchor-id="rename_withtolower"><code>rename_with(tolower)</code></h3>
 <p><strong>What it does:</strong> converts ALL column names to lower case at once, on a data frame that is already in R.</p>
 <p><strong>Analogy:</strong> Imagine receiving a patient list from five different departments. One writes “CPR”, another “cpr”, a third “Cpr”. It is the same thing - but the computer treats them as three entirely different things. <code>rename_with(tolower)</code> fixes it in one second: all names become consistent.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>example <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">PNR =</span> <span class="st">"0101011234"</span>, <span class="at">KOEN =</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower) <span class="co"># the columns become pnr, koen</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>example <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">PNR =</span> <span class="st">"id1"</span>, <span class="at">KOEN =</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(tolower) <span class="co"># the columns become pnr, koen</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Where you need it:</strong> this guide assumes Parquet registers whose column names are already lower case (<a href="./parquet-and-fastreg.html#lower-case-names">Column names in lower case</a>), so its code does not rename columns after <code>read_register()</code>. Use <code>rename_with(tolower)</code> on data in R: a register read straight from SAS with <code>haven::read_sas()</code>, or a table before you write it as Parquet. On a register you open lazily that still has upper-case names, use <code>rename_all(tolower)</code> instead (<a href="./dst-pitfalls.html#tolower">why</a>).</p>
 </section>
 <section id="renamenew_name-old_name" class="level3">

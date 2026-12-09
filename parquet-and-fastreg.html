@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Set up fastreg’s read_register() on your DST project: check the file types, set the paths, test a read, convert SAS files to parquet, and read files it cannot find by name.">
 
 <title>Set up register reading (parquet and fastreg) – Register Guide</title>
@@ -678,7 +678,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -977,7 +977,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"E:/workdata/[projectnumber]/[your-parquet-folder]/my_register/"</span>,</span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">partitioning =</span> <span class="st">"year"</span></span>
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>If you keep the single file instead, open it with fastreg’s <code>read_parquet_file("path/to/my_register.parquet")</code> and filter on a date column, since there is no <code>year</code> column.</p>
+<p>If you keep the single file instead, you can open it with fastreg’s <code>read_parquet_file("path/to/my_register.parquet")</code>. It has no <code>year</code> column, so filter on a date column. On fastreg 0.14.2 or older (CRAN’s 0.14.1 included), <code>read_parquet_file()</code> reads the whole file into memory before you can filter, so for a large register the split above is the better route. From 0.14.3 it opens the file lazily, like <code>read_parquet_dataset()</code> (<a href="#fastreg-versions">versions</a>).</p>
 <div class="callout callout-style-simple callout-tip">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
