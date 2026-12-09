@@ -8,8 +8,9 @@ pagetitle: "Time-varying variables in survival analysis"
 description: "When baseline values are enough: build start/stop data with survival::tmerge() for a time-varying covariate in a Cox model, and treatment-confounder feedback."
 ---
 
-Almost everything else in this guide builds on **one row per person** with
-variables measured at index (baseline). Use this page when something changes
+Almost everything else in this guide builds on **one row per cohort row** (one
+per person, or one per person and index date if a `pnr` is in the cohort more
+than once) with variables measured at index (baseline). Use this page when something changes
 during follow-up and you need to decide whether that matters. It helps you
 decide when the baseline setup is enough, shows how to build start/stop data for
 a time-varying covariate with `survival::tmerge()`, and tells you when the
@@ -53,7 +54,7 @@ answers:
 **Often.** If your **exposure is fixed at index** (e.g. a diagnosis or a surgery
 on a given date) and you adjust for **confounders measured at baseline**, then
 the ordinary setup from [Assemble and prepare the
-dataset](data-manipulation.qmd) - one row per person, covariates frozen at
+dataset](data-manipulation.qmd) - one row per cohort row, covariates frozen at
 index, one follow-up interval - is the right one. You do **not** need
 time-varying analysis just because the data span time. Only consider it when a
 variable that *matters for the analysis* actually changes value after index.
@@ -70,8 +71,8 @@ systematically with the exposure, read on.
 If you have a covariate that changes along the way (and that is **not** caught
 in feedback with the exposure, see the next section), the fix is mechanical: you
 build **start/stop format** (also called counting-process format). Instead of
-one row per person you get **one row per person-*interval***, where the variable
-is constant within the interval. You build it with `survival::tmerge()` and
+one row per cohort row you get **one row per *interval*** (several per cohort
+row), where the variable is constant within the interval. You build it with `survival::tmerge()` and
 analyse it with an ordinary Cox model.
 
 A person with two measurements becomes two rows, each with its own

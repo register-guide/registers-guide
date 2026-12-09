@@ -355,7 +355,8 @@ rx_raw <- readRDS("path/to/nmi_lmdb.rds")       # from the windowed LMDB extract
 
 # 2.1.1 Attach the index date to each diagnosis (inner join, so only cohort members are kept)
 dx <- dx_raw %>%
-  inner_join(cohort %>% select(pnr, index_date), by = "pnr")
+  inner_join(cohort %>% select(pnr, index_date), by = "pnr",
+             relationship = "many-to-many") # a pnr can have several diagnoses AND several index dates
 
 # 2.1.2 Keep only diagnoses inside the 5-year window before index
 dx <- dx %>%
@@ -507,7 +508,8 @@ median was 0, 47% scored 0, and scores ran from -5 to 94 (Kristensen et al.
 range)] often describes it better than the mean, though mean + CI (confidence
 interval) is fine for comparing groups. Minimum, maximum and a histogram are for
 looking at on the DST server; do not export them as they are ([Min, max, median
-and percentiles](export.qmd#min-max-median)).
+and percentiles](export.qmd#min-max-median); for the histogram, [Figures and
+curves](export.qmd#figures-and-curves)).
 
 <details>
 <summary>See the code: describe the NMI score</summary>

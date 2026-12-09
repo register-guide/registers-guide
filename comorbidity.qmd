@@ -15,7 +15,7 @@ it builds on [Medication (ATC)](medication.qmd), and you end with one 0/1 flag
 per condition per person, saved as `.rds`.
 
 **Before this page:** `path/to/full_cohort.rds`, your cohort with `pnr` (the pseudonymised person ID) and
-`index_date` ([Comparison cohort](comparison-cohort.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group);
+`index_date` ([Comparison cohort](comparison-cohort.qmd), [Case-control](case-control.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group);
 `get_lpr_diagnoses()` ([Extract from
 LPR](extract-from-lpr.qmd#reusable-function)).
 
@@ -87,7 +87,9 @@ If you combine the two, the halves normally need different rules:
 
 A single dispensing is weak evidence of treatment, because some people fill a
 prescription once and stop. The pattern for "at least N dispensings within a
-window" is on [Medication](medication.qmd#defining-users).
+window" is on [Medication](medication.qmd#defining-users), and the filter for a
+window before the index date is in [Medication - place the dispensings around
+the index date](medication.qmd#index-date).
 
 Whichever you choose, write the definition into your methods. Two studies that
 define hypertension differently are not measuring the same variable.
@@ -109,7 +111,8 @@ cohort <- readRDS("path/to/full_cohort.rds") # pnr + index_date
 # lpr_diag has no pnr - pnr and contact date live in lpr_adm (join key recnum).
 # get_lpr_diagnoses() from Extract from LPR does that join and keeps ONLY your cohort.
 diagnoses_before_index <- get_lpr_diagnoses(unique(cohort$pnr)) %>%
-  inner_join(cohort %>% select(pnr, index_date), by = "pnr") %>%
+  inner_join(cohort %>% select(pnr, index_date), by = "pnr",
+             relationship = "many-to-many") %>% # a pnr can have several diagnoses AND several index dates
   filter(date_contact <= index_date) # on or before index = baseline
 ```
 
@@ -117,7 +120,9 @@ Turning that event log into one 0/1 flag per condition per person is the `any()`
 pattern in [Extract from LPR - from event log to one row per
 person](extract-from-lpr.qmd#one-row-per-person). For a condition that also has
 a prescription half, flag users as on
-[Medication](medication.qmd#defining-users) and combine the two per person.
+[Medication](medication.qmd#defining-users), place the fills before the index
+date as in [Medication - place the dispensings around the index
+date](medication.qmd#index-date), and combine the two per person.
 Save the result as `.rds` and link it in [Assemble and prepare the
 dataset](data-manipulation.qmd).
 
@@ -140,7 +145,7 @@ D-prefix: EpiForsk expects codes in the form `DG30`, and a code without it
 group leaves out C00-C19 (for example oesophagus, stomach and colon) and
 C60-C69 (for example prostate, kidney and bladder), which Quan's own list
 includes. The package source shows this in
-[`R/aso_charlson_score.R`](https://github.com/Laksafoss/EpiForsk/blob/master/R/aso_charlson_score.R),
+[`R/aso_charlson_score.R`](https://github.com/ssi-dk/EpiForsk/blob/main/R/aso_charlson_score.R),
 version 0.2.3. `CCI_Quan` and `CCI_Christiensen` use Charlson's original
 weights, as tabulated in Christensen et al. 2011 (Appendix Table A).
 `CCI_Charlson_Deyo` uses the weights of [Sundararajan et al.

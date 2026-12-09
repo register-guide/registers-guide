@@ -57,7 +57,7 @@ register <- read_register("registername") %>% # not in fastreg's layout: read_pa
   | **Healthcare costs**                               | [Healthcare costs](healthcare-costs.qmd)               | DRG_KONTAKTER and DRG_SGHFORLOB (DRG-priced hospital contacts), sysi/sssy (primary sector fees), LMDB |
   | **Laboratory results** (one row per result)        | [Laboratory results](laboratory-results.qmd)           | LAB (Laboratoriedatabasen), table `laboratorieproevesvar` |
   | **Pregnancy and birth** (gestational age, SGA, parity, twins) | [Pregnancy and birth variables](pregnancy-and-birth.qmd) | MFR (Medical Birth Register), FTBARN and FTFORAEL (DST's fertility data) |
-  | **Demographics** (age, sex)                        | read from BEF when you [define the source population](build-study-population.qmd#step-1); recoding is shown in [Practice run on synthetic data](first-extraction.qmd) | BEF (population)                                     |
+  | **Demographics** (age, sex)                        | read from BEF when you [define the source population](build-study-population.qmd#step-1), which also computes age on the index date (`age_at_index`); sex as text is made when you [save the cohort file](build-study-population.qmd#save-cohort) | BEF (population)                                     |
 
 Most pages follow the same pattern: open the register, filter to the cohort,
 select or derive the variable, `collect()`, save as `.rds`. Most

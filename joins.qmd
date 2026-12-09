@@ -16,7 +16,7 @@ extract is down to one row per key ([Long ↔ wide format](long-wide.qmd)),
 you join them onto the cohort, check the joins, and calculate follow-up time and
 the event variable. When you are done you have `analysis.rds`.
 
-**Before this page:** `path/to/full_cohort.rds` ([Comparison cohort](comparison-cohort.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group); `path/to/extract_hip_fracture.rds`
+**Before this page:** `path/to/full_cohort.rds` ([Comparison cohort](comparison-cohort.qmd), [Case-control](case-control.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group); `path/to/extract_hip_fracture.rds`
 ([Outcomes](outcomes.qmd)); `path/to/extract_death.rds` ([Date of
 death](death-and-emigration.qmd#date-of-death)) and
 `path/to/extract_emigration.rds` ([Emigration
@@ -57,7 +57,7 @@ does not warn you when only the extract repeats it ([the catch with
 `left_join()`](function-guide.qmd#left-join)). So every join below is
 followed by a row check that stops the script if the join added rows. The join
 types, joins on several keys (such as `pnr` + `year` in panel data) and
-`bind_rows()` are in the [Function guide](function-guide.qmd#join-assemble-tables).
+`bind_rows()` are in [Functions: overview](function-guide.qmd#join-assemble-tables).
 
 ## Attach the outcome, date of death and emigration {#death-emigration}
 
@@ -188,7 +188,7 @@ Two habits worth keeping:
   is the same number in the matching and in Table 1.
 - **`if_else()`** for yes/no, **`case_when()`** for several categories - and use
   the same type in every branch (`1L`/`0L`, or text in all of them). Both are in
-  the [Function guide](function-guide.qmd).
+  [Functions: overview](function-guide.qmd).
 
 The end of follow-up and the event indicator are derived variables too, but they
 need dates from several extracts at once, so they come next.

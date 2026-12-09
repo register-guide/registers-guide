@@ -73,7 +73,8 @@ CODES <- c("S720", "S721", "S722") # hip fracture (example study): ICD-10 S72.0-
 # get_lpr_diagnoses() from Extract from LPR does that join for LPR2 and LPR3
 # and keeps ONLY your cohort.
 outcome <- get_lpr_diagnoses(unique(cohort$pnr), icd_codes = CODES) %>%
-  inner_join(cohort %>% select(pnr, index_date), by = "pnr") %>%
+  inner_join(cohort %>% select(pnr, index_date), by = "pnr",
+             relationship = "many-to-many") %>% # a pnr can have several diagnoses AND several index dates
   filter(date_contact > index_date) %>% # AFTER index only = outcome
   group_by(pnr, index_date) %>% # pnr + index_date: a person matched with replacement has several index dates
   arrange(date_contact) %>%
