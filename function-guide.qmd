@@ -900,12 +900,13 @@ sits directly in the condition and `!!` is what injects it. Use `semi_join` to
 filter a register down to the cohort.
 
 **Add `copy = TRUE`.** Your local tibble lives in R, and the register lives in
-DuckDB (from `read_register()`) or Arrow (from `open_dataset()`). dplyr will not
-join across two different sources on its own: `copy = TRUE` gives it permission
-to copy the small local table into the register's source so the join can run
-there. Without it, the join stops with an error. It does no harm when both
-tables are already in R, which is why every `semi_join()` example in this guide
-includes it.
+DuckDB (from `read_register()`) or Arrow (from `open_dataset()`). `copy = TRUE`
+gives dplyr permission to copy the small local table into the register's
+source, so the join can run there. Without it, a table from `read_register()`
+(fastreg 0.14.1) stops with "`x` and `y` must share the same src". Arrow copies
+the local table on its own, but `copy = TRUE` does no harm there, or when both
+tables are already in R, which is why every `semi_join()` example in this
+guide includes it.
 
 ### `left_join(y, by = "key")` {#left-join}
 
