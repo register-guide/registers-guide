@@ -63,8 +63,8 @@ the outcome (case), not an exposure.
 The pool is everyone who could be a case or a control, with the dates their
 eligibility depends on. It comes from the person table `persons` on [Build your
 study population](build-study-population.qmd): one row per `pnr` (the
-pseudonymised person ID) with `foed_dag` (date of birth), `koen` (sex, 1 = male,
-2 = female) and `death_date`. It is restricted to the sex and birth years of the
+pseudonymised person ID) with `foed_dag` (date of birth), `koen` (sex: 1 = male,
+2 = female, and 9 = not stated in DST's classification) and `death_date`. It is restricted to the sex and birth years of the
 people with the outcome: a control must match a case on both, so nobody else is
 needed. `persons` is a lazy table: `read_register()` hands the register to
 DuckDB, a database engine, and nothing is read into R until `collect()`
@@ -215,7 +215,7 @@ library(Epi)   # ccwc - case-control within cohort
 ccwc_in <- all_persons %>%
   mutate(
     exit = end_fu,                                # exit time = end of risk time (from Step 1); entry is already there
-    fail = case                                   # 1 if the person is a case at exit (0 if outcome outside the study period)
+    fail = case                                   # 1 if the person is a case at exit (0: no outcome in this spell within the study period)
   )
 
 set.seed(20260620) # ccwc() samples at random: with the seed and the sorted rows from Step 1, the same controls every run
@@ -229,7 +229,7 @@ ncc <- ccwc(
 # Output: the matched-set id is called 'Set' here (not 'case.id') and the case
 # indicator 'Fail' (1 = case, 0 = control).
 # Where Route B differs from Route A (Epi 2.66 and heaven 2026.11.24):
-# - cases in one stratum with the same date share one Set, with 5 controls each
+# - cases in one stratum with the same date share one Set, with 5 controls per case in it
 #   (ccwc() warns "there were tied failure times"); clogit() handles that
 # - a person whose exit is the case's date can be its control here, not in Route A
 # - a case with no eligible control is dropped here ("cases could not be
