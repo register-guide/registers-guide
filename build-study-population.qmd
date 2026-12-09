@@ -126,10 +126,13 @@ residence at an index date in 2015.
   splitting it). The code keeps one row per person, direction and date.
   Near-duplicates on different dates are not removed: check with
   `count(pnr, indud_kode)` on a few people.
-- **Immigration before 1971:** CPR (the Civil Registration System) only has complete immigration and emigration
-  data from 1971 (see [Further information](#further-information)). A person
-  born abroad who immigrated before that has no events, and the rule above
-  wrongly counts them as resident since birth.
+- **Immigration before 1973:** VNDS and `vnds_hist` start in 1973 ([DST's
+  register
+  overview](https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html)),
+  although CPR (the Civil Registration System) has complete immigration and
+  emigration data from 1971 (see [Further information](#further-information)).
+  A person born abroad who immigrated before 1973 has no events, and the rule
+  above wrongly counts them as resident since birth.
 - **Greenland:** a status of its own in CPR, not the same as emigration. Find
   out how moves there appear in your delivery.
 - **Disappeared people:** people whose address is unknown to the authorities
