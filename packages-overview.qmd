@@ -179,10 +179,15 @@ income <- averageIncome(
 
 ```r
 data(edu_code)  # 4,621 rows: hfaudd -> education category
-# Columns: hfaudd, edu_uk / edu_dk (15 categories), code5 / code5txt (5 levels),
-# isced / isced_code (ISCED 0-9). Join it on hfaudd instead of writing your own
-# case_when() over the digits of hfaudd, which does not give the level -
-# see socioeconomic-variables.qmd and register-reference.qmd (UDDA).
+# Columns: hfaudd (an integer: pad it to four characters before joining),
+# number (the two-digit main area), edu_uk / edu_dk (15 categories),
+# code5 / code5txt (5 levels; NA for labour market (AMU) courses, "not stated"
+# and pre-school), isced / isced_code (International Standard Classification
+# of Education, ISCED 0-9). The text columns end in spaces: trimws() them
+# before you filter on them.
+# edu_code is a copy of the classification made at one point in time: use it
+# to test code, and DST's current format for the analysis (see
+# socioeconomic-variables.qmd and register-reference.qmd, UDDA).
 
 data(hypertensionATC)  # ATC codes per class of antihypertensive drug
 ```
