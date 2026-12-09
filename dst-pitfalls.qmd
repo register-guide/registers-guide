@@ -404,8 +404,10 @@ adjusting for something different than you think - and you get no error message.
 
 ## 10. Immortal time bias - exposure defined using the future {#immortal-time-bias}
 
-**Immortal time bias** arises when a person is given follow-up time during which
-they could not, by construction, have had the outcome. There is no error and no
+**Immortal time** is follow-up during which, because of how exposure is defined,
+the outcome could not occur. **Immortal time bias** arises when that time is
+counted as exposed time, or left out ([Suissa
+2008](https://doi.org/10.1093/aje/kwm324)). There is no error and no
 warning, only an effect estimate that looks too good. It is easy to do with
 register data, because you define the groups looking back at what eventually
 happened.
@@ -448,8 +450,10 @@ follow-up must coincide.
 Defining a *baseline covariate* from post-index information is the same error
 (e.g. the Open Source Diabetes Classifier, OSDC diabetes type, see [OSDC](osdc.qmd)). Whenever
 a variable is built from the future, ask whether you are conditioning on the
-person having survived to see it. Background: [Hernán & Robins, *What If*,
-§3.6](https://miguelhernan.org/whatifbook) (target trial, time zero).
+person having survived to see it. Background: [Suissa
+2008](https://doi.org/10.1093/aje/kwm324), "Immortal time bias in
+pharmaco-epidemiology", *Am J Epidemiol* 167(4):492-499, and Hernán & Robins,
+[*Causal Inference: What If*](https://miguelhernan.org/whatifbook).
 
 ## 11. `year` is a folder name, not a date {#year-is-not-a-date}
 
