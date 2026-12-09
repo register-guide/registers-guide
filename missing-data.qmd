@@ -144,8 +144,9 @@ md.pattern(df_imp) # which variables are missing together (patterns), not just h
 # many as the percentage of rows with at least one gap (if e.g. 30% of rows are
 # incomplete => set m around 30). Today 20-50 is typical; more m => more stable, but
 # slower.
-imp <- mice(df_imp, m = 20, seed = 123) # seed = fixed number => reproducible (same idea as in matching)
+imp <- mice(df_imp, m = 20, seed = 123) # seed = fixed number => the same imputations every run
 imp$loggedEvents # NULL = no variable was dropped from the imputation model
+plot(imp) # convergence: one line per imputed dataset; they should mix, with no trend (see below)
 
 # Step 2: run YOUR analysis on each completed dataset --------------------------
 # Here YOU choose the ANALYSIS model (your research question). The variables you imputed
@@ -205,14 +206,27 @@ pool(fit) %>% summary(conf.int = TRUE, exponentiate = TRUE) # pooled hazard rati
 
 For each variable with missing values, `mice` builds a regression model that
 predicts the variable from the other variables. A missing value is not filled in
-with a single "best guess", but with a **random draw** from the predicted
-distribution. That is why the 20 datasets differ.
+with a single "best guess": there is a **random element**, which is why the 20
+datasets differ. What is drawn depends on the column type (mice's defaults,
+`?mice`):
+
+- **A factor:** a category drawn from the predicted probabilities (logistic
+  regression for two levels, `logreg`; multinomial for more, `polyreg`;
+  proportional odds for ordered levels, `polr`).
+- **A number:** predictive mean matching (`pmm`). mice finds the observed
+  people whose predicted value is closest and copies the real value of one of
+  them, chosen at random ([FIMD section
+  3.4](https://stefvanbuuren.name/fimd/sec-pmm.html)). So an imputed value is
+  always a value that occurs in the data.
 
 "Chained equations" describes *how* mice handles several variables with gaps at
 once: it takes them one at a time, imputes the first from the others, moves on
 to the next and now uses the just-filled first variable as well, and so on. It
-runs several rounds through (the chain) until the variables are imputed
-consistently from one another.
+runs a fixed number of rounds through (the chain), 5 by default (`maxit = 5`),
+and does not check by itself that 5 is enough. `plot(imp)` shows the mean and
+standard deviation of the imputed values in each round, one line per imputed
+dataset. The lines should mix and show no trend. If they still drift at the
+last round, run more rounds: `imp <- mice.mids(imp, maxit = 10)`.
 
 Imputation affects **both the estimate and the confidence interval**. The
 estimate is the average across the 20 datasets. The confidence interval is built
