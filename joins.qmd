@@ -1,11 +1,11 @@
 ---
 title: "Join extracts and define follow-up"
 subtitle: >-
-  Joins, bind_rows() and calculating follow-up time - assemble your extracts
-  into one dataset
+  Join your extracts onto the cohort, validate the joins and calculate
+  follow-up time - one analysis dataset
 date: last-modified
 pagetitle: "Join extracts and define follow-up time"
-description: "Join register extracts on pnr in R with left_join() and filter joins, validate the join, use bind_rows(), and calculate follow-up time and the event variable."
+description: "Join register extracts onto the cohort on pnr and index_date in R with left_join(), validate the joins, and calculate follow-up time, the censoring date and the event variable."
 ---
 
 Use this page to turn your cohort and your separate extracts into the one
@@ -42,117 +42,22 @@ wide format](long-wide.qmd). This page assumes your extracts are already in
 that shape.
 :::
 
-## Joins - link two registers or tables on a shared key such as pnr {#joins-link-two-tables}
+## How the joins on this page work {#joins-link-two-tables}
 
-In register-based research you almost always link two or more tables. A join
-in `dplyr` takes two tables and the key column they share (usually `pnr`);
-`left_join()` and `inner_join()` add the columns of one table to the rows of
-the other. For the extracts on
-this page the key follows one rule ([the join
-key](data-manipulation.qmd#join-key)): a value measured
+Each extract is added to the cohort with `left_join()`, which keeps every
+cohort row and gives `NA` where an extract has no match. The key follows one
+rule ([the join key](data-manipulation.qmd#join-key)): a value measured
 **relative to the index date** (the first outcome after index, emigration,
 socioeconomic position, a score at baseline) is joined on `pnr` + `index_date`,
-so it lands on the right row when the same `pnr` is in the cohort with more
-than one index date. The date of death belongs to the person, so it is joined
-on `pnr` alone, and a person with two index dates gets the same date on both
-rows. Inside a register the keys are others: LPR's contact and diagnosis tables
-join on `recnum` or `dw_ek_kontakt`, not `pnr` ([LPR join
-keys](understand-lpr.qmd#contact-and-diagnosis-tables)), and `recnum` does not
-join LPR2 (the patient register up to early 2019, see [Understand
-LPR](understand-lpr.qmd#lpr-is-split-into-two-periods)) to the DRG (Diagnosis
-Related Groups) cost registers, although both
-carry it ([Healthcare costs](healthcare-costs.qmd#drg-lpr2-dates)).
+and the date of death, which belongs to the person, on `pnr` alone.
+`by = c("pnr", "index_date")` means that both columns must agree.
 
-`left_join()` does not check or fix the one-row-per-key shape. If an extract
-has several rows per key (per `pnr`, or per `pnr` + `index_date`), it happily
-duplicates the cohort rows (row explosion). Do not wait for a warning: on data
-frames in R, dplyr gives a
-`many-to-many relationship` warning only when both tables repeat the key, and
-none when only the extract does. A join made before `collect()` gives no
-warning in either case. That is why every join below is followed by a row
-check, and why check 1 in [Validate your join](#validate-your-join) compares
-the row counts.
-
-### The joins you will use
-
-| Function | Keeps rows from | Used for |
-|---|---|---|
-| `left_join(x, y)` | All from x | Add outcomes/covariates to cohort - NA if no match |
-| `inner_join(x, y)` | Only matches in both | Join contacts and diagnoses - only want rows with both |
-| `right_join(x, y)` | All from y | Rarely |
-| `full_join(x, y)` | All from both | Rarely |
-| `semi_join(x, y)` | Only x with match in y | Filter a register to only cohort members |
-| `anti_join(x, y)` | Only x without match in y | Find everyone in BEF (the population register) NOT in the cohort |
-
-`semi_join()` and `anti_join()` are filter joins: they change the rows of `x`
-and add no columns. To filter a lazy register, pass the cohort as
-`tibble(pnr = cohort$pnr)` with `copy = TRUE`, which sends the cohort's `pnr`
-into the database so the two can be compared there ([semi_join() in the Function
-guide](function-guide.qmd#semi-join)). `anti_join()` is also a diagnostic, see
-[Validate your join](#validate-your-join).
-
-### Join with multiple keys
-
-With multiple keys, **all** the listed columns must agree before two rows count
-as a match (`pnr` *and* `year`, not `pnr` *or* `year`). You need them only when
-at least one table has several rows per person, typically panel data with one
-row per person per year, such as AKM (the labour classification module), or
-BEF once reduced to one row per year (see the warning below). Join two such
-tables on `pnr` alone and each of the person's rows is paired with *all* of the
-person's rows in the other table: with 5 years in BEF and 5 in AKM
-you get every combination, 5 × 5 = 25 rows instead of 5. Adding the year as an
-extra key keeps the 5 where the year also matches:
-
-```r
-# Join on pnr AND year: a row matches only when BOTH columns are equal
-bef_akm <- bef %>%
-  left_join(akm, by = c("pnr", "year")) # 2018 BEF joins only to 2018 AKM
-```
-
-::: {.callout-warning}
-**Do not assume "one row per person per year" - check it.** BEF has been
-delivered quarterly since 2008, so one `year` can hold up to four rows per
-person ([DST pitfalls 5](dst-pitfalls.qmd#bef-snapshot)), and the year key does
-not save you from those: a person with two 2018 rows still doubles. Count
-first, and keep the row that applies on the date you need: for one row per
-person per year, the latest snapshot in the year ([the rule for any
-date](dst-pitfalls.qmd#bef-row-at-date)). When another register fixes the date,
-use that date: FAIK assigns family income to the family on 31 December, so
-[Socioeconomic variables](socioeconomic-variables.qmd#faik-income) keeps the
-December snapshot.
-
-```r
-# n > 1 means the same person appears more than once in one year. bef is the
-# lazy register (read_register("bef")): the counting runs in the database, and
-# collect() fetches only the final number into R.
-bef %>% count(pnr, year) %>% filter(n > 1) %>% count() %>% collect()
-
-# One row per person-year: the latest snapshot in each year, not an arbitrary one
-bef <- bef %>%
-  group_by(pnr, year) %>%
-  slice_max(referencetid, n = 1, with_ties = FALSE) %>%
-  ungroup()
-```
-
-Duplicates in the table you join on give more rows than you started with;
-duplicates in the table you start from leave the row count unchanged, and only
-the count finds them.
-:::
-
-### Stack tables vertically - `bind_rows()`
-
-`bind_rows()` is **not** a join. It does not look at `pnr` and does not match:
-it places table 2's rows below table 1's rows (more rows, same columns), like
-pasting two Excel sheets together vertically. Columns are matched by name, a
-column with the same name must have the same type in both tables, and a column
-that exists in only one of them is filled with `NA` for the other's rows. Use
-it for **two versions of the same register**, such as LPR2 and LPR3 (from
-2019), or the
-exposed and the comparison persons; use `left_join()` to **attach a new
-variable** to the cohort. The LPR example is [step 4 on Extract from
-LPR](extract-from-lpr.qmd#step-4-stack). Counting diagnoses across LPR2 + LPR3?
-Expect a jump around 2019-2020 that isn't a real change in disease occurrence -
-see [why](understand-lpr.qmd#lpr3-spike).
+`left_join()` does not check that an extract has one row per key, and dplyr
+does not warn you when only the extract repeats it ([the catch with
+`left_join()`](function-guide.qmd#left-join)). So every join below is
+followed by a row check that stops the script if the join added rows. The join
+types, joins on several keys (such as `pnr` + `year` in panel data) and
+`bind_rows()` are in the [Function guide](function-guide.qmd#join-assemble-tables).
 
 ## Attach the outcome, date of death and emigration {#death-emigration}
 
@@ -164,14 +69,17 @@ emigration](death-and-emigration.qmd): `extract_death.rds` has one row per
 person who has died, and `extract_emigration.rds` has one row per person and
 index date with an emigration after that index date.
 
+From the cohort file, keep only the columns that identify a row (`pnr`,
+`index_date`, and `match_id` if you matched) and the ones the cohort pages own
+(`exposed`, `sex`, `foed_dag`, and `crossover_date` if you have one). The file also holds working
+columns from the matching, such as `death_date` and `first_outcome_date`. They
+are attached fresh from the extracts here, so no column ends up twice
+(`death_date.x` / `death_date.y`).
+
 ```r
 library(dplyr) # %>%, select(), distinct(), left_join()
 
 # Attach the outcome, date of death and emigration to the cohort ---------------
-# The cohort file saved on Comparison cohort. Keep only the columns that
-# identify a row and the ones that page owns. The file also holds working columns from
-# the matching (death_date, first_outcome_date ...); attach those fresh here, so
-# no column ends up twice (death_date.x / death_date.y).
 cohort <- readRDS("path/to/full_cohort.rds") %>%
   select(pnr, index_date, exposed, sex, foed_dag,
          any_of(c("match_id", "crossover_date"))) # any_of(): kept if the column exists
@@ -240,13 +148,10 @@ nrow(missing) # > 0 is expected for an outcome extract (no row = no event); for 
 names(cohort)
 ```
 
-::: {.callout-tip}
-**`anti_join()` as diagnostics** `anti_join(cohort, death, by = "pnr")`
-returns the cohort members that are *not* found in the death table. Use it for
-"who in my cohort has no death date record?" (alive, or died outside what your
-DOD (the register of deaths) covers - expected) or "who is missing from register X?" (unexpected -
-investigate).
-:::
+Check 3 works the same way for every extract: for death, a cohort member with
+no record is expected (alive, or died outside what DOD, the register of deaths,
+covers); for a covariate extract, a missing person is unexpected and worth
+investigating ([`anti_join()`](function-guide.qmd#anti-join)).
 
 ## Derived variables: create new columns {#derived-variables-create-new-columns}
 
@@ -299,12 +204,20 @@ nothing about what came after it.
 The censoring date is the *earliest* of: event date, date of death, emigration
 date, the date a comparison person becomes exposed themselves (crossover) and
 end of study period. `event_date`, `death_date` and `emigration_date` were
-joined on [above](#death-emigration).
+attached [above](#death-emigration). Three things in the code below:
+
+- **Study end** is the last date your data cover. If you matched a comparison
+  cohort, use the same end date as in the matching.
+- **The earliest date per row** comes from `pmin()`, the vectorised version of
+  `min()`. With `na.rm = TRUE` a missing date (no death date = alive) is
+  skipped instead of making the censoring date `NA`.
+- **The outcome counts only up to the censoring date** (`event_date <=
+  censor_date`), so a diagnosis recorded after the person emigrated does not
+  count.
 
 ```r
 # Calculate follow-up time, censoring date and event variable ------------------
-study_end <- as.Date("2022-12-31") # replace with your actual study end date: the last date your data cover (the same end date you used for the matching, if you matched a comparison cohort)
-# format: "yyyy-mm-dd" (ISO 8601 - R's standard)
+study_end <- as.Date("2022-12-31") # replace with your study end ("yyyy-mm-dd", R's date format)
 
 cohort <- cohort %>%
   mutate(
@@ -322,18 +235,11 @@ cohort <- cohort %>%
     time_days = as.numeric(censor_date - index_date),
     followup_years = time_days / 365.25,
 
-    # Outcome variable: 1 = outcome occurred before censoring, 0 = censored
-    # (so a diagnosis recorded after the person emigrated does not count)
+    # Outcome variable: 1 = outcome on or before the censoring date, 0 = censored
     outcome = as.integer(!is.na(event_date) & event_date <= censor_date)
   ) %>%
   filter(time_days > 0) # drop zero/negative follow-up (see below)
 ```
-
-::: {.callout-note}
-`pmin()` compares vectors position by position and returns the smallest value
-per person - it is the vectorised version of `min()`. `na.rm = TRUE` ensures
-that a missing death date (= alive) does not make the censoring date `NA`.
-:::
 
 **Crossover.** A comparison person who later becomes exposed stops being a
 comparison person on that day, so follow-up is censored at `crossover_date`
@@ -365,8 +271,9 @@ cohort](comparison-cohort.qmd), which draws only people who are outcome-free on
 the index date. Check by counting the people in the cohort with an outcome code
 on or before index in LPR.
 
-[]{#death-as-outcome}**Death as the outcome?** If you study death from any
-cause, there is no outcome extract: the death date is the event date. Leave out
+### Death as the outcome {#death-as-outcome}
+
+If you study death from any cause, there is no outcome extract: the death date is the event date. Leave out
 the lines that read and join `extract_hip_fracture.rds` in [Attach the outcome,
 date of death and emigration](#death-emigration), run checks 2 and 3 in
 [Validate your join](#validate-your-join) on `death_date` and `death` instead,
@@ -388,10 +295,14 @@ ends at death, emigration, crossover or the end of the study, whichever comes fi
   outcome. Count those rows before they are removed, and write down in your
   methods how you handle them.
 
-**Competing risks?** If a competing event (typically death) must be handled
-separately (see [Time-to-event](time-to-event.qmd#competing-risks)),
-then instead of a binary `outcome` (0/1) build a **status with three values** -
-what happened *first*:
+### Competing risks: a status with three values {#competing-risks-status}
+
+If a competing event (typically death) must be handled separately (see
+[Time-to-event](time-to-event.qmd#competing-risks)), build a **status with
+three values** instead of the binary `outcome` (0/1): what happened *first*.
+When the outcome and death fall on the same date, the code below counts the
+outcome, because its line comes first in `case_when()`. If your study needs
+the other order, swap the two lines and say so in your methods.
 
 ```r
 # Competing risks: a status with three values ----------------------------------
@@ -399,7 +310,7 @@ cohort <- cohort %>%
   mutate(
     # status_code: which date "won" the pmin() above?
     status_code = case_when(
-      !is.na(event_date) & event_date <= censor_date ~ 1, # outcome first (it also wins a tie with death)
+      !is.na(event_date) & event_date <= censor_date ~ 1, # outcome first (also on a tie with death)
       !is.na(death_date) & death_date <= censor_date ~ 2, # death first (competing risk)
       TRUE ~ 0 # otherwise censored (emigration/study end)
     )
@@ -438,9 +349,10 @@ names(cohort_final)  # every column the analysis needs, and nothing else
 
 ## Next steps
 
-You now have one analysis-ready dataset with one row per person and index date
-(the same `pnr` can appear more than once with replacement or crossover). The next step
-is the analysis:
+You now have one analysis-ready dataset with one row per cohort row that has
+follow-up time. The same `pnr` can appear more than once (matching with
+replacement, crossover), even with the same index date in two matched sets
+(then with different `match_id`). The next step is the analysis:
 
 → [Analysis](analysis.qmd)
 
@@ -448,6 +360,8 @@ is the analysis:
 
 - [Long ↔ wide format](long-wide.qmd): get each extract down to one row per
   person
+- [Functions: joins](function-guide.qmd#join-assemble-tables): the join types,
+  joins on several keys and `bind_rows()`
 - [Functions: overview](function-guide.qmd): all functions for transforming data
 - [Extract from LPR](extract-from-lpr.qmd): practical example of long
   register data and inner_join

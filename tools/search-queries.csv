@@ -29,7 +29,7 @@ manglende data,missing-data.qmd
 date of death,death-and-emigration.qmd | register-reference.qmd#dod | dst-pitfalls.qmd#death-registers
 emigration,death-and-emigration.qmd#emigration | register-reference.qmd#vnds | joins.qmd#follow-up-time
 matching controls,comparison-cohort.qmd | case-control.qmd
-merge tables,joins.qmd#joins-link-two-tables
+merge tables,function-guide.qmd#join-assemble-tables | joins.qmd#joins-link-two-tables
 missing values,missing-data.qmd | inspect-data.qmd#check-missing-values
 first diagnosis,extract-from-lpr.qmd#one-row-per-person | build-study-population.qmd
 prescriptions,medication.qmd | register-reference.qmd#lmdb
@@ -162,8 +162,8 @@ senere_afkraeftet,understand-lpr.qmd#retracted-diagnoses
 haend_dato,build-study-population.qmd#use-bef-and-vnds-together | register-reference.qmd#vnds | death-and-emigration.qmd#emigration
 dodsaars,register-reference.qmd#dodsaars | dst-pitfalls.qmd#death-registers
 read_register,parquet-and-fastreg.qmd | extraction-step-by-step.qmd
-left_join,joins.qmd | function-guide.qmd#left_joiny-by-key
-semi_join,function-guide.qmd#semi-join | joins.qmd#the-joins-you-will-use
+left_join,joins.qmd | function-guide.qmd#left-join
+semi_join,function-guide.qmd#semi-join | function-guide.qmd#join-assemble-tables
 collect,function-guide.qmd#lazy-query | extraction-step-by-step.qmd
 
 # Misspellings and missing hyphens
@@ -337,14 +337,14 @@ all-cause mortality register,death-and-emigration.qmd#death-as-outcome | death-a
 hvor finder jeg dødelighed som udfald,death-and-emigration.qmd#death-as-outcome | death-and-emigration.qmd | death-and-emigration.qmd#which-register | death-and-emigration.qmd#date-of-death | register-reference.qmd#dod | dst-pitfalls.qmd#death-registers | outcomes.qmd#censoring-dates
 emigration date register,death-and-emigration.qmd#emigration | death-and-emigration.qmd#which-register | death-and-emigration.qmd | death-and-emigration.qmd#vnds-split | register-reference.qmd#vnds | outcomes.qmd#censoring-dates | build-study-population.qmd#use-bef-and-vnds-together
 hvor finder jeg udvandringsdato,death-and-emigration.qmd#emigration | death-and-emigration.qmd#which-register | death-and-emigration.qmd | death-and-emigration.qmd#vnds-split | register-reference.qmd#vnds | outcomes.qmd#censoring-dates | build-study-population.qmd#use-bef-and-vnds-together
-join registers pnr,joins.qmd | joins.qmd#joins-link-two-tables | joins.qmd#the-joins-you-will-use | joins.qmd#join-with-multiple-keys | function-guide.qmd#join-assemble-tables | function-guide.qmd#left_joiny-by-key
-hvordan kobler jeg to registre sammen,joins.qmd | joins.qmd#joins-link-two-tables | joins.qmd#the-joins-you-will-use | joins.qmd#join-with-multiple-keys | function-guide.qmd#join-assemble-tables | function-guide.qmd#left_joiny-by-key
+join registers pnr,joins.qmd | joins.qmd#joins-link-two-tables | function-guide.qmd#join-assemble-tables | function-guide.qmd#multiple-keys | function-guide.qmd#left-join
+hvordan kobler jeg to registre sammen,joins.qmd | joins.qmd#joins-link-two-tables | function-guide.qmd#join-assemble-tables | function-guide.qmd#multiple-keys | function-guide.qmd#left-join
 which registers needed study,plan-your-study.qmd#which-registers-cover-what | register-reference.qmd#overview | register-reference.qmd | find-a-variable.qmd
 hvilke registre skal jeg bruge til mit studie,plan-your-study.qmd#which-registers-cover-what | register-reference.qmd#overview | register-reference.qmd | find-a-variable.qmd
-personal identifier join key,joins.qmd | joins.qmd#joins-link-two-tables | joins.qmd#join-with-multiple-keys | function-guide.qmd#join-assemble-tables | function-guide.qmd#left_joiny-by-key | register-reference.qmd#bef | register-reference.qmd#overview
-hvad er pnr og hvordan kobler jeg på det,joins.qmd | joins.qmd#joins-link-two-tables | joins.qmd#join-with-multiple-keys | function-guide.qmd#join-assemble-tables | function-guide.qmd#left_joiny-by-key | register-reference.qmd#bef | register-reference.qmd#overview
-many-to-many join duplicates rows,joins.qmd | joins.qmd#joins-link-two-tables | joins.qmd#join-with-multiple-keys | joins.qmd#validate-your-join
-hvorfor får jeg flere rækker efter en join,joins.qmd | joins.qmd#joins-link-two-tables | joins.qmd#join-with-multiple-keys | joins.qmd#validate-your-join
+personal identifier join key,joins.qmd | joins.qmd#joins-link-two-tables | function-guide.qmd#multiple-keys | function-guide.qmd#join-assemble-tables | function-guide.qmd#left-join | register-reference.qmd#bef | register-reference.qmd#overview
+hvad er pnr og hvordan kobler jeg på det,joins.qmd | joins.qmd#joins-link-two-tables | function-guide.qmd#multiple-keys | function-guide.qmd#join-assemble-tables | function-guide.qmd#left-join | register-reference.qmd#bef | register-reference.qmd#overview
+many-to-many join duplicates rows,joins.qmd | joins.qmd#joins-link-two-tables | function-guide.qmd#multiple-keys | joins.qmd#validate-your-join | function-guide.qmd#left-join
+hvorfor får jeg flere rækker efter en join,joins.qmd | joins.qmd#joins-link-two-tables | function-guide.qmd#multiple-keys | joins.qmd#validate-your-join | function-guide.qmd#left-join
 output control export results,export.qmd | export.qmd#what-may-leave-dst | export.qmd#how-it-works | export.qmd#checklist-before-uploading
 hvordan får jeg mine resultater ud af DST,export.qmd | export.qmd#what-may-leave-dst | export.qmd#how-it-works | export.qmd#checklist-before-uploading
 washout lookback period,medication.qmd#roles | comorbidity.qmd#the-extraction-pattern | comorbidity.qmd#charlson | comorbidity.qmd#diagnoses-prescriptions-or-both

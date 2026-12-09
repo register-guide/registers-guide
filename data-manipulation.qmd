@@ -49,9 +49,9 @@ Some functions take a single id column, for example `survival::tmerge()` or
 
 ## What is an analysis-ready dataset?
 
-An analysis-ready dataset has **one row per person** (per person and index
-date, if a `pnr` repeats) and **one column per variable** - what we call *wide
-format*:
+An analysis-ready dataset has **one row per cohort row** (one per person, or
+one per person and index date if a `pnr` is in the cohort more than once) and
+**one column per variable** - what we call *wide format*:
 
   | `pnr` | `index_date` | `exposure` | `censor_date` | `followup_years` | `outcome` | `age` | `sex` | `nmi` |
   | ----- | ------------ | ---------- | ------------- | ---------------- | --------- | ----- | ----- | ----------- |
@@ -125,11 +125,11 @@ dataset:
    row per person**. Understand the difference between long and wide format, and
    use either `group_by() + slice()` (one representative value per person) or
    `pivot_wider()` (several time points side by side).
-2. **[Join extracts and define follow-up](joins.qmd):** join the extracts on
-   `pnr` (`left_join()`, `inner_join()`, `semi_join()`, `anti_join()`), stack
-   two versions of the same register vertically (`bind_rows()`), validate the
-   join, and calculate follow-up time and event variable. **This is where the
-   final dataset is assembled.**
+2. **[Join extracts and define follow-up](joins.qmd):** join the extracts onto
+   the cohort with `left_join()`, validate the joins, and calculate follow-up
+   time and the event variable. **This is where the final dataset is
+   assembled.** The join types, joins on several keys and `bind_rows()` are in
+   the [Function guide](function-guide.qmd#join-assemble-tables).
 
 The order is deliberate: **reshape first, then join**. You cannot join
 predictably until each extract has one row per person.
