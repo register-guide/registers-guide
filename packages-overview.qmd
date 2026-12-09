@@ -48,8 +48,9 @@ covariates, drug exposure windows from LMDB (the prescription register), risk-se
 average income, hypertension from prescriptions, and built-in lookup tables for
 education and ATC (Anatomical Therapeutic Chemical classification) codes.
 
-<details>
-<summary>What heaven can do - and when to use it</summary>
+::: {.callout-note}
+`heaven` is confirmed available on DST - use `library(heaven)` directly. It has been on CRAN since November 2026 (version 2026.11.24, `install.packages("heaven")`); the copy pre-installed on DST may be older, so check it with `packageVersion("heaven")`. Function documentation lives in the package itself (`help(name)`); the maintainers also keep a worked walkthrough at [examples/user-heaven.org](https://github.com/tagteam/heaven/blob/master/examples/user-heaven.org).
+:::
 
 **Lexis-splitting:** split follow-up time across multiple time axes when a covariate changes over time (age, calendar period, time since exposure).
 
@@ -172,10 +173,6 @@ data(edu_code)  # 4,621 rows: hfaudd -> education category
 data(hypertensionATC)  # ATC codes per class of antihypertensive drug
 ```
 
-::: {.callout-note}
-`heaven` is confirmed available on DST - use `library(heaven)` directly. It has been on CRAN since November 2026 (version 2026.11.24, `install.packages("heaven")`); the copy pre-installed on DST may be older, so check it with `packageVersion("heaven")`. Function documentation lives in the package itself (`help(name)`); the maintainers also keep a worked walkthrough at [examples/user-heaven.org](https://github.com/tagteam/heaven/blob/master/examples/user-heaven.org).
-:::
-
 ::: {.callout-note title="heaven returns data.table tables, and dplyr still works on them"}
 This guide uses `dplyr` (part of the tidyverse) for handling tables. `heaven` is
 written with `data.table`, which is another package that does the same job in a
@@ -196,8 +193,6 @@ income <- averageIncome(...) %>% as_tibble()
 ```
 :::
 
-</details>
-
 ### `EpiForsk` - register data helper functions from SSI
 
 *(CRAN; on DST -
@@ -207,9 +202,6 @@ Code-sharing package from the Statens Serum Institut. Particularly useful:
 `flatten_date_intervals()` which merges overlapping hospital contacts into
 continuous periods - necessary before comorbidity lookback. It also has a
 Charlson score for Danish ICD-8 and ICD-10 data.
-
-<details>
-<summary>Most important functions and when to use them</summary>
 
 **`flatten_date_intervals()`: overlapping contacts**
 
@@ -245,8 +237,6 @@ code list: it matches the codes to Charlson categories itself. The lookback from
 LPR2 (the patient register up to 2019) and LPR3 (from 2019), and what to do if a person is in the cohort more than once, is
 under [Charlson Comorbidity Index](comorbidity.qmd#charlson) on the Comorbidity
 page.
-
-</details>
 
 ### `dataReporter` - automatic data quality report {#datareporter-automatic-data-quality-report}
 
