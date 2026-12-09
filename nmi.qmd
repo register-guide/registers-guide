@@ -500,9 +500,13 @@ general version of this pattern, used the same way elsewhere in the guide.
 The score is one number per (`pnr`, `index_date`) in `extract_nmi.rds`. It is
 joined to your analysis dataset in [Join extracts and define
 follow-up](joins.qmd#attach-covariates). Look at its distribution before you use
-it: NMI is right-skewed (many low, a few
-high), so median [IQR (interquartile range)] often describes it better than the
-mean, though mean + CI (confidence interval) is fine for comparing groups.
+it: NMI is right-skewed (many low, a few high). In the development cohort the
+median was 0, 47% scored 0, and scores ran from -5 to 94 (Kristensen et al.
+2022, Table 3), so the score can be negative. The median [IQR (interquartile
+range)] often describes it better than the mean, though mean + CI (confidence
+interval) is fine for comparing groups. Minimum, maximum and a histogram are for
+looking at on the DST server; do not export them as they are ([Min, max, median
+and percentiles](export.qmd#min-max-median)).
 
 <details>
 <summary>See the code: describe the NMI score</summary>
@@ -513,8 +517,8 @@ library(dplyr)
 analysis <- readRDS("path/to/analysis.rds") # your assembled dataset (Join extracts and define follow-up) - it already holds nmi
 
 # Distribution overall
-summary(analysis$nmi)
-hist(analysis$nmi)
+summary(analysis$nmi) # Min and Max are single persons' values: look, but do not export them
+hist(analysis$nmi)    # check for bars with few people before you export a histogram
 
 # By group (e.g. exposed vs comparison cohort): mean + 95% CI and median [IQR]
 analysis %>%
