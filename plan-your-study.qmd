@@ -18,8 +18,7 @@ plan. Nothing here needs R or access to Statistics Denmark (DST).
 Almost all register-based research is observational: you observe what has
 already happened, without intervening. Registers record the past, so you cannot
 randomise anyone. The two classic analytical designs are case-control and
-cohort; [Build your study population](build-study-population.qmd) shows how
-to build a matched cohort study.
+cohort.
 
 <details>
 <summary>Case-control or cohort: what is the difference?</summary>
@@ -34,13 +33,18 @@ The two designs differ in which end you start from:
 | **Effect measure** | Incidence, relative risk (RR), hazard ratio | Odds ratio (OR); with risk-set sampling it estimates the rate ratio |
 | **In registers** | Define exposed group + comparator cohort, follow forward | Find all cases, select controls, look back at exposure |
 
-A **cohort** study follows people forward in time from the index date and measures how many develop the outcome, which is why you can compute incidence and risk. It is well suited when you have several outcomes (see the `all_dx` approach in [Extract from LPR](extract-from-lpr.qmd)).
+A **cohort** study follows people forward in time from the index date and measures how many develop the outcome, which is why you can compute incidence and risk. It is well suited when you have several outcomes ([Extract from LPR](extract-from-lpr.qmd) shows how to extract all diagnoses once and reuse them for each outcome).
 
 A **case-control** study starts from those who already have the outcome and matches each case with controls who were still at risk on the case's date (risk-set sampling: a control can become a case later). That is efficient for rare outcomes, but it does not directly give absolute risks.
 
-With register data you can do both, because the entire population's history is available. [Build your study population](build-study-population.qmd) shows a matched cohort study step by step, and [Case-control](case-control.qmd) the other design.
+With register data you can do both, because the entire population's history is available.
 
 </details>
+
+[Build your study population](build-study-population.qmd) shows a matched
+cohort study step by step, and [Case-control](case-control.qmd) the other
+design. When the person or the family can serve as their own control, see
+[Self-controlled and sibling designs](special-designs.qmd).
 
 ## Key concepts {#key-concepts}
 
