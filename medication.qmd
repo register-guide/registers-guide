@@ -8,8 +8,9 @@ description: "Extract drug exposure from LMDB, the Danish Prescription Register,
 
 Use this page to extract dispensed prescriptions for your cohort and turn them
 into a variable: a first dispensing date, a user/non-user flag, or the raw
-material for exposure time. You end with an `.rds` file of dispensings, one row
-per fill, that the later steps on this page reduce to one row per person.
+material for exposure time. You end with two `.rds` files: every dispensing,
+one row per fill, and one row per person and index date with medication at
+baseline and the first dispensing after index, ready to join onto the cohort.
 
 **Before this page:** `path/to/full_cohort.rds`, your cohort ([Comparison cohort](comparison-cohort.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group).
 
@@ -27,8 +28,9 @@ almost always use are:
 - **`atc`:** the drug's ATC code (Anatomical Therapeutic Chemical
   classification), for example `"A10BA02"` for metformin.
 - **`eksd`:** the dispensing date, the day the prescription was collected at
-  the pharmacy. Use it as the prescription date, in the same way as
-  `date_contact` in LPR (the National Patient Register).
+  the pharmacy. Use it as the prescription date, in the same way as the
+  contact date for diagnoses in LPR (the National Patient Register), called
+  `date_contact` on [Extract from LPR](extract-from-lpr.qmd).
 
 The full column list is in [Registers and variables](register-reference.qmd#lmdb).
 
@@ -65,8 +67,17 @@ child.** Prescriptions for children were issued in the mother's name until
 2017](https://doi.org/10.1093/ije/dyw213)). If your cohort includes children
 with drug exposure in those years, filtering LMDB by the child's own `pnr` (the pseudonymised person ID)
 misses those prescriptions without any error: they are in the register, but
-under another person's `pnr`. The source gives no exact date in 1996, so the
-cautious choice is to treat a child's dispensings as reliable from 1997.
+under another person's `pnr`. Children got their own health insurance card
+from 1 January 1996, and only from summer 1996 was the child's own card used
+almost always ([Sundhedsdatastyrelsen's documentation of the
+register](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=14), variable `bald`, in Danish). So treat a child's dispensings as
+reliable from 1997. Even after that, a few stay under a parent's `pnr`, for
+example for newborns who are not yet named. On those rows `bald` holds the
+child's age (the column runs until March 2011), and `pnr`, sex and age are the
+parent's. The same documentation says the child's age is not always filled in,
+so children's use is undercounted and young women's overcounted. If your
+cohort is young children, count the rows with `bald` filled in before you trust
+a "non-user".
 :::
 
 ## Exposure, outcome or covariate: one extract, different date filters {#roles}
@@ -83,6 +94,9 @@ dispensings, and the role is decided by where `eksd` falls relative to
   | **Outcome** (new treatment)            | `eksd > index_date`                           | First `eksd` after index                       | [Outcomes](outcomes.qmd)              |
   | **Time-varying** (on/off treatment)    | Changes during follow-up                      | Start/stop format                              | [Time-varying](time-varying.qmd)      |
 
+The code for the covariate and the outcome is in [Place the dispensings
+around the index date](#index-date), once you have extracted the dispensings.
+
 If the first dispensing defines the index date, require a period before it
 with no dispensing of the drug (a washout). Otherwise people who have been on
 the drug for years enter as new users. LMDB starts in 1995, so nobody has a
@@ -90,9 +104,10 @@ washout that reaches further back than that.
 
 ## Extract the dispensings for your cohort {#the-pattern}
 
-ATC codes have no D-prefix (unlike the ICD codes, International Classification of Diseases, in LPR, see [Understand
-LPR](understand-lpr.qmd#icd-codes-and-the-d-prefix)), so you match directly
-on the start of the code. `read_register()` requires fastreg set up with the path to your registers ([Point fastreg at your
+ATC codes have no D-prefix, unlike the ICD codes (International Classification
+of Diseases) in LPR ([Understand
+LPR](understand-lpr.qmd#icd-codes-and-the-d-prefix)), so you match directly on
+the start of the code. `read_register()` requires fastreg set up with the path to your registers ([Point fastreg at your
 registers](parquet-and-fastreg.qmd#fastreg-paths)). If they are still SAS (a
 statistics program) files, convert them first ([Convert SAS files to
 Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)).
@@ -114,13 +129,14 @@ medication_rx <- lmdb %>%
   collect() # only HERE is data pulled into RAM - ALL dispensings, one row per fill
 
 medication <- medication_rx %>%
+  # A fixed order: with two fills on the first day, which atc and vnr are
+  # kept would otherwise depend on the order the query returned.
+  arrange(pnr, eksd, atc, vnr) %>%
   group_by(pnr) %>%
-  arrange(eksd) %>%
   slice(1) %>%
   ungroup() # first dispensing per person
 
-saveRDS(medication_rx, "path/to/extract_medication_rx.rds") # keep all fills: the user definition below needs them
-saveRDS(medication, "path/to/extract_medication.rds")
+saveRDS(medication_rx, "path/to/extract_medication_rx.rds") # keep all fills: the steps below need them
 ```
 
 `substr(atc, 1, 5) == "A10BJ"` matches the whole ATC group (all GLP-1
@@ -130,8 +146,57 @@ regular expression as in LPR: `grepl("^A10BJ|^A10BA", atc)`. Code matching
 LPR](extract-from-lpr.qmd) and [Functions:
 overview](function-guide.qmd#filter-conditions). Reducing to one row per
 person is explained in [Long ↔ wide format](long-wide.qmd). Here it is
-`slice(1)` for the first dispensing, but it could also be ever/never or a count
-in a window (see the role table above).
+`slice(1)` for the first dispensing ever, which is what you need when the first
+dispensing defines the index date. For a covariate or an outcome, the dispensing
+has to be placed relative to the index date, which is the next step.
+
+## Place the dispensings around the index date {#index-date}
+
+For a covariate or an outcome, the role table comes down to one filter on
+`eksd` against the cohort's `index_date`. Join on `pnr`, then keep `pnr` and `index_date` together: with
+matching with replacement one person can have several index dates ([the join
+key](data-manipulation.qmd#join-key)), and grouping by `pnr` alone would merge
+them.
+
+```r
+library(dplyr) # select, distinct, inner_join, filter, mutate, group_by, summarise, left_join
+
+cohort <- readRDS("path/to/full_cohort.rds") %>%
+  distinct(pnr, index_date) # one row per person and index date
+
+# Every fill for every index date of the same person
+rx_by_index <- cohort %>%
+  inner_join(medication_rx, by = "pnr", relationship = "many-to-many")
+
+# Covariate: any fill in the year before index. A fill ON the index day counts
+# as baseline here; decide this once and write it into your methods.
+baseline_use <- rx_by_index %>%
+  filter(eksd <= index_date, eksd > index_date - 365) %>%
+  distinct(pnr, index_date) %>%
+  mutate(rx_baseline = TRUE)
+
+# Outcome: the first fill after index
+first_rx_after <- rx_by_index %>%
+  filter(eksd > index_date) %>%
+  group_by(pnr, index_date) %>% # one row per person AND index date
+  summarise(first_rx_after = min(eksd), .groups = "drop")
+
+# One row per cohort row: no fill means FALSE or NA, not a missing row
+medication_by_index <- cohort %>%
+  left_join(baseline_use, by = c("pnr", "index_date")) %>%
+  left_join(first_rx_after, by = c("pnr", "index_date")) %>%
+  mutate(rx_baseline = coalesce(rx_baseline, FALSE)) # no fill in the window = not a user
+
+saveRDS(medication_by_index, "path/to/extract_medication.rds") # pnr + index_date, rx_baseline, first_rx_after
+```
+
+The window (365 days) is your choice, like the numbers in the user definition
+below. If the outcome is *new* treatment, people with `rx_baseline == TRUE` were
+already treated, so exclude them or analyse them separately. A year without a
+fill does not by itself make the others new users: see the washout paragraph
+under [Exposure, outcome or covariate](#roles). Join the file onto the cohort
+on `pnr` and `index_date`, as in [Attach covariates measured at
+index](joins.qmd#attach-covariates).
 
 ## Define users: at least N dispensings within a window {#defining-users}
 
@@ -196,13 +261,19 @@ days, so those are one query and pain is a second. Onset is the dispensing
 that meets the rule. The package is on GitHub only and in development; it
 computes no score and is not a comorbidity index.
 
-On 26 September 2026 the 15 ATC conditions then in the bundled list (14 on the
-2-within-365 rule, plus pain) matched `mb_flag_users()` on the real LMDB at
-DST (Statistics Denmark). Conditions have been added to the list since. The DST check covers those
-15, not automatically a condition added later.
+On 26 September 2026 a prototype script of this batched design ran on the
+real LMDB at DST (Statistics Denmark), for the 15 ATC conditions then in the
+bundled list (14 on the 2-within-365 rule, plus pain). On the first 3,000
+matching people per condition, its onsets matched those of an earlier
+one-condition script. The package functions themselves have not yet run on
+DST, and conditions have been added to the list since.
 
 Do not use `mb_extract_diagnosis_batch()` from this page. It has not been run
 on DST.
+
+The code opens LMDB as a view on one plain DuckDB connection, as in [Several
+registers on one DuckDB
+connection](parquet-and-fastreg.qmd#duckdb-views).
 
 ```r
 # remotes::install_github("sara-schwartz/regmorbidity")
@@ -211,11 +282,11 @@ library(DBI)          # dbConnect, dbExecute
 library(duckdb)
 library(dplyr)        # tbl
 
-# A dbplyr lazy table on one plain DuckDB connection, as in
-# "Several registers on one DuckDB connection". This function's window
-# step is written for dbplyr. duckplyr::read_parquet_duckdb() gives a
+# A dbplyr lazy table on one plain DuckDB connection, as linked above.
+# This function's window step is written for dbplyr.
+# duckplyr::read_parquet_duckdb() gives a
 # duckplyr table, and so does read_register() from fastreg 0.14.3 on
-# (see the fastreg versions on Set up registers). The plain connection
+# (see "Which fastreg version you have" on Set up register reading). The plain connection
 # works whichever fastreg version you have.
 con <- dbConnect(duckdb())
 dbExecute(con, "CREATE VIEW lmdb AS SELECT * FROM read_parquet(
@@ -322,8 +393,8 @@ library(dplyr) # filter, select, collect
 my_codes <- c("A10", "C09", "N02", "M01")
 
 lmdb %>%
-  mutate(atc3 = substr(atc, 1, 3)) %>%                              # the first 3 characters
-  semi_join(tibble(atc3 = my_codes), by = "atc3", copy = TRUE) %>% # keep those on your list
+  mutate(atc_start = substr(atc, 1, 3)) %>% # the first 3 characters, in a new column: LMDB's own atc3 is level 3
+  semi_join(tibble(atc_start = my_codes), by = "atc_start", copy = TRUE) %>% # keep those on your list
   select(pnr, atc, eksd) %>%
   collect()
 ```
@@ -343,8 +414,7 @@ lmdb %>%
 ```
 
 ::: {.callout-tip}
-**In doubt? Use `grepl()`.** It works for every code length and every fastreg
-version, so it is never wrong.
+**In doubt? Use `grepl()` with `^`.** It works for every code length.
 :::
 
 ::: {.callout-note collapse="true" title="Does it save memory to filter on `atc2` first? (No)"}
@@ -401,15 +471,19 @@ the columns are missing. `colnames()` works on what `read_register()` and
 data](inspect-data.qmd#the-shape).
 :::
 
-`atc3` and `atc4` are not filled in for every product. Not all preparations
-are classified to that depth, so do not assume the columns are complete. Count
-the blanks in your own extract before you build anything on them.
+Do not assume that `atc3` and `atc4` are filled in for every product: count
+the blanks for the codes you need in your own extract before you build anything
+on them.
 
 ## Tell products apart when they share an ATC code: `vnr` and `indo` {#same-atc-different-product}
 
-ATC classifies by active substance, not by product or indication. Two brands
-with the same substance therefore get the same ATC code and cannot be told
-apart on `atc` alone. Ozempic (semaglutide, type 2 diabetes) and Wegovy
+ATC classifies a product by the main therapeutic use of its main active
+substance. A substance can get more than one code when it comes in strengths
+or routes of administration with clearly different uses ([WHO Collaborating
+Centre for Drug Statistics
+Methodology](https://atcddd.fhi.no/atc/structure_and_principles/)). Two
+products with the same substance therefore usually share a code, whatever each
+is prescribed for, and cannot be told apart on `atc` alone. Ozempic (semaglutide, type 2 diabetes) and Wegovy
 (semaglutide, weight loss) both have `A10BJ06`: filter on ATC only, and you mix
 diabetes treatment with weight-loss treatment.
 
@@ -423,10 +497,14 @@ Two columns separate them:
   (Lægemiddelstyrelsen) sends out every 14 days ([Sundhedsdatastyrelsen, note
   on the antibiotic
   statistics](https://cdn.sundhedsdatastyrelsen.dk/sundhedsdatastyrelsen/Media/638950737327641167/Antibiotikastatistik,%20forklaring%20til%20l%C3%A6getype%20og%20indikation%20statistikken.pdf),
-  PDF, Danish). The code is recorded only when the
-  prescriber picks an indication from the drop-down menu in the electronic
-  prescription. If the doctor types the indication as free text instead, it is
-  not transferred to the register and `indo` is left blank. So it can in
+  PDF, Danish). The code is recorded when the prescriber picks an indication
+  from the drop-down menu in the electronic prescription ([Harbi & Pottegård
+  2024](https://doi.org/10.1097/EDE.0000000000001666), p. 1). If the doctor
+  types the indication as free text instead, it is not transferred to the
+  register and `indo` is left blank. The column exists from 1 April 2004 (on
+  some prescribing systems from 1 April 2005), so it is blank for every earlier
+  dispensing ([Sundhedsdatastyrelsen's documentation of the register](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=14),
+  variable `indo`). So it can in
   principle separate the same substance across indications, but it is often
   empty. Use `vnr` as the primary product key and `indo` as a supporting
   signal, not a clean filter.
@@ -439,7 +517,7 @@ ozempic_vnr <- c("xxxxxx", "yyyyyy") # placeholders - replace with your looked-u
 # 2. Keep only the dispensings whose vnr is on your list:
 medication_rx %>%
   filter(atc == "A10BJ06") %>% # semaglutide (Ozempic AND Wegovy)
-  filter(vnr %in% !!ozempic_vnr) # keep only rows with a vnr from your list
+  filter(vnr %in% ozempic_vnr) # keep only rows with a vnr from your list
 ```
 
 Keep the two names in the last line apart: `vnr` on its own is the register's
@@ -447,9 +525,9 @@ column holding the varenummer, the product's ID, just as `pnr` is the person's
 ID. `ozempic_vnr` is your own R vector of the varenumbers you
 looked up for Ozempic; you choose the name yourself (same pattern as the code
 list in [Read a register](extraction-step-by-step.qmd)). `%in%`
-keeps the rows where `vnr` is found in your list, and `!!` sends your local list
-into the lazy query (explained in [Extract from LPR](extract-from-lpr.qmd)
-and [Functions: overview](function-guide.qmd#filter-conditions)).
+keeps the rows where `vnr` is found in your list. `medication_rx` is already in
+R, so no `!!` is needed here ([Functions:
+overview](function-guide.qmd#filter-conditions) explains when it is).
 
 ::: {.callout-note}
 Which `vnr` belongs to which product depends on package and strength (one
@@ -460,9 +538,11 @@ found a recorded indication code on 82% of prescriptions (about 88% corrected)
 and almost 100% correct when present. Their data are from 2019 and 2020; the
 authors expect more missing codes before 1 October 2017, when electronic
 prescribing became mandatory. Missingness varies by drug class (about 8% missing
-for systemic anti-infectives versus 28% for blood-related agents). 5.6-36% of codes are nonspecific (e.g. "for the
-heart" for beta-blockers); whether a nonspecific code is usable depends on your
-question. The code texts are in DST's format library on the research machine
+for systemic anti-infectives versus 28% for blood-related agents). Among the recorded codes, the share that was
+nonspecific ranged from 5.6% (SSRIs, selective serotonin reuptake inhibitors)
+to 36% (phenoxymethylpenicillin) in the drugs they looked at, and was 13% for
+beta-blockers, mostly "for the heart"; whether a nonspecific code is usable
+depends on your question. The code texts are in DST's format library on the research machine
 (`indo_tekster`, see DST's [notes on
 LMDB](https://www.dst.dk/extranet/ForskningVariabellister/Bemaerkning/LMDB%20-%20L%C3%A6gemiddeldatabasen.html)).
 A validly recorded code does not mean the
@@ -510,11 +590,18 @@ the dose your patients were prescribed ([WHO Collaborating Centre for Drug
 Statistics
 Methodology](https://atcddd.fhi.no/ddd/definition_and_general_considera/)). So
 `apk * volume` gives DDDs dispensed only for rows where `voltypecode` is a DDD
-type, and is a crude duration only if your patients take one DDD a day. The
-dosage field `doso` is
-essentially empty (recorded for about 0.06% of prescriptions in the
-validation by Harbi & Pottegård), so dose must be derived from the package
-columns.
+type, and is a crude duration only if your patients take one DDD a day. Check
+the type of `volume` first: if it arrives as text, use `apk *
+as.numeric(volume)`.
+
+The dosage code `doso` exists from 1 April 2004. Harbi & Pottegård found it
+recorded on 0.06% of the prescriptions in their sample from February 2019 and
+2020 ([Harbi & Pottegård 2024](https://doi.org/10.1097/EDE.0000000000001666),
+p. 2), while Sundhedsdatastyrelsen's documentation gives about 57% filled in
+2012 (variable `doso`). The same documentation says the value is often
+`0000000` where it should be blank. Count the `doso` values that are neither
+blank nor `0000000` in your own extract before you use it; otherwise derive
+dose from the package columns.
 
 Ready-made tools are in [`heaven`](packages-overview.qmd): `medicinMacro()`
 estimates prescription lengths and average doses from LMDB, and
@@ -546,8 +633,8 @@ exposure.
 - [Hospital medication (SMR)](hospital-medication.qmd): medication given at
   public hospitals, which LMDB does not hold
 - [Time-varying variables](time-varying.qmd): on/off treatment over time
-- [Assemble and prepare the dataset](data-manipulation.qmd): the
-  next step, joining the medication extract onto the cohort
+- [Join extracts and define follow-up](joins.qmd): the next step,
+  joining `extract_medication.rds` onto the cohort on `pnr` and `index_date`
 - [RECORD-PE](https://www.equator-network.org/reporting-guidelines/record-pe/):
   reporting standard for pharmacoepidemiology on routinely collected data
   (extends STROBE, Strengthening the Reporting of Observational Studies in
