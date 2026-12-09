@@ -175,9 +175,8 @@ an `open_dataset()` table (arrow), add `to_duckdb()` before `compute()`.
 
 ## Filter on a list of values {#filter-on-a-list}
 
-Filtering on a list of codes or years is where a lazy query most often
-surprises you: a list you made in R inside `filter()`, and `%in%` on a text
-column.
+Two things can surprise you when a lazy query filters on a list of codes or
+years: a list you made in R inside `filter()`, and `%in%` on a text column.
 
 <details>
 <summary>What `!!` means, and when you need it</summary>
@@ -202,7 +201,8 @@ The other place this comes up is subsetting a register to your cohort's `pnr`. T
 ::: {#in-text-column .callout-warning}
 **`%in%` directly on a text column stops when arrow hands the data to
 DuckDB.** That happens with `read_register()` and `read_parquet_dataset()` from
-fastreg 0.14.1, the CRAN release, and whenever you add `to_duckdb()` yourself:
+fastreg 0.14.1, the CRAN release, and with `open_dataset() %>% to_duckdb()`
+(arrow 23.0.1, duckdb 1.5.2):
 `filter(c_diagtype %in% c("A", "B"))` stops at `collect()` with the error "Arrow
 table filter pushdown ... not supported yet". On fastreg 0.15.4,
 `read_register()` ran the same filter without an error (synthetic data,
