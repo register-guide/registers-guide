@@ -43,8 +43,9 @@ The script numbers tell anyone who sees the folder the order to run them in. Use
 subfolders as the project grows - e.g. `R/`, `output/`, `datasets/`.
 
 **A predictable order *within* each script.** Whatever the script does, the same
-frame recurs: a header, load packages, import data - then the actual work - and
-finally save the result. Only the middle part changes from script to script:
+frame recurs: a header, packages, register paths (only if the script reads
+registers), data in, then the actual work, and finally save the result. Only
+the work changes from script to script:
 
 ```r {.fragment}
 # Project:   Bariatric surgery and hip fracture (example study, illustration only)
@@ -53,13 +54,14 @@ finally save the result. Only the middle part changes from script to script:
 # Purpose:   Main analysis - Cox model for hip fracture
 
 # 1. Load packages -------------------------------------------------------------
-library(tidyverse)
+library(dplyr)
 library(survival)
-library(tableone) # CreateTableOne()
+library(gtsummary) # tbl_summary() for Table 1
 
 # 2. Point fastreg at the registers --------------------------------------------
 # Once per script, right after the library() calls - not before each read.
-# Only needed in scripts that read registers. See Set up register reading.
+# Only in scripts that read registers: this one only reads an .rds file and
+# could leave it out. See Set up register reading.
 library(fastreg)
 options(
   fastreg.project_workdata_dir = "E:/workdata/[projectnumber]/[your-parquet-folder]/",
@@ -78,10 +80,10 @@ cox_table <- broom::tidy(cox_model, exponentiate = TRUE, conf.int = TRUE) # HR w
 write.csv(cox_table, "output/cox_hr.csv", row.names = FALSE) # the table is what you export (see Export)
 ```
 
-The same steps - header, packages, paths, data, save - recur in *every* script;
-only the actual work changes. The `options()` call belongs here, once, next to
+The same frame - header, packages, register paths, data in, save - recurs in
+*every* script; only the actual work changes. The `options()` call belongs here, once, next to
 the `library()` calls: it is what lets `read_register("bef")` find a register by
-name, and it is the step people most often discover by getting an error. See
+name, and forgetting it is an easy first error. See
 [Point fastreg at your registers](parquet-and-fastreg.qmd#fastreg-paths). The header at the top tells you in five
 seconds what the script does, who wrote it and what it needs. More on good
 section headings and comments in section 5.
@@ -152,8 +154,8 @@ with underscores) and stick to it:
 ```r {.fragment}
 # Good - snake_case
 body_mass_index
-participant_age
-sweetener_intake
+age_at_index
+hip_fracture_date
 ```
 
 ```r {.fragment}
@@ -273,9 +275,10 @@ text in front of the dashes. Delete them and put the dashes on the heading line
 instead. You will meet this in scripts you inherit from colleagues.
 
 The outline is also a check on the script itself. For a simple script it should
-read as the four steps from [section 1](#script-structure):
-header, packages, data, save. If it does not, the script does not follow the
-structure.
+read as the numbered sections of the example in [section 1](#script-structure):
+packages, register paths (if the script reads registers), data in, the work,
+save. The header is plain comments, so it is not in the outline. If the outline
+does not read like that, the script does not follow the structure.
 :::
 
 ## 6. Avoid hard-coded "magic numbers"
@@ -338,15 +341,15 @@ and it is fixed everywhere.
 
 ```r
 # Bad - the same call repeated, easy to make a mistake in one of them
-table1_a <- CreateTableOne(
-  vars = baseline_vars,
-  strata = "operated",
-  data = data_a
+table1_a <- gtsummary::tbl_summary(
+  data_a,
+  by = operated,
+  include = all_of(baseline_vars)
 )
-table1_b <- CreateTableOne(
-  vars = baseline_vars,
-  strata = "operated",
-  data = data_b
+table1_b <- gtsummary::tbl_summary(
+  data_b,
+  by = operated,
+  include = all_of(baseline_vars)
 )
 # ... repeated 10 times ...
 ```
@@ -354,10 +357,10 @@ table1_b <- CreateTableOne(
 ```r
 # Better - write the function once
 create_table1 <- function(data, exposure) {
-  CreateTableOne(
-    vars = baseline_vars,
-    strata = exposure,
-    data = data
+  gtsummary::tbl_summary(
+    data,
+    by = all_of(exposure), # exposure is a column name as text, e.g. "operated"
+    include = all_of(baseline_vars)
   )
 }
 
