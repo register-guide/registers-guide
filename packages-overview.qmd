@@ -567,27 +567,23 @@ Terry Therneau (Mayo Clinic).
 
 ```r
 library(kinship2)
-library(dplyr) # bind_rows(), distinct(), filter(), mutate()
+library(dplyr) # mutate(), across(), coalesce()
 
-# pedigree() needs every parent as a row of its own, or it stops with "Value of
-# 'dadid' not found in the id list". Add the parents who are not rows yet, with
-# unknown (NA) parents of their own. pnr_father and pnr_mother: see family-links.qmd.
-parents <- bind_rows(
-  family %>% distinct(pnr = pnr_father) %>% mutate(koen = 1),   # fathers
-  family %>% distinct(pnr = pnr_mother) %>% mutate(koen = 2)    # mothers
-) %>%
-  filter(!is.na(pnr), !pnr %in% family$pnr) %>%
-  mutate(pnr_father = NA_character_, pnr_mother = NA_character_)
-family <- bind_rows(family, parents)
+# family: one row per person, with koen and the parents' pnr in pnr_father and
+# pnr_mother (BEF's far_id and mor_id, see family-links.qmd).
+# pedigree() stops when a parent is not a row of its own, and when a person
+# has one known parent but not the other. fixParents() adds the missing parent
+# rows, and a placeholder parent where only one is known. Code an unknown
+# parent as "0" and tell both functions so (missid = "0").
+family <- family %>%
+  mutate(across(c(pnr_father, pnr_mother), ~ coalesce(.x, "0")))
+ped_df <- fixParents(id = family$pnr, dadid = family$pnr_father,
+                     momid = family$pnr_mother, sex = family$koen, missid = "0")
 
 # Create pedigree:
 # DST's koen variable (1 = male, 2 = female) matches kinship2's expectation directly
-ped <- pedigree(
-  id    = family$pnr,
-  dadid = family$pnr_father,   # NA if father unknown
-  momid = family$pnr_mother,   # NA if mother unknown
-  sex   = family$koen           # 1 = male, 2 = female
-)
+ped <- pedigree(id = ped_df$id, dadid = ped_df$dadid, momid = ped_df$momid,
+                sex = ped_df$sex, missid = "0")
 
 # Kinship coefficients:
 km <- kinship(ped)
