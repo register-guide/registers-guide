@@ -325,7 +325,7 @@ library(arrow) # write_dataset() - writes parquet
 library(dplyr) # %>%, rename_with(), mutate()
 library(lubridate) # year()
 
-sas_file <- "E:/rawdata/[projectnumber]/rawdata/my_register.sas7bdat"
+sas_file <- "E:/rawdata/[projectnumber]/Grunddata/[register-folder]/my_register.sas7bdat" # EDIT: the file's path in File Explorer
 out_dir <- "E:/workdata/[projectnumber]/[your-parquet-folder]/my_register/"
 
 # 1. Read the whole SAS file into R - the whole register is now in RAM.
@@ -482,7 +482,7 @@ lmdb <- read_parquet_dataset(
 )
 
 # 3. If it is a single file rather than a folder, use read_parquet_file()
-table <- read_parquet_file(
+my_table <- read_parquet_file(
   "E:/workdata/[projectnumber]/[your-parquet-folder]/my_table.parquet"
 )
 
