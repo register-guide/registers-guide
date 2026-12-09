@@ -287,7 +287,8 @@ exp_dt <- exposure_raw %>%                            # one row per exposure eve
   ungroup() %>%
   select(pnr, exposure_date)
 
-# 2.3 Save as .rds, so a new R session can start from here ---------------------
+# 2.3 Optional: save the dates. A new R session can readRDS() them instead of
+# extracting again, but must still rerun Step 1 and the pool block before Step 3.
 saveRDS(outcome, "path/to/outcome_dates.rds")     # first outcome per person
 saveRDS(exp_dt,  "path/to/exposure_dates.rds")    # first exposure per person
 ```
