@@ -681,7 +681,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>Use this page to extract dispensed prescriptions for your cohort and turn them into a variable: a first dispensing date, a user/non-user flag, or the raw material for exposure time. You end with two <code>.rds</code> files: every dispensing, one row per fill, and one row per person and index date with medication at baseline and the first dispensing after index, ready to join onto the cohort.</p>
-<p><strong>Before this page:</strong> <code>path/to/full_cohort.rds</code>, your cohort (<a href="./comparison-cohort.html">Comparison cohort</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group).</p>
+<p><strong>Before this page:</strong> <code>path/to/full_cohort.rds</code>, your cohort with <code>pnr</code> (the pseudonymised person ID) and <code>index_date</code> (<a href="./comparison-cohort.html">Comparison cohort</a>, <a href="./case-control.html">Case-control</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group).</p>
 <p>Looking for medication given in hospital (the Hospital Medication Register, SMR)? That is on <a href="./hospital-medication.html">Hospital medication (SMR)</a>.</p>
 <p>Prescriptions are in LMDB (Lægemiddeldatabasen). In the literature the same data are described as the Danish National Prescription Registry, the part of the Register of Medicinal Product Statistics that holds prescriptions filled by individuals at community pharmacies (<a href="https://doi.org/10.1093/ije/dyw213">Pottegård et al. 2017</a>). LMDB has one row per dispensed prescription, so one person can have hundreds of rows. The two columns you almost always use are:</p>
 <ul>
@@ -699,7 +699,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>drugs for certain institutionalised people (typically because of psychiatric illness);</li>
 <li>over-the-counter medicine. For a drug that can be bought both with and without a prescription, LMDB only shows the prescribed part.</li>
 </ul>
-<p>For in-hospital medication there is a newer Hospital Medication Register (Sygehusmedicinregisteret) with data from May 2018. Its data quality has not yet been evaluated, and some clinical specialties are missing (<a href="https://doi.org/10.2147/CLEP.S487838">Rosenkrantz et al.&nbsp;2024</a>). It is held by the Danish Health Data Authority. What to know before using it is in <a href="./hospital-medication.html">Hospital medication (SMR)</a>.</p>
+<p>For in-hospital medication there is a newer Hospital Medication Register (Sygehusmedicinregisteret) with data from May 2018. When it was described in 2024, its data quality had not yet been evaluated in a scientific context, and data from some clinical specialties were missing (<a href="https://doi.org/10.2147/CLEP.S487838">Rosenkrantz et al. 2024</a>). It is held by the Danish Health Data Authority. What to know before using it is in <a href="./hospital-medication.html">Hospital medication (SMR)</a>.</p>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -731,18 +731,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td><a href="./build-study-population.html">Build your study population</a></td>
 </tr>
 <tr class="even">
+<td><strong>Exposure</strong> (case-control)</td>
+<td><code>eksd &lt; index_date</code> (e.g.&nbsp;the 365 days before)</td>
+<td>Ever/never in that window, one row per <code>pnr</code> and <code>index_date</code></td>
+<td><a href="./case-control.html#what-now">Case-control</a></td>
+</tr>
+<tr class="odd">
 <td><strong>Covariate</strong> (medication at baseline)</td>
 <td><code>eksd &lt;= index_date</code> (e.g.&nbsp;6-12 months before)</td>
 <td>Ever/never or a count in a window before index</td>
 <td><a href="./comorbidity.html">Comorbidity</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Outcome</strong> (new treatment)</td>
 <td><code>eksd &gt; index_date</code></td>
 <td>First <code>eksd</code> after index</td>
 <td><a href="./outcomes.html">Outcomes</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Time-varying</strong> (on/off treatment)</td>
 <td>Changes during follow-up</td>
 <td>Start/stop format</td>
@@ -759,7 +765,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>cohort_pnrs <span class="ot">&lt;-</span> <span class="fu">unique</span>(<span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>)<span class="sc">$</span>pnr) <span class="co"># your cohort, saved on Comparison cohort</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>cohort_pnrs <span class="ot">&lt;-</span> <span class="fu">unique</span>(<span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>)<span class="sc">$</span>pnr) <span class="co"># pnr from your cohort file</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Open LMDB once. The later examples on this page use `lmdb` from here.</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># column names in lower case (parquet-and-fastreg.qmd#lower-case-names)</span></span>

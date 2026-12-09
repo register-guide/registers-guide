@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Register-based cost analysis in R: the estimand, excess cost against a comparison group, two-part and GLM models for skewed costs with zeros, censored costs, bootstrap, price indices and discounting.">
 
 <title>Analysing healthcare costs in Danish register data – Register Guide</title>
@@ -667,7 +667,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -680,7 +680,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>Use this page when your outcome is a cost: healthcare costs, lost earnings or both, summed per person over follow-up. It covers the analysis side: what to estimate, how to describe costs, which models fit them, how to handle censoring and uncertainty, and how to bring costs to one price year.</p>
-<p><strong>Before this page:</strong> <code>path/to/cost_analysis.rds</code>, one row per person with <code>cost</code> (summed DKK, Danish kroner, over follow-up), <code>followup_years</code>, <code>exposure</code> (0/1), <code>age</code> and <code>sex</code>.</p>
+<p><strong>Before this page:</strong> <code>path/to/cost_analysis.rds</code> (<a href="./healthcare-costs.html#cost-per-person">Healthcare costs</a>), one row per person with <code>cost</code> (summed DKK, Danish kroner, over follow-up), <code>followup_years</code>, <code>exposure</code> (0/1), <code>age</code> and <code>sex</code>.</p>
 <p>You start from that analysis dataset: the summed cost over follow-up, follow-up time, exposure and covariates. <a href="./healthcare-costs.html#cost-per-person">Healthcare costs</a> shows how to build the cost column from the registers. Each year’s costs are brought to one price year and discounted before they are summed per person (<a href="#price-year">Prices</a>, <a href="#discounting">Discounting</a>), so read those two sections before you build it. The other columns come from <a href="./data-manipulation.html">Assemble and prepare the dataset</a>. You end with mean costs per group and an excess cost with a confidence interval.</p>
 <p>Looking for where costs per person come from in the registers? That is on <a href="./healthcare-costs.html">Healthcare costs</a>.</p>
 <div class="callout callout-style-simple callout-warning callout-titled">

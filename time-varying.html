@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="When baseline values are enough: build start/stop data with survival::tmerge() for a time-varying covariate in a Cox model, and treatment-confounder feedback.">
 
 <title>Time-varying variables in survival analysis – Register Guide</title>
@@ -664,7 +664,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -676,7 +676,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Almost everything else in this guide builds on <strong>one row per person</strong> with variables measured at index (baseline). Use this page when something changes during follow-up and you need to decide whether that matters. It helps you decide when the baseline setup is enough, shows how to build start/stop data for a time-varying covariate with <code>survival::tmerge()</code>, and tells you when the problem is beyond a reshaping.</p>
+<p>Almost everything else in this guide builds on <strong>one row per cohort row</strong> (one per person, or one per person and index date if a <code>pnr</code> is in the cohort more than once) with variables measured at index (baseline). Use this page when something changes during follow-up and you need to decide whether that matters. It helps you decide when the baseline setup is enough, shows how to build start/stop data for a time-varying covariate with <code>survival::tmerge()</code>, and tells you when the problem is beyond a reshaping.</p>
 <p><strong>Before this page:</strong> <code>path/to/analysis.rds</code>, the analysis-ready dataset (<a href="./joins.html">Join extracts and define follow-up</a>), and <code>measurements</code>, your repeated measurements of the covariate with the columns <code>pnr</code> (the pseudonymised person ID), <code>meas_date</code> and <code>value</code>.</p>
 <p>This is a short orientation to a hard topic. Time-varying analysis ranges from a simple reshaping of the data (what we show here) to the causal methods for <em>time-varying treatments</em>; for the latter, see for example <a href="https://miguelhernan.org/whatifbook">What If, Part III</a>.</p>
 <p><em>Paths and variable names in the examples are generic - replace them with your own.</em> <code>survival</code> must be installed in your R environment on DST (Statistics Denmark).</p>
@@ -691,7 +691,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="when-is-the-baseline-setup-enough" class="level2">
 <h2 class="anchored" data-anchor-id="when-is-the-baseline-setup-enough">When is the baseline setup enough?</h2>
-<p><strong>Often.</strong> If your <strong>exposure is fixed at index</strong> (e.g.&nbsp;a diagnosis or a surgery on a given date) and you adjust for <strong>confounders measured at baseline</strong>, then the ordinary setup from <a href="./data-manipulation.html">Assemble and prepare the dataset</a> - one row per person, covariates frozen at index, one follow-up interval - is the right one. You do <strong>not</strong> need time-varying analysis just because the data span time. Only consider it when a variable that <em>matters for the analysis</em> actually changes value after index.</p>
+<p><strong>Often.</strong> If your <strong>exposure is fixed at index</strong> (e.g.&nbsp;a diagnosis or a surgery on a given date) and you adjust for <strong>confounders measured at baseline</strong>, then the ordinary setup from <a href="./data-manipulation.html">Assemble and prepare the dataset</a> - one row per cohort row, covariates frozen at index, one follow-up interval - is the right one. You do <strong>not</strong> need time-varying analysis just because the data span time. Only consider it when a variable that <em>matters for the analysis</em> actually changes value after index.</p>
 <div class="callout callout-style-simple callout-tip">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -705,7 +705,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="a-time-varying-covariate" class="level2">
 <h2 class="anchored" data-anchor-id="a-time-varying-covariate">A time-varying covariate</h2>
-<p>If you have a covariate that changes along the way (and that is <strong>not</strong> caught in feedback with the exposure, see the next section), the fix is mechanical: you build <strong>start/stop format</strong> (also called counting-process format). Instead of one row per person you get <strong>one row per person-<em>interval</em></strong>, where the variable is constant within the interval. You build it with <code>survival::tmerge()</code> and analyse it with an ordinary Cox model.</p>
+<p>If you have a covariate that changes along the way (and that is <strong>not</strong> caught in feedback with the exposure, see the next section), the fix is mechanical: you build <strong>start/stop format</strong> (also called counting-process format). Instead of one row per cohort row you get <strong>one row per <em>interval</em></strong> (several per cohort row), where the variable is constant within the interval. You build it with <code>survival::tmerge()</code> and analyse it with an ordinary Cox model.</p>
 <p>A person with two measurements becomes two rows, each with its own <code>tstart</code>/<code>tstop</code> interval and the value that applies within it:</p>
 <table class="caption-top table">
 <thead>
