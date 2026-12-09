@@ -19,7 +19,19 @@ event, go to [Time-to-event](time-to-event.qmd) or [Rates and rate ratios
 
 **Before this page:** `path/to/analysis.rds` ([Join extracts and define
 follow-up](joins.qmd)), with `outcome` (0/1), `exposure`, `age`, `sex` and
-`pnr` (the pseudonymised person ID). The conditional model also needs `match_id` from [Case-control](case-control.qmd).
+`pnr` (the pseudonymised person ID). The conditional model instead uses the
+table `cc` that you make at the end of [Case-control](case-control.qmd#what-now),
+with `case`, `match_id`, `exposure` and covariates.
+
+**Does a model without time fit your outcome?** Logistic regression fits an
+outcome that everyone is followed for over the same fixed window (for example
+death within 30 days of the index date, with nobody censored before day 30), or
+one measured at a single time point (for example caesarean section at birth).
+The `analysis.rds` from Join extracts and define follow-up has follow-up of
+different lengths (`time_days`). If your `outcome` counts events over that
+follow-up, or people are censored by death or emigration before they could have
+the outcome, use [Time-to-event](time-to-event.qmd) or [Rates and rate ratios
+(Poisson)](rates-poisson.qmd) instead.
 
 Regression relates an outcome to one or more explanatory variables (your
 exposure plus covariates), and is how you adjust for confounding in the
@@ -27,20 +39,20 @@ analysis. The outcome is also called the *dependent* variable and the
 explanatory variables the *independent* ones. Explanatory variables can be
 continuous (e.g. age) or categorical (e.g. sex).
 
-- **Linear regression** (`lm`): when the outcome is **continuous** (e.g. body mass index, BMI or
+- **Linear regression** (`lm`): when the outcome is **continuous** (e.g. body mass index (BMI) or
   blood pressure). Gives differences in means.
 - **Logistic regression** (`glm` with `family = binomial`): when the outcome is
   **binary** (yes/no, e.g. whether a person got a diagnosis). Gives **odds
-  ratios**.
+  ratios**. For a **relative risk** instead, use log-binomial or modified
+  Poisson regression, with code in the binary tab of [Choosing an
+  analysis](choosing-analysis.qmd).
 - **Conditional logistic regression** (`survival::clogit()`): for **matched**
   data (e.g. matched case-control), where the analysis must respect the matched
   sets.
-- **Cox regression** (`survival::coxph()`): when the outcome is
-  **time-to-event** (time until an event, with censoring). It models the *rate*
-  and gives **hazard ratios**. Cox is also a regression, but it lives under
-  [Time-to-event](time-to-event.qmd) because it needs a `Surv(time, event)`
-  object and builds on the censoring and survival concepts there. It is *not*
-  used on a plain continuous or binary outcome without time.
+- **Cox regression** (`survival::coxph()`): for time to an event, with
+  censoring. It gives **hazard ratios** and has its own page,
+  [Time-to-event](time-to-event.qmd). Which model fits which question is on
+  [Choosing an analysis](choosing-analysis.qmd).
 
 `glm` stands for *generalized linear model*: one function that, via the `family`
 argument, can fit several model types (here `binomial` = logistic). `clogit()`
@@ -55,7 +67,8 @@ models - for that, see [Learning resources](learning-resources.qmd).
 
 *Paths and variable names in the examples are generic - replace them with your own.*
 `gtsummary`, `survival`, `sandwich` and `lmtest` must be installed in your R
-environment on DST (Statistics Denmark).
+environment on DST (Statistics Denmark); `splines` comes with R. How to install
+a package: [R: the bare essentials](r-intro.qmd#what-is-a-function-a-package-what-does-library-do).
 
 ## Starting point
 
@@ -88,11 +101,6 @@ otherwise use robust standard errors, see below), and continuous variables are
 linearly related to the **log-odds**. If linearity does not hold, you can let
 the variable enter as a smooth curve instead of a straight line - see
 [Non-linear relationships (splines)](#splines) below.
-
-Logistic regression ignores time. In a cohort where people are followed for
-different lengths of time, or are censored by death or emigration before they
-could have the outcome, use [Cox](time-to-event.qmd) or
-[Poisson](rates-poisson.qmd) regression instead.
 
 ## Linear regression (continuous outcome)
 
