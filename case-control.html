@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Sample controls for a nested case-control study in Danish registers with incidence-density sampling, using heaven::incidenceMatch() or Epi::ccwc() in R.">
 
 <title>Nested case-control in Danish registers – Register Guide</title>
@@ -634,9 +634,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#step-0" id="toc-step-0" class="nav-link" data-scroll-target="#step-0">Step 0 - Build the pool</a></li>
   <li><a href="#step-1---build-the-dataset-for-matching" id="toc-step-1---build-the-dataset-for-matching" class="nav-link" data-scroll-target="#step-1---build-the-dataset-for-matching">Step 1 - Build the dataset for matching</a></li>
   <li><a href="#step-2---sample-controls" id="toc-step-2---sample-controls" class="nav-link" data-scroll-target="#step-2---sample-controls">Step 2 - Sample controls</a></li>
-  <li><a href="#analysis-conditional-logistic-regression" id="toc-analysis-conditional-logistic-regression" class="nav-link" data-scroll-target="#analysis-conditional-logistic-regression">Analysis: conditional logistic regression</a></li>
   <li><a href="#save-cohort" id="toc-save-cohort" class="nav-link" data-scroll-target="#save-cohort">Step 3 - One table with fixed names, saved</a></li>
   <li><a href="#what-now" id="toc-what-now" class="nav-link" data-scroll-target="#what-now">Next step: extract exposure and covariates</a></li>
+  <li><a href="#analysis-conditional-logistic-regression" id="toc-analysis-conditional-logistic-regression" class="nav-link" data-scroll-target="#analysis-conditional-logistic-regression">Analysis: conditional logistic regression</a></li>
   <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also">See also</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/register-guide/registers-guide/edit/main/case-control.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/register-guide/registers-guide/blob/main/case-control.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/register-guide/registers-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -663,7 +663,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -688,7 +688,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The examples show the shape of each step. They have <strong>not yet been run end to end on real register data</strong>, so treat them as a starting point: check the column names against your own delivery, and check the logic against your analysis plan. Confirm too that <code>heaven::incidenceMatch()</code> and <code>Epi::ccwc()</code> are available on your project.</p>
+<p>The examples show the shape of each step. They have <strong>not yet been run end to end on real register data</strong>, so treat them as a starting point: check the column names against your own delivery, and check the logic against your analysis plan. Confirm too that <a href="./packages-overview.html#heaven---danish-register-data-toolkit"><code>heaven</code></a> (for <code>incidenceMatch()</code>) and <code>Epi</code> (for <code>ccwc()</code>) are installed on your project. The code was checked with heaven 2026.11.24 and Epi 2.66; another version can behave differently.</p>
 </div>
 </div>
 <details>
@@ -699,7 +699,7 @@ Classic case-control vs.&nbsp;nested case-control: what is the difference?
 <li><strong>Classic case-control:</strong> you find cases (with the outcome) and select controls (without the outcome) from the population, often without a defined cohort with follow-up behind it. Exposure is typically ascertained retrospectively (e.g.&nbsp;interview) - vulnerable to recall and selection bias, and choosing controls is hard.</li>
 <li><strong>Nested case-control:</strong> the case-control study sits inside a defined cohort (e.g.&nbsp;a registry cohort followed over time). Cases are those who develop the outcome during follow-up; controls are sampled from those who were at risk (outcome-free) exactly when the case had the outcome (risk-set / incidence-density sampling). Exposure comes from registry data collected <em>before</em> the outcome → less recall bias.</li>
 </ul>
-<p>In register research at DST (Statistics Denmark) you almost always do the nested variant: the cohort already exists in the registers. Advantages: exposure is measured beforehand, and the odds ratio from incidence-density sampling estimates the rate/hazard ratio without a rare-outcome assumption. That is what this page shows.</p>
+<p>In register research at DST (Statistics Denmark) you almost always do the nested variant: the cohort already exists in the registers. Advantages: exposure is measured beforehand, and the matched odds ratio (conditional logistic regression) from incidence-density sampling estimates the rate/hazard ratio without a rare-outcome assumption (<a href="https://doi.org/10.1093/oxfordjournals.aje.a113439">Greenland &amp; Thomas 1982</a>). That is what this page shows.</p>
 </details>
 <section id="the-principle-incidence-density-sampling" class="level2">
 <h2 class="anchored" data-anchor-id="the-principle-incidence-density-sampling">The principle: incidence-density sampling</h2>
@@ -708,7 +708,7 @@ Classic case-control vs.&nbsp;nested case-control: what is the difference?
 </section>
 <section id="step-0" class="level2 step-heading">
 <h2 class="step-heading anchored" data-anchor-id="step-0">Step 0 - Build the pool</h2>
-<p>The pool is everyone who could be a case or a control, with the dates their eligibility depends on. It comes from the person table on <a href="./build-study-population.html">Build your study population</a>, restricted to the sex and birth years of the people with the outcome: a control must match a case on both, so nobody else is needed. The filter runs in DuckDB, before anything is collected.</p>
+<p>The pool is everyone who could be a case or a control, with the dates their eligibility depends on. It comes from the person table <code>persons</code> on <a href="./build-study-population.html">Build your study population</a>: one row per <code>pnr</code> (the pseudonymised person ID) with <code>foed_dag</code> (date of birth), <code>koen</code> (sex: 1 = male, 2 = female, and 9 = not stated in DST’s classification) and <code>death_date</code>. It is restricted to the sex and birth years of the people with the outcome: a control must match a case on both, so nobody else is needed. <code>persons</code> is a lazy table: <code>read_register()</code> hands the register to DuckDB, a database engine, and nothing is read into R until <code>collect()</code> (<a href="./function-guide.html#lazy-query">lazy queries</a>). So the filter runs in DuckDB, and only the pool is read into R.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 0: the pool for case-control --------------------------------------------</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)     <span class="co"># group_by, slice_min, semi_join, collect</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate) <span class="co"># year()</span></span>
@@ -747,7 +747,9 @@ Classic case-control vs.&nbsp;nested case-control: what is the difference?
 </section>
 <section id="step-1---build-the-dataset-for-matching" class="level2 step-heading">
 <h2 class="step-heading anchored" data-anchor-id="step-1---build-the-dataset-for-matching">Step 1 - Build the dataset for matching</h2>
-<p>Cases are identified here, from each person’s first outcome date. A first outcome before the person entered the risk set makes them neither a case nor a control (the last line of the code below). You need one row per person and residence spell, with matching variables and the dates eligibility depends on: the <code>pool</code> and <code>spells</code> from Step 0. Compared with a comparison cohort:</p>
+<p>Cases are identified here, from each person’s first outcome date. A first outcome before the person entered the risk set makes them neither a case nor a control (the <code>filter()</code> line in the code below). You need one row per person and residence spell, with matching variables and the dates eligibility depends on: the <code>pool</code> and <code>spells</code> from Step 0.</p>
+<p>The study starts at <code>STUDY_START</code>, and nobody is at risk before it. Choose it so that <code>diagnoses</code> has some years before it: a person whose outcome falls in those years already had it, so they drop out instead of counting as a new case. The outcome codes are ICD-10 (the International Classification of Diseases, 10th revision), which LPR (the National Patient Register) has used since 1994 (<a href="./understand-lpr.html#icd8">before 1994 the codes are ICD-8, the 8th revision</a>), so an outcome before 1994 is not in <code>diagnoses</code> at all.</p>
+<p>Compared with a comparison cohort:</p>
 <ul>
 <li><strong>Exposure is not an eligibility criterion here:</strong> unlike the comparison cohort, where a control must be exposure-free at index. In case-control, exposure is what you study: you measure it for both cases and controls afterwards and do not use it to decide who can be a control. A control just needs to be outcome-free (and meet your other criteria) at the case’s index.</li>
 <li><strong>Who is a case, and when:</strong> the outcome date is the index date.</li>
@@ -757,33 +759,38 @@ Classic case-control vs.&nbsp;nested case-control: what is the difference?
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co">#          first_outcome_date) and 'spells' = one row per residence spell, both</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co">#          from Step 0. incidenceMatch() allows only one at-risk interval per row,</span></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co">#          so a person who left and came back gets one row per spell.</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>STUDY_END <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">"2022-12-31"</span>)                <span class="co"># we choose: last day of the study</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>all_persons <span class="ot">&lt;-</span> pool <span class="sc">%&gt;%</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(spells, <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">relationship =</span> <span class="st">"one-to-many"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(                                       <span class="co"># keep ONLY the columns we name</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">spell_id   =</span> <span class="fu">paste</span>(pnr, spell_start),          <span class="co"># one id per row (incidenceMatch needs a unique id)</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    pnr,</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 1 = case: the outcome falls within the study period AND within this spell (resident</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># when it happened); 0 = potential control. An outcome after STUDY_</span><span class="re">END</span><span class="co"> is NOT a case.</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">case       =</span> <span class="fu">if_else</span>(<span class="sc">!</span><span class="fu">is.na</span>(first_outcome_date) <span class="sc">&amp;</span> first_outcome_date <span class="sc">&lt;=</span> STUDY_END <span class="sc">&amp;</span></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>                           spell_start <span class="sc">&lt;=</span> first_outcome_date <span class="sc">&amp;</span></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>                           (<span class="fu">is.na</span>(spell_end) <span class="sc">|</span> spell_end <span class="sc">&gt;</span> first_outcome_date), <span class="dv">1</span>L, <span class="dv">0</span>L),</span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">sex        =</span> <span class="fu">as.factor</span>(sex),                   <span class="co"># matching variable MUST be factor/character</span></span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">birth_year =</span> <span class="fu">as.factor</span>(birth_year),            <span class="co"># matching variable</span></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">case_index =</span> <span class="fu">if_else</span>(case <span class="sc">==</span> <span class="dv">1</span>L, first_outcome_date, <span class="fu">as.Date</span>(<span class="cn">NA</span>)),  <span class="co"># the case index = outcome date (NA if not a case)</span></span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Entry = the date the person first meets the inclusion criteria within this spell:</span></span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="co"># here age &gt;= 18 and 5 years continuous residence, in calendar years as</span></span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="co"># time_length() counts them on Build your study population - adapt</span></span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">entry      =</span> <span class="fu">pmax</span>(<span class="fu">add_with_rollback</span>(foed_dag,    <span class="fu">years</span>(<span class="dv">18</span>), <span class="at">roll_to_first =</span> <span class="cn">TRUE</span>),   <span class="co"># 18th birthday</span></span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">add_with_rollback</span>(spell_start, <span class="fu">years</span>(<span class="dv">5</span>),  <span class="at">roll_to_first =</span> <span class="cn">TRUE</span>)),  <span class="co"># 5 years in this spell</span></span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">entry_term =</span> entry <span class="sc">-</span> <span class="dv">1</span>,                        <span class="co"># for heaven's date.terms, which compare with a strict &lt;: counts a person from entry itself</span></span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    <span class="co"># end_fu = when this row leaves the risk set: the EARLIEST of the next migration event</span></span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    <span class="co">#          (end of the spell), death, own outcome (they become a case then) or study end.</span></span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">end_fu     =</span> <span class="fu">pmin</span>(spell_end, death_date, first_outcome_date, STUDY_END, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(entry <span class="sc">&lt;</span> end_fu) <span class="sc">%&gt;%</span>                       <span class="co"># never at risk in this spell (e.g. outcome before entry) -&gt; neither case nor control</span></span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(spell_id)                                <span class="co"># a fixed row order: both routes draw by row position, and a DuckDB or Arrow query does not promise a row order</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>STUDY_START <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">"2000-01-01"</span>)              <span class="co"># we choose: first day a case can occur (years of diagnoses before it)</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>STUDY_END   <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">"2022-12-31"</span>)              <span class="co"># we choose: last day of the study</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>all_persons <span class="ot">&lt;-</span> pool <span class="sc">%&gt;%</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(spells, <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">relationship =</span> <span class="st">"one-to-many"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(                                       <span class="co"># keep ONLY the columns we name</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">spell_id   =</span> <span class="fu">paste</span>(pnr, spell_start),          <span class="co"># one id per row (incidenceMatch needs a unique id)</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    pnr,</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 1 = case: the outcome falls within the study period AND within this spell (resident</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># when it happened); 0 = potential control. An outcome before STUDY_START or after</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># STUDY_</span><span class="re">END</span><span class="co"> is NOT a case.</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">case       =</span> <span class="fu">if_else</span>(<span class="sc">!</span><span class="fu">is.na</span>(first_outcome_date) <span class="sc">&amp;</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>                           first_outcome_date <span class="sc">&gt;=</span> STUDY_START <span class="sc">&amp;</span> first_outcome_date <span class="sc">&lt;=</span> STUDY_END <span class="sc">&amp;</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>                           spell_start <span class="sc">&lt;=</span> first_outcome_date <span class="sc">&amp;</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>                           (<span class="fu">is.na</span>(spell_end) <span class="sc">|</span> spell_end <span class="sc">&gt;</span> first_outcome_date), <span class="dv">1</span>L, <span class="dv">0</span>L),</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">sex        =</span> <span class="fu">as.factor</span>(sex),                   <span class="co"># matching variable MUST be factor/character</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">birth_year =</span> <span class="fu">as.factor</span>(birth_year),            <span class="co"># matching variable</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">case_index =</span> <span class="fu">if_else</span>(case <span class="sc">==</span> <span class="dv">1</span>L, first_outcome_date, <span class="fu">as.Date</span>(<span class="cn">NA</span>)),  <span class="co"># the case index = outcome date (NA if not a case)</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Entry = the date the person first meets the inclusion criteria within this spell:</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>    <span class="co"># here age &gt;= 18 and 5 years continuous residence, in calendar years as</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    <span class="co"># time_length() counts them on Build your study population - adapt - and</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    <span class="co"># never before the study starts</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">entry      =</span> <span class="fu">pmax</span>(<span class="fu">add_with_rollback</span>(foed_dag,    <span class="fu">years</span>(<span class="dv">18</span>), <span class="at">roll_to_first =</span> <span class="cn">TRUE</span>),   <span class="co"># 18th birthday</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">add_with_rollback</span>(spell_start, <span class="fu">years</span>(<span class="dv">5</span>),  <span class="at">roll_to_first =</span> <span class="cn">TRUE</span>),   <span class="co"># 5 years in this spell</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>                      STUDY_START),                                                       <span class="co"># study start</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">entry_term =</span> entry <span class="sc">-</span> <span class="dv">1</span>,                        <span class="co"># for heaven's date.terms, which compare with a strict &lt; (heaven 2026.11.24): counts a person from entry itself</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    <span class="co"># end_fu = when this row leaves the risk set: the EARLIEST of the next migration event</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>    <span class="co">#          (end of the spell), death, own outcome (they become a case then) or study end.</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">end_fu     =</span> <span class="fu">pmin</span>(spell_end, death_date, first_outcome_date, STUDY_END, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(entry <span class="sc">&lt;=</span> end_fu) <span class="sc">%&gt;%</span>                      <span class="co"># at risk from entry itself, as entry_term says; outcome before entry -&gt; neither case nor control</span></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(spell_id)                                <span class="co"># a fixed row order: both routes draw by row position, and a DuckDB or Arrow query does not promise a row order</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="step-2---sample-controls" class="level2 step-heading">
 <h2 class="step-heading anchored" data-anchor-id="step-2---sample-controls">Step 2 - Sample controls</h2>
@@ -806,7 +813,7 @@ Classic case-control vs.&nbsp;nested case-control: what is the difference?
 <span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Output: data.table with 'case.id' identifying each matched set (1 case + its controls)</span></span>
 <span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="co"># dplyr functions work on it as it is; as_tibble(matched) turns it into a tibble</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Route B: <code>Epi::ccwc()</code>.</strong> Simple risk-set sampling from entry and exit times; not counter-matching). Confirm arguments with <code>?Epi::ccwc</code>.</p>
+<p><strong>Route B: <code>Epi::ccwc()</code>.</strong> Risk-set sampling from each row’s entry and exit dates. Confirm the arguments with <code>?Epi::ccwc</code>.</p>
 <details>
 <summary>
 Route B code: sample with Epi::ccwc() instead of heaven
@@ -814,23 +821,28 @@ Route B code: sample with Epi::ccwc() instead of heaven
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 2 (Route B): sample with Epi::ccwc() ------------------------------------</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(Epi)   <span class="co"># ccwc - case-control within cohort</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> all_persons <span class="sc">%&gt;%</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>ccwc_in <span class="ot">&lt;-</span> all_persons <span class="sc">%&gt;%</span></span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">entry =</span> entry,                                <span class="co"># each row's own entry date (from Step 1)</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">exit  =</span> end_fu,                               <span class="co"># exit time = end of risk time (from Step 1)</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">fail  =</span> case                                  <span class="co"># 1 if the person is a case at exit (0 if outcome after STUDY_</span><span class="re">END</span><span class="co">)</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">20260620</span>) <span class="co"># ccwc() samples at random: with the seed and the sorted rows from Step 1, the same controls every run</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>ncc <span class="ot">&lt;-</span> <span class="fu">ccwc</span>(</span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">entry    =</span> entry, <span class="at">exit =</span> exit, <span class="at">fail =</span> fail,     <span class="co"># entry time, exit time, failure at exit</span></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">controls =</span> <span class="dv">5</span>,                                   <span class="co"># controls per case</span></span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">match    =</span> <span class="fu">list</span>(sex, birth_year),               <span class="co"># matching variables</span></span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">include  =</span> <span class="fu">list</span>(pnr),                           <span class="co"># keep pnr in the output</span></span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">data     =</span> cohort</span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Output: the matched-set id is called 'Set' here (not 'case.id') and the case</span></span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="co"># indicator 'Fail' (1 = case, 0 = control)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">exit =</span> end_fu,                                <span class="co"># exit time = end of risk time (from Step 1); entry is already there</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">fail =</span> case                                   <span class="co"># 1 if the person is a case at exit (0: no outcome in this spell within the study period)</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">20260620</span>) <span class="co"># ccwc() samples at random: with the seed and the sorted rows from Step 1, the same controls every run</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>ncc <span class="ot">&lt;-</span> <span class="fu">ccwc</span>(</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">entry    =</span> entry, <span class="at">exit =</span> exit, <span class="at">fail =</span> fail,     <span class="co"># entry time, exit time, failure at exit</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">controls =</span> <span class="dv">5</span>,                                   <span class="co"># controls per case</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">match    =</span> <span class="fu">list</span>(sex, birth_year),               <span class="co"># matching variables</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">include  =</span> <span class="fu">list</span>(pnr),                           <span class="co"># keep pnr in the output</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">data     =</span> ccwc_in</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Output: the matched-set id is called 'Set' here (not 'case.id') and the case</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a><span class="co"># indicator 'Fail' (1 = case, 0 = control).</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Where Route B differs from Route A (Epi 2.66 and heaven 2026.11.24):</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a><span class="co"># - cases in one stratum with the same date share one Set, with 5 controls per case in it</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="co">#   (ccwc() warns "there were tied failure times"); clogit() handles that</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a><span class="co"># - a person whose exit is the case's date can be its control here, not in Route A</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="co"># - a case with no eligible control is dropped here ("cases could not be</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a><span class="co">#   matched"); Route A keeps it as a set of one</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="callout callout-style-simple callout-note">
 <div class="callout-body d-flex">
@@ -838,14 +850,10 @@ Route B code: sample with Epi::ccwc() instead of heaven
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Same rules as in <a href="./comparison-cohort.html">Comparison cohort</a>:</strong> apply inclusion and exclusion criteria before sampling and to everyone (cases and pool), and set a <code>seed</code>. A control can be drawn for several cases, and a person can be a control before becoming a case; both follow from sampling from the risk set, so do not remove them. <code>incidenceMatch()</code> itself handles the risk-set time dimension via <code>case.index</code> + <code>end.followup</code>.</p>
+<p><strong>Same rules as in <a href="./comparison-cohort.html">Comparison cohort</a>:</strong> apply inclusion and exclusion criteria before sampling and to everyone (cases and pool), and set a <code>seed</code>. A control can be drawn for several cases, and a person can be a control before becoming a case; both follow from sampling from the risk set, so do not remove them. <code>incidenceMatch()</code> handles the risk-set time dimension with three arguments: <code>case.index</code> (the case’s date), <code>end.followup</code> (when a row leaves the risk set) and <code>date.terms</code> (here <code>entry_term</code>, when a row enters it). Keep all three: without <code>date.terms</code>, people who reached the inclusion criteria after the case’s date can be drawn as its controls.</p>
 </div>
 </div>
 </div>
-</section>
-<section id="analysis-conditional-logistic-regression" class="level2">
-<h2 class="anchored" data-anchor-id="analysis-conditional-logistic-regression">Analysis: conditional logistic regression</h2>
-<p>The analysis itself belongs to <a href="./regression.html">Regression</a> (under <a href="./analysis.html">Analysis</a>); here only briefly, so you know where this leads. Matched case-control data can be analysed with conditional logistic regression (<code>survival::clogit()</code> with a <code>strata()</code> term per matched set), so the matching is respected; the odds ratio from an incidence-density design estimates the rate/hazard ratio. This is the standard approach for matched case-control studies. Before the analysis you attach exposure and covariates to the matched persons (from <a href="./extract-variables.html">Extract variables</a> and <a href="./data-manipulation.html">Assemble and prepare the dataset</a>). Measure exposure in a window defined relative to each matched set’s index date (the case’s outcome date), the same window for the case and its controls. The matched-set id is called <code>case.id</code> (Route A) or <code>Set</code> (Route B); Step 3 below renames both to <code>match_id</code>.</p>
 </section>
 <section id="save-cohort" class="level2 step-heading">
 <h2 class="step-heading anchored" data-anchor-id="save-cohort">Step 3 - One table with fixed names, saved</h2>
@@ -859,7 +867,7 @@ Route B code: sample with Epi::ccwc() instead of heaven
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(pnr, <span class="at">index_date =</span> case_index, case, <span class="at">match_id =</span> case.id)</span>
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Route B: use these lines in place of the three above. ccwc() returns the time</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co"># as a number of days, so it is turned back into a date.</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co"># as a number of days (Epi 2.66), so it is turned back into a date.</span></span>
 <span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co"># cohort &lt;- as_tibble(ncc) %&gt;%</span></span>
 <span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="co">#   transmute(pnr, index_date = as.Date(Time, origin = "1970-01-01"),</span></span>
 <span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co">#             case = Fail, match_id = Set)</span></span>
@@ -869,7 +877,7 @@ Route B code: sample with Epi::ccwc() instead of heaven
 <span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(pool <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, foed_dag, sex), <span class="at">by =</span> <span class="st">"pnr"</span>)</span>
 <span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(cohort, <span class="st">"path/to/full_cohort.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The same <code>pnr</code> (the pseudonymised person ID) can be on several rows (a control drawn for several cases, or a control who later becomes a case), each with its own <code>index_date</code>. So join on <code>pnr</code> and <code>index_date</code> together, never on <code>pnr</code> alone (<a href="./comparison-cohort.html#pnr-not-safe-key">why, on Comparison cohort</a>).</p>
+<p>The same <code>pnr</code> can be on several rows (a control drawn for several cases, or a control who later becomes a case), each with its own <code>index_date</code>. So join on <code>pnr</code> and <code>index_date</code> together, never on <code>pnr</code> alone (<a href="./comparison-cohort.html#pnr-not-safe-key">why, on Comparison cohort</a>).</p>
 </section>
 <section id="what-now" class="level2">
 <h2 class="anchored" data-anchor-id="what-now">Next step: extract exposure and covariates</h2>
@@ -900,7 +908,22 @@ Route B code: sample with Epi::ccwc() instead of heaven
 </tr>
 </tbody>
 </table>
-<p>The file has <code>case</code> and <code>match_id</code> where a cohort study has <code>exposed</code>, and a case-control study has no follow-up. So on <a href="./joins.html">Join extracts and define follow-up</a> you need only the covariate joins. Start from <code>cohort &lt;- readRDS("path/to/full_cohort.rds") %&gt;% select(pnr, index_date, case, match_id)</code> and <code>n_start &lt;- nrow(cohort)</code> (the row count the joins there check against), then attach the exposure extract and each covariate extract with <code>left_join(..., by = c("pnr", "index_date"))</code>, as under <a href="./joins.html#attach-covariates">Attach covariates measured at index</a>. Skip the outcome, death and emigration joins, the follow-up time and the final <code>select()</code>, which are for cohorts. Name the joined table <code>cc</code> (<code>cc &lt;- cohort</code>): it is the table that <a href="./regression.html#matched-case-control-conditional-logistic-regression">Regression</a> analyses, with <code>case</code>, <code>exposure</code> (your exposure column, named so) and <code>match_id</code>.</p>
+<p><strong>The exposure</strong> is measured in a window before each matched set’s index date (the case’s outcome date), the same window for the case and its controls. It is made like a covariate at baseline: one row per <code>pnr</code> and <code>index_date</code>. For example, a dispensing in the year before index, from all the fills that <a href="./medication.html#the-pattern">Prescriptions</a> saves for this cohort (run that page first):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># distinct, left_join, group_by, summarise</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>rx <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_medication_rx.rds"</span>) <span class="co"># all fills: pnr, atc, eksd, vnr (Prescriptions)</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>exposure <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date) <span class="sc">%&gt;%</span>                    <span class="co"># one row per person and index date</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(rx, <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">relationship =</span> <span class="st">"many-to-many"</span>) <span class="sc">%&gt;%</span> <span class="co"># a pnr can have several index dates and several fills</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr, index_date) <span class="sc">%&gt;%</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">exposure =</span> <span class="fu">as.integer</span>(<span class="fu">any</span>(eksd <span class="sc">&gt;=</span> index_date <span class="sc">-</span> <span class="dv">365</span> <span class="sc">&amp;</span> eksd <span class="sc">&lt;</span> index_date,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>                                      <span class="at">na.rm =</span> <span class="cn">TRUE</span>)), <span class="co"># 1 = a fill in the 365 days before index - adapt</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Join it with the covariates.</strong> The file has <code>case</code> and <code>match_id</code> where a cohort study has <code>exposed</code>, and a case-control study has no follow-up. So on <a href="./joins.html">Join extracts and define follow-up</a> you need only the covariate joins. Start from <code>cohort &lt;- readRDS("path/to/full_cohort.rds") %&gt;% select(pnr, index_date, case, match_id, sex, foed_dag)</code> and <code>n_start &lt;- nrow(cohort)</code> (the row count the joins there check against), then attach <code>exposure</code> and each covariate extract with <code>left_join(..., by = c("pnr", "index_date"))</code>, as under <a href="./joins.html#attach-covariates">Attach covariates measured at index</a>. Skip the outcome, death and emigration joins, the follow-up time and the final <code>select()</code>, which are for cohorts. From <a href="./joins.html#validate-your-join">Validate your join</a>, run Checks 1 and 4, and Check 3 with each covariate extract in place of <code>hip_fracture</code>. Check 2 is for the outcome. Name the joined table <code>cc</code> (<code>cc &lt;- cohort</code>).</p>
+</section>
+<section id="analysis-conditional-logistic-regression" class="level2">
+<h2 class="anchored" data-anchor-id="analysis-conditional-logistic-regression">Analysis: conditional logistic regression</h2>
+<p>The analysis itself belongs to <a href="./regression.html#matched-case-control-conditional-logistic-regression">Regression</a>; here only briefly, so you know where this leads. Matched case-control data are analysed with conditional logistic regression (<code>survival::clogit()</code> with a <code>strata(match_id)</code> term), so the matching is respected. With incidence-density sampling, the matched odds ratio estimates the rate/hazard ratio. The table <code>cc</code> from above has the three columns it needs: <code>case</code>, <code>exposure</code> and <code>match_id</code> (Step 3 renamed Route A’s <code>case.id</code> and Route B’s <code>Set</code> to <code>match_id</code>).</p>
 </section>
 <section id="see-also" class="level2">
 <h2 class="anchored" data-anchor-id="see-also">See also</h2>
@@ -908,7 +931,7 @@ Route B code: sample with Epi::ccwc() instead of heaven
 <li><a href="./build-study-population.html">Build your study population</a>: the source population and the <code>diagnoses</code> table</li>
 <li><a href="./comparison-cohort.html">Comparison cohort</a>: same risk-set mechanic for a cohort design; build the pool and understand replacement there</li>
 <li><a href="./plan-your-study.html">Plan your study</a>: cohort vs.&nbsp;case-control</li>
-<li><a href="https://doi.org/10.2147/CLEP.S164456">Heide-Jørgensen et al.&nbsp;2018</a>, <em>Clinical Epidemiology</em> 10:1325-1337: sampling strategies and bias in risk-set sampling</li>
+<li><a href="https://doi.org/10.2147/CLEP.S164456">Heide-Jørgensen et al.&nbsp;2018</a>, <em>Clinical Epidemiology</em> 10:1325-1337: sampling comparison cohorts with and without replacement in matched cohort studies (the design on Comparison cohort)</li>
 </ul>
 
 

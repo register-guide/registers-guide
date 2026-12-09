@@ -6,10 +6,10 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="A first register extraction in R on synthetic DST data from the fiktive package: define a population from BEF, extract LPR contacts, build variables, save.">
 
-<title>Your first register extraction in R – Register Guide</title>
+<title>Practise a register extraction in R on synthetic data – Register Guide</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -118,7 +118,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 
 
-<meta property="og:title" content="Your first register extraction in R">
+<meta property="og:title" content="Practise a register extraction in R on synthetic data">
 <meta property="og:description" content="A first register extraction in R on synthetic DST data from the fiktive package: define a population from BEF, extract LPR contacts, build variables, save.">
 <meta property="og:site_name" content="Register Guide">
 </head>
@@ -635,7 +635,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#step-2---extract-data-from-a-register" id="toc-step-2---extract-data-from-a-register" class="nav-link" data-scroll-target="#step-2---extract-data-from-a-register">Step 2 - Extract data from a register</a></li>
   <li><a href="#step-3---build-analysis-variables" id="toc-step-3---build-analysis-variables" class="nav-link" data-scroll-target="#step-3---build-analysis-variables">Step 3 - Build analysis variables</a></li>
   <li><a href="#step-4---save-and-reload" id="toc-step-4---save-and-reload" class="nav-link" data-scroll-target="#step-4---save-and-reload">Step 4 - Save and reload</a></li>
-  <li><a href="#inspect-the-result" id="toc-inspect-the-result" class="nav-link" data-scroll-target="#inspect-the-result">Inspect the result</a></li>
+  <li><a href="#count-n-at-each-exclusion" id="toc-count-n-at-each-exclusion" class="nav-link" data-scroll-target="#count-n-at-each-exclusion">Count N at each exclusion</a></li>
   <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps">Next steps</a></li>
   <li><a href="#source-and-adaptation" id="toc-source-and-adaptation" class="nav-link" data-scroll-target="#source-and-adaptation">Source and adaptation</a></li>
   </ul>
@@ -663,7 +663,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -675,7 +675,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>On this page you run one complete extraction yourself, on synthetic register data on your own computer: pick a small population from <a href="./register-reference.html#bef">BEF</a> (the population register), pull their hospital contacts from <code>lpr_adm</code>, add two variables and save the result. Do it after <a href="./extraction-step-by-step.html">Read a register: open, filter, select, collect</a>, which explains the pattern you use here; this page is the practice, not the explanation. When you are done you have a script with the four steps that most extractions in a real project repeat.</p>
+<p>On this page you run one complete extraction yourself, on synthetic register data on your own computer: pick a small population from <a href="./register-reference.html#bef">BEF</a> (the population register), pull their hospital contacts from <a href="./register-reference.html#lpr-adm"><code>lpr_adm</code></a>, add two variables and save the result. Do it after <a href="./extraction-step-by-step.html">Read a register: open, filter, select, collect</a>, which explains the pattern you use here; this page is the practice, not the explanation. When you are done you have a script with the four steps that most extractions in a real project repeat. Put all the code below the install block in one script and run it from the top: each block uses objects made by the blocks before it.</p>
 <div class="callout callout-style-simple callout-important">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -692,7 +692,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p>The data is synthetic, from <a href="https://github.com/sara-schwartz/fiktive"><code>fiktive</code></a> (MIT licence, Sara Schwartz): fictitious persons with the structure and column names of DST registers. <code>load_registers_schema()</code>, <code>generate_background_population()</code>, and <code>generate_registers()</code> return tibbles. You save those with <code>write_parquet()</code>, and you practise <code>open_dataset()</code> on the files. (These local examples use <code>open_dataset()</code>; fastreg’s <code>read_register()</code> is for a configured DST project, not ad-hoc local folders.)</p>
+<p>The data is synthetic, from <a href="https://github.com/sara-schwartz/fiktive"><code>fiktive</code></a> (MIT licence, Sara Schwartz): fictitious persons with the structure and column names of DST registers. <code>generate_registers()</code> returns a list with one tibble per register (<code>tables$bef</code>, <code>tables$lpr_adm</code>). You save those with <code>write_parquet()</code>, and you practise <code>open_dataset()</code> on the files.</p>
 <p>The example extracts from <a href="./register-reference.html#lpr-adm"><code>lpr_adm</code></a>, the LPR2 table of somatic hospital <em>contacts</em> (dates only, no diagnosis join). <code>lpr_adm</code> stops in early 2019, when the National Patient Register (LPR) changed to the LPR3 format; contacts after that are in the LPR3 tables. That split, the D-prefix and the choice of diagnosis types are in <a href="./understand-lpr.html#lpr-is-split-into-two-periods">Understand LPR</a>.</p>
 <section id="preparation-install-fiktive-and-generate-synthetic-data" class="level2">
 <h2 class="anchored" data-anchor-id="preparation-install-fiktive-and-generate-synthetic-data">Preparation: install fiktive and generate synthetic data</h2>
@@ -703,26 +703,28 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># filter, select, mutate, collect</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(arrow) <span class="co"># open_dataset, write_parquet</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Generate synthetic data and save as parquet (done only once).</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># One generate_registers() call: every table shares this population, window, and seed.</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># The window covers 2015 (the BEF year used in Step 1). It runs to 2020, but</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># lpr_adm contacts stop in early 2019, when LPR2 ended.</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>schema <span class="ot">&lt;-</span> <span class="fu">load_registers_schema</span>()</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>pop <span class="ot">&lt;-</span> <span class="fu">generate_background_population</span>(<span class="at">n =</span> <span class="dv">60</span>, <span class="at">seed =</span> <span class="dv">1</span>, <span class="at">schema =</span> schema)</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>tables <span class="ot">&lt;-</span> <span class="fu">generate_registers</span>(</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">registers =</span> <span class="fu">c</span>(<span class="st">"bef"</span>, <span class="st">"lpr_adm"</span>),</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">population =</span> pop,</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">schema =</span> schema,</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">from =</span> <span class="fu">as.Date</span>(<span class="st">"2015-01-01"</span>),</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">to =</span> <span class="fu">as.Date</span>(<span class="st">"2020-12-31"</span>),</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">1</span></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="st">"synth_data/bef"</span>, <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>) <span class="co"># create folders</span></span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="st">"synth_data/lpr_adm"</span>, <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="fu">write_parquet</span>(tables<span class="sc">$</span>bef, <span class="st">"synth_data/bef/bef.parquet"</span>) <span class="co"># save as parquet</span></span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="fu">write_parquet</span>(tables<span class="sc">$</span>lpr_adm, <span class="st">"synth_data/lpr_adm/lpr_adm.parquet"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>BEF is quarterly from 2008, and <code>year</code> is an integer, so 2015 holds several rows per person. With <code>n = 60</code> that year has 240 rows but 60 people, enough for the sample below.</p>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Generate synthetic data and save as parquet (once; later runs can skip this</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># part and start at Step 1, after the library() lines).</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># One generate_registers() call: every table shares this population, window, and seed.</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># The window covers 2015 (the BEF year used in Step 1). It runs to 2020, but</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># lpr_adm contacts stop in early 2019, when LPR2 ended.</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>schema <span class="ot">&lt;-</span> <span class="fu">load_registers_schema</span>()</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>pop <span class="ot">&lt;-</span> <span class="fu">generate_background_population</span>(<span class="at">n =</span> <span class="dv">60</span>, <span class="at">seed =</span> <span class="dv">1</span>, <span class="at">schema =</span> schema)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>tables <span class="ot">&lt;-</span> <span class="fu">generate_registers</span>(</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">registers =</span> <span class="fu">c</span>(<span class="st">"bef"</span>, <span class="st">"lpr_adm"</span>),</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">population =</span> pop,</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">schema =</span> schema,</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">from =</span> <span class="fu">as.Date</span>(<span class="st">"2015-01-01"</span>),</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">to =</span> <span class="fu">as.Date</span>(<span class="st">"2020-12-31"</span>),</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> <span class="dv">1</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="st">"synth_data/bef"</span>, <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>) <span class="co"># create folders</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="st">"synth_data/lpr_adm"</span>, <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="fu">write_parquet</span>(tables<span class="sc">$</span>bef, <span class="st">"synth_data/bef/bef.parquet"</span>) <span class="co"># save as parquet</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="fu">write_parquet</span>(tables<span class="sc">$</span>lpr_adm, <span class="st">"synth_data/lpr_adm/lpr_adm.parquet"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>fiktive may print warnings that some columns are filled with NA (for example <code>opr_land</code>). That is expected: this page does not use those columns.</p>
+<p>BEF is delivered quarterly from 2008, so the year 2015 holds up to four snapshots per person. With <code>n = 60</code> it has 240 rows but 60 people, enough for the sample below.</p>
 <div class="callout callout-style-simple callout-tip">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -733,88 +735,80 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p>You can now practise the pattern you use on the DST server: open, filter, select, collect. On DST you open the registers with <code>read_register()</code> instead of <code>open_dataset()</code>; the rest of the code is the same.</p>
+<p>You can now practise the pattern you use on the DST server: open, filter, select, collect. On DST you open the registers with fastreg’s <code>read_register()</code> instead of <code>open_dataset()</code>. It gives a DuckDB-backed table rather than an Arrow one (a <code>tbl_duckdb_connection</code> or a duckplyr table, depending on the fastreg version, see <a href="./parquet-and-fastreg.html#fastreg-versions">Which fastreg version you have</a>); the dplyr code on this page runs the same on it. The code expects lower-case column names, as fiktive writes them; for your own registers see <a href="./parquet-and-fastreg.html#lower-case-names">Column names in lower case</a>.</p>
 </section>
 <section id="step-1---define-your-study-population" class="level2">
 <h2 class="anchored" data-anchor-id="step-1---define-your-study-population">Step 1 - Define your study population</h2>
 <p>Every extraction starts with a list of <code>pnr</code> (the pseudonymised person ID) values: the people you want data for. In practice this comes from your cohort script. Here we build a small practice cohort directly from the BEF register.</p>
-<div class="code-with-filename">
-<div class="code-with-filename-file">
-<pre><strong>step1_cohort.R</strong></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-filename="step1_cohort.R"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Open BEF - lazy connection, no data in R yet</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># column names in lower case (parquet-and-fastreg.qmd#lower-case-names)</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>bef_data <span class="ot">&lt;-</span> <span class="fu">open_dataset</span>(<span class="st">"synth_data/bef/"</span>)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Open BEF - lazy connection, no data in R yet</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># fiktive writes lower-case column names (pnr, koen), as the guide's code expects</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">open_dataset</span>(<span class="st">"synth_data/bef/"</span>)</span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 30 people from one snapshot year:</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># quarterly BEF has several rows per person in 2015</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 30 people from the year 2015:</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># quarterly BEF has up to four rows (snapshots) per person in a year</span></span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>) <span class="co"># the same draw every run (with the fixed order below)</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>cohort_pnrs <span class="ot">&lt;-</span> bef_data <span class="sc">%&gt;%</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2015</span>) <span class="sc">%&gt;%</span> <span class="co"># take one snapshot year</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>cohort_pnrs <span class="ot">&lt;-</span> bef <span class="sc">%&gt;%</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2015</span>) <span class="sc">%&gt;%</span> <span class="co"># rows from the year 2015</span></span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr) <span class="sc">%&gt;%</span> <span class="co"># one row per person</span></span>
 <span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span> <span class="co"># HERE data is fetched into R</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(pnr) <span class="sc">%&gt;%</span> <span class="co"># a fixed order: an Arrow query does not promise a row order, and the seed fixes positions</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(pnr) <span class="sc">%&gt;%</span> <span class="co"># sort first: Arrow returns rows in no fixed order, and set.seed() only repeats the draw on the same order</span></span>
 <span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">30</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(pnr)</span>
 <span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(cohort_pnrs) <span class="co"># 30 distinct pnr's</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
 <p><code>slice_sample(n = 30)</code> draws rows. Because BEF is quarterly, the same <code>pnr</code> can appear more than once, so <code>distinct(pnr)</code> comes first - that way you sample 30 people, not 30 rows. <code>set.seed()</code> and <code>arrange(pnr)</code> together give the same 30 people every time you run the script.</p>
-<p>In a real project, <code>cohort_pnrs</code> is a vector you built in a previous script and reload with <code>readRDS("path/to/full_cohort.rds") %&gt;% pull(pnr)</code>.</p>
+<p>In a real project you take the <code>pnr</code> values from your cohort file, made on <a href="./build-study-population.html#save-cohort">Build your study population</a>: <code>readRDS("path/to/full_cohort.rds") %&gt;% pull(pnr)</code>.</p>
 <p>The signs in <code>filter()</code>: <code>,</code>/<code>&amp;</code> = AND, <code>\|</code> = OR, <code>!</code> = NOT, plus <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>%in%</code>. Examples and the parentheses pitfall are in <a href="./function-guide.html#filter-conditions">Combining conditions in <code>filter()</code></a>.</p>
 <details>
 <summary>
 Recode BEF variables - what do koen, civst and reg mean?
 </summary>
-<p>The BEF register stores <code>koen</code>, <code>civst</code> and <code>reg</code> as codes - not as text. This recoding translates them into analysis-ready variables:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Continuing from Step 1 - bef_data is already opened with open_dataset()</span></span>
+<p>The BEF register stores <code>koen</code>, <code>civst</code> and <code>reg</code> as codes - not as text. This recoding turns the codes into readable text:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Continuing from Step 1 - bef is already opened with open_dataset()</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>bef_clean <span class="ot">&lt;-</span> bef_data <span class="sc">%&gt;%</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>bef_clean <span class="ot">&lt;-</span> bef <span class="sc">%&gt;%</span></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2015</span>, alder <span class="sc">&gt;=</span> <span class="dv">18</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, year, foed_dag, koen, civst, reg) <span class="sc">%&gt;%</span></span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span>                          <span class="co"># fetch into R before mutate</span></span>
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">foed_dato    =</span> <span class="fu">as.Date</span>(foed_dag),    <span class="co"># date format</span></span>
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># koen is numeric: 1 = male, 2 = female</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">koen_text    =</span> <span class="fu">if_else</span>(koen <span class="sc">==</span> <span class="dv">1</span>, <span class="st">"Male"</span>, <span class="st">"Female"</span>),</span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># civst: marital status</span></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">civil_status =</span> <span class="fu">case_when</span>(</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>      civst <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"G"</span>, <span class="st">"P"</span>) <span class="sc">~</span> <span class="st">"Married/partner"</span>,</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>      civst <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"F"</span>, <span class="st">"O"</span>, <span class="st">"E"</span>, <span class="st">"L"</span>) <span class="sc">~</span> <span class="st">"Divorced/widowed"</span>,</span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>      civst <span class="sc">==</span> <span class="st">"U"</span>            <span class="sc">~</span> <span class="st">"Single"</span>,</span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span>                    <span class="sc">~</span> <span class="cn">NA_character_</span></span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Region codes can be text with a leading zero ("081", as in DST's</span></span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="co"># classification), and "081" == 81 is FALSE; as.integer() makes them equal.</span></span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Check with count(reg) what your delivery holds.</span></span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">region       =</span> <span class="fu">case_when</span>(</span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>      <span class="fu">as.integer</span>(reg) <span class="sc">==</span> <span class="dv">81</span> <span class="sc">~</span> <span class="st">"Region Nordjylland"</span>,</span>
-<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>      <span class="fu">as.integer</span>(reg) <span class="sc">==</span> <span class="dv">82</span> <span class="sc">~</span> <span class="st">"Region Midtjylland"</span>,</span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>      <span class="fu">as.integer</span>(reg) <span class="sc">==</span> <span class="dv">83</span> <span class="sc">~</span> <span class="st">"Region Syddanmark"</span>,</span>
-<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>      <span class="fu">as.integer</span>(reg) <span class="sc">==</span> <span class="dv">84</span> <span class="sc">~</span> <span class="st">"Region Hovedstaden"</span>,</span>
-<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>      <span class="fu">as.integer</span>(reg) <span class="sc">==</span> <span class="dv">85</span> <span class="sc">~</span> <span class="st">"Region Sjælland"</span>,</span>
-<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span>                  <span class="sc">~</span> <span class="cn">NA_character_</span></span>
-<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>    <span class="co"># partnered: married or in a registered partnership</span></span>
-<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">partnered    =</span> civst <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"G"</span>, <span class="st">"P"</span>)</span>
-<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(bef_clean)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The code lists above are an excerpt, adapted from Anders Aasted Isaksen’s dplyr practice vignette (MIT licence, Steno Diabetes Center Aarhus). The full vignette covers more variables and patterns.</p>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># koen is numeric: 1 = male, 2 = female, 9 = not stated (becomes NA)</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">koen_text    =</span> <span class="fu">case_when</span>(</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>      koen <span class="sc">==</span> <span class="dv">1</span> <span class="sc">~</span> <span class="st">"Male"</span>,</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>      koen <span class="sc">==</span> <span class="dv">2</span> <span class="sc">~</span> <span class="st">"Female"</span>,</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span>      <span class="sc">~</span> <span class="cn">NA_character_</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="co"># civst: marital status</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">civil_status =</span> <span class="fu">case_when</span>(</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>      civst <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"G"</span>, <span class="st">"P"</span>) <span class="sc">~</span> <span class="st">"Married/partner"</span>,</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>      civst <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"F"</span>, <span class="st">"O"</span>, <span class="st">"E"</span>, <span class="st">"L"</span>) <span class="sc">~</span> <span class="st">"Divorced/widowed"</span>,</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>      civst <span class="sc">==</span> <span class="st">"U"</span>            <span class="sc">~</span> <span class="st">"Single"</span>,</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span>                    <span class="sc">~</span> <span class="cn">NA_character_</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Region codes can be text with a leading zero ("081", as in DST's</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    <span class="co"># classification), and "081" == 81 is FALSE; as.integer() makes them equal.</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Check with count(reg) what your delivery holds.</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">region       =</span> <span class="fu">case_when</span>(</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>      <span class="fu">as.integer</span>(reg) <span class="sc">==</span> <span class="dv">81</span> <span class="sc">~</span> <span class="st">"Region Nordjylland"</span>,</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>      <span class="fu">as.integer</span>(reg) <span class="sc">==</span> <span class="dv">82</span> <span class="sc">~</span> <span class="st">"Region Midtjylland"</span>,</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>      <span class="fu">as.integer</span>(reg) <span class="sc">==</span> <span class="dv">83</span> <span class="sc">~</span> <span class="st">"Region Syddanmark"</span>,</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>      <span class="fu">as.integer</span>(reg) <span class="sc">==</span> <span class="dv">84</span> <span class="sc">~</span> <span class="st">"Region Hovedstaden"</span>,</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>      <span class="fu">as.integer</span>(reg) <span class="sc">==</span> <span class="dv">85</span> <span class="sc">~</span> <span class="st">"Region Sjælland"</span>,</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span>                  <span class="sc">~</span> <span class="cn">NA_character_</span></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(bef_clean)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>bef_clean</code> still has one row per quarterly snapshot, so a person can appear up to four times. To keep one row per person, pick one snapshot: see <a href="./dst-pitfalls.html#bef-row-at-date">Which row applies on a date</a>.</p>
 </details>
 </section>
 <section id="step-2---extract-data-from-a-register" class="level2">
 <h2 class="anchored" data-anchor-id="step-2---extract-data-from-a-register">Step 2 - Extract data from a register</h2>
 <p>Now extract hospital contacts from <code>lpr_adm</code> for the cohort, with the pattern from <a href="./extraction-step-by-step.html">Read a register</a>: open, filter, select columns, collect.</p>
-<div class="code-with-filename">
-<div class="code-with-filename-file">
-<pre><strong>step2_extraction.R</strong></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="step2_extraction.R"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Open lpr_adm - lazy connection</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Open lpr_adm - lazy connection</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>lpr_adm <span class="ot">&lt;-</span> <span class="fu">open_dataset</span>(<span class="st">"synth_data/lpr_adm/"</span>)</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract: subset to the cohort BEFORE collect - on a real register, collecting first can crash the session</span></span>
@@ -825,7 +819,6 @@ Recode BEF variables - what do koen, civst and reg mean?
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(contacts) <span class="co"># how many contact rows?</span></span>
 <span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(contacts) <span class="co"># the first six rows</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
 <p><strong>What happened?</strong></p>
 <ul>
 <li><code>open_dataset()</code> opened a lazy connection - no data in R yet</li>
@@ -843,35 +836,35 @@ Recode BEF variables - what do koen, civst and reg mean?
 </div>
 </div>
 </div>
+<p>Right after an extraction, check that you got what you expected:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">unique</span>(contacts<span class="sc">$</span>pnr)) <span class="co"># how many unique individuals? (at most 30 here)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(contacts)) <span class="co"># missing values per column</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(contacts<span class="sc">$</span>d_inddto) <span class="co"># is the date column Date? (not character)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This is a quick sanity check. The full toolkit for exploring data - <code>summary()</code>, <code>table()</code>, cross-tables and NA handling - is covered in <a href="./inspect-data.html">Inspect and understand your data</a>.</p>
 </section>
 <section id="step-3---build-analysis-variables" class="level2">
 <h2 class="anchored" data-anchor-id="step-3---build-analysis-variables">Step 3 - Build analysis variables</h2>
 <p>Add variables with <code>mutate()</code> <em>after</em> <code>collect()</code> - now you are in R and can use all functions.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>contacts <span class="ot">&lt;-</span> contacts <span class="sc">%&gt;%</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">date =</span> <span class="fu">as.Date</span>(d_inddto), <span class="co"># explicit date class</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">year =</span> <span class="fu">as.integer</span>(<span class="fu">format</span>(date, <span class="st">"%Y"</span>)) <span class="co"># year from contact date</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>contacts <span class="ot">&lt;-</span> contacts <span class="sc">%&gt;%</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">date =</span> <span class="fu">as.Date</span>(d_inddto), <span class="co"># explicit date class</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">year =</span> <span class="fu">as.integer</span>(<span class="fu">format</span>(date, <span class="st">"%Y"</span>)) <span class="co"># year from contact date</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="step-4---save-and-reload" class="level2">
 <h2 class="anchored" data-anchor-id="step-4---save-and-reload">Step 4 - Save and reload</h2>
 <p>Save with <code>saveRDS()</code> so the next script can reload it without re-running all the extractions.</p>
-<div class="code-with-filename">
-<div class="code-with-filename-file">
-<pre><strong>step4_save.R</strong></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-filename="step4_save.R"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(contacts, <span class="st">"path/to/extract_contacts.rds"</span>) <span class="co"># save to disk - change path to your own folder</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Reload in the next script:</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>contacts <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_contacts.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>If you do not write a full path, the file is saved in your working directory. Run <code>getwd()</code> to see which folder that is.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(contacts, <span class="st">"synth_data/extract_contacts.rds"</span>) <span class="co"># on DST: your project's datasets/ folder</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Reload in the next script:</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>contacts <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"synth_data/extract_contacts.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The path is relative, like the ones in the preparation block: the file goes into <code>synth_data/</code> under your working directory (<code>getwd()</code>).</p>
 <p>For a large extract, save it as Parquet instead. <code>readRDS()</code> always reads the whole file into memory, while a Parquet file can be opened without reading it and filtered first, the same way as the registers:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># save the extract as Parquet</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>arrow<span class="sc">::</span><span class="fu">write_parquet</span>(contacts, <span class="st">"path/to/extract_contacts.parquet"</span>)</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># reload it lazily, then filter() and collect() as with a register</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>contacts_lazy <span class="ot">&lt;-</span> arrow<span class="sc">::</span><span class="fu">open_dataset</span>(<span class="st">"path/to/extract_contacts.parquet"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># save the extract as Parquet</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>arrow<span class="sc">::</span><span class="fu">write_parquet</span>(contacts, <span class="st">"synth_data/extract_contacts.parquet"</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co"># reload it lazily, then filter() and collect() as with a register</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>contacts_lazy <span class="ot">&lt;-</span> arrow<span class="sc">::</span><span class="fu">open_dataset</span>(<span class="st">"synth_data/extract_contacts.parquet"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -883,25 +876,21 @@ Recode BEF variables - what do koen, civst and reg mean?
 </div>
 </div>
 </section>
-<section id="inspect-the-result" class="level2">
-<h2 class="anchored" data-anchor-id="inspect-the-result">Inspect the result</h2>
-<p>Right after an extraction you should check that you got what you expected:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(contacts) <span class="co"># the first six rows - does it look right?</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(contacts) <span class="co"># number of rows - as expected?</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">unique</span>(contacts<span class="sc">$</span>pnr)) <span class="co"># how many unique individuals?</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(contacts)) <span class="co"># missing values per column</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(contacts<span class="sc">$</span>d_inddto) <span class="co"># is the date column Date? (not character)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>If your extraction includes exclusion steps - e.g.&nbsp;“remove persons with an early diagnosis” - it is good practice to count N for each step. Replace <code>raw</code> and <code>clean</code> with your own variable names:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Template - replace raw and clean with your own variable names:</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Raw extraction:        "</span>, <span class="fu">nrow</span>(raw), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>) <span class="co"># all rows before exclusion</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"After exclusions:      "</span>, <span class="fu">nrow</span>(clean), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>) <span class="co"># after each step</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Excluded in total:     "</span>, <span class="fu">nrow</span>(raw) <span class="sc">-</span> <span class="fu">nrow</span>(clean), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>) <span class="co"># difference</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>These lines cannot be run with the synthetic practice data - they are a template for use when working with your own data and an exclusion sequence. The pattern is repeated for each exclusion step and forms the basis for a <strong>STROBE (Strengthening the Reporting of Observational Studies in Epidemiology) flow diagram</strong> (a standardised diagram showing how many were excluded at each step and why; STROBE is the reporting standard for observational studies, CONSORT is for randomised trials). The same attrition counting is used in <a href="./build-study-population.html">Build your study population</a>.</p>
-<p>This is a quick sanity check. The full toolkit for exploring data - <code>summary()</code>, <code>table()</code>, cross-tables and NA handling - is covered in <a href="./inspect-data.html">Inspect and understand your data</a>.</p>
+<section id="count-n-at-each-exclusion" class="level2">
+<h2 class="anchored" data-anchor-id="count-n-at-each-exclusion">Count N at each exclusion</h2>
+<p>If your extraction includes exclusion steps - e.g.&nbsp;“remove persons with an early diagnosis” - count N before and after each step. N is people, not rows: <code>contacts</code> has several rows per person, so count distinct <code>pnr</code> with <code>n_distinct()</code>. Here the example exclusion removes persons with a contact before 2016; replace <code>raw</code> and <code>clean</code> with your own objects:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>raw <span class="ot">&lt;-</span> contacts</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>early <span class="ot">&lt;-</span> raw <span class="sc">%&gt;%</span> <span class="fu">filter</span>(year <span class="sc">&lt;</span> <span class="dv">2016</span>) <span class="sc">%&gt;%</span> <span class="fu">distinct</span>(pnr) <span class="co"># persons with a contact before 2016</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>clean <span class="ot">&lt;-</span> raw <span class="sc">%&gt;%</span> <span class="fu">anti_join</span>(early, <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="co"># drop all rows of those persons</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Persons before exclusion:"</span>, <span class="fu">n_distinct</span>(raw<span class="sc">$</span>pnr), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Persons after exclusion: "</span>, <span class="fu">n_distinct</span>(clean<span class="sc">$</span>pnr), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Persons excluded:        "</span>, <span class="fu">n_distinct</span>(raw<span class="sc">$</span>pnr) <span class="sc">-</span> <span class="fu">n_distinct</span>(clean<span class="sc">$</span>pnr), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Repeat the pattern for each exclusion step. The counts are the basis for a <strong>STROBE (Strengthening the Reporting of Observational Studies in Epidemiology) flow diagram</strong> (a standardised diagram showing how many were excluded at each step and why; STROBE is the reporting standard for observational studies). The same attrition counting is used in <a href="./build-study-population.html">Build your study population</a>.</p>
 </section>
 <section id="next-steps" class="level2">
 <h2 class="anchored" data-anchor-id="next-steps">Next steps</h2>
-<p>You have now made a complete extraction and saved it. Back on DST, the same work is done on your project’s own registers:</p>
+<p>You have now made a complete extraction and saved it. On DST, the same work is done on your project’s own registers:</p>
 <ul>
 <li><a href="./delivery-check.html">Check what your project received</a>: six checks to run once on your project’s own registers, if you have not done them yet</li>
 <li><a href="./build-study-population.html">Build your study population</a>: the full version of Step 1, with exposure, index date and prevalent cases</li>
@@ -911,7 +900,7 @@ Recode BEF variables - what do koen, civst and reg mean?
 </section>
 <section id="source-and-adaptation" class="level2">
 <h2 class="anchored" data-anchor-id="source-and-adaptation">Source and adaptation</h2>
-<p>Step 1 (cohort construction from BEF) is adapted from Anders Aasted Isaksen’s dplyr practice vignette (MIT licence, Steno Diabetes Center Aarhus). The synthetic tables come from <code>fiktive</code>. Steps 2-4 and the checklist are written for this guide.</p>
+<p>The BEF recode (<code>koen</code>, <code>civst</code>, <code>reg</code>) is adapted from Anders Aasted Isaksen’s <a href="https://github.com/steno-aarhus/fakeregs/blob/main/vignettes/common_tasks_dplyr.qmd">dplyr practice vignette</a> in the fakeregs package (MIT licence, Steno Diabetes Center Aarhus). The synthetic tables come from <code>fiktive</code>. The rest is written for this guide.</p>
 
 
 </section>
