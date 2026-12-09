@@ -130,14 +130,24 @@ charlson_data <- charlsonIndex(data = lpr_diag_data, ptid = "pnr",
 **Risk-set matching:** match cases to controls at index date (`incidenceMatch()`; `exposureMatch()` when exposure defines the case):
 
 ```r
+library(dplyr) # arrange()
+
+# incidenceMatch() draws controls by row position, and a DuckDB or Arrow query
+# does not promise a row order: sort first, so the seed gives the same controls
+cohort <- cohort %>% arrange(pnr)
 matched <- incidenceMatch(ptid = "pnr", event = "event",    # event: 0/1
-                          terms = c("koen", "birth_year"),   # exact matching - character/factor
+                          terms = c("sex", "birth_year"),    # exact matching - character/factor
                           data = cohort, n.controls = 5,
                           case.index = "event_date",         # NA for non-cases
-                          end.followup = "end_date")         # death, emigration, study end
+                          end.followup = "end_date",         # death, emigration, study end
+                          seed = 20260620)                   # reproducible draw
 # Returns: data.table of cases and their selected controls, with case.id
 # linking each case to its controls.
 ```
+
+This sketch treats everyone as at risk from the start. For entry dates
+(`date.terms`), one row per residence spell, and the checks after matching,
+follow [Case-control](case-control.qmd).
 
 **Average income over the years before a date:** what [Socioeconomic variables](socioeconomic-variables.qmd#faik-income) does by hand:
 
