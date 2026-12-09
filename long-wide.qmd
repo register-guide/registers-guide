@@ -15,8 +15,9 @@ in *long format* with many rows per person. This page explains the difference
 and shows the two ways you reshape an extract: `group_by() + slice()` and
 `pivot_wider()` / `pivot_longer()`.
 
-**Before this page:** `cohort`, read from `path/to/full_cohort.rds`
-([Comparison cohort](comparison-cohort.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group); `all_dx`, read from
+**Before this page:** `cohort`, read from `path/to/full_cohort.rds`, with
+`pnr` (the pseudonymised person ID) and `index_date` (the date that outcomes
+and covariates are measured from) ([Comparison cohort](comparison-cohort.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group); `all_dx`, read from
 `path/to/all_dx.rds` ([Extract from LPR (the National Patient
 Register)](extract-from-lpr.qmd#several-outcomes)).
 
@@ -26,7 +27,7 @@ Register)](extract-from-lpr.qmd#several-outcomes)).
 
 Imagine three persons with weight measurements at two time points.
 
-**Wide format** - one row per person, one column per time point:
+**Wide format:** one row per person, one column per time point.
 
   | pnr | weight_baseline | weight_6mo |
   | --- | --------------- | ---------- |
@@ -34,8 +35,8 @@ Imagine three persons with weight measurements at two time points.
   | 002 | 105             | 88         |
   | 003 | 98              | 80         |
 
-**Long format** - one row per observation, one column for time point and one for
-value:
+**Long format:** one row per observation, one column for time point and one for
+value.
 
   | pnr | timepoint | weight |
   | --- | --------- | ------ |
@@ -53,14 +54,16 @@ differently.
 
   | Register                 | Format | Why                                                                          |
   | ------------------------ | ------ | ---------------------------------------------------------------------------- |
-  | BEF (the population register)                      | Long   | One row per person **per snapshot** (quarterly); check which dates your delivery has |
-  | LPR (lpr_adm + lpr_diag) | Long   | One row per **diagnosis per contact** - one admission can have 10 diagnoses  |
+  | BEF (the population register)                      | Long   | One row per person **per snapshot**; check which dates your delivery has |
+  | LPR (contacts + diagnoses, LPR2 and LPR3) | Long   | One row per **diagnosis per contact** - one contact can have several diagnoses |
   | LMDB (the prescription register)                     | Long   | One row per **dispensed prescription** - the same person can have hundreds   |
-  | DOD (the register of deaths)                      | Wide   | One row per **deceased person** - already one-per-person                     |
-  | Your analysis dataset    | Wide   | One row per person - one column per covariate                                |
+  | DOD (the register of deaths)                      | One row per person | One row per **deceased person**: nothing to reshape |
+  | Your analysis dataset    | Wide   | One row per person (per index date, if a person is in the cohort more than once) - one column per covariate |
 
-**Registers are usually in long format. Your analysis dataset should typically
-be in wide format.**
+**Registers are usually in long format. Most analysis datasets are in wide
+format.** The exception is a variable that changes during follow-up: then you
+need one row per person and time interval ([Time-varying
+variables](time-varying.qmd)).
 
 ## Two ways to get one row per person
 
@@ -77,33 +80,39 @@ use `pivot_wider()` when you explicitly want to compare several time points.
 
 ## `group_by()` + `slice()` - one representative row
 
-The pattern is always the same: group by `pnr` (the pseudonymised person ID), sort so the desired row is on
+The pattern is always the same: group by `pnr`, sort so the desired row is on
 top, take the first row per group.
 
 ```r
+library(fastreg) # read_register
+library(dplyr) # semi_join, select, collect, group_by, arrange, slice, ungroup
+
 # BEF: keep only the newest snapshot per person
-# bef is a table in R here (fetched with collect()): slice() does not run on a lazy register
-bef_one_per_person <- bef %>%
+bef_one_per_person <- read_register("bef") %>%
+  semi_join(tibble(pnr = unique(cohort$pnr)), by = "pnr", copy = TRUE) %>% # only the cohort's pnr
+  select(pnr, referencetid, kom) %>% # kom (municipality) as the example column
+  collect() %>% # into R first: slice() does not run on a lazy register
   group_by(pnr) %>% # group: all rows with the same pnr are treated together
-  arrange(desc(referencetid)) %>% # sort within group: newest snapshot first (desc = descending)
+  arrange(desc(referencetid)) %>% # sorts the whole table, newest snapshot first (desc = descending); slice(1) below still works per person
   slice(1) %>% # take only the first row per group - i.e. the newest snapshot
   ungroup() # IMPORTANT: release grouping when done
 ```
 
 Sort on `referencetid`, the snapshot's date, not on `year`: from 2008 one
-`year` holds four quarterly snapshots, and `desc(year)` would pick one of them
-at random. For baseline covariates you usually want the snapshot that applied
+`year` holds four quarterly snapshots, and `desc(year)` would keep whichever of
+the four comes first in the data, which can change from one run to the next. For baseline covariates you usually want the snapshot that applied
 at the index date, not the newest one: the latest `referencetid` on or before
 the index date ([DST pitfalls 5](dst-pitfalls.qmd#bef-row-at-date) has the
 code).
 
 ::: {.callout-warning}
-**Always remember `ungroup()`.** `group_by()` puts a "grouped_df" tag on your
-data.frame, which *all* subsequent operations inherit. That means:
+**Always remember `ungroup()`.** `group_by()` marks your table as grouped, and
+the mark stays on until you remove it. Every later `mutate()`,
+`n()` or `slice()` then works per person instead of on the whole table:
 
-- `mutate()` calculates per group, not across the entire dataset
-- `n()` counts rows per group, not in total
-- `summarize()` gives one result per group
+- `mutate(mean_x = mean(x))` gives each person their own mean, not the overall mean
+- `n()` counts rows per person, not in total
+- `slice(1)` keeps one row per person, not one row in total
 
 These errors are hard to detect because the code runs without error messages and
 produces seemingly reasonable numbers. `ungroup()` removes the tag and makes the
@@ -114,9 +123,13 @@ data.frame normal again. Rule of thumb: always end a `group_by()` chain with
 ```r
 # LPR / all_dx: find first diagnosis AFTER index per person (for outcome definition)
 # A diagnosis on or before index is a prevalent case (excluded in Build your study population), not an outcome.
-first_hip_fracture <- cohort %>% # the cohort has pnr + index_date
-  left_join(all_dx, by = "pnr") %>%
-  filter(grepl("^D(S720|S721|S722)", c_diag)) %>% # only hip fracture codes: c_diag starts with D, then S720, S721 or S722 (see Extract from LPR)
+first_hip_fracture <- all_dx %>%
+  # only hip fracture codes, ICD-10 (used in LPR from 1994): c_diag starts with D,
+  # then S720, S721 or S722. Follow-up before 1994 also needs ICD-8 codes (see Extract from LPR).
+  # Filter first: all_dx holds every diagnosis of the cohort.
+  filter(grepl("^D(S720|S721|S722)", c_diag)) %>%
+  inner_join(cohort %>% select(pnr, index_date), by = "pnr",
+             relationship = "many-to-many") %>% # a pnr can have several diagnoses AND several index dates
   filter(date_contact > index_date) %>% # only diagnoses after index
   group_by(pnr, index_date) %>% # per person and index date: a person matched more than once has several index dates
   arrange(date_contact) %>% # oldest date first (ascending - no desc)
@@ -125,6 +138,11 @@ first_hip_fracture <- cohort %>% # the cohort has pnr + index_date
   select(pnr, index_date, event_date = date_contact)
 # → ready for join: cohort %>% left_join(first_hip_fracture, by = c("pnr", "index_date"))
 ```
+
+A person can be in the cohort more than once, with one index date per matched
+set, so the result is keyed on `pnr` and `index_date` ([the join
+key](data-manipulation.qmd#join-key)). The full outcome recipe, which saves
+`extract_hip_fracture.rds` for the join, is on [Outcomes](outcomes.qmd).
 
 The same pattern gives the first emigration after the index date from VNDS
 (the migration register): see [Death and
@@ -154,14 +172,15 @@ df_wide <- df_long %>%
 ```
 
 ::: {.callout-warning}
-**You CANNOT `pivot_wider()` an entire LPR table.** LPR potentially has hundreds
-of unique ICD (International Classification of Diseases) codes per person - `pivot_wider()` would give you one column per
-code, i.e. thousands of columns and a dataset that is impossible to work with.
+**You CANNOT `pivot_wider()` an entire LPR table.** Across a cohort, LPR can
+hold thousands of different ICD (International Classification of Diseases)
+codes. `pivot_wider()` would give you one column per code, a dataset that is
+impossible to work with.
 
-Instead use the pattern from [Extract from LPR](extract-from-lpr.qmd):
-extract the first date for one specific diagnosis group (with
-`group_by() + slice()` above), save as `extract_hip_fracture.rds`, and join it as
-one column with `left_join()`.
+Instead use the pattern on [Outcomes](outcomes.qmd): take the first date of one
+diagnosis group per person and index date (with `group_by() + slice()` above),
+save it as `extract_hip_fracture.rds`, and join it onto the cohort as one
+column with `left_join()`.
 :::
 
 <details>
@@ -171,7 +190,7 @@ AKM (the Labour Classification Module) stores one row per person **per year** - 
 
 ```r
 # AKM: long -> wide (employment status per year) -------------------------------
-library(dplyr)   # filter, mutate
+library(dplyr)   # %>%
 library(tidyr)   # pivot_wider
 
 # AKM in long format - two years per person:
@@ -196,7 +215,7 @@ akm_wide <- akm_long %>%
 #   003          330         330
 ```
 
-In practice you would typically not pivot AKM - you filter to one specific year with `filter(year == index_year)` and use `group_by() + slice()` above. Pivot is relevant when you explicitly want two time points side by side in the analysis.
+In practice you would typically not pivot AKM - you take one AKM row per person, from a year set by the index date ([Socioeconomic variables](socioeconomic-variables.qmd#employment) uses the year before index). Pivot is relevant when you explicitly want two time points side by side in the analysis.
 
 </details>
 
