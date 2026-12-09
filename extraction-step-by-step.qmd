@@ -12,8 +12,7 @@ only then fetch the result into R with `collect()`. It assumes your registers
 can be read: [Set up register reading](parquet-and-fastreg.qmd) ends with a
 test read, and [Your project folder and its file
 types](file-formats.qmd) explains why parquet registers open lazily.
-You can try the pattern yourself afterwards in [the practice
-run](first-extraction.qmd). When you are done you can read any extraction in the
+When you are done you can read any extraction in the
 guide, and you can tell whether an object is data in R or still an unsent query.
 
 The reason for the pattern is size. `read_csv()` or `readRDS()` reads the entire
@@ -21,14 +20,14 @@ file into memory at once, which works for your own small datasets, but BEF (the 
 LMDB (the prescription register) have many millions of rows and can crash your session. A lazy connection
 lets you filter before you fetch, so only the rows you need reach memory.
 
-## The pattern: open connection → filter → select → fetch
+## The pattern: open → filter → select → collect
 
 Think of a supermarket. You can either buy the whole shop and sort at home - or
 send a shopping list and only have what is on the list delivered. Lazy loading
 is the latter: you describe what you want, and only fetch the items at the end
 with `collect()`.
 
-**Step 1 - open the register** as a lazy connection. Pick the way that matches
+**Step 1: open the register** as a lazy connection. Pick the way that matches
 your project (the rest of the pattern is identical whichever you choose):
 
 ::: {.panel-tabset}
@@ -38,7 +37,7 @@ your project (the rest of the pattern is identical whichever you choose):
 library(fastreg)
 library(dplyr) # %>%
 
-bef <- read_register("bef") # column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
+bef <- read_register("bef") # assumes lower-case column names, see the note below
 ```
 
 This assumes you have pointed fastreg at your registers with one `options()`
@@ -65,7 +64,7 @@ a date column rather than `year` if the register has no `year=` subfolders
 DuckDB](#arrow-vs-duckdb)).
 :::
 
-**Steps 2-3 - filter, select, then fetch.** `bef` is now a lazy connection (no
+**Steps 2-3: filter, select, then collect.** `bef` is now a lazy connection (no
 data has moved). The rest is the same regardless of how you opened it:
 
 ```r
@@ -257,7 +256,7 @@ that is already in memory, which you rarely meet in this guide.)
 On DST all users share the server's memory. When the memory bar in RStudio turns red, it slows everyone's sessions.
 
 ```r
-rm(large_register)   # removes the object from your R session (disappears from the list in the top right of RStudio)
+rm(bef_data)   # the collected data frame; removing a lazy connection frees almost nothing
 gc()                 # frees memory R no longer uses, so it can be handed back
 ```
 
@@ -303,7 +302,7 @@ it.
 
 You do not need to know these names to use the pattern above, but here is what happens under the hood.
 
-**Parquet** is a file format that stores data *column by column* rather than row by row. If you only want `pnr` and `year`, the computer reads only those two columns - not the rest. That is why it is fast. Getting your registers into parquet is covered on [Convert SAS files to Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet).
+**Parquet** is the file format the registers are stored in. It stores data column by column, so the engine reads only the columns you ask for ([What is parquet, and why use it?](parquet-and-fastreg.qmd#what-is-parquet)).
 
 **Arrow** and **DuckDB** are the two engines that run your query against the parquet. Both are lazy and both end at `collect()`, so your code looks the same either way. The difference is coverage:
 
