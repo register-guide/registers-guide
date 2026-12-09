@@ -7,10 +7,13 @@ description: "Turn register extracts (LPR, LMDB, BEF) into one analysis-ready da
 ---
 
 You arrive at this part of the guide with separate RDS (R's own file format,
-.rds) files: your cohort from [Build your study
-population](build-study-population.qmd) and the variables you extracted in
-[Extract variables](extract-variables.qmd) - outcomes, socioeconomics and
-comorbidity (sex and date of birth are already in the cohort file). You leave
+.rds) files: your cohort, `full_cohort.rds` (saved on [Comparison
+cohort](comparison-cohort.qmd), on [Case-control](case-control.qmd), or on
+[Build your study population](build-study-population.qmd#save-cohort) if you
+have no comparison group), and the variables you extracted in [Extract
+variables](extract-variables.qmd) - outcomes, death and emigration,
+socioeconomic position and covariates such as a comorbidity score (sex and
+date of birth are already in the cohort file). You leave
 with one analysis-ready dataset ready for [Analysis](analysis.qmd).
 
 Before you can analyse, you need to:
@@ -55,16 +58,18 @@ An analysis-ready dataset has **one row per cohort row** (one per person, or
 one per person and index date if a `pnr` is in the cohort more than once) and
 **one column per variable** - what we call *wide format*:
 
-  | `pnr` | `index_date` | `exposure` | `censor_date` | `followup_years` | `outcome` | `age` | `sex` | `nmi` |
-  | ----- | ------------ | ---------- | ------------- | ---------------- | --------- | ----- | ----- | ----------- |
-  | 001   | 2015-03-01   | 1          | 2022-07-14    | 7.4              | 0         | 58    | 2     | 12          |
-  | 002   | 2016-11-20   | 0          | 2019-11-20    | 3.0              | 1         | 63    | 1     | 7           |
+  | `pnr` | `index_date` | `exposure` | `censor_date` | `followup_years` | `outcome` | `age` | `sex`  | `nmi` | `match_id` |
+  | ----- | ------------ | ---------- | ------------- | ---------------- | --------- | ----- | ------ | ----- | ---------- |
+  | 001   | 2015-03-01   | 1          | 2022-07-14    | 7.4              | 0         | 58    | Female | 12    | 1          |
+  | 002   | 2016-11-20   | 0          | 2019-11-20    | 3.0              | 1         | 63    | Male   | 7     | 2          |
 
 ::: {.callout-note}
 The example uses a **cohort study** with `exposure`, `outcome` and
 `followup_years` - the column names every page under [Analysis](analysis.qmd)
-uses (the full list, including `time_days` and `status_code`, is built in [Join
-extracts and define follow-up](joins.qmd#follow-up-time)). For a **prevalence
+uses. `exposed` from the cohort file is renamed `exposure` in the last step,
+and `match_id` is there only if you matched. The full list, including
+`time_days` and `status_code`, is built in [Join extracts and define
+follow-up](joins.qmd#follow-up-time). For a **prevalence
 study** the column structure will look different - typically without follow-up
 time, but with a cross-sectional date and covariates measured at that point.
 The techniques on these pages (joins, pivots, `group_by() + slice()`) are the
@@ -83,8 +88,8 @@ register, one topic. Example of what you typically have:
 
   | File                     | Contents                         | Key columns                                   |
   | ------------------------ | -------------------------------- | --------------------------------------------- |
-  | `full_cohort.rds`        | Cohort with index date           | `pnr`, `index_date`, `exposed`, `sex`, `foed_dag` |
-  | `extract_hip_fracture.rds` | First hip fracture diagnosis   | `pnr`, `index_date`, `event_date` (NA = none) |
+  | `full_cohort.rds`        | Cohort with index date           | `pnr`, `index_date`, `exposed` (or `case`), `sex`, `foed_dag`, and `match_id` if you matched |
+  | `extract_hip_fracture.rds` | First hip fracture after index | `pnr`, `index_date`, `event_date` (no row, or `NA`, = no event) |
   | `extract_death.rds`      | Date of death                    | `pnr`, `death_date`                           |
   | `extract_emigration.rds` | First emigration after index     | `pnr`, `index_date`, `emigration_date`        |
   | `extract_nmi.rds`        | Mortality risk (NMI) at baseline | `pnr`, `index_date`, `nmi`                    |
