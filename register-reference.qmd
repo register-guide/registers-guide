@@ -485,14 +485,6 @@ the person and combine the periods is on
 
 {{< include _generated/lpr_sksopr-columns.md >}}
 
-### lpr_a_procregistrering - LPR3 SKS procedures (2019 and onwards) {#lpr3-procedures}
-
-The LPR3 procedure table. It joins to contacts on `dw_ek_kontakt`, like the
-diagnosis table. Column names are from [DST's variable list
-→](https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_PROCREGISTRERING%20-%20Landspatientregisteret%20%28LPR3%29%20-%20Oplysninger%20om%20procedureregistreringer.html). A few rows have no contact, flagged in `flag_proc_uden_kont`.
-
-{{< include _generated/lpr_a_procregistrering-columns.md >}}
-
 ### lpr_sksube - SKS examinations and treatments (1999 to 31 March 2019) {#lpr-sksube}
 
 Examination and treatment codes before 2019, shaped like
@@ -500,6 +492,14 @@ Examination and treatment codes before 2019, shaped like
 has `c_opr` ([Procedures and operations](procedures.qmd#checks)).
 
 {{< include _generated/lpr_sksube-columns.md >}}
+
+### lpr_a_procregistrering - LPR3 SKS procedures (2019 and onwards) {#lpr3-procedures}
+
+The LPR3 procedure table. It joins to contacts on `dw_ek_kontakt`, like the
+diagnosis table. Column names are from [DST's variable list
+→](https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_PROCREGISTRERING%20-%20Landspatientregisteret%20%28LPR3%29%20-%20Oplysninger%20om%20procedureregistreringer.html). A few rows have no contact, flagged in `flag_proc_uden_kont`.
+
+{{< include _generated/lpr_a_procregistrering-columns.md >}}
 
 ### SKS procedures from LPR2 and LPR3 in one table {#combination-across-the-full-period}
 
