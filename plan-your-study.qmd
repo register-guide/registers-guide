@@ -156,8 +156,10 @@ Rules of thumb:
 
 You do not have to work the rules out by hand.
 [dagitty.net](https://dagitty.net/) takes your drawing and returns the **minimal
-adjustment set**: the smallest group of variables that removes the confounding
-without opening a new bias through a collider.
+sufficient adjustment sets**: sets of variables that remove the confounding
+without opening a new bias through a collider, and from which no variable can be
+dropped. There can be more than one; pick one whose variables you can measure
+well in the registers.
 
 <details>
 <summary>Example study (illustration only): a DAG for surgery and hip fracture, with a confounder, a mediator and a collider</summary>
