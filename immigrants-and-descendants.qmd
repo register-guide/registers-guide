@@ -102,9 +102,10 @@ Some codes are not current countries. DST lists former states such as the Soviet
 Union, which appear when a person is still recorded in CPR with that country,
 and areas such as Palestine (5157), Gaza (5223), the West Bank (5393) and East
 Jerusalem (5437). A number of codes were retired and folded into others, for
-example East Germany (5184) into Germany (5180) on 3 October 1990. Group through DST's
-classification below rather than by hand, and check with `anti_join()` that
-every code in your data gets a group.
+example East Germany (5184) into Germany (5180) on 3 October 1990. Group the
+codes with [DST's classification](#groupings), not by hand: [Add a country
+group](#add-group) shows how, and how to find codes the classification does
+not have.
 
 ## Western and non-Western, and other country groupings {#groupings}
 
@@ -119,18 +120,23 @@ valid from 1 January 2021. It has three groupings.
 | EU/EØS-lande (EU/EEA, the European Union and the European Economic Area, and countries outside it) | EU/EEA, outside the EU/EEA |
 | World regions (the default hierarchy) | Europe, Africa, America, Asia, Oceania, stateless and unknown, with subgroups such as EU-27 without the United Kingdom |
 
-DST's classification lists the Western countries and gives no definition. They
-are the EU countries, the United Kingdom, Andorra, Iceland, Liechtenstein,
-Monaco, Norway, San Marino, Switzerland, the Vatican, Canada, the USA, Australia
-and New Zealand. Denmark, the Faroe Islands and Greenland form a group of their
-own. The United Kingdom is Western and not in the EU/EEA group, so the two
-groupings are not the same. In the EU/EEA grouping, Denmark, the Faroe Islands
+DST's classification only lists the Western countries. DST's 2019 column
+(below) describes them as the EU and associated countries plus the four
+Anglo-Saxon countries (our translation). In the list they are the EU countries,
+the United Kingdom, Andorra, Iceland, Liechtenstein, Monaco, Norway, San Marino,
+Switzerland, the Vatican, Canada, the USA, Australia and New Zealand, plus
+unspecified North America and some retired codes such as East Germany.
+Denmark, the Faroe Islands and Greenland form a group of their own. The United
+Kingdom is Western and not in the EU/EEA group, so the two groupings are not
+the same. Iceland is not in DST's EU/EEA group either: code 5106 (Iceland) is
+outside it, and only code 5105 ("Island, ligeret dansk") is inside. In the EU/EEA grouping, Denmark, the Faroe Islands
 and Greenland sit inside the EU/EEA group, so set people of Danish origin apart
 with `ie_type` first if you compare EU/EEA with the rest.
 
 DST has used the Western and non-Western grouping since 2002. In 2019 DST
 concluded that it is still usable for statistics (our translation) and kept
-it. One reason is that it is written into current legislation. DST describes the
+it. One reason DST gave was that the grouping was written into legislation at
+the time. DST describes the
 aim as groups that differ as much as possible from each other and are fairly
 uniform within, not groups by culture, and notes that Japan is non-Western. At
 the same time DST added the EU/EEA grouping, and 93.4 percent of Western
@@ -262,8 +268,47 @@ count(cohort, origin_group)
 count(cohort, origin_after_index) # TRUE = status taken after index; report how many
 ```
 
-To split into Western and non-Western, join `opr_land` to DST's country
-classification above. Do not type the list of countries by hand.
+### Add a country group {#add-group}
+
+To split by Western and non-Western, or by EU/EEA, use DST's own file rather
+than typing the countries. On DST's [Lande i personstatistik](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/lande-psd)
+page, under *Varianter*, download the grouping you need as CSV, and bring the
+file into your project the way you bring in other files. The file lists each
+group (`NIVEAU` 1) followed by its countries (`NIVEAU` 2), with the code in
+`KODE` and the name in `TITEL`.
+
+```{.r .dst-only}
+library(dplyr) # rename_with, arrange, mutate, if_else, filter, transmute, left_join, anti_join, count
+library(readr) # read_csv2
+library(tidyr) # fill
+
+# DST's CSV is semicolon-separated; read every column as text so the codes stay as written
+country_groups <- read_csv2("path/to/lande_psd_vestlige.csv",
+                            col_types = cols(.default = "c")) %>%
+  rename_with(tolower) %>%
+  arrange(as.numeric(sekvens)) %>%                                # DST's order: a group, then its countries
+  mutate(country_group = if_else(niveau == "1", titel, NA_character_)) %>%
+  fill(country_group) %>%                                         # copy each group's name down to its countries
+  filter(niveau == "2") %>%                                       # keep the country rows
+  transmute(opr_land = as.numeric(kode), country_group)           # opr_land is a number in BEF
+
+cohort <- cohort %>%
+  left_join(country_groups, by = "opr_land")
+
+# Codes in your data that the file does not have, for example retired ones
+cohort %>%
+  filter(!is.na(opr_land)) %>%
+  anti_join(country_groups, by = "opr_land") %>%
+  count(opr_land)
+
+count(cohort, country_group)
+```
+
+Give any code the file does not have a group by hand, once, and say so in your
+methods. Look at where the unknown codes land too: in the Western grouping,
+stateless (5103) and unknown abroad (5102, 5999) are non-Western, and in the
+EU/EEA grouping the unknown codes it lists are outside the EU/EEA. Set them
+apart if that matters for your question.
 
 ## See also
 
