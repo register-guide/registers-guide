@@ -19,7 +19,7 @@ Looking for how to handle missing values before you fit a model? That is on
 [Missing data](missing-data.qmd).
 
 ::: {.callout-note}
-**`$` - access one column in a table** `data$koen` means: "the column `koen` in
+**`$`: access one column in a table.** `data$koen` means: "the column `koen` in
 the table `data`". Replace `data` with your own dataset name and `koen` with
 your own column name. You will see `$` everywhere in R code.
 :::
@@ -27,7 +27,9 @@ your own column name. You will see `$` everywhere in R code.
 ## The example data {#example-data}
 
 All examples on the page use `bef_data`: one year of BEF (the population
-register) fetched into R, with columns such as `koen`, `alder` and `foed_dag`.
+register) fetched into R, with columns such as `pnr` (the person identifier),
+`koen` (sex), `alder` (age on the snapshot date), `foed_dag` (date of birth) and
+`civst` (marital status).
 To follow along, make it from your own project's BEF. Reading a register by
 name is set up on [Set up register reading](parquet-and-fastreg.qmd).
 
@@ -46,8 +48,10 @@ bef_data <- bef %>% filter(year == 2015) %>% collect() # one year, fetched into 
 Without access to DST (Statistics Denmark) you can make them from synthetic data on your own
 computer: the [preparation
 block](first-extraction.qmd#preparation-install-fiktive-and-generate-synthetic-data)
-on Practice run on synthetic data writes a synthetic BEF, and
-`open_dataset("synth_data/bef/")` takes the place of `read_register("bef")`.
+on Practice run on synthetic data writes a synthetic BEF. Then run the block
+above with `arrow::open_dataset("synth_data/bef/")` in place of
+`read_register("bef")`. That page calls its own lazy object `bef_data`; on this
+page `bef_data` is the collected data.
 
 ## The shape: size, columns and types {#the-shape}
 
@@ -139,7 +143,7 @@ register](extraction-step-by-step.qmd#check-do-you-have-data-or-just-a-connectio
 ```r
 head(bef_data) # the first 6 rows - do the columns and types look right?
 head(bef_data, 10) # the first 10 rows
-tail(bef_data) # the last 6 rows - useful for detecting incomplete datasets
+tail(bef_data) # the last 6 rows
 ```
 
 ## The values: what is actually in each column {#the-values}
@@ -223,7 +227,7 @@ table(df$sex, df$age_group)
 ## Summarise data
 
 ```r
-summary(bef_data) # min, max, median, mean and quartiles for all columns
+summary(bef_data) # numbers and dates: min, quartiles, mean, max; text columns only show their length - use table() for those
 summary(bef_data$foed_dag) # summary of one column
 ```
 
@@ -285,10 +289,10 @@ Here `foed_dag` is missing for 3 - everything else is complete. A column with
 
 ::: {.callout-warning}
 **`colSums(is.na())` counts only *true* `NA`.** In register data, "missing" is
-often stored as an **empty or blank string** (whitespace) or a sentinel code -
-not as `NA`. A column can therefore show `0` NAs and *still* be full of empty
-values: e.g. a fixed-width key field filled with blanks (a 13-character field
-that *looks* empty but is 13 spaces, not `NA`). So also check for blank values -
+often stored as an **empty or blank string** (whitespace) or a sentinel code
+(a value that stands for "unknown") - not as `NA`. A column can therefore show
+`0` NAs and *still* be full of empty values: e.g. a key field filled with
+spaces, which *looks* empty but is not `NA`. So also check for blank values -
 e.g. `sum(trimws(bef_data$pnr) == "", na.rm = TRUE)` - and look at
 `nchar()`/`unique()` on a slice. This matters most for **join keys**: a
 blank-but-not-`NA` key causes silent join errors (rows that look filled but
@@ -362,4 +366,4 @@ up what the registers hold:
   `left_join()` and more
 - [`dataReporter`](packages-overview.qmd#datareporter-automatic-data-quality-report):
   automatically generates an HTML report of all columns (distribution,
-  missingness, outliers). Confirmed on DST.
+  missingness, outliers)
