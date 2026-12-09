@@ -400,7 +400,7 @@ connection, without reading any data into RAM.
 
 Use it when you want to check what a register really contains before you write
 code against it - which you should, because a delivery only holds the columns
-your project ordered, and LPR_A (DST's `lpr_a_*` tables, which hold LPR3, see
+your project ordered, and LPR_A (the `lpr_a_*` tables DST delivers LPR3 in, see
 [Understand LPR](understand-lpr.qmd#lpr-a-files)) renamed a number of them.
 
 ```r
@@ -940,8 +940,8 @@ the row count before and after the join ([Validate your
 join](joins.qmd#validate-your-join)).
 
 **`relationship =` says what you expect.** On data frames in R (dplyr 1.1.1 or
-newer), `relationship = "many-to-one"` makes the join stop when `y` has more
-than one row per key: the catch above, turned into a check.
+newer), `relationship = "many-to-one"` makes the join stop when a row of `x`
+matches more than one row of `y`: the catch above, turned into a check.
 `relationship = "many-to-many"`, which several pages in this guide use, says
 that the repeats are intended (for example every snapshot of a person times
 every index date of that person) and turns the warning off. Before `collect()`
@@ -1026,8 +1026,8 @@ and double become double), and a column that exists in only one of them is
 filled with `NA` for the other's rows.
 
 **Analogy:** Like taking three piles of paper and putting them in one pile. Use
-it for parts of the same register, e.g. the LPR2 + psychiatric LPR2 + LPR3
-(from 2019) extracts into one diagnosis table ([step 4 on
+it for parts of the same register, e.g. the LPR2 and LPR3 extracts into one
+diagnosis table ([step 4 on
 Extract from LPR](extract-from-lpr.qmd#step-4-stack)), or the exposed and the
 comparison persons. Use `left_join()` to attach a new variable.
 
@@ -1387,7 +1387,7 @@ Used to give an understandable error if a required file is missing.
 **What it does:** a **sanity check**. If the condition is `TRUE`, nothing
 happens and the code continues. If it is `FALSE`, the code **stops** with an
 error. Use it for assumptions that MUST hold, e.g. that a join did not add
-rows:
+rows ([Validate your join](joins.qmd#validate-your-join)):
 
 ```r {.fragment}
 n_start <- nrow(cohort) # before the join
