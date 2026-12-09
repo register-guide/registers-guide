@@ -4,6 +4,7 @@ subtitle: >-
   Adjust for confounding or for censoring/missing outcomes with
   inverse-probability weights
 date: last-modified
+pagetitle: "IPTW and IPCW in R: inverse probability weighting"
 description: "IPTW vs IPCW in R: inverse probability weights against confounding (WeightIt, cobalt) and against censoring or missing outcomes, with robust standard errors."
 ---
 
@@ -14,9 +15,13 @@ probability of censoring weighting, IPCW). You end with a weighted estimate, a b
 robust standard errors. The page does two related jobs, one per part.
 
 **Before this page:** `path/to/analysis.rds` ([Join extracts and define
-follow-up](joins.qmd)).
+follow-up](joins.qmd)), built from an **unmatched** cohort: the exposed plus
+every eligible unexposed person, each with an index date ([Comparison cohort:
+without matching](comparison-cohort.qmd#without-matching-an-unmatched-comparison-group);
+the guide has no worked code for that route yet). A matched cohort is already
+balanced on the matching factors; do not weight it.
 
-**IP (inverse probability) weighting** (inverse probability weighting) is one technique with two
+**IP weighting** (inverse probability weighting) is one technique with two
 applications. You model the probability of whatever skews the comparison and
 weight each person by its **inverse**. This creates a **pseudo-population** in
 which the skew is gone:
@@ -30,11 +35,13 @@ Both are handled in the **analysis** rather than by design.
 
 *Paths and variable names in the examples are generic - replace them with your own.*
 `WeightIt`, `cobalt`, `sandwich` and `lmtest` must be installed in your R
-environment on DST (Statistics Denmark).
+environment on DST (Statistics Denmark). If they are missing or old, install
+them from CRAN: `install.packages(c("WeightIt", "cobalt"))`, and check the
+version with `packageVersion("WeightIt")`.
 
 ## Part 1: IPTW - weighting against confounding
 
-Where matching ([Build your study population](build-study-population.qmd))
+Where matching ([Comparison cohort](comparison-cohort.qmd))
 balances the groups by *selecting* people, IPTW weights them: each person gets a
 weight based on their probability of being exposed (the propensity score), so
 exposed and unexposed become comparable on the measured confounders.
@@ -49,7 +56,8 @@ The propensity score (each person's probability of being exposed given the confo
 ::: {.callout-important}
 **Three assumptions for IPTW to work** (the general identifiability conditions
 for any causal estimate; choosing the confounders is covered in [Choose your
-covariates using a DAG](plan-your-study.qmd#covariates-dag)):
+covariates using a DAG](plan-your-study.qmd#covariates-dag), a directed acyclic
+graph of your assumed causes):
 
 1. **Exchangeability:** you have measured and included the main confounders (no
    substantial *unmeasured* confounding).
@@ -66,27 +74,33 @@ covariates using a DAG](plan-your-study.qmd#covariates-dag)):
 library(WeightIt) # weightit(): computes the weights
 library(cobalt) # bal.tab(), love.plot(): check balance
 
-df <- readRDS("path/to/analysis.rds") # analysis-ready dataset, one row per person (per person and index date if matched with replacement)
+df <- readRDS("path/to/analysis.rds") # analysis-ready dataset from an unmatched cohort, one row per person and index date
 df$calendar_year <- as.integer(format(df$index_date, "%Y")) # year of the index date
 
 W <- weightit(
   exposure ~ age + sex + calendar_year + education_cat + income_cat, # treatment ~ confounders (NOT the outcome)
   data = df,
   method = "glm", # propensity score via logistic regression
-  estimand = "ATE" # target: average effect in the whole population
+  estimand = "ATE" # target: ATE, the average treatment effect in the whole population
 )
 ```
 
 - The left side of `~` is the **exposure** (treatment), the right side the
   **confounders** - never the outcome.
 - `method = "glm"` computes the propensity score with logistic regression.
-- `estimand = "ATE"` weights so both groups come to resemble the whole
-  population.
+- `estimand = "ATE"` (average treatment effect) weights so both groups come to
+  resemble the whole population: what would happen if *everyone* were exposed
+  versus no one.
+- `estimand = "ATT"` (average treatment effect in the treated) instead weights
+  the unexposed to resemble the exposed: the effect *in those who were
+  exposed*. That is the question a matched comparison cohort answers, and often
+  the relevant one in register studies (the effect of a drug in the people who
+  get it). Choose before you look at the outcome.
 
 Run `weightit()` on the eligible population: the exposed and everyone who
-could have been a comparator, built as in [Build your study
-population](build-study-population.qmd) but without a matching step. Weighting
-takes the place of matching. Matched sets from [Comparison
+could have been a comparator, built as in [Comparison cohort: without
+matching](comparison-cohort.qmd#without-matching-an-unmatched-comparison-group).
+Weighting takes the place of matching. Matched sets from [Comparison
 cohort](comparison-cohort.qmd) are already balanced on the matching factors,
 and a person matched more than once would be weighted more than once.
 
@@ -105,35 +119,94 @@ love.plot(W, binary = "std", thresholds = c(m = 0.1)) # same as a figure; rule o
 
 `bal.tab()` / `love.plot()` show how far each confounder is from being balanced
 (SMD = standardised mean difference: the difference between the groups divided
-by the pooled standard deviation, also for binary covariates) - before and after
+by the pooled standard deviation, also for binary covariates; with
+`estimand = "ATT"` the standard deviation in the exposed) - before and after
 weighting.
-The goal is for all of them to sit close to 0 after weighting. If some are still
-skewed, or a few weights are very large, reconsider the model (more/other
-confounders) or consider stabilising/trimming the weights.
+
+The goal is for all of them to sit close to 0 after weighting. Also look at the
+weights themselves: `summary(W)` shows their range, the most extreme ones and
+the effective sample size. If some covariates are still imbalanced, change the
+propensity model (other confounders, splines, interactions). If a few weights
+are very large, that signals poor overlap (positivity). You can cap them at a
+percentile (truncation), which buys precision at the cost of some bias.
+Re-check balance afterwards, and report the result with and without truncation
+as a sensitivity analysis:
+
+```r
+summary(W) # weight range, most extreme weights, effective sample size
+W_trunc <- trim(W, at = 0.99) # truncation: weights above the 99th percentile are set to that value
+bal.tab(W_trunc, un = TRUE, binary = "std", thresholds = c(m = 0.1)) # balance again
+# for the truncated analysis, use W_trunc instead of W in Step 3
+```
+
+Stabilised weights (`stabilize = TRUE`) have a narrower range, but with a
+binary exposure and the model `outcome ~ exposure` they give exactly the same
+estimate and confidence interval ([Hernán & Robins, *What
+If*](https://miguelhernan.org/whatifbook), §12.3), so they do not fix extreme
+weights.
 
 ### Step 3: weighted outcome model
 
 Once balance is acceptable, fit the outcome model **with the weights**.
 Weighting requires **robust standard errors** (same idea as in
 [Regression](regression.qmd#clustered-standard-errors)). Choose the model by
-the outcome: logistic regression only fits a binary outcome with a fixed
-horizon (everyone followed for the same time). With follow-up time, as in
-`analysis.rds`, use a weighted Cox or Poisson model ([below](#weighted-cox-poisson)).
+the outcome. With follow-up time, as in `analysis.rds`, use a weighted Cox or
+Poisson model:
+
+```r
+library(survival) # coxph(), Surv()
+library(sandwich) # vcovHC(): robust variance
+library(lmtest) # coefci(), coeftest()
+
+df$w <- W$weights # add the weights as a column
+
+# Weighted Cox: hazard ratio. Just the exposure: the weights have balanced the
+# measured confounders. robust = TRUE gives robust (sandwich) standard errors.
+cox_w <- coxph(Surv(followup_years, outcome) ~ exposure, data = df,
+               weights = w, robust = TRUE)
+summary(cox_w)$conf.int # HR with 95% CI
+
+# Weighted Poisson: rate ratio. The offset makes it a model of events per person-year.
+pois_w <- glm(outcome ~ exposure + offset(log(followup_years)), data = df,
+              weights = w, family = poisson)
+exp(coef(pois_w)) # IRR (incidence rate ratio)
+exp(coefci(pois_w, vcov = vcovHC(pois_w, type = "HC0"))) # IRR 95% CI, robust
+```
+
+The models themselves are explained on [Time-to-event](time-to-event.qmd)
+(Cox) and [Rates and rate ratios (Poisson)](rates-poisson.qmd). Poisson prints
+no warning about non-integer weights. If the same person is in the data more
+than once, add `cluster = pnr` (the pseudonymised person ID) to `coxph()`.
+
+`type = "HC0"` is the basic sandwich estimator, the one `glm_weightit()` below
+also uses; the default of `vcovHC()`, HC3, adds a small-sample correction that
+makes no practical difference at register sample sizes. These robust standard
+errors treat the weights as fixed. To account for the weights being estimated
+too, use `WeightIt::glm_weightit()` (below; it needs WeightIt 1.0.0 or later) or
+bootstrap the whole procedure.
+
+#### Binary outcome with a fixed horizon: weighted logistic regression
+
+Logistic regression only fits a binary outcome with a fixed horizon (everyone
+followed for the same time, for example death within 30 days).
 
 ```r
 library(sandwich) # vcovHC(): robust variance
 library(lmtest) # coeftest()
 
-df$w <- W$weights # add the weights as a column
-
 model <- glm(
-  outcome ~ exposure, # weighted model: just the treatment (confounders are "weighted away")
+  outcome ~ exposure, # just the exposure: the weights have balanced the measured confounders
   data = df,
   weights = w,
   family = binomial
 )
 
-coeftest(model, vcov = vcovHC(model, type = "HC0")) # robust (sandwich) standard errors; HC0 - the default is HC3
+coeftest(model, vcov = vcovHC(model, type = "HC0")) # robust (sandwich) standard errors, HC0 as above
+
+# The same model, with standard errors that also account for the weights being
+# estimated (M-estimation: a sandwich estimator that includes the propensity model)
+library(WeightIt)
+summary(glm_weightit(outcome ~ exposure, data = df, weightit = W, family = binomial))
 ```
 
 ::: {.callout-tip}
@@ -142,54 +215,37 @@ prints the warning *"non-integer #successes in a binomial glm"*. It is
 harmless here and can be ignored: the estimates are correct, and the robust
 standard errors take care of the uncertainty. (Don't switch to
 `family = quasibinomial` to remove it - that changes the model's variance
-assumption.) The robust standard errors treat the weights as fixed. To account
-for the weights being estimated too, `WeightIt::glm_weightit(outcome ~ exposure,
-data = df, weightit = W, family = binomial)` computes them by M-estimation by
-default, or you can bootstrap the whole procedure. If the same person is in the
-data more than once, cluster on `pnr` (the pseudonymised person ID) as in
-[Regression](regression.qmd#clustered-standard-errors).
+assumption.) If the same person is in the data more than once, cluster on
+`pnr` as in [Regression](regression.qmd#clustered-standard-errors).
 :::
-
-#### With follow-up time: weighted Cox or Poisson {#weighted-cox-poisson}
-
-```r
-library(survival) # coxph(), Surv()
-
-# Weighted Cox: hazard ratio. robust = TRUE gives robust (sandwich) standard errors.
-cox_w <- coxph(Surv(followup_years, outcome) ~ exposure, data = df,
-               weights = w, robust = TRUE)
-summary(cox_w)$conf.int # HR with 95% CI
-
-# Weighted Poisson: rate ratio. The offset makes it a model of events per person-year.
-pois_w <- glm(outcome ~ exposure + offset(log(followup_years)), data = df,
-              weights = w, family = poisson)
-exp(coefci(pois_w, vcov = vcovHC(pois_w, type = "HC0"))) # IRR 95% CI, robust
-exp(coef(pois_w))                                        # IRR
-```
-
-The models themselves are explained on [Time-to-event](time-to-event.qmd)
-(Cox) and [Rates and rate ratios (Poisson)](rates-poisson.qmd). Poisson prints
-no warning about non-integer weights. If the same person is in the data more
-than once, add `cluster = pnr` to `coxph()`.
 
 <details>
 <summary>The alternative to weighting: standardization (the g-formula)</summary>
 
-IPTW has a twin for confounding control: *standardization* (also called g-computation or the parametric g-formula). Instead of weighting, you fit an outcome model and average its predictions over the confounder distribution. It often gives more stable estimates and lets you report marginal risk differences and ratios, not just an odds ratio. The two answer the same causal question and make a good cross-check on each other. See [Hernán & Robins, *What If*, ch. 13](https://miguelhernan.org/whatifbook) (and §13.4, "IP weighting or standardization?").
+IPTW has a twin for confounding control: *standardization* (also called g-computation or the parametric g-formula). Instead of weighting, you fit an outcome model and average its predictions over the confounder distribution. The two answer the same causal question but rest on different models: standardization models the outcome, IP weighting models the exposure. Model errors therefore affect them differently, and if the two estimates differ a lot, at least one model is wrong. *What If* advises using both when you can, or a doubly robust method that combines the two. See [Hernán & Robins, *What If*, ch. 13](https://miguelhernan.org/whatifbook) (§13.4, "IP weighting or standardization?").
 
 </details>
 
 ## Part 2: IPCW - weighting against censoring and missing outcomes
 
+This part covers an outcome that is *missing* for some people at a fixed time
+point, for example a measurement that was not taken for everyone. It does not
+cover censoring over follow-up (death, emigration, end of study) in a Cox or
+Poisson model: there the probability of staying uncensored changes over time,
+so the weights must be time-varying, which this page does not cover ([Hernán &
+Robins, *What If*](https://miguelhernan.org/whatifbook), §12.6 and Part III).
+In register studies a missing fixed-time outcome is the less common case.
+
 The same machinery can fix a different skew: **selection bias** from censoring,
 dropout or missing outcomes. Think of censoring as a **"second treatment"**:
 instead of asking "what is the effect of the exposure?" (which requires complete
 data) you ask "what would the effect be *if nobody had been censored?*". This
-converts selection bias into a confounding problem for censoring, and
-confounding can be weighted away.
+converts selection bias into a confounding problem for censoring, which
+weighting can handle for the predictors you have measured.
 
 Each observed person is weighted by 1/Pr(observed), so they stand in for the
-similar people who dropped out. This rebuilds the full population.
+similar people who dropped out. Under the assumptions below, this rebuilds the
+full population.
 
 **Example** (from [Hernán & Robins, *What If*, ch.
 8](https://miguelhernan.org/whatifbook)): a
@@ -201,6 +257,9 @@ exposed and the sick, so censoring becomes **uneven**:
   | Exposed         | 9   | 4      | 44%  |
   | Control         | 22  | 11     | 50%  |
 
+Everyone randomised (known only because it is a textbook example): 30 per
+group, 17 deaths in each, a risk of 57%.
+
 The completer analysis gives RR (risk ratio) = 0.89 - wasabi looks *protective*. But that is
 an illusion created by the uneven dropout: the exposed who stayed are
 systematically healthier. Weighted back to the full population, the risk is 57%
@@ -210,10 +269,9 @@ in both groups, RR = 1.00 - no effect.
 library(sandwich) # vcovHC(): robust variance
 library(lmtest) # coeftest()
 
-# For data where the outcome is MISSING for some people (loss to follow-up, a
-# measurement that was never taken). In the example dataset, built on the page
-# Join extracts and define follow-up, the outcome is never NA, so there every
-# weight would be 1.
+# For data where the outcome is MISSING for some people (a measurement that was
+# never taken). In analysis.rds from Join extracts and define follow-up the
+# outcome is never NA, so there every weight would be 1.
 df$observed <- as.integer(!is.na(df$outcome)) # 1 = outcome observed, 0 = censored/missing
 
 # model WHO is observed, from predictors of both dropout AND outcome
@@ -236,11 +294,6 @@ fit <- glm(
 coeftest(fit, vcov = vcovHC(fit, type = "HC0")) # same harmless non-integer warning as above
 ```
 
-This code handles an outcome that is missing for some people. For censoring in
-time-to-event data it is not enough: the probability of staying uncensored
-changes over follow-up, so the weights must be time-varying, which this page
-does not cover.
-
 ::: {.callout-important}
 **The three assumptions apply here too** (Hernán & Robins, ch. 8):
 
@@ -259,12 +312,16 @@ does not cover.
 For missing outcomes, IPCW is an alternative to multiple imputation, see
 [Missing data](missing-data.qmd).
 
+**Next:** check how robust the estimate is ([Sensitivity
+analyses](sensitivity-analyses.qmd)), and get your tables through output
+control ([Output control and export](export.qmd)).
+
 ::: {.callout-tip title="Read more"}
 - [Hernán & Robins, *Causal Inference: What
   If*](https://miguelhernan.org/whatifbook): the causal foundation under both
   halves of this page (free PDF); the relevant chapters are named at each point
   above.
 - [The `WeightIt` package](https://CRAN.R-project.org/package=WeightIt) and
-  [`cobalt`](https://CRAN.R-project.org/package=cobalt) - the weighting methods
+  [`cobalt`](https://CRAN.R-project.org/package=cobalt): the weighting methods
   and the balance diagnostics, both with worked vignettes.
 :::
