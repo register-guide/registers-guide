@@ -529,13 +529,17 @@ extract, are in [Medication (ATC)](medication.qmd#atc-columns).
 <details>
 <summary>Data quality of `indo` and `doso`</summary>
 
- `indo` (indication code) is recorded only
-when the doctor picks an indication from the drop-down menu in the electronic
-prescription; typed as free text, it is not carried over. It is therefore
+`indo` (indication code, from 1 April 2004) is recorded only when the doctor
+picks an indication from the drop-down menu in the electronic prescription;
+typed as free text, it is not carried over ([Harbi & Pottegård
+2024](https://doi.org/10.1097/EDE.0000000000001666), pp. 1-2). It is therefore
 missing on about 12-18% of prescriptions (more before 1 October 2017) and is
-often nonspecific. The dosage field `doso` is effectively empty (recorded for
-\~0.06% of prescriptions). See [Medication (ATC)](medication.qmd) for how to
-handle this.
+often nonspecific. The dosage code `doso`, also from 1 April 2004, was recorded
+on 0.06% of the prescriptions in Harbi & Pottegård's sample from February 2019
+and 2020 (p. 2), while Sundhedsdatastyrelsen's
+[documentation](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=14)
+gives about 57% filled in 2012. See [Medication (ATC)](medication.qmd) for how
+to handle this.
 
 </details>
 
@@ -551,7 +555,8 @@ another form: education as dated spells, and income per person.
 ### UDDA - Education Register {#udda}
 
 One row per person per year: the person's education status on that year's
-reference date (30 September in DST's latest update, for 2025).
+reference date (30 September from 2008; DST labels the 1980-2007 files
+December).
 
 {{< include _generated/udda-columns.md >}}
 
@@ -651,7 +656,9 @@ child through `cpr_barn`.
 **Three eras, three different data models.** For 1973-1996 DST holds two
 closed registers, `lprmfrlf` ("Levendefødte ud fra LPR", live births) and
 `lprmfrdf` ("Dødfødte ud fra LPR", stillbirths), with their own column names
-(gestational age in weeks, `v_svlangde`), not covered on this page; the
+(gestational age in completed weeks from 1978, `v_svlangde`; before 1978 only
+term and preterm groups, see [Births before
+1978](pregnancy-and-birth.qmd#early-years)), not covered on this page; the
 fertility datasets [`ftbarn`/`ftforael`/`ftnaevn`](#ftbarn) also cover these
 years. 1997-2018 is the `mfr` table below, with [marker sub-cuts](#mfr-markers) and stillbirths in
 [`mfrdfoed`](#mfrdfoed); 2019 onwards is [`mfr_nyfoedte`](#mfr-nyfoedte) plus ten
@@ -727,7 +734,8 @@ guesses from the Danish variable names alone, not sourced facts.
 The current MFR, delivered by DST as grunddata (DST's standard research data;
 [Nyt om grunddata, 1st quarter 2025](https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-1-kvartal-2025),
 in Danish). One row per newborn, live-born or stillborn, in one table
-(for 1997-2018 DST delivers two datasets, see [`MFRDFOED`](#mfrdfoed)).
+(for 1997-2018 DST delivers live births and stillbirths as separate datasets,
+see [`MFRDFOED`](#mfrdfoed)).
 Join `Barn_*` satellite tables via `dw_ek_nyfoedt`, `Mor_*` satellite tables
 via `dw_ek_foedsel` (see the ten satellite tables below). `Nyfoedte` itself
 already carries a curated subset of medical facts (diagnosis, weight, Apgar
@@ -864,7 +872,8 @@ near-identical three-column tables.
 
 ### MFRDFOED - stillbirth detail, 1997-2018 {#mfrdfoed}
 
-For 1997-2018 DST delivers two datasets from the Medical Birth Register:
+For 1997-2018 DST delivers live births and stillbirths from the Medical Birth
+Register as separate datasets:
 `mfr`, which DST titles "Levendefødte fra det medicinske fødselsregister" (live
 births), and `mfrdfoed`, titled "Dødsfødsler fra det medicinske
 fødselsregister" (stillbirths) ([DST's register
@@ -933,14 +942,17 @@ register**, so filter **before** you `collect()` into R. Four things to know,
 each explained on [Laboratory results](laboratory-results.qmd):
 
 - It is not a DST register but LAB (Laboratoriedatabasen), held by
-  Sundhedsdatastyrelsen and reached through Forskerservice; its research table
+  Sundhedsdatastyrelsen (SDS) until the end of 2026 and by Digital Sundhed
+  Danmark from 1 January 2027, and reached through Forskerservice; its research
+  table
   was earlier documented as Laboratoriedatabasens Forskertabel (LAB_F).
   Since October 2025 the table is `laboratorieproevesvar`; earlier projects
   have `lab_dm_forsker`, with three columns named differently ([which
   table](laboratory-results.qmd#one-delivery-several-names)).
 - The result (`samplevalue`, called `value` in `lab_dm_forsker`) is text, not a
-  number: `as.numeric()` silently turns words such as `POSITIV` into `NA` ([how
-  to convert](laboratory-results.qmd#value-is-text)).
+  number: `as.numeric()` turns words such as `POSITIV` into `NA`, with at most
+  a warning that is easy to miss ([how to
+  convert](laboratory-results.qmd#value-is-text)).
 - Coverage starts in 2008; complete coverage starts between 2010 and 2016,
   depending on region and specialty
   ([coverage](laboratory-results.qmd#coverage)).
