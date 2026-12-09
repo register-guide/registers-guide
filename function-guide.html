@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-2f3db90c57274a9d59765bfc593fb40a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1130,7 +1130,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Do not trust <code>colnames()</code> on a lazy Arrow query after <code>rename_with()</code>.</strong> It can return an empty vector silently, so a column that exists is reported as missing. The operations themselves are fine - it is only the name check that fails (tested with arrow 23.0.1 on synthetic data, not on DST). Use <code>names(collect(head(tbl, 0)))</code>, which fetches the structure with zero rows.</p>
+<p><strong>Do not trust <code>colnames()</code> on a lazy Arrow query after <code>rename_with()</code>.</strong> It can return <code>NULL</code> silently, so a column that exists is reported as missing. The operations themselves are fine - it is only the name check that fails (tested with arrow 23.0.1 on synthetic data, not on DST). Use <code>names(collect(head(tbl, 0)))</code>, which fetches the structure with zero rows.</p>
 </div>
 </div>
 </div>

@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-2f3db90c57274a9d59765bfc593fb40a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -755,7 +755,7 @@ What SEPLINE covers, and what this page leaves out
 <h2 class="anchored" data-anchor-id="setup">Setup (run once)</h2>
 <section id="row-id" class="level3">
 <h3 class="anchored" data-anchor-id="row-id">The cohort: a row id and a baseline year</h3>
-<p>Every recipe starts from <code>cohort</code>, one row per person and index date, with <code>pnr</code> and <code>index_date</code>. Two columns are added once and used everywhere:</p>
+<p>Every recipe starts from <code>cohort</code>, one row per person (per matched set, if drawn more than once), with <code>pnr</code> and <code>index_date</code>. Two columns are added once and used everywhere:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># mutate, left_join, group_by, summarise</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate) <span class="co"># year()</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>

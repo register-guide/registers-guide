@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-2f3db90c57274a9d59765bfc593fb40a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -705,7 +705,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td><a href="#ram-is-shared---clean-up-after-large-extractions">2. RAM (the server’s working memory) is shared</a></td>
 </tr>
 <tr class="even">
-<td>a join stops with “Column <code>pnr</code> not found”</td>
+<td>a <code>select()</code> or join stops because <code>pnr</code> is missing</td>
 <td><a href="#tolower">3. Column names must be in lower case</a></td>
 </tr>
 <tr class="odd">
@@ -936,7 +936,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="tolower" class="level2">
 <h2 class="anchored" data-anchor-id="tolower">3. Column names must be in lower case</h2>
-<p>Raw column names vary by register and year: <code>PNR</code>, <code>pnr</code>, <code>Pnr</code>. R treats them as different names, so <code>semi_join(..., by = "pnr")</code> stops with “Column <code>pnr</code> not found”, even though the column is there under another spelling.</p>
+<p>Raw column names vary by register and year: <code>PNR</code>, <code>pnr</code>, <code>Pnr</code>. R treats them as different names, so <code>select(pnr)</code> stops with “Column <code>pnr</code> doesn’t exist”, and on data in R <code>semi_join(..., by = "pnr")</code> stops with “Join columns in <code>x</code> must be present in the data”, even though the column is there under another spelling.</p>
 <p>This guide assumes Parquet files with lower-case column names, and its code does not rename columns after reading (<a href="./parquet-and-fastreg.html#lower-case-names">Column names in lower case</a>). fastreg’s <code>convert()</code> (0.6.0 or newer) writes the names in lower case; if your project makes its Parquet files another way, lower-case the names before the files are written.</p>
 <p><strong>Check</strong> the names of each register you use:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(<span class="fu">read_register</span>(<span class="st">"bef"</span>)) <span class="co"># colnames(), not names(): names() gives "src" "lazy_query" on fastreg 0.14.2 and older</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1011,7 +1011,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>A datetime and a date are two different types, and on a lazy table (before <code>collect()</code>) the engines do not reliably convert between them. What follows was measured on one DST project server, on <code>lpr_a_kontakt</code>, with fastreg 0.14.1, duckdb 2.0.0, arrow 21.0.0.1 and duckplyr 1.2.2. Other versions may behave differently, which is the reason to run the count check below on your own server:</p>
 <ul>
 <li><code>filter(as.Date(kont_starttidspunkt) &gt;= as.Date("2023-01-01"))</code> on a table from <code>fastreg::read_parquet_dataset()</code> ran without an error but returned 0 rows, although millions of rows match. Others have seen a <code>rapi</code> error from the same pattern.</li>
-<li>The same line on a table from <code>duckplyr::read_parquet_duckdb()</code> stops with <code>This operation cannot be carried out by DuckDB</code>.</li>
+<li>The same line on a table from <code>duckplyr::read_parquet_duckdb()</code> stops with <code>This operation cannot be carried out by DuckDB, and the input is a stingy duckplyr frame</code>.</li>
 <li>Comparing the column with a datetime created before the pipe gave the same, correct count on both.</li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Wrong on a lazy table - a date where the column is a datetime</span></span>

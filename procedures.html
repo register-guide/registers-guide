@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Extract SKS procedure codes (operations, examinations, treatments) from the Danish National Patient Register in R: lpr_sksopr and lpr_sksube for LPR2, lpr_a_procregistrering for LPR3, joined to pnr and date.">
 
 <title>Procedures and operations (SKS codes) – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-2f3db90c57274a9d59765bfc593fb40a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -660,7 +660,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -700,7 +700,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="even">
 <td>1999 to March 2019</td>
 <td><a href="./register-reference.html#lpr-sksube"><code>lpr_sksube</code></a></td>
-<td>examinations and treatments (ZZ codes)</td>
+<td>examinations and treatments</td>
 <td><code>recnum</code> to <code>lpr_adm</code></td>
 </tr>
 <tr class="odd">
@@ -760,6 +760,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(procedures, <span class="st">"path/to/extract_procedures.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>For examinations and treatments before 2019, run the LPR2 block again with <code>lpr_sksube</code> in place of <code>lpr_sksopr</code>: the two tables have the same columns. The <code>filter(lprindberetningssystem == "LPR3")</code> lines follow <a href="./dst-pitfalls.html#lpr-a-not-pure-lpr3">pitfall 13</a>: the LPR_A tables (DST’s <code>lpr_a_*</code> patient-register tables) also hold LPR2 contacts, which <code>lpr_adm</code> already gives you.</p>
+<p>Before 2019 most private hospitals and clinics reported to a separate system, MiniPas, so their procedures are not in <code>lpr_sksopr</code> or <code>lpr_sksube</code>. DST keeps them in <code>priv_sksopr</code> (“Landspatientregistret private sygehuse - operationer”) and <code>priv_sksube</code> (examinations and treatments), both 2002 to 31 March 2019 (<a href="https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html">DST’s register overview</a>). If your procedure is also done privately, check that your project has the <code>priv_*</code> registers and read <a href="./extract-from-lpr.html#private-hospitals">Private hospitals before 2019</a>.</p>
 <p><code>procedures</code> has one row per procedure, so a person can have many. What you take from it depends on the role: the first procedure after index for an outcome, any procedure in a lookback window for a covariate. <a href="./outcomes.html">Outcomes</a> shows the first-event-after-index pattern, and <a href="./comorbidity.html">Comorbidity</a> the lookback window.</p>
 </section>
 <section id="checks" class="level2">

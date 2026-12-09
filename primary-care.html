@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Extract primary care contacts from the Danish Health Insurance Register (sysi, sssy) in R: general practice contacts before index, how to read speciale and spec2, and the breaks over time.">
 
 <title>Primary care (GP and specialist contacts) – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-2f3db90c57274a9d59765bfc593fb40a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -659,7 +659,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -760,7 +760,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p><strong>How to read the register.</strong> Use the six-digit <code>speciale</code>, which is the provider’s two-digit specialty (<code>spec2</code>) followed by a four-digit service code. The same wording, for example “Konsultation”, appears under many specialties, so a service code is only meaningful together with its specialty (<a href="https://www.dst.dk/da/Statistik/dokumentation/Times/sygesikringsstatistik/speciale">DST, SPECIALE</a>). <code>bruhon</code> is the fee the provider received from the public insurance. It leaves out what the patient pays, so it is public expenditure and not the total cost (<a href="https://www.dst.dk/da/Statistik/dokumentation/Times/sygesikringsstatistik/bruhon">DST, BRUHON</a>). It also leaves out general practitioners’ basic and practice fees per listed patient, and from 2018 the chronic-care fee, so costs of general practice from <code>bruhon</code> are too low (<a href="./healthcare-costs.html#sources">Healthcare costs</a>).</p>
+<p><strong>How to read the register.</strong> Use the six-digit <code>speciale</code>, which is the provider’s two-digit specialty (<code>spec2</code>) followed by a four-digit service code. The same wording, for example “Konsultation”, appears under many specialties, so a service code is only meaningful together with its specialty (<a href="https://www.dst.dk/da/Statistik/dokumentation/Times/sygesikringsstatistik/speciale">DST, SPECIALE</a>). <code>bruhon</code> is the fee the provider received from the public insurance. It leaves out what the patient pays, so it is public expenditure and not the total cost (<a href="https://www.dst.dk/da/Statistik/dokumentation/Times/sygesikringsstatistik/bruhon">DST, BRUHON</a>). It also leaves out general practitioners’ basic and practice fees per listed patient, and from 2018 the differentiated basic fee and the chronic-care fee, which are paid out manually, so costs of general practice from <code>bruhon</code> are too low (<a href="./healthcare-costs.html#sources">Healthcare costs</a>).</p>
 <p><strong>What is not in it.</strong> The register holds services supported by the public health insurance and given by general practitioners, specialists, dentists, physiotherapists, chiropractors, podiatrists and psychologists (<a href="https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=10">Sundhedsdatastyrelsen, SSR documentation</a>). Services settled outside the insurance system are not there (see foot therapy in the table below). From 2005 DST removed records without public subsidy (a gross fee of 0), mostly physiotherapy and dental care (<a href="https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/laegebesoeg/statistisk-behandling">DST, Lægebesøg, statistical processing</a>).</p>
 <div class="callout callout-style-simple callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
@@ -809,7 +809,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td><a href="https://www.dst.dk/da/Statistik/dokumentation/Times/sygesikringsstatistik/spec2">DST, SPEC2</a></td>
 </tr>
 <tr class="even">
-<td>General practitioners’ chronic care fee is paid manually and the services it covers are not registered, so consultations are counted only for patients not on that fee, and the fee is missing from <code>bruhon</code>.</td>
+<td>General practitioners’ differentiated basic fee and chronic-care fee are paid manually, so both are missing from <code>bruhon</code>. The services the chronic-care fee covers are not registered, so consultations are counted only for patients not on that fee.</td>
 <td>From 2018</td>
 <td><a href="https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/laegebesoeg/sammenlignelighed">DST, Lægebesøg</a></td>
 </tr>

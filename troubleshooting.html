@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-2f3db90c57274a9d59765bfc593fb40a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -813,7 +813,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="odd">
 <td><code>Arrow table filter pushdown ... not supported yet</code></td>
-<td><code>%in%</code> directly on a text column, on a register opened with <code>read_register()</code> from fastreg 0.14.2 or older (<a href="./parquet-and-fastreg.html#fastreg-versions">versions</a>)</td>
+<td><code>%in%</code> directly on a text column, on a register opened with <code>read_register()</code> or <code>read_parquet_dataset()</code> from fastreg 0.14.2 or older (<a href="./parquet-and-fastreg.html#fastreg-versions">versions</a>), or with <code>open_dataset() %&gt;% to_duckdb()</code></td>
 <td>Keep the rows with <code>semi_join(tibble(col = values), by = "col", copy = TRUE)</code> - see <a href="./extraction-step-by-step.html#in-text-column">Read a register</a></td>
 </tr>
 <tr class="even">
@@ -891,7 +891,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="even">
 <td>2</td>
-<td>Your institution’s authorisation contact (<em>autorisationsansvarlig</em>)</td>
+<td>Your institution’s authorisation contact (<em>autorisationsansvarlig</em>), or for general questions about the rules, Danmarks Datavindue (DST’s research service)</td>
 <td>Questions about DST’s rules for working on the research servers (<a href="https://www.dst.dk/da/TilSalg/data-til-forskning/regler-og-datasikkerhed/regler-for-arbejdet-med-mikrodata">DST’s rules</a>, page in Danish)</td>
 </tr>
 <tr class="odd">

@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-2f3db90c57274a9d59765bfc593fb40a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -751,7 +751,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <p>Both kinds of table are lazy: nothing is in R until <code>collect()</code>. The code in this guide is written for 0.14.1, the version <code>install.packages()</code> gives you. Two differences are known on the newer versions (tested on synthetic data with 0.15.4, December 2026):</p>
 <ul>
-<li><code>rename_with()</code> on a large register stops before <code>collect()</code> with “No relational implementation for <code>rename_with()</code>”. The guide’s code does not rename columns after reading (<a href="#lower-case-names">Column names in lower case</a>).</li>
+<li><code>rename_with()</code> on a large register stops before <code>collect()</code> with “This operation cannot be carried out by DuckDB, and the input is a stingy duckplyr frame”, followed by “No relational implementation for <code>rename_with()</code>”. The guide’s code does not rename columns after reading (<a href="#lower-case-names">Column names in lower case</a>).</li>
 <li><code>%in%</code> directly on a text column works, where 0.14.2 and older stop (<a href="./extraction-step-by-step.html#in-text-column">Read a register</a>).</li>
 </ul>
 </section>

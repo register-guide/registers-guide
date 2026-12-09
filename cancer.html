@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Extract incident cancer diagnoses from the Danish Cancer Register in R: the first cancer per person, as an outcome or an exclusion, with k_cprnr renamed to pnr and one row per tumour.">
 
 <title>Cancer (the Cancer Register) – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-2f3db90c57274a9d59765bfc593fb40a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -659,7 +659,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -679,7 +679,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>It is not a DST register.</strong> The Cancer Register is held by Sundhedsdatastyrelsen (the Danish Health Data Authority) and is not on DST’s (Statistics Denmark’s) register list: a project gets it through Forskerservice, the Health Data Authority’s research service, on a separate application. What the table is called in your project depends on that delivery, so look it up with <code>fastreg::list_parquet_datasets()</code> before you read it.</li>
 <li><strong>The person key is <code>k_cprnr</code>, not <code>pnr</code>.</strong> Rename it before you join.</li>
 <li><strong>One row per tumour, not per person.</strong> Somebody with two primary cancers has two rows, told apart by <code>k_tumornr</code>. Taking one row per person collapses the second primaries, which undercounts incidence if you study more than the first cancer.</li>
-<li><strong>ICD-10 codes from 1978.</strong> Sundhedsdatastyrelsen’s documentation gives <code>c_icd10</code> from 1978 and the older grouping <code>c_icd7</code> from 1943, so a study that needs cancers before 1978 needs <code>c_icd7</code> (<a href="https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=23">eSundhed, the Cancer Register</a>).</li>
+<li><strong>ICD-10 codes from 1978.</strong> Sundhedsdatastyrelsen’s documentation gives <code>c_icd10</code> from 1978 and the older ICD-7 diagnosis code <code>c_idc7</code> (spelled <code>idc</code>, not <code>icd</code>) for 1943-1977, so a study that needs cancers before 1978 needs <code>c_idc7</code> (<a href="https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=23">eSundhed, the Cancer Register</a>).</li>
 </ul>
 </section>
 <section id="first-cancer" class="level2">

@@ -49,7 +49,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-2f3db90c57274a9d59765bfc593fb40a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -690,7 +690,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="callout-body-container">
 <p><strong>Choosing between the two dates is a study decision.</strong> Before 1998 the register data may not be good enough to tell new (incident) cases from existing (prevalent) ones, so <code>stable_inclusion_date</code> is blank for inclusions before then. The 1998 default is one year after pregnancy data in LPR (the National Patient Register) became usable for dropping purchases related to gestational diabetes. Filter on <code>stable_inclusion_date</code> and every case included before 1998 leaves your cohort without an error. Use <code>raw_inclusion_date</code> and you keep them, at the cost of dates the package’s authors flag as uncertain. Decide which, and say which in your methods section.</p>
 <p>The cutoff is an argument, <code>stable_inclusion_start_date</code>. If your LPR and LMDB (the prescription register) data start later than 1997, set it to one year after your data start, for example <code>"2001-01-01"</code> if they start in 2000.</p>
-<p>One inclusion source starts late: HbA1c results cover the whole country only from the end of 2015. The osdc authors judged prescriptions enough to find incident cases, but if your study looks at trends over time or compares regions, people found through HbA1c alone enter later in some regions than in others (<a href="https://steno-aarhus.github.io/osdc/articles/design.html">design vignette</a>).</p>
+<p>One inclusion source starts late: HbA1c results cover the whole country only from the end of 2015. The osdc authors judged prescriptions enough to find incident cases, but if your study looks at trends over time or compares regions, people found through HbA1c alone enter later in some regions than in others (<a href="https://steno-aarhus.github.io/osdc/articles/design.html">design vignette</a>; see also <a href="./laboratory-results.html#coverage">Laboratory results</a>).</p>
 </div>
 </div>
 </div>
@@ -700,10 +700,13 @@ ul.task-list li input[type="checkbox"] {
 <p><code>classify_diabetes()</code> has one argument for each of five data sources and needs all five:</p>
 <ul>
 <li><code>bef</code>: BEF (the population register); osdc uses sex and birth date.</li>
-<li><code>lpr</code>: LPR2 and LPR3, each prepared and then stacked into one table.</li>
+<li><code>lpr</code>: LPR in both its formats, LPR2 (up to March 2019) and LPR3 (from early 2019), each prepared and then stacked into one table (<a href="./understand-lpr.html">Understand LPR</a>).</li>
 <li><code>lmdb</code>: LMDB.</li>
 <li><code>hsr</code>: the health insurance registers <code>sysi</code> and <code>sssy</code> stacked (see <a href="./primary-care.html">Primary care</a>); osdc uses only podiatrist services from them. They are ordinary DST (Statistics Denmark) registers: if they are missing, your project has not requested them.</li>
-<li><code>lab_forsker</code>: your laboratory results. These are not a DST register and never appear in DST’s own overview: they come from the Danish Health Data Authority (Sundhedsdatastyrelsen) through a separate application. See <a href="./laboratory-results.html">Laboratory results</a> for the table names and how the data are reached.</li>
+<li><code>lab_forsker</code>: your laboratory results. These are not a DST register and never appear in DST’s own overview: they come from the Danish Health Data Authority (Sundhedsdatastyrelsen; Digital Sundhed Danmark from 1 January
+<ol start="2027" type="1">
+<li>through a separate application. See <a href="./laboratory-results.html">Laboratory results</a> for the table names and how the data are reached.</li>
+</ol></li>
 </ul>
 <div class="callout callout-style-simple callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
