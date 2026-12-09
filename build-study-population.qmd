@@ -401,9 +401,13 @@ exp_lpr2 <- lpr_sksopr %>%
   collect()
 
 # 2A.2 LPR3: procedures from 2019 onwards --------------------------------------
-proc <- read_register("lpr_a_procregistrering")
+# LPR_A also holds LPR1, LPR2 and MiniPas rows (DST's remark on the table), so
+# both tables get the same filter as on Procedures. The filter can also drop
+# real contacts: read pitfall 13 (dst-pitfalls.qmd#lpr-a-not-pure-lpr3) first.
+proc <- read_register("lpr_a_procregistrering") %>%
+  filter(lprindberetningssystem == "LPR3")
 lpr_a_k  <- read_register("lpr_a_kontakt") %>%
-  filter(lprindberetningssystem == "LPR3")                  # only genuine LPR3 contacts, see Understand LPR
+  filter(lprindberetningssystem == "LPR3")
 
 exp_lpr3 <- proc %>%
   semi_join(tibble(proc_kode = BS_CODES), by = "proc_kode", copy = TRUE) %>% # only bariatric procedures
