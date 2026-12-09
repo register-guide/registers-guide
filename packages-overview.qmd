@@ -116,8 +116,12 @@ heaven.
 charlson_data <- charlsonIndex(data = lpr_diag_data, ptid = "pnr",
                                vars = "c_diag",              # D-prefixed codes, as in LPR
                                data.date = "d_inddto",       # date of each diagnosis
-                               charlson.date = "index_date", # date the index is computed at
+                               charlson.date = "index_date", # a column in lpr_diag_data: join index_date from the cohort first
                                look.back = 5)                # years
+# The window runs up to AND INCLUDING the index date, so diagnoses from that
+# day (e.g. the index admission itself) count. To stop the day before, as on
+# the Comorbidity page, make a column with index_date - 1 and pass that name
+# as charlson.date.
 # Returns: a list of two data.tables - [[1]] the Charlson index per (pnr,
 # index_date), [[2]] binary indicators per Charlson disease group. People with
 # no Charlson diagnosis are missing from both: set them to 0 after joining.
