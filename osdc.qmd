@@ -96,9 +96,10 @@ Not every purchase of a glucose-lowering drug (ATC, Anatomical Therapeutic Chemi
 
 - GLP-1 receptor agonists (GLP-1 is glucagon-like peptide-1; ATC group
   `A10BJ`) are dropped, because this drug class is used extensively for
-  weight loss in people without diabetes. Tirzepatide (`A10BX16`), a dual
-  GIP/GLP-1 receptor agonist also used for weight loss, is not in `A10BJ` and
-  is not dropped, so its purchases count as inclusion events.
+  weight loss in people without diabetes. Tirzepatide (`A10BX16`), a dual GIP
+  (glucose-dependent insulinotropic polypeptide) and GLP-1 receptor agonist
+  also used for weight loss, is not in `A10BJ` and is not dropped, so its
+  purchases count as inclusion events.
 - Dapagliflozin and empagliflozin, two SGLT-2 inhibitors (sodium-glucose
   co-transporter 2), are dropped when bought on their own, because Danish
   guidelines recommend them for heart and kidney failure in people without
@@ -128,7 +129,7 @@ classification pipeline from Parquet" in the [getting-started
 guide](https://steno-aarhus.github.io/osdc/articles/osdc.html). It reads each
 raw register and renames and converts the columns to what osdc expects. Its
 table and column names are from one delivery, so check them against your own
-first. Four things to add or keep:
+first. Three things to add or keep:
 
 - **Open the files with DuckDB, not `read_register()`.** osdc accepts only a
   DuckDB table (class `tbl_duckdb_connection`). The example opens each folder
@@ -141,26 +142,11 @@ first. Four things to add or keep:
   file. Keep it: the osdc authors report a run of about 1 h 45 min and up to
   130 GB of memory for the whole population on DST, so run it once and read
   the saved file from then on.
-- **Keep one BEF row per person.** BEF has one row per person per year (per
-  quarter since 2008), and osdc joins drug purchases to BEF by `pnr`, so
-  duplicate rows repeat each purchase. The example does not remove them.
-  After its BEF step, add the block below (`bef_ddb` is the example's
-  name for the BEF table).
-
-```r
-library(dplyr)  # rename_with, distinct, count, filter, collect
-
-bef_ddb <- bef_ddb %>%
-  rename_with(tolower) %>%  # the example keeps PNR in capitals; osdc does not mind either way
-  distinct()                # one row per pnr, as long as koen and foed_dato never change between versions
-
-bef_ddb %>% count(pnr) %>% filter(n > 1) %>% collect() # should return 0 rows
-```
 
 The example keeps only the LPR3 contacts in `lpr_a_kontakt`, which also holds
-LPR2 contacts, by filtering on `lprindberetningssystem`. That filter has a caveat: check that
-your LPR2 files reach the end of March 2019 ([Hospital diagnoses
-(LPR)](extract-from-lpr.qmd#lpr3-filter-caveat)).
+LPR2 contacts, by filtering on `lprindberetningssystem`. That filter has a
+caveat: check that your LPR2 files reach the end of March 2019 ([Hospital
+diagnoses (LPR)](extract-from-lpr.qmd#lpr3-filter-caveat)).
 
 ## The type is decided with data from after your index date {#type-uses-future-data}
 
