@@ -116,6 +116,11 @@ guide](https://r-cubed-intro.rostools.org/appendix/troubleshooting).
 ## Error messages specific to register work {#dst-errors}
 
 These are the ones you meet in a DST workflow rather than in R generally.
+`read_register()` comes from fastreg, an R package that converts the registers
+from SAS files to Parquet and reads them. Arrow and DuckDB are the two engines
+that run your query against the Parquet files; dbplyr and duckplyr are the
+packages that let dplyr code run on DuckDB (see [Arrow vs.
+DuckDB](extraction-step-by-step.qmd#arrow-vs-duckdb)).
 When you search, use the line after `!` or `Caused by error:`, not the
 `Error in ...` line above it.
 
@@ -148,7 +153,7 @@ This is the failure mode that does not announce itself. A filter that cannot
 match returns an empty result, R reports success, and the empty table looks like
 a finding: "no patients were exposed". Two ways to produce it:
 
-- **A pattern longer than the column:** `atc2` in LMDB (the prescription register) holds three characters,
+- **A pattern longer than the column:** `atc2` in LMDB (Lægemiddeldatabasen, the prescription register) holds three characters,
   so `grepl("N02A", atc2)` compares four characters against three and matches
   nothing. See [Medication (ATC)](medication.qmd#atc-columns).
 - **A type mismatch in a join or filter:** a join on a character `pnr` (the pseudonymised person ID) and a
