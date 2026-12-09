@@ -118,8 +118,8 @@ medication_rx <- lmdb %>%
   collect() # only HERE is data pulled into RAM - ALL dispensings, one row per fill
 
 medication <- medication_rx %>%
+  arrange(pnr, eksd, atc, vnr) %>% # a fixed order: with two fills on the first day, which atc and vnr are kept would otherwise depend on the order the query returned
   group_by(pnr) %>%
-  arrange(eksd) %>%
   slice(1) %>%
   ungroup() # first dispensing per person
 
