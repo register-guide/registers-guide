@@ -183,8 +183,9 @@ cohort <- cohort %>%
 
 Two habits worth keeping:
 
-- **Compute a variable once** and reuse it, so age at index is the same number in
-  the matching and in Table 1.
+- **Use one formula everywhere.** The age formula above is the one Build your
+  study population and Comparison cohort use for `age_at_index`, so age at index
+  is the same number in the matching and in Table 1.
 - **`if_else()`** for yes/no, **`case_when()`** for several categories - and use
   the same type in every branch (`1L`/`0L`, or text in all of them). Both are in
   the [Function guide](function-guide.qmd).
