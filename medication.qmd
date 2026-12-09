@@ -594,8 +594,10 @@ The dosage code `doso` exists from 1 April 2004. Harbi & Pottegård found it
 recorded on 0.06% of the prescriptions in their sample from February 2019 and
 2020 ([Harbi & Pottegård 2024](https://doi.org/10.1097/EDE.0000000000001666),
 p. 2), while Sundhedsdatastyrelsen's documentation gives about 57% filled in
-2012 (variable `doso`). Count the filled `doso` values in your own extract
-before you use it; otherwise derive dose from the package columns.
+2012 (variable `doso`). The same documentation says the value is often
+`0000000` where it should be blank. Count the `doso` values that are neither
+blank nor `0000000` in your own extract before you use it; otherwise derive
+dose from the package columns.
 
 Ready-made tools are in [`heaven`](packages-overview.qmd): `medicinMacro()`
 estimates prescription lengths and average doses from LMDB, and
