@@ -6,32 +6,52 @@ pagetitle: "Outcome dates from hospital diagnoses in Danish registers"
 description: "Extract the date of the first outcome event after index from LPR hospital diagnoses, filtered to your cohort, for time-to-event register studies."
 ---
 
-Use this page to extract the date of the first outcome event after index. You
-finish with one small `.rds` file (`pnr`, the pseudonymised person ID, plus one date column), ready to be
-linked onto the cohort in [Assemble and prepare the
-dataset](data-manipulation.qmd). The dates of death and emigration, which end
-follow-up, are extracted on [Death and emigration](death-and-emigration.qmd).
+Use this page in a cohort study to extract the date of the first outcome event
+after each person's [index date](plan-your-study.qmd#index-date), from hospital
+diagnoses. You finish with one small `.rds` file with `pnr` (the pseudonymised
+person ID), `index_date` and `event_date`, one row per person and index date
+(`event_date` is `NA` when there is no event). It is joined onto the cohort in
+[Join extracts and define follow-up](joins.qmd). The dates of death and
+emigration, which end follow-up, are extracted on [Death and
+emigration](death-and-emigration.qmd).
 
-**Before this page:** `path/to/full_cohort.rds`, your cohort with `pnr` and
-`index_date` ([Comparison cohort](comparison-cohort.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group);
-`get_lpr_diagnoses()`, the helper that extracts diagnoses from LPR (the
-National Patient Register) ([Extract from
-LPR](extract-from-lpr.qmd#reusable-function)).
+**Before this page:**
+
+- `path/to/full_cohort.rds`, your cohort with `pnr` and `index_date`, saved at
+  the end of your design page ([Comparison cohort](comparison-cohort.qmd), or
+  [Build your study population](build-study-population.qmd#save-cohort) if you
+  have no comparison group).
+- People who had the outcome on or before their index date already excluded
+  ([Build your study population, Step 3](build-study-population.qmd#step-3)).
+  Otherwise a new event after index in someone who already had the disease is
+  counted as their first.
+- `get_lpr_diagnoses()`, the helper that extracts diagnoses from LPR
+  (Landspatientregisteret, the Danish National Patient Register), defined on
+  [Extract from LPR](extract-from-lpr.qmd#reusable-function). Run its code
+  first.
+
+In a case-control study the outcome is already your case definition, so you do
+not need this page.
 
 <details>
 <summary>Why you need death and emigration dates as well as the outcome</summary>
 
-In a time-to-event study you follow each person from the index date until the outcome occurs, or until the outcome can no longer be observed. A person who emigrates disappears from the Danish registers, and you cannot know whether they later developed the outcome, so you censor them on the emigration date. A person who dies can no longer develop the outcome. Follow-up ends at the earliest of outcome, death, emigration and end of study.
+In a time-to-event study you follow each person from the index date until the outcome occurs, or until the outcome can no longer occur or be observed. A person who emigrates disappears from the Danish registers, and you cannot know whether they later developed the outcome, so you censor them on the emigration date. A person who dies can no longer develop the outcome. Follow-up ends at the earliest of outcome, death, emigration and end of study.
 
 Death is therefore a competing event for any outcome other than death from all causes. Ending follow-up at death is fine when you estimate a cause-specific hazard ratio (does the exposure change the rate of the outcome?). But one minus Kaplan-Meier then overestimates the absolute risk, so for risks use the cumulative incidence. See [Competing risks](time-to-event.qmd#competing-risks).
+
+The date of death comes from DOD (the register of deaths) and the date of
+emigration from VNDS (the migration register), both extracted on [Death and
+emigration](death-and-emigration.qmd). Follow-up time is calculated from the
+outcome, death and emigration dates in [Calculate follow-up time, censoring
+date and event variable](joins.qmd#follow-up-time).
 
 </details>
 
 ## Extract the first outcome event after index {#the-pattern}
 
 The outcome is typically the first hospital diagnosis after index, taken from
-LPR (Landspatientregisteret, the Danish National Patient Register).
-`read_register()`
+LPR. `read_register()`, which `get_lpr_diagnoses()` uses,
 requires fastreg set up with the path to your registers ([Point fastreg at your
 registers](parquet-and-fastreg.qmd#fastreg-paths)). If they are still SAS (a
 statistics program) files, convert them first ([Convert SAS files to
@@ -39,17 +59,19 @@ Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)).
 
 ```r
 library(fastreg) # read_register(), used inside get_lpr_diagnoses()
-library(dplyr) # %>%, inner_join(), filter(), slice()
+library(dplyr) # %>%, select(), inner_join(), filter(), group_by(), arrange(), slice(), left_join()
 
-cohort <- readRDS("path/to/full_cohort.rds") # your cohort, saved on Comparison cohort: pnr + index_date
+cohort <- readRDS("path/to/full_cohort.rds") # your cohort (pnr + index_date), saved at the end of your design page
 CODES <- c("S720", "S721", "S722") # hip fracture (example study): ICD-10 S72.0-S72.2 - change to your outcome
 # get_lpr_diagnoses() keeps the diagnoses that start with D + one of these codes
 # (DS720, DS721, DS722); 3-character codes such as "E11" work the same way.
+# Index dates before 1994? LPR2 used ICD-8 until 1993: also pass those codes in
+# icd8_codes (see Extract from LPR), or outcomes before 1994 are missed.
 
 # Example: first hip fracture diagnosis after index (outcome)
 # lpr_diag has no pnr - pnr and contact date live in lpr_adm (join key recnum).
 # get_lpr_diagnoses() from Extract from LPR does that join for LPR2 and LPR3
-# and keeps ONLY your cohort; define it first (the code is on that page).
+# and keeps ONLY your cohort.
 outcome <- get_lpr_diagnoses(unique(cohort$pnr), icd_codes = CODES) %>%
   inner_join(cohort %>% select(pnr, index_date), by = "pnr") %>%
   filter(date_contact > index_date) %>% # AFTER index only = outcome
@@ -59,9 +81,16 @@ outcome <- get_lpr_diagnoses(unique(cohort$pnr), icd_codes = CODES) %>%
   ungroup() %>% # keep only first event per person and index date
   select(pnr, index_date, event_date = date_contact)
 
-saveRDS(outcome, "path/to/extract_hip_fracture.rds") # read again in Join extracts and define follow-up
+# One row per person and index date; event_date = NA for those with no event
+result <- cohort %>%
+  distinct(pnr, index_date) %>%
+  left_join(outcome, by = c("pnr", "index_date"))
+
+saveRDS(result, "path/to/extract_hip_fracture.rds") # read again in Join extracts and define follow-up
 ```
 
+`filter(date_contact > index_date)` uses `>`, not `>=`: in this guide a
+diagnosis on the index date counts as prevalent, not as an outcome.
 `group_by(pnr, index_date)`, `arrange()` and `slice(1)` keep only the first event per
 person and index date, which is what most outcome definitions need. Grouping on
 `pnr` alone would give a person who is in the cohort with several index dates
@@ -69,20 +98,26 @@ person and index date, which is what most outcome definitions need. Grouping on
 date that comes after that event. The pattern is explained
 in [Long ↔ wide format](long-wide.qmd).
 
-The join inside `get_lpr_diagnoses()` assembles one extract: it puts LPR's
-contact and diagnosis tables together so that `pnr`, date and diagnosis sit in
-one table. Linking the finished extract onto your cohort is a separate step
-that comes later, in [Join extracts and define follow-up](joins.qmd), once all
-your extractions are done.
+Linking the extract onto your cohort with the other extracts happens later, in
+[Join extracts and define follow-up](joins.qmd), once all your extractions are
+done.
 
-## Death and emigration dates that end follow-up {#censoring-dates}
+### What counts as an event? {#what-counts}
 
-The date of death comes from DOD (the register of deaths) and the date of
-emigration from VNDS (the migration register). Both are extracted on [Death and
-emigration](death-and-emigration.qmd), which also shows what changes when death
-is the outcome itself. Follow-up time is then calculated from the outcome,
-death and emigration dates in [Calculate follow-up time, censoring date and event
-variable](joins.qmd#follow-up-time).
+The code list is only part of the outcome definition. Three more choices sit
+in `get_lpr_diagnoses()` and the data it returns:
+
+- **Diagnosis type:** the function keeps action and secondary diagnoses (A and
+  B) by default. `diagtypes = "A"` is a stricter definition ([Diagnosis
+  types](understand-lpr.qmd#diagtype)).
+- **Contact type:** the function does not filter on inpatient, outpatient or
+  emergency contacts. For many outcomes (hip fracture among them) you may want
+  admissions only. LPR2's `c_pattype` is kept in the result; LPR3 records the
+  contact type differently ([Patient type](understand-lpr.qmd#patienttype)).
+- **Event date:** the start of the contact (`d_inddto` in LPR2,
+  `kont_starttidspunkt` in LPR3), not the day the diagnosis was made. In a
+  long LPR2 contact the two can be far apart ([An LPR2 diagnosis has no date of
+  its own](understand-lpr.qmd#lpr2-diagnosis-date)).
 
 ## Misclassification: a diagnosis code is a proxy {#misclassification}
 
@@ -91,9 +126,13 @@ A register diagnosis is a proxy for the real condition, with its own validity
 (sensitivity and positive predictive value, PPV). How wrong it is shapes your
 result:
 
-- **Non-differential misclassification:** errors unrelated to exposure (the same
-  code validity in both groups) usually bias the effect toward the null, so a
-  real effect looks weaker than it is.
+- **Non-differential misclassification:** errors unrelated to exposure (the
+  same code validity in both groups). Codes that miss some cases but have no
+  false positives (perfect specificity) leave the risk ratio unbiased, but the
+  absolute risks come out too low. False positives bias the risk ratio toward
+  the null, and strongly for a rare outcome: in one worked example, a
+  specificity of 90% turned a true risk ratio of 2.0 into 1.08 ([Chubak et al.
+  2012](https://doi.org/10.1016/j.jclinepi.2011.09.002), Table 4).
 - **Differential misclassification:** the outcome is captured more completely in
   one group (for example, exposed people are in contact with the health system
   more often and so get diagnosed more). This can bias the estimate in either
@@ -115,18 +154,32 @@ up your condition is the hard part. Use a published, ideally validated list
 where one exists, and document and share your own so others can reproduce it.
 
 - **ICD-10:** for example
-  [mltc-codelists](https://github.com/rprigge-uoe/mltc-codelists), ICD-10
-  codelists for many chronic conditions, with the accompanying methods paper
-  ([Prigge et al. 2025](https://doi.org/10.1038/s43856-025-00995-4),
-  *Communications Medicine*).
+  [mltc-codelists](https://github.com/rprigge-uoe/mltc-codelists), codelists
+  for 80 long-term conditions built for UK Biobank and linked UK records, with
+  the accompanying methods paper ([Prigge et al.
+  2025](https://doi.org/10.1038/s43856-025-00995-4), *Communications
+  Medicine*). Use only the ICD-10 lists, add the D prefix, and check each code
+  against the Danish version of ICD-10 before you use it.
 - **ATC (Anatomical Therapeutic Chemical codes, for medication):** define drug
   groups from the [WHO (World Health Organization) ATC/DDD index](https://atcddd.fhi.no/atc_ddd_index/) and
   published drug-class definitions. See [Medication (ATC)](medication.qmd).
+
+## Other kinds of outcome {#other-outcomes}
+
+This page covers an outcome defined by a hospital diagnosis. Other outcomes
+have their own pages:
+
+- **Death:** [Death as the outcome](death-and-emigration.qmd#death-as-outcome)
+- **Cancer:** [Cancer (the Cancer Register)](cancer.qmd)
+- **An operation or procedure:** [Procedures and operations](procedures.qmd)
+- **A new treatment (first prescription after index):** [Medication: exposure,
+  outcome or covariate](medication.qmd#roles)
+- **A laboratory value:** [Laboratory results](laboratory-results.qmd)
 
 ## See also
 
 - [Extract from LPR](extract-from-lpr.qmd): the diagnosis pattern in detail
 - [Death and emigration](death-and-emigration.qmd): the dates that end
   follow-up, and death as the outcome
-- [Assemble and prepare the dataset](data-manipulation.qmd): join
-  outcomes to the cohort
+- [Join extracts and define follow-up](joins.qmd): join the outcome to the
+  cohort and calculate follow-up
