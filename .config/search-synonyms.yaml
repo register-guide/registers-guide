@@ -113,8 +113,9 @@ groups:
   - [bidiagnose, secondary diagnosis, b-diagnose, c_diagtype]
   # "operer" reaches "opereret" (operated), which "operation" does not.
   - [operation, operer, procedure, surgery, kirurgi, sks, c_opr, indgreb]
-  # Examinations and treatments, the ZZ codes in lpr_sksube. DST's own column
-  # labels say "undersøgelse & behandling". Not "sksube": a typed "sks" reached
+  # Examinations and treatments in lpr_sksube: every SKS code that is neither
+  # a diagnosis (D) nor an operation (K). DST's own column labels say
+  # "undersøgelse & behandling". Not "sksube": a typed "sks" reached
   # it and put that one table above the section on all SKS procedure codes.
   - [undersøgelse, behandlingskode, examination]
   - [komorbiditet, comorbidity, charlson, multimorbidity, baseline disease]

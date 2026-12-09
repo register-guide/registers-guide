@@ -38,7 +38,7 @@ register up to March 2019, LPR3 its format from 2019.
   | Period              | Table                                                                 | Holds                                    | Joins to the person via                  |
   | ------------------- | --------------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------- |
   | 1996 to March 2019  | [`lpr_sksopr`](register-reference.qmd#lpr-sksopr)                     | operations (`c_opr`, date `d_odto`)      | `recnum` to `lpr_adm`                    |
-  | 1999 to March 2019  | [`lpr_sksube`](register-reference.qmd#lpr-sksube)                     | examinations and treatments (ZZ codes)   | `recnum` to `lpr_adm`                    |
+  | 1999 to March 2019  | [`lpr_sksube`](register-reference.qmd#lpr-sksube)                     | examinations and treatments              | `recnum` to `lpr_adm`                    |
   | From 2019           | [`lpr_a_procregistrering`](register-reference.qmd#lpr3-procedures)    | all procedures (`proc_kode`)             | `dw_ek_kontakt` to `lpr_a_kontakt`       |
 
 None of the procedure tables has `pnr`: they describe procedures, not people.
@@ -100,6 +100,16 @@ The `filter(lprindberetningssystem == "LPR3")` lines follow [pitfall
 13](dst-pitfalls.qmd#lpr-a-not-pure-lpr3): the LPR_A tables (DST's `lpr_a_*`
 patient-register tables) also hold LPR2 contacts, which `lpr_adm` already
 gives you.
+
+Before 2019 most private hospitals and clinics reported to a separate system,
+MiniPas, so their procedures are not in `lpr_sksopr` or `lpr_sksube`. DST
+keeps them in `priv_sksopr` ("Landspatientregistret private sygehuse -
+operationer") and `priv_sksube` (examinations and treatments), both 2002 to 31
+March 2019 ([DST's register
+overview](https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html)).
+If your procedure is also done privately, check that your project has the
+`priv_*` registers and read [Private hospitals before
+2019](extract-from-lpr.qmd#private-hospitals).
 
 `procedures` has one row per procedure, so a person can have many. What you
 take from it depends on the role: the first procedure after index for an
