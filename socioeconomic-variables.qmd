@@ -270,20 +270,16 @@ tables](formatting-tables.qmd#education-level).
 
 Step 4 builds the lookup from code to main area.
 
-**Format: L1L5, where SEPLINE's example is L1L2.** SEPLINE (Table 3, as
+**Format, L1L5 where SEPLINE's example is L1L2:** SEPLINE (Table 3, as
 corrected in 2026) formats `hfaudd` with DST's newest `AUDD..._HOVED_...`
 format and reads the main area from the first two digits of the *formatted*
 value, not of `hfaudd` itself. Its example is `$AUDD2023_HOVED_L1L2_KT`, found
 on DST's servers under the desktop shortcut "DST – Formater", "Uddannelser
 (DISCED - Hovedområder med historik)" (corrigendum, Table 3 note a). This
 recipe uses the `L1L5` format of the same dimension, which returns the
-two-digit main area directly (`10` Grundskole, primary and lower secondary
-school; `20` Gymnasiale uddannelser, general upper secondary; ... `80` Ph.d.),
-so there are no digits to cut. Both give the same main area: in DST's
-DISCED-15 classification every group code in the hierarchy starts with its
-main area, while the education code itself, the value in `hfaudd`, usually
-does not (the warning above). How to read the file names is in [What a code
-means: DST's format tables](formatting-tables.qmd#education-level).
+two-digit main area directly, and gives the same main area. Why the two
+routes agree, and how to read the file names: [The five
+levels](formatting-tables.qmd#disced-levels).
 
 Use DST's format on the server, which is what SEPLINE names. The `heaven` tab
 gives the same kind of table outside DST, for testing the code. Both make
