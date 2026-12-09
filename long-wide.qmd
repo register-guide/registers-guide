@@ -190,7 +190,7 @@ AKM (the Labour Classification Module) stores one row per person **per year** - 
 
 ```r
 # AKM: long -> wide (employment status per year) -------------------------------
-library(dplyr)   # filter, mutate
+library(dplyr)   # %>%
 library(tidyr)   # pivot_wider
 
 # AKM in long format - two years per person:
@@ -215,7 +215,7 @@ akm_wide <- akm_long %>%
 #   003          330         330
 ```
 
-In practice you would typically not pivot AKM - you filter to one specific year with `filter(year == index_year)` and use `group_by() + slice()` above. Pivot is relevant when you explicitly want two time points side by side in the analysis.
+In practice you would typically not pivot AKM - you take one AKM row per person, from a year set by the index date ([Socioeconomic variables](socioeconomic-variables.qmd#employment) uses the year before index). Pivot is relevant when you explicitly want two time points side by side in the analysis.
 
 </details>
 
