@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="dcterms.date" content="2026-12-09">
-<meta name="description" content="Turn register extracts (LPR, LMDB, BEF) into one analysis-ready dataset in R: reduce each to one row per person, reshape where needed, then join them.">
+<meta name="description" content="Turn register extracts (LPR, LMDB, BEF) into one analysis-ready dataset in R: reduce each to one row per key (pnr, or pnr and index date), then join them onto the cohort.">
 
 <title>Assemble an analysis-ready dataset in R – Register Guide</title>
 <style>
@@ -84,7 +84,7 @@ ul.task-list li input[type="checkbox"] {
 
 
 <meta property="og:title" content="Assemble an analysis-ready dataset in R">
-<meta property="og:description" content="Turn register extracts (LPR, LMDB, BEF) into one analysis-ready dataset in R: reduce each to one row per person, reshape where needed, then join them.">
+<meta property="og:description" content="Turn register extracts (LPR, LMDB, BEF) into one analysis-ready dataset in R: reduce each to one row per key (pnr, or pnr and index date), then join them onto the cohort.">
 <meta property="og:site_name" content="Register Guide">
 </head>
 
@@ -601,7 +601,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#what-have-you-already-saved" id="toc-what-have-you-already-saved" class="nav-link" data-scroll-target="#what-have-you-already-saved">What have you already saved?</a></li>
   </ul></li>
   <li><a href="#two-tools-for-shaping-data" id="toc-two-tools-for-shaping-data" class="nav-link" data-scroll-target="#two-tools-for-shaping-data">Two tools for shaping data</a></li>
-  <li><a href="#this-phases-pages" id="toc-this-phases-pages" class="nav-link" data-scroll-target="#this-phases-pages">The pages in this part of the guide</a></li>
+  <li><a href="#pages-in-this-section" id="toc-pages-in-this-section" class="nav-link" data-scroll-target="#pages-in-this-section">The pages in this section</a></li>
   <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps">Next steps</a></li>
   <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also">See also</a></li>
   </ul>
@@ -618,7 +618,7 @@ ul.task-list li input[type="checkbox"] {
 
 <div>
   <div class="description">
-    Turn register extracts (LPR, LMDB, BEF) into one analysis-ready dataset in R: reduce each to one row per person, reshape where needed, then join them.
+    Turn register extracts (LPR, LMDB, BEF) into one analysis-ready dataset in R: reduce each to one row per key (pnr, or pnr and index date), then join them onto the cohort.
   </div>
 </div>
 
@@ -641,13 +641,13 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>You arrive at this part of the guide with separate RDS (R’s own file format, .rds) files: your cohort from <a href="./build-study-population.html">Build your study population</a> and the variables you extracted in <a href="./extract-variables.html">Extract variables</a> - outcomes, socioeconomics and comorbidity (sex and date of birth are already in the cohort file). You leave with one analysis-ready dataset ready for <a href="./analysis.html">Analysis</a>.</p>
+<p>You arrive at this part of the guide with separate RDS (R’s own file format, .rds) files: your cohort, <code>full_cohort.rds</code> (saved on <a href="./comparison-cohort.html">Comparison cohort</a>, on <a href="./case-control.html">Case-control</a>, or on <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group), and the variables you extracted in <a href="./extract-variables.html">Extract variables</a> - outcomes, death and emigration, socioeconomic position and covariates such as a comorbidity score (sex and date of birth are already in the cohort file). You leave with one analysis-ready dataset ready for <a href="./analysis.html">Analysis</a>.</p>
 <p>Before you can analyse, you need to:</p>
 <ol type="1">
-<li>Shape each extract into <strong>one row per cohort row</strong>: one row per person, or per person and index date if a <code>pnr</code> (the pseudonymised person ID) is in your cohort more than once (most registers are in long format with many rows per person)</li>
+<li>Shape each extract into <strong>one row per key</strong>: one row per person, or per person and index date (the date everything for that row is measured from, see <a href="./plan-your-study.html#index-date">Index date</a>) if a <code>pnr</code> (the pseudonymised person ID) is in your cohort more than once (most registers are in long format with many rows per person)</li>
 <li>Assemble them into <strong>one analysis-ready dataset</strong> with <code>left_join()</code></li>
 </ol>
-<p>That is what this part of the guide is about. The technique for step 1 is either <code>group_by() + slice()</code> or <code>pivot_wider()</code> - the choice depends on what you want out of the register. Step 2 is a <code>left_join()</code> onto the cohort, so everyone in the cohort is kept.</p>
+<p>The technique for step 1 is either <code>group_by() + slice()</code> or <code>pivot_wider()</code> - the choice depends on what you want out of the register. Step 2 is a <code>left_join()</code> onto the cohort, so everyone in the cohort is kept.</p>
 <section id="join-key" class="level2">
 <h2 class="anchored" data-anchor-id="join-key">The join key: <code>pnr</code>, or <code>pnr</code> and <code>index_date</code></h2>
 <p>One rule decides which columns an extract carries and what you join it on:</p>
@@ -655,7 +655,7 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>Measured relative to the index date</strong> (an outcome after index, a covariate at baseline, comorbidity in a lookback window, costs during follow-up): carry <code>pnr</code> and <code>index_date</code> together, from the extraction to the join.</li>
 <li><strong>Belongs to the person, whatever the date</strong> (date of birth, sex, date of death): <code>pnr</code> alone.</li>
 </ul>
-<p>The reason is matching with replacement. The same <code>pnr</code> can then be in your cohort several times, once per matched set, each time with its own index date. A value keyed on <code>pnr</code> alone is attached to all of those rows, including the ones where it was measured in the wrong window, and nothing warns you. When every <code>pnr</code> is in the cohort once, the two keys give the same result, so use <code>pnr</code> and <code>index_date</code> anyway: the code then keeps working if the design changes.</p>
+<p>The reason is that the same <code>pnr</code> can be in your cohort several times, each time with its own index date: matched with replacement (once per matched set), a comparison person who later becomes exposed (crossover), or a control drawn for several cases or who later becomes a case. A value keyed on <code>pnr</code> alone is attached to all of those rows, including the ones where it was measured in the wrong window, and nothing warns you. When every <code>pnr</code> is in the cohort once, the two keys give the same result, so use <code>pnr</code> and <code>index_date</code> anyway: the code then keeps working if the design changes.</p>
 <p>Some functions take a single id column, for example <code>survival::tmerge()</code> or <code>EpiForsk::charlson_score()</code>. For those, give each cohort row its own id first, <code>mutate(row_id = row_number())</code>, and join the result back on <code>row_id</code>.</p>
 </section>
 <section id="what-is-an-analysis-ready-dataset" class="level2">
@@ -665,13 +665,14 @@ ul.task-list li input[type="checkbox"] {
 <colgroup>
 <col style="width: 5%">
 <col style="width: 13%">
-<col style="width: 11%">
-<col style="width: 15%">
-<col style="width: 18%">
 <col style="width: 10%">
+<col style="width: 14%">
+<col style="width: 17%">
+<col style="width: 9%">
 <col style="width: 5%">
+<col style="width: 6%">
 <col style="width: 5%">
-<col style="width: 12%">
+<col style="width: 10%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -684,6 +685,7 @@ ul.task-list li input[type="checkbox"] {
 <th><code>age</code></th>
 <th><code>sex</code></th>
 <th><code>nmi</code></th>
+<th><code>match_id</code></th>
 </tr>
 </thead>
 <tbody>
@@ -695,8 +697,9 @@ ul.task-list li input[type="checkbox"] {
 <td>7.4</td>
 <td>0</td>
 <td>58</td>
-<td>2</td>
+<td>Female</td>
 <td>12</td>
+<td>1</td>
 </tr>
 <tr class="even">
 <td>002</td>
@@ -706,8 +709,9 @@ ul.task-list li input[type="checkbox"] {
 <td>3.0</td>
 <td>1</td>
 <td>63</td>
-<td>1</td>
+<td>Male</td>
 <td>7</td>
+<td>2</td>
 </tr>
 </tbody>
 </table>
@@ -717,7 +721,7 @@ ul.task-list li input[type="checkbox"] {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p>The example uses a <strong>cohort study</strong> with <code>exposure</code>, <code>outcome</code> and <code>followup_years</code> - the column names every page under <a href="./analysis.html">Analysis</a> uses (the full list, including <code>time_days</code> and <code>status_code</code>, is built in <a href="./joins.html#follow-up-time">Join extracts and define follow-up</a>). For a <strong>prevalence study</strong> the column structure will look different - typically without follow-up time, but with a cross-sectional date and covariates measured at that point. The techniques on these pages (joins, pivots, <code>group_by() + slice()</code>) are the same regardless of study design.</p>
+<p>The example uses a <strong>cohort study</strong> with <code>exposure</code>, <code>outcome</code> and <code>followup_years</code> - the column names every page under <a href="./analysis.html">Analysis</a> uses. <code>exposed</code> from the cohort file is renamed <code>exposure</code> in the last step, and <code>match_id</code> is there only if you matched. The full list, including <code>time_days</code> and <code>status_code</code>, is built in <a href="./joins.html#follow-up-time">Join extracts and define follow-up</a>. For a <strong>prevalence study</strong> the column structure will look different - typically without follow-up time, but with a cross-sectional date and covariates measured at that point. For a <strong>case-control study</strong> there is no follow-up: you need only the covariate joins (<a href="./case-control.html#what-now">Case-control: next step</a>). The techniques on these pages (joins, pivots, <code>group_by() + slice()</code>) are the same regardless of study design.</p>
 </div>
 </div>
 </div>
@@ -742,12 +746,12 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td><code>full_cohort.rds</code></td>
 <td>Cohort with index date</td>
-<td><code>pnr</code>, <code>index_date</code>, <code>exposed</code>, <code>sex</code>, <code>foed_dag</code></td>
+<td><code>pnr</code>, <code>index_date</code>, <code>exposed</code> (or <code>case</code>), <code>sex</code>, <code>foed_dag</code> (date of birth), and <code>match_id</code> if you matched</td>
 </tr>
 <tr class="even">
 <td><code>extract_hip_fracture.rds</code></td>
-<td>First hip fracture diagnosis</td>
-<td><code>pnr</code>, <code>index_date</code>, <code>event_date</code> (NA = none)</td>
+<td>First hip fracture after index</td>
+<td><code>pnr</code>, <code>index_date</code>, <code>event_date</code> (no row, or <code>NA</code>, = no event)</td>
 </tr>
 <tr class="odd">
 <td><code>extract_death.rds</code></td>
@@ -761,12 +765,12 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="odd">
 <td><code>extract_nmi.rds</code></td>
-<td>Mortality risk (NMI) at baseline</td>
+<td>Mortality risk at baseline: Nordic Multimorbidity Index (NMI)</td>
 <td><code>pnr</code>, <code>index_date</code>, <code>nmi</code></td>
 </tr>
 <tr class="even">
 <td><code>extract_ses.rds</code></td>
-<td>Socioeconomic variables</td>
+<td>Socioeconomic status (SES) variables</td>
 <td><code>pnr</code>, <code>index_date</code>, <code>education_cat</code>, <code>occupation_cat</code>, <code>income_cat</code></td>
 </tr>
 </tbody>
@@ -786,7 +790,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="two-tools-for-shaping-data" class="level2">
 <h2 class="anchored" data-anchor-id="two-tools-for-shaping-data">Two tools for shaping data</h2>
-<p>The two central operations in this part of the guide are <strong>pivots</strong> and <strong>joins</strong> - they sound similar but do fundamentally different things:</p>
+<p>The two central operations in this section are <strong>pivots</strong> and <strong>joins</strong>:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 11%">
@@ -809,7 +813,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="even">
 <td><strong>Input</strong></td>
 <td>One table</td>
-<td>Two tables with a shared key (typically <code>pnr</code>)</td>
+<td>Two tables with a shared key (<code>pnr</code>, or <code>pnr</code> + <code>index_date</code>)</td>
 </tr>
 <tr class="odd">
 <td><strong>Output</strong></td>
@@ -825,14 +829,14 @@ ul.task-list li input[type="checkbox"] {
 </table>
 <p><strong>Rule of thumb:</strong> Use pivot when you want to change the <em>shape</em> of one table. Use join when you want to <em>combine</em> two tables.</p>
 </section>
-<section id="this-phases-pages" class="level2">
-<h2 class="anchored" data-anchor-id="this-phases-pages">The pages in this part of the guide</h2>
+<section id="pages-in-this-section" class="level2">
+<h2 class="anchored" data-anchor-id="pages-in-this-section">The pages in this section</h2>
 <p>Two <strong>core pages</strong> take you from separate extracts to one analysis-ready dataset:</p>
 <ol type="1">
-<li><strong><a href="./long-wide.html">Long ↔︎ wide format</a>:</strong> get each extract down to <strong>one row per person</strong>. Understand the difference between long and wide format, and use either <code>group_by() + slice()</code> (one representative value per person) or <code>pivot_wider()</code> (several time points side by side).</li>
-<li><strong><a href="./joins.html">Join extracts and define follow-up</a>:</strong> join the extracts onto the cohort with <code>left_join()</code>, validate the joins, and calculate follow-up time and the event variable. <strong>This is where the final dataset is assembled.</strong> The join types, joins on several keys and <code>bind_rows()</code> are in the <a href="./function-guide.html#join-assemble-tables">Function guide</a>.</li>
+<li><strong><a href="./long-wide.html">Long ↔︎ wide format</a>:</strong> get each extract down to <strong>one row per key</strong> (<a href="#join-key">the join key</a>). Understand the difference between long and wide format, and use either <code>group_by() + slice()</code> (one representative value per key) or <code>pivot_wider()</code> (several time points side by side).</li>
+<li><strong><a href="./joins.html">Join extracts and define follow-up</a>:</strong> join the extracts onto the cohort with <code>left_join()</code>, validate the joins, and calculate follow-up time and the event variable. <strong>This is where the final dataset is assembled.</strong> The join types, joins on several keys and <code>bind_rows()</code> are in <a href="./function-guide.html#join-assemble-tables">Functions: overview</a>.</li>
 </ol>
-<p>The order is deliberate: <strong>reshape first, then join</strong>. You cannot join predictably until each extract has one row per person.</p>
+<p>Two kinds of join happen, in this order. For a value measured relative to the index date, the extraction itself first joins the cohort’s <code>pnr</code> and <code>index_date</code> onto the register’s rows (one row per diagnosis, per prescription …), keeps the window you need and reduces to one row per key: “the first event after index” cannot be found before the index date is on the rows. Only then is the finished extract joined onto the cohort with <code>left_join()</code>, and then the join cannot add rows.</p>
 <p>One <strong>optional add-on page</strong> you only take if your project needs it:</p>
 <ul>
 <li><strong><a href="./time-varying.html">Time-varying variables</a>:</strong> what to do when a variable changes during follow-up (and when you do not need to do anything).</li>
@@ -841,7 +845,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="next-steps" class="level2">
 <h2 class="anchored" data-anchor-id="next-steps">Next steps</h2>
-<p>Start by getting each extract down to one row per person:</p>
+<p>Start by getting each extract down to one row per key:</p>
 <p>→ <a href="./long-wide.html">Long ↔︎ wide format</a></p>
 </section>
 <section id="see-also" class="level2">

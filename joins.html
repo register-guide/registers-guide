@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="dcterms.date" content="2026-12-09">
-<meta name="description" content="Join register extracts onto the cohort on pnr and index_date in R with left_join(), validate the joins, and calculate follow-up time, the censoring date and the event variable.">
+<meta name="description" content="Join register extracts onto the cohort on pnr and index_date in R with left_join(), validate the joins, and calculate follow-up time, the end of follow-up and the event variable.">
 
 <title>Join extracts and define follow-up time – Register Guide</title>
 <style>
@@ -119,7 +119,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <meta property="og:title" content="Join extracts and define follow-up time">
-<meta property="og:description" content="Join register extracts onto the cohort on pnr and index_date in R with left_join(), validate the joins, and calculate follow-up time, the censoring date and the event variable.">
+<meta property="og:description" content="Join register extracts onto the cohort on pnr and index_date in R with left_join(), validate the joins, and calculate follow-up time, the end of follow-up and the event variable.">
 <meta property="og:site_name" content="Register Guide">
 </head>
 
@@ -657,7 +657,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div>
   <div class="description">
-    Join register extracts onto the cohort on pnr and index_date in R with left_join(), validate the joins, and calculate follow-up time, the censoring date and the event variable.
+    Join register extracts onto the cohort on pnr and index_date in R with left_join(), validate the joins, and calculate follow-up time, the end of follow-up and the event variable.
   </div>
 </div>
 
@@ -680,7 +680,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Use this page to turn your cohort and your separate extracts into the one analysis-ready dataset that every analysis page starts from. Your extracts from <a href="./extract-from-lpr.html">Extract from LPR (the National Patient Register)</a> and <a href="./extract-variables.html">Extract variables</a> are stored as separate RDS (R’s own file format, .rds) files. Once each extract is down to one row per person (<a href="./long-wide.html">Long ↔︎ wide format</a>), you join them onto the cohort, check the joins, and calculate follow-up time and the event variable. When you are done you have <code>analysis.rds</code>.</p>
+<p>Use this page to turn your cohort and your separate extracts into the one analysis-ready dataset that every analysis page starts from. Your extracts from <a href="./extract-from-lpr.html">Extract from LPR (the National Patient Register)</a> and <a href="./extract-variables.html">Extract variables</a> are stored as separate RDS (R’s own file format, .rds) files. Once each extract is down to one row per key (<a href="./long-wide.html">Long ↔︎ wide format</a>), you join them onto the cohort, check the joins, and calculate follow-up time and the event variable. When you are done you have <code>analysis.rds</code>.</p>
 <p><strong>Before this page:</strong> <code>path/to/full_cohort.rds</code> (<a href="./comparison-cohort.html">Comparison cohort</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group); <code>path/to/extract_hip_fracture.rds</code> (<a href="./outcomes.html">Outcomes</a>); <code>path/to/extract_death.rds</code> (<a href="./death-and-emigration.html#date-of-death">Date of death</a>) and <code>path/to/extract_emigration.rds</code> (<a href="./death-and-emigration.html#emigration">Emigration date</a>); <code>path/to/extract_ses.rds</code> (<a href="./socioeconomic-variables.html">Socioeconomic variables</a>); <code>path/to/extract_nmi.rds</code> (<a href="./nmi.html">Nordic Multimorbidity Index</a>). Drop the lines for the files your study does not have.</p>
 <p>Every extract has to be made from the same <code>full_cohort.rds</code> you join it onto. If you rebuild the cohort, run the extract pages again first: a person or an index date that is missing from an extract gets <code>NA</code> in the join, and <code>NA</code> reads as “no event”, “alive” or “did not emigrate”.</p>
 <p><em>Paths and variable names in the examples are generic - replace them with your own.</em></p>
@@ -690,7 +690,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>First get each extract down to one row per person.</strong> <code>left_join()</code> only behaves predictably when the table you join on has <strong>one row per key</strong> (<code>pnr</code>, the pseudonymised person ID, or <code>pnr</code> + <code>index_date</code>). Many register extracts have multiple rows per person (long format). Reduce them to one row per person with <code>group_by() + slice()</code> or <code>pivot_wider()</code> - explained in <a href="./long-wide.html">Long ↔︎ wide format</a>. This page assumes your extracts are already in that shape.</p>
+<p><strong>First get each extract down to one row per key.</strong> <code>left_join()</code> only behaves predictably when the table you join on has <strong>one row per key</strong> (<code>pnr</code>, the pseudonymised person ID, or <code>pnr</code> + <code>index_date</code>). Many register extracts have multiple rows per person (long format). Reduce them to one row per key with <code>group_by() + slice()</code> or <code>pivot_wider()</code> - explained in <a href="./long-wide.html">Long ↔︎ wide format</a>. This page assumes your extracts are already in that shape.</p>
 </div>
 </div>
 </div>
@@ -752,7 +752,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Check 3: who did NOT match? (diagnostic - not necessarily an error)</span></span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>missing <span class="ot">&lt;-</span> <span class="fu">anti_join</span>(cohort, hip_fracture, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="co"># cohort rows not found in hip_fracture</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(missing) <span class="co"># &gt; 0 is expected for an outcome extract (no row = no event); for a covariate extract, investigate</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(missing) <span class="co"># outcome extract: 0 if it keeps every cohort row (event_date = NA for no event), &gt; 0 if it holds only the events; covariate extract: &gt; 0 means investigate</span></span>
 <span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Check 4: did every join actually add the columns you expected?</span></span>
 <span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(cohort)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -782,45 +782,47 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Two habits worth keeping:</p>
 <ul>
-<li><strong>Compute a variable once</strong> and reuse it, so age at index is the same number in the matching and in Table 1.</li>
+<li><strong>Use one formula everywhere.</strong> The age formula above is the one Build your study population and Comparison cohort use for <code>age_at_index</code>, so age at index is the same number in the matching and in Table 1.</li>
 <li><strong><code>if_else()</code></strong> for yes/no, <strong><code>case_when()</code></strong> for several categories - and use the same type in every branch (<code>1L</code>/<code>0L</code>, or text in all of them). Both are in the <a href="./function-guide.html">Function guide</a>.</li>
 </ul>
-<p>The censoring date and the event indicator are derived variables too, but they need dates from several extracts at once, so they come next.</p>
+<p>The end of follow-up and the event indicator are derived variables too, but they need dates from several extracts at once, so they come next.</p>
 </section>
 <section id="follow-up-time" class="level2">
 <h2 class="anchored" data-anchor-id="follow-up-time">Calculate follow-up time, censoring date and event variable</h2>
-<p>Before you can analyse, each cohort member needs a <strong>censoring date</strong> (when follow-up ends) and an <strong>event variable</strong> (did they experience the outcome?). A person is <strong>censored</strong> when their follow-up ends before they have had the outcome: at death (unless death is the outcome), emigration, crossover or the end of the study. You know they had not had the outcome by that date, and nothing about what came after it.</p>
-<p>The censoring date is the <em>earliest</em> of: event date, date of death, emigration date, the date a comparison person becomes exposed themselves (crossover) and end of study period. <code>event_date</code>, <code>death_date</code> and <code>emigration_date</code> were attached <a href="#death-emigration">above</a>. Three things in the code below:</p>
+<p>Before you can analyse, each cohort member needs an <strong>end of follow-up</strong> (the column <code>censor_date</code>) and an <strong>event variable</strong> (did they experience the outcome?). Follow-up ends at the outcome or, if that comes first, at censoring. A person is <strong>censored</strong> when their follow-up ends before they have had the outcome: at death (unless death is the outcome or a competing event), emigration, crossover or the end of the study. You know they had not had the outcome by that date, and nothing about what came after it. So for a person with the outcome, <code>censor_date</code> holds the outcome date; the column keeps that name because the analysis pages read it.</p>
+<p>The end of follow-up is the <em>earliest</em> of: event date, date of death, emigration date, the date a comparison person becomes exposed themselves (crossover) and end of study period. <code>event_date</code>, <code>death_date</code> and <code>emigration_date</code> were attached <a href="#death-emigration">above</a>. Three things in the code below:</p>
 <ul>
-<li><strong>Study end</strong> is the last date your data cover. If you matched a comparison cohort, use the same end date as in the matching.</li>
-<li><strong>The earliest date per row</strong> comes from <code>pmin()</code>, the vectorised version of <code>min()</code>. With <code>na.rm = TRUE</code> a missing date (no death date = alive) is skipped instead of making the censoring date <code>NA</code>.</li>
-<li><strong>The outcome counts only up to the censoring date</strong> (<code>event_date &lt;= censor_date</code>), so a diagnosis recorded after the person emigrated does not count.</li>
+<li><strong>Study end</strong> is a date you choose, no later than the last date that DOD, VNDS (the migration register) and your outcome register all cover (<a href="./death-and-emigration.html#checks">check how far they reach</a>): after that date a missing death date no longer means alive. If you matched a comparison cohort, use the same end date as in the matching (<code>STUDY_END</code> on Comparison cohort).</li>
+<li><strong>The earliest date per row</strong> comes from <code>pmin()</code>, the vectorised version of <code>min()</code>. With <code>na.rm = TRUE</code> a missing date (no death date = alive) is skipped instead of making the end of follow-up <code>NA</code>.</li>
+<li><strong>The outcome counts only up to the end of follow-up</strong> (<code>event_date &lt;= censor_date</code>), so a diagnosis recorded after the person emigrated does not count.</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate follow-up time, censoring date and event variable ------------------</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>study_end <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">"2022-12-31"</span>) <span class="co"># replace with your study end ("yyyy-mm-dd", R's date format)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate follow-up time, end of follow-up and event variable ----------------</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>study_end <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">"2022-12-31"</span>) <span class="co"># your study end ("yyyy-mm-dd"); if you matched, STUDY_</span><span class="re">END</span><span class="co"> from Comparison cohort</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Censoring date = the earliest of all possible stopping reasons</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># End of follow-up = the earliest of the event and every censoring reason</span></span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">censor_date =</span> <span class="fu">pmin</span>(</span>
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>      event_date,</span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>      death_date,</span>
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>      emigration_date,</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>      crossover_date, <span class="co"># comparison person becomes exposed (NA for everyone else)</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>      study_end,</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>      <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Follow-up time in days (Cox) and in years (rates, Poisson)</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">time_days =</span> <span class="fu">as.numeric</span>(censor_date <span class="sc">-</span> index_date),</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">followup_years =</span> time_days <span class="sc">/</span> <span class="fl">365.25</span>,</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Outcome variable: 1 = outcome on or before the censoring date, 0 = censored</span></span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">outcome =</span> <span class="fu">as.integer</span>(<span class="sc">!</span><span class="fu">is.na</span>(event_date) <span class="sc">&amp;</span> event_date <span class="sc">&lt;=</span> censor_date)</span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(time_days <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="co"># drop zero/negative follow-up (see below)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Crossover.</strong> A comparison person who later becomes exposed stops being a comparison person on that day, so follow-up is censored at <code>crossover_date</code> (made in <a href="./comparison-cohort.html">Comparison cohort</a>, <code>NA</code> for the exposed and for comparison persons who never become exposed). Without that line, time after their own exposure is counted as unexposed time. If your cohort has no <code>crossover_date</code> column (no comparison group, or one that can never become exposed), leave the line out. The alternative to censoring is to let the person <strong>switch group</strong> at crossover and contribute exposed time from then on. That needs a dataset with several rows per person, see <a href="./time-varying.html">Time-varying exposure</a>.</p>
-<p><strong>Zero or negative follow-up.</strong> The outcome and emigration dates are taken only <em>after</em> index when they are extracted, and both are joined on <code>pnr</code> + <code>index_date</code>, so they cannot give <code>time_days &lt;= 0</code>. A death date on or before the index date can, and so can an index date after <code>study_end</code>. Such a person was never at risk, and zero or negative time breaks the analysis (a Poisson model fails on <code>log(0)</code>; a Cox model runs without a warning and gives a wrong answer), so the <code>filter()</code> above drops them. Count how many, and look at a death on or before index: it points to a problem in the cohort or the death register.</p>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>      crossover_date, <span class="co"># comparison person becomes exposed (NA for everyone else).</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>                      <span class="co"># No crossover_date column (no comparison group)? Delete this</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>                      <span class="co"># line, or the block stops with "object 'crossover_date' not found"</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>      study_end,</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>      <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Follow-up time in days (Cox) and in years (rates, Poisson)</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">time_days =</span> <span class="fu">as.numeric</span>(censor_date <span class="sc">-</span> index_date),</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">followup_years =</span> time_days <span class="sc">/</span> <span class="fl">365.25</span>,</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Outcome variable: 1 = outcome on or before the end of follow-up, 0 = censored</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">outcome =</span> <span class="fu">as.integer</span>(<span class="sc">!</span><span class="fu">is.na</span>(event_date) <span class="sc">&amp;</span> event_date <span class="sc">&lt;=</span> censor_date)</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(time_days <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="co"># drop zero/negative follow-up (see below)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Crossover.</strong> A comparison person who later becomes exposed stops being a comparison person on that day, so follow-up is censored at <code>crossover_date</code> (made in <a href="./comparison-cohort.html">Comparison cohort</a>, <code>NA</code> for the exposed and for comparison persons who never become exposed). Without that line, time after their own exposure is counted as unexposed time. If your cohort has no <code>crossover_date</code> column (no comparison group, or one that can never become exposed), leave the line out. The alternative to censoring is to let the person <strong>switch group</strong> at crossover and contribute exposed time from then on. That needs start/stop data with several rows per person; <a href="./time-varying.html">Time-varying variables</a> builds them with <code>tmerge()</code>, there for a measured covariate.</p>
+<p><strong>Zero or negative follow-up.</strong> The outcome and emigration dates are taken only <em>after</em> index when they are extracted, and both are joined on <code>pnr</code> + <code>index_date</code>, so they cannot give <code>time_days &lt;= 0</code>. A death date on or before the index date can, and so can an index date after <code>study_end</code>. Such a person was never at risk, and zero or negative time breaks the analysis (a Poisson model with <code>offset(log(time))</code> stops with an error on <code>log(0)</code>; <code>survival::coxph()</code> runs without a warning, tested with R 4.5 and survival 3.8, and gives a wrong answer), so the <code>filter()</code> above drops them. Count how many, and look at a death on or before index: it points to a problem in the cohort or the death register.</p>
 <p>The <code>filter()</code> does not catch prevalent cases. A person who had the outcome before index stays in the cohort, and if they have a later contact with the same code (a check-up, say), it counts as a new event soon after index. Prevalent cases are removed earlier: for the exposed in <a href="./build-study-population.html">Build your study population</a>, for comparison persons on <a href="./comparison-cohort.html">Comparison cohort</a>, which draws only people who are outcome-free on the index date. Check by counting the people in the cohort with an outcome code on or before index in LPR.</p>
 <section id="death-as-outcome" class="level3">
 <h3 class="anchored" data-anchor-id="death-as-outcome">Death as the outcome</h3>
@@ -842,7 +844,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">status_code =</span> <span class="fu">case_when</span>(</span>
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>      <span class="sc">!</span><span class="fu">is.na</span>(event_date) <span class="sc">&amp;</span> event_date <span class="sc">&lt;=</span> censor_date <span class="sc">~</span> <span class="dv">1</span>, <span class="co"># outcome first (also on a tie with death)</span></span>
 <span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>      <span class="sc">!</span><span class="fu">is.na</span>(death_date) <span class="sc">&amp;</span> death_date <span class="sc">&lt;=</span> censor_date <span class="sc">~</span> <span class="dv">2</span>, <span class="co"># death first (competing risk)</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="dv">0</span> <span class="co"># otherwise censored (emigration/study end)</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="dv">0</span> <span class="co"># otherwise censored (emigration, crossover or study end)</span></span>
 <span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    )</span>
 <span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
@@ -881,7 +883,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="see-also" class="level2">
 <h2 class="anchored" data-anchor-id="see-also">See also</h2>
 <ul>
-<li><a href="./long-wide.html">Long ↔︎ wide format</a>: get each extract down to one row per person</li>
+<li><a href="./long-wide.html">Long ↔︎ wide format</a>: get each extract down to one row per key</li>
 <li><a href="./function-guide.html#join-assemble-tables">Functions: joins</a>: the join types, joins on several keys and <code>bind_rows()</code></li>
 <li><a href="./function-guide.html">Functions: overview</a>: all functions for transforming data</li>
 <li><a href="./extract-from-lpr.html">Extract from LPR</a>: practical example of long register data and inner_join</li>

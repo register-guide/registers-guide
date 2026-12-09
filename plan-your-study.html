@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Plan a register-based study before coding: research question, which Danish registers cover exposure and outcome, covariates from a DAG, comparator cohort.">
 
 <title>Plan a Danish register-based study – Register Guide</title>
@@ -641,7 +641,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -653,10 +653,10 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Use this page before you write any code, ideally before you apply for data. It takes you through what to settle on paper: a precise research question, which registers cover your exposure, outcome and covariates, which covariates to adjust for (chosen with a causal diagram), and who your comparison group is. When you are done you have a one-page overview of the study and the start of an analysis plan. Nothing here needs R or access to Statistics Denmark (DST).</p>
+<p>Use this page before you write any code, ideally before you apply for data (the application itself is not covered in this guide). It takes you through what to settle on paper: a precise research question, which registers cover your exposure, outcome and covariates, which covariates to adjust for (chosen with a causal diagram), and who your comparison group is. When you are done you have a one-page overview of the study and the start of an analysis plan. Nothing here needs R or access to Statistics Denmark (DST).</p>
 <section id="study-type" class="level2">
 <h2 class="anchored" data-anchor-id="study-type">What type of study are you doing?</h2>
-<p>Almost all register-based research is observational: you observe what has already happened, without intervening. Registers record the past, so you cannot randomise anyone. The two classic analytical designs are case-control and cohort; <a href="./build-study-population.html">Build your study population</a> shows how to build a matched cohort study.</p>
+<p>Almost all register-based research is observational: you observe what has already happened, without intervening. Registers record the past, so you cannot randomise anyone. The two classic analytical designs are case-control and cohort.</p>
 <details>
 <summary>
 Case-control or cohort: what is the difference?
@@ -694,7 +694,7 @@ Case-control or cohort: what is the difference?
 <tr class="even">
 <td><strong>Effect measure</strong></td>
 <td>Incidence, relative risk (RR), hazard ratio</td>
-<td>Odds ratio (OR)</td>
+<td>Odds ratio (OR); with risk-set sampling it estimates the rate ratio</td>
 </tr>
 <tr class="odd">
 <td><strong>In registers</strong></td>
@@ -703,10 +703,11 @@ Case-control or cohort: what is the difference?
 </tr>
 </tbody>
 </table>
-<p>A <strong>cohort</strong> study follows people forward in time from the index date and measures how many develop the outcome, which is why you can compute incidence and risk. It is well suited when you have several outcomes (see the <code>all_dx</code> approach in <a href="./extract-from-lpr.html">Extract from LPR</a>).</p>
-<p>A <strong>case-control</strong> study starts from those who already have the outcome and matches them with controls without it. That is efficient for rare outcomes, but cannot compute absolute risk.</p>
-<p>With register data you can do both, because the entire population’s history is available. <a href="./build-study-population.html">Build your study population</a> shows a matched cohort study step by step, and <a href="./case-control.html">Case-control</a> the other design.</p>
+<p>A <strong>cohort</strong> study follows people forward in time from the index date and measures how many develop the outcome, which is why you can compute incidence and risk. It is well suited when you have several outcomes (<a href="./extract-from-lpr.html">Extract from LPR</a> shows how to extract all diagnoses once and reuse them for each outcome).</p>
+<p>A <strong>case-control</strong> study starts from those who already have the outcome and matches each case with controls who were still at risk on the case’s date (risk-set sampling: a control can become a case later). That is efficient for rare outcomes, but it does not directly give absolute risks.</p>
+<p>With register data you can do both, because the whole population is covered, back to each register’s start year.</p>
 </details>
+<p><a href="./build-study-population.html">Build your study population</a> shows a matched cohort study step by step, and <a href="./case-control.html">Case-control</a> the other design. When the person or the family can serve as their own control, see <a href="./special-designs.html">Self-controlled and sibling designs</a>.</p>
 </section>
 <section id="key-concepts" class="level2">
 <h2 class="anchored" data-anchor-id="key-concepts">Key concepts</h2>
@@ -717,7 +718,7 @@ Case-control or cohort: what is the difference?
 </section>
 <section id="index-date" class="level3">
 <h3 class="anchored" data-anchor-id="index-date">Index date</h3>
-<p>The start date of follow-up, the point from which you begin counting. For operated patients this is typically the date of surgery. For matched comparators the same date as the matched operated patient is assigned. In a <a href="./case-control.html">case-control study</a> the index date is the case’s outcome date, and its controls get the same date.</p>
+<p>The start date of follow-up, the point from which you begin counting. For operated patients this is typically the date of surgery. Matched comparators usually get the date of the person they are matched to (a design choice, see <a href="#comparator-cohort">Who do you compare with?</a>). In a <a href="./case-control.html">case-control study</a> the index date is the case’s outcome date, and its controls get the same date.</p>
 </section>
 <section id="exposure" class="level3">
 <h3 class="anchored" data-anchor-id="exposure">Exposure</h3>
@@ -734,7 +735,7 @@ Case-control or cohort: what is the difference?
 </section>
 <section id="what-do-i-want-to-investigate" class="level2">
 <h2 class="anchored" data-anchor-id="what-do-i-want-to-investigate">1. What do I want to investigate?</h2>
-<p>Formulate your research question precisely before looking at any data. The six questions below are the ones every later page assumes you have answered.</p>
+<p>Formulate your research question precisely before looking at any data. The seven questions below are the ones every later page assumes you have answered.</p>
 <div class="callout callout-style-simple callout-note">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -746,10 +747,6 @@ Case-control or cohort: what is the difference?
 </div>
 </div>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 44%">
-<col style="width: 55%">
-</colgroup>
 <thead>
 <tr class="header">
 <th>Question</th>
@@ -759,32 +756,36 @@ Case-control or cohort: what is the difference?
 <tbody>
 <tr class="odd">
 <td>Who is my population?</td>
-<td>Adults living in Denmark, 2010–2024</td>
+<td>Adults with bariatric surgery 2010–2024, and matched comparators from the general population</td>
 </tr>
 <tr class="even">
+<td>Who is eligible at index?</td>
+<td>Age 18 or over, 5 years of continuous residence in Denmark, no hip fracture before index</td>
+</tr>
+<tr class="odd">
 <td>What is my exposure?</td>
 <td>Bariatric surgery</td>
 </tr>
-<tr class="odd">
-<td>What is my outcome?</td>
-<td>Hip fracture (ICD-10 S72.0-S72.2: femoral neck, pertrochanteric, subtrochanteric)</td>
-</tr>
 <tr class="even">
+<td>What is my outcome?</td>
+<td>Hip fracture, ICD-10 codes S72.0-S72.2: femoral neck, pertrochanteric, subtrochanteric (<a href="./understand-lpr.html#icd-codes-and-the-d-prefix">ICD-10</a> is the International Classification of Diseases)</td>
+</tr>
+<tr class="odd">
 <td>When does follow-up start?</td>
 <td>Date of surgery (index date)</td>
 </tr>
-<tr class="odd">
-<td>When does it end?</td>
-<td>Diagnosis, death, emigration, or end of study period</td>
-</tr>
 <tr class="even">
+<td>When does it end?</td>
+<td>Hip fracture, death, emigration, or end of study period</td>
+</tr>
+<tr class="odd">
 <td>Which confounders should be adjusted for?</td>
 <td>Age, sex, comorbidity, SES (socioeconomic status)</td>
 </tr>
 </tbody>
 </table>
-<p>Make sure follow-up starts at the same moment eligibility and exposure are decided. When those drift apart you get <a href="./dst-pitfalls.html#immortal-time-bias">immortal time bias</a>.</p>
-<p>Death ends follow-up, but for any outcome other than death itself it is a competing event, not ordinary censoring: a person who has died cannot get the outcome later. Decide now whether you estimate a rate ratio or an absolute risk, see <a href="./time-to-event.html#competing-risks">Competing risks</a>.</p>
+<p>Make sure follow-up starts at the same moment eligibility and exposure are decided. When those drift apart you get <a href="./dst-pitfalls.html#immortal-time-bias">immortal time bias</a>. <a href="./build-study-population.html#step-4">Build your study population</a> shows how to apply the eligibility rules on the index date.</p>
+<p>Death ends follow-up, but for any outcome other than death from all causes it is a competing event, not ordinary censoring: a person who has died cannot get the outcome later. Decide now whether you estimate a cause-specific hazard ratio (does the exposure change the rate of the outcome?) or an absolute risk (the cumulative incidence), see <a href="./time-to-event.html#competing-risks">Competing risks</a>.</p>
 </section>
 <section id="which-registers-cover-what" class="level2">
 <h2 class="anchored" data-anchor-id="which-registers-cover-what">2. Which registers cover what?</h2>
@@ -819,15 +820,15 @@ Case-control or cohort: what is the difference?
 </tr>
 <tr class="even">
 <td>Education</td>
-<td>UDDA - Education Register</td>
+<td><a href="./register-reference.html#udda">UDDA</a> - Education Register</td>
 </tr>
 <tr class="odd">
 <td>Income</td>
-<td>FAIK - Family Income Register</td>
+<td><a href="./register-reference.html#faik">FAIK</a> - Family Income Register</td>
 </tr>
 <tr class="even">
 <td>Employment</td>
-<td>AKM - Labour Classification Module</td>
+<td><a href="./register-reference.html#akm">AKM</a> - Labour Classification Module</td>
 </tr>
 </tbody>
 </table>
@@ -843,7 +844,7 @@ Case-control or cohort: what is the difference?
 <li><strong>Do NOT adjust for mediators:</strong> variables that lie <em>on</em> the causal pathway between exposure and outcome (this removes part of the effect you want to measure).</li>
 <li><strong>Do NOT adjust for colliders:</strong> common effects of two variables (this opens a spurious association).</li>
 </ul>
-<p>You do not have to work the rules out by hand. <a href="https://dagitty.net/">dagitty.net</a> takes your drawing and returns the <strong>minimal adjustment set</strong>: the smallest group of variables that removes the confounding without opening a new bias through a collider.</p>
+<p>You do not have to work the rules out by hand. <a href="https://dagitty.net/">dagitty.net</a> takes your drawing and returns the <strong>minimal sufficient adjustment sets</strong>: sets of variables that remove the confounding without opening a new bias through a collider, and from which no variable can be dropped. There can be more than one; pick one whose variables you can measure well in the registers.</p>
 <details>
 <summary>
 Example study (illustration only): a DAG for surgery and hip fracture, with a confounder, a mediator and a collider
@@ -938,13 +939,14 @@ End of follow-up:
               Death (DOD): a competing event, not ordinary censoring
               Emigration (VNDS): censoring
               End of study period (31 Dec 2024): censoring</code></pre>
+<p>SKS is the Danish health care classification that holds the procedure codes (<a href="./procedures.html#sks-codes">SKS codes</a>). <code>lpr_sksopr</code> and <code>lpr_a_procregistrering</code> are the LPR procedure tables before and after the 2019 change (<a href="./understand-lpr.html#lpr-is-split-into-two-periods">Understand LPR</a>). FAIK holds income per family, so you reach it from a person through <code>familie_id</code>, the family key in BEF.</p>
 </details>
 </section>
 <section id="write-an-analysis-plan" class="level2">
 <h2 class="anchored" data-anchor-id="write-an-analysis-plan">6. Write an analysis plan</h2>
 <p>An analysis plan is a document you write before looking at your data. It commits you to design, statistics and variables before results can colour your decisions.</p>
 <ul>
-<li><strong>Skeleton:</strong> use the <a href="https://www.strobe-statement.org/checklists/">STROBE checklists</a> (Strengthening the Reporting of Observational Studies in Epidemiology). For studies on routinely collected data, RECORD (REporting of studies Conducted using Observational Routinely-collected health Data) extends STROBE, and <a href="https://www.equator-network.org/reporting-guidelines/record-pe/">RECORD-PE</a> covers pharmacoepidemiology.</li>
+<li><strong>Skeleton:</strong> use the <a href="https://www.strobe-statement.org/checklists/">STROBE checklists</a> (Strengthening the Reporting of Observational Studies in Epidemiology). For studies on routinely collected data, <a href="https://www.equator-network.org/reporting-guidelines/record/">RECORD</a> (REporting of studies Conducted using Observational Routinely-collected health Data) extends STROBE, and <a href="https://www.equator-network.org/reporting-guidelines/record-pe/">RECORD-PE</a> covers pharmacoepidemiology.</li>
 <li><strong>Pre-registration:</strong> you can register the plan publicly before you start, for example on the <a href="https://help.osf.io/article/330-welcome-to-registrations">Open Science Framework</a>.</li>
 </ul>
 <div class="callout callout-style-simple callout-note">
@@ -953,7 +955,7 @@ End of follow-up:
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Power and sample size.</strong> Even large registers have limited power (the ability to detect an effect that is really there) for rare outcomes or small subgroups. Already in the plan, consider the smallest effect you could meaningfully detect with your expected number of events. The <code>pwr</code> package does simple power and sample-size calculations; for survival and rate designs it is the number of events, more than the number of people, that drives your power.</p>
+<p><strong>Power and sample size.</strong> Even large registers have limited power (the ability to detect an effect that is really there) for rare outcomes or small subgroups. Already in the plan, consider the smallest effect you could meaningfully detect with your expected number of events. The <code>pwr</code> package covers classic tests (t-tests, proportions, correlations), not survival designs; <a href="https://cran.r-project.org/package=powerSurvEpi"><code>powerSurvEpi</code></a> calculates power and sample size for survival analyses of epidemiological studies. For survival and rate designs it is the number of events, more than the number of people, that drives your power.</p>
 </div>
 </div>
 </div>
@@ -964,6 +966,7 @@ End of follow-up:
 <ul>
 <li><strong>New to R:</strong> <a href="./r-intro.html">R: the bare essentials</a></li>
 <li><strong>Ready for the DST server:</strong> <a href="./log-in-dst.html">Log in to DST</a></li>
+<li><strong>Already set up on DST:</strong> <a href="./build-study-population.html">Build your study population</a></li>
 </ul>
 
 

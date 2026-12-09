@@ -823,7 +823,7 @@ Which variables to match on, and how many comparison persons per exposed
 <section id="step-1---prepare-the-exposed-for-matching" class="level2 step-heading">
 <h2 class="step-heading anchored" data-anchor-id="step-1---prepare-the-exposed-for-matching">Step 1 - Prepare the exposed for matching</h2>
 <p>Identifying the exposed, excluding prevalent cases and applying the inclusion criteria on the index date are done on <a href="./build-study-population.html">Build your study population</a> (Steps 2 to 4). After Step 4 there, <code>exposed</code> already has the date of birth, the sex code and the age at index. Here you only add the variables you match on.</p>
-<p><strong>Age at index.</strong> The exposed got <code>age_at_index</code> from <code>eligible_on()</code> there, as exact calendar years with <code>time_length(interval(foed_dag, index_date), "years")</code>: 18.0 on the 18th birthday, where days / 365.25 can give 17.9986 (when the 18 years hold four 29 Februaries) and drop that person at a cutoff such as <code>age_at_index &gt;= 18</code>. The comparison persons get theirs in Step 4 with the same calculation. Compute age that one way and reuse it, so the matching age and Table 1 always agree; deriving other columns, such as BMI, is covered in <a href="./joins.html#derived-variables-create-new-columns">Join extracts and define follow-up</a>.</p>
+<p><strong>Age at index.</strong> The exposed got <code>age_at_index</code> from <code>eligible_on()</code> there, as exact calendar years with <code>time_length(interval(foed_dag, index_date), "years")</code>: 18.0 on the 18th birthday, where days / 365.25 can give 17.9986 (when the 18 years hold four 29 Februaries) and drop that person at a cutoff such as <code>age_at_index &gt;= 18</code>. The comparison persons get theirs in Step 4 with the same calculation. Compute age that one way everywhere, so the matching age and Table 1 always agree; deriving other columns, such as BMI, is covered in <a href="./joins.html#derived-variables-create-new-columns">Join extracts and define follow-up</a>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 1: prepare the exposed for matching -------------------------------------</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)     <span class="co"># mutate, distinct</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate) <span class="co"># year(); interval() and time_length() for age in Steps 3 and 4</span></span>
@@ -889,9 +889,10 @@ Which variables to match on, and how many comparison persons per exposed
 <span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
 <span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, exposure_date)</span>
 <span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="co"># 2.3 Save as .rds, so a new R session can start from here ---------------------</span></span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(outcome, <span class="st">"path/to/outcome_dates.rds"</span>)     <span class="co"># first outcome per person</span></span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(exp_dt,  <span class="st">"path/to/exposure_dates.rds"</span>)    <span class="co"># first exposure per person</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="co"># 2.3 Optional: save the dates. A new R session can readRDS() them instead of</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="co"># extracting again, but must still rerun Step 1 and the pool block before Step 3.</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(outcome, <span class="st">"path/to/outcome_dates.rds"</span>)     <span class="co"># first outcome per person</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(exp_dt,  <span class="st">"path/to/exposure_dates.rds"</span>)    <span class="co"># first exposure per person</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The date of death is already in the person table (<code>persons</code>, Step 1 on Build your study population), and residence comes from the migration events at match time, because the answer depends on the index date.</p>
 </section>
 <section id="code-build-the-pool" class="level3">
@@ -955,7 +956,7 @@ Which variables to match on, and how many comparison persons per exposed
 <p>Route A has three parts: build one table in the format <code>exposureMatch()</code> needs, call the function, and reshape the result to the columns Step 4 expects. (The manual Route B uses <code>exposed</code> and <code>pool</code> directly and needs none of this.)</p>
 <p><strong>3A.1 Build the matching table.</strong> <code>all_persons</code> holds the exposed and the pool together. Besides a unique row id (<code>spell_id</code>) and the matching variables, <code>exposureMatch()</code> needs these columns:</p>
 <ul>
-<li><code>case_flag</code>, passed to the argument <code>event</code>: 1 for a case (the exposed person, on the residence spell that contains their index date), 0 for a potential control. Do not name the column <code>event</code> itself: <code>matchReport()</code> then stops with an error, because inside it the name <code>event</code> picks up the column instead of the column name.</li>
+<li><code>case_flag</code>, passed to the argument <code>event</code>: 1 for a case (the exposed person, on the residence spell that contains their index date), 0 for a potential control. Do not name the column <code>event</code> itself: from heaven 2026.10.26 on, <code>matchReport()</code> then stops with an error, because inside it the name <code>event</code> picks up the column instead of the column name. Versions from August 2022 to September 2026 did the opposite: a column named <code>event</code> worked, and any other name silently gave an empty reuse table. Check yours with <code>packageVersion("heaven")</code>.</li>
 <li><code>case_index</code>: the exposed person’s index date on their case row, <code>NA</code> for potential controls.</li>
 <li><code>end_fu</code>: the date the row can no longer be selected as a control. It is the earliest of the end of the residence spell (emigration), death, the person’s own exposure (crossover), their first outcome and the study end.</li>
 <li><code>eligible_from</code>: the day before the person first meets the same inclusion criteria as the exposed in <a href="./build-study-population.html#step-4">Step 4 on Build your study population</a>, here age 18 and 5 years of continuous residence. It is passed as a <code>date.terms</code> column, which must be strictly before the case’s index date; the day before means a control who turns 18 on the index date counts, as in Step 4.</li>
@@ -1189,7 +1190,7 @@ Route B on a large pool: pre-split it by sex and birth year for speed
 <li><strong>Exposure-free ON index, not “never exposed”:</strong> do not exclude everyone ever exposed (crossover).</li>
 <li><strong>Exclude prevalent outcome</strong> in both groups, each relative to its own index date.</li>
 <li><strong><code>set.seed()</code> and a fixed row order before sampling:</strong> otherwise the matching is not reproducible.</li>
-<li><strong>Compute age ONCE</strong> (<code>time_length(interval())</code>, as on Build your study population) and reuse the variable, so matching age and Table 1 agree.</li>
+<li><strong>Compute age with one formula</strong> (<code>time_length(interval())</code>, as on Build your study population and Join extracts), so matching age and Table 1 agree.</li>
 <li><strong>One row per person in the pool</strong> (in Route A’s matching table, one per residence spell): check it before matching (duplicate rows give duplicate matches).</li>
 <li><strong>Avoid over-matching:</strong> match only on confounders.</li>
 <li><strong>With replacement</strong> (or crossover) → clustered standard errors in the analysis.</li>
@@ -1220,7 +1221,7 @@ Route B on a large pool: pre-split it by sex and birth year for speed
 </tr>
 <tr class="odd">
 <td>Age at index, sex</td>
-<td>Already in <code>full_cohort.rds</code> (Step 4); derived variables: <a href="./joins.html#derived-variables-create-new-columns">Join extracts and define follow-up</a></td>
+<td><code>sex</code>, <code>foed_dag</code> and <code>age_at_index</code> are in <code>full_cohort.rds</code> (Step 4); <a href="./joins.html#derived-variables-create-new-columns">Join extracts and define follow-up</a> recomputes age as <code>age</code> with the same formula, and shows other derived variables</td>
 </tr>
 <tr class="even">
 <td>Socioeconomic variables</td>
