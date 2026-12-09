@@ -56,6 +56,7 @@ education and ATC (Anatomical Therapeutic Chemical classification) codes.
 
 ```r
 library(heaven)
+library(dplyr) # filter()
 
 # Age bands: the split points are added to each person's birth date
 df_split <- lexisSeq(
@@ -78,6 +79,11 @@ df_split <- lexisSeq(
 # The new columns (age_band, period) count how many split points have passed.
 # Ready for a Cox model with time-varying covariates. To split on event dates
 # (e.g. comorbidity onset) instead, use lexisTwo().
+
+# A split point that falls exactly on a person's start date (for example
+# follow-up starting on 2010-01-01) leaves a row with out == inn. coxph()
+# turns such rows into NA with a warning, so drop them:
+df_split <- df_split %>% filter(out > inn)
 ```
 
 **Drug exposure from LMDB:** calculate exposure periods from prescription data (e.g. "was the person on metformin at index date?").
