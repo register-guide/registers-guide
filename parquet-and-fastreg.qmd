@@ -54,8 +54,9 @@ endings:
   the register folders (the folder where you see `bef/`): you need it in
   step 3.
 - **`.parquet`, but no `year=` subfolders**: the registers are in parquet, but
-  not in fastreg's layout, so `read_register()` cannot find them by name. Do
-  steps 2 and 3, then go to [When `read_register()` cannot find the
+  not in fastreg's layout, so `read_register()` cannot find them by name. Note
+  the path of the folder that holds the register folders, do steps 2 and 3,
+  then go to [When `read_register()` cannot find the
   register](#when-read-register-fails) instead of step 4.
 - **`.sas7bdat`, and no parquet copy in either folder**: that register is not
   converted. SAS files under `rawdata/` alone do not tell you that: they are
@@ -182,7 +183,7 @@ differently.
   | `list_parquet_datasets()` prints `character(0)`, or `read_register()` stops with `` `values` must have at least one element ``, often with a warning `Failed to search directory` | fastreg found no register in its own layout in the folders it searched                      | First check that the `options()` call has been run in this session: `getOption("fastreg.project_workdata_dir")` answers `NULL` if it has not. Without it, fastreg 0.14.1 guesses `E:/[projectnumber]/workdata`, which is not the layout the paths in this guide follow. Then compare your two paths with File Explorer, letter by letter. If they are right, the registers are in parquet but not laid out as fastreg expects: see [When `read_register()` cannot find the register](#when-read-register-fails) |
   | `` `name` must be one of "akm", "bef", ... ``                                                                                                                             | fastreg found registers, but none with the name you wrote                                   | The message lists the names it found. Use one of them, or see [When `read_register()` cannot find the register](#when-read-register-fails)                                                                                                                                                                                                          |
   | `Can't set the rawdata/ path without a project ID` (or `workdata/`)                                                                                                       | The `options()` call has not been run in this session, and your working directory is outside the project folder | Run the `options()` call from [step 3](#fastreg-paths), then the test again                                                                                                                                                                                                                                                                        |
-  | `There seems to be multiple Parquet datasets with the same name but in different locations`                                                                               | Two folders under your paths hold a register with that name, for example an old and a new conversion | The message lists both paths. Set the path in step 3 to the folder you actually use, or read the one you want with `read_parquet_dataset()` and its full path |
+  | `There seems to be multiple Parquet datasets with the same name but in different locations`                                                                               | Two folders under your paths hold a register with that name, for example an old and a new conversion | The message lists both paths. Set the two paths in step 3 so that only one copy is below them (fastreg searches both), or read the one you want with `read_parquet_dataset()` and its full path |
 
 ### Column names in lower case {#lower-case-names}
 
@@ -215,9 +216,8 @@ the test printed:
   | At the start of every session, on fastreg 0.14.3 or newer | Reinstall duckplyr and duckdb ([Log in to DST](log-in-dst.qmd#update-duckplyr), [versions](#fastreg-versions)) |
   | At the top of every script that reads a register | The `options()` call that tells fastreg where the registers are ([step 3](#fastreg-paths))                                             |
 
-If your registers were already in parquet and the test read worked, the setup
-is done. Go on to [Read a register: open, filter, select,
-collect](extraction-step-by-step.qmd).
+If the test read worked, the setup is done. Go on to [Read a register: open,
+filter, select, collect](extraction-step-by-step.qmd).
 
 The rest of the page is for special cases: [converting SAS files to
 parquet](#convert-sas-to-parquet) (once per project, and usually one person
@@ -326,7 +326,7 @@ library(arrow) # write_dataset() - writes parquet
 library(dplyr) # %>%, rename_with(), mutate()
 library(lubridate) # year()
 
-sas_file <- "E:/rawdata/[projectnumber]/Grunddata/[register-folder]/my_register.sas7bdat" # EDIT: the file's path in File Explorer
+sas_file <- "E:/rawdata/[projectnumber]/Grunddata/[register-folder]/my_register.sas7bdat" # EDIT: the file's path in File Explorer, with / not backslashes
 out_dir <- "E:/workdata/[projectnumber]/[your-parquet-folder]/my_register/"
 
 # 1. Read the whole SAS file into R - the whole register is now in RAM.
