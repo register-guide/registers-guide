@@ -121,7 +121,10 @@ mun_table <- read_sas(
 
 ::: {.callout-note}
 Format tables are loaded directly into R's memory (not lazy evaluation). You
-must `collect()` DuckDB data before joining with them.
+must `collect()` DuckDB data before joining with them. Filter and select
+first, as in [Filter rows and select columns before
+`collect()`](extraction-step-by-step.qmd#filter-before-collect); in a study you
+would usually keep only your cohort.
 :::
 
 ::: {.callout-tip}
@@ -187,7 +190,9 @@ mun_table <- read_sas(
 # Use for years after the 2007 municipal reform (V4)
 
 bef_with_mun <- bef %>%
-  collect() %>% # collect BEFORE joining with SAS file
+  filter(year == 2020) %>% # only the rows you need (your cohort, your years)
+  select(pnr, year, kom) %>% # only the columns you use
+  collect() %>% # into R before joining with the SAS file
   mutate(kom = as.character(kom)) %>% # c_ file: START is character, kom is often numeric
   left_join(mun_table, by = c("kom" = "START")) # attach municipality name via the kom code
 ```
@@ -206,7 +211,9 @@ socio13_table <- read_sas(
 # (see "Which variant to pick")
 
 akm_with_labels <- akm %>%
-  collect() %>% # collect BEFORE joining with SAS file
+  filter(year == 2020) %>% # only the rows you need (your cohort, your years)
+  select(pnr, year, socio13) %>% # only the columns you use
+  collect() %>% # into R before joining with the SAS file
   left_join(socio13_table, by = c("socio13" = "START")) # attach label per code
 ```
 
@@ -378,7 +385,8 @@ udda_level <- udda_level %>%
 
 # Join it on, then check how many found no match
 udda_with_level <- udda %>%
-  collect() %>% # collect BEFORE joining with SAS file
+  select(pnr, year, hfaudd) %>% # only the columns you use; filter to your cohort and years too
+  collect() %>% # into R before joining with the SAS file
   mutate(hfaudd = str_pad(as.character(hfaudd), width = 4, pad = "0")) %>% # four-character text with leading zeros, as in the c_ file (NA stays NA)
   left_join(udda_level, by = c("hfaudd" = "START"))
 
