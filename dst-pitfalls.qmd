@@ -155,8 +155,8 @@ not found", even though the column is there under another spelling.
 This guide assumes Parquet files with lower-case column names, and its code
 does not rename columns after reading ([Column names in lower
 case](parquet-and-fastreg.qmd#lower-case-names)). fastreg's `convert()` (0.6.0 or
-newer) writes the names in lower case; if your project makes its Parquet files another way,
-lower-case the names before the files are written.
+newer) writes the names in lower case; if your project makes its Parquet
+files another way, lower-case the names before the files are written.
 
 **Check** the names of each register you use:
 
@@ -421,8 +421,8 @@ adjusting for something different than you think - and you get no error message.
 
 **Immortal time** is follow-up during which, because of how exposure is defined,
 the outcome could not occur. **Immortal time bias** arises when that time is
-counted as exposed time, or left out ([Suissa
-2008](https://doi.org/10.1093/aje/kwm324)). There is no error and no
+counted as exposed time, or left out (Suissa 2008, cited at the end of this section).
+There is no error and no
 warning, only an effect estimate that looks too good. It is easy to do with
 register data, because you define the groups looking back at what eventually
 happened.
@@ -486,7 +486,8 @@ two uses look identical in the code.
 
 It is only a year at all if the register arrived as one file per year. Some
 registers arrive as a single file covering everything, and then every row
-carries the same `year` whatever its date. In one delivery, `dodsaars` spans 1970 to 2001 and says 2024 on every row, and
+carries the same `year` whatever its date. In one delivery, `dodsaars` spans
+1970 to 2001 and says 2024 on every row, and
 `lpr_a_kontakt` is one file holding every contact that ended in 2017 or later,
 so counting by `year` puts LPR1 (the oldest format of the National Patient Register), LPR2, MiniPAS (records from private hospitals)
 and LPR3 contacts in the same single year.
@@ -538,7 +539,8 @@ are counted twice, once from each table. Both LPR_A tables need the filter
 `lprindberetningssystem == "LPR3"`, and that filter can drop real contacts when
 your `lpr_adm` delivery ends before 31 March 2019. Why the tables are mixed is
 in [Understand LPR](understand-lpr.qmd#lpr-a-format), and the code with the
-check on your own delivery, for both tables, is in [Extract from
+check on your own delivery, including that both tables have the column, is in
+[Extract from
 LPR](extract-from-lpr.qmd#lpr3-filter-caveat).
 
 ## 14. LPR2 contacts that never closed are not in `lpr_adm` {#lpr2-open-contacts}
