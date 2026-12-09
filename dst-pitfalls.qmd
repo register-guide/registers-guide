@@ -30,7 +30,7 @@ population](build-study-population.qmd#save-cohort)).
   | If ...                                                        | Trap                                                                                                |
   | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
   | a large extraction slows the server or your process is closed | [2. RAM (the server's working memory) is shared](#ram-is-shared---clean-up-after-large-extractions) |
-  | a join stops with "Column `pnr` not found"                    | [3. Column names must be in lower case](#tolower)                                                   |
+  | a `select()` or join stops because `pnr` is missing           | [3. Column names must be in lower case](#tolower)                                                   |
   | a date filter keeps no rows, or every row                     | [4. Date columns are not always in Date format](#4-date-columns-are-not-always-in-date-format)      |
   | a filter on a local list of values stops with an error or keeps every row | [8. `!!` (bang-bang) forgotten](#bang-bang)                                             |
   | a filter on `year` returns everything or nothing              | [11. `year` is a folder name, not a date](#year-is-not-a-date)                                      |
@@ -149,8 +149,10 @@ environment](good-coding-practice.qmd#mind-your-ram).
 ## 3. Column names must be in lower case {#tolower}
 
 Raw column names vary by register and year: `PNR`, `pnr`, `Pnr`. R treats them
-as different names, so `semi_join(..., by = "pnr")` stops with "Column `pnr`
-not found", even though the column is there under another spelling.
+as different names, so `select(pnr)` stops with "Column `pnr` doesn't exist",
+and on data in R `semi_join(..., by = "pnr")` stops with "Join columns in `x`
+must be present in the data", even though the column is there under another
+spelling.
 
 This guide assumes Parquet files with lower-case column names, and its code
 does not rename columns after reading ([Column names in lower
@@ -219,7 +221,7 @@ server:
   rows, although millions of rows match. Others have seen a `rapi` error from
   the same pattern.
 - The same line on a table from `duckplyr::read_parquet_duckdb()` stops with
-  `This operation cannot be carried out by DuckDB`.
+  `This operation cannot be carried out by DuckDB, and the input is a stingy duckplyr frame`.
 - Comparing the column with a datetime created before the pipe gave the same,
   correct count on both.
 
