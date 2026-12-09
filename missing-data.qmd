@@ -39,13 +39,21 @@ mechanism allows either, is a methods question - read the theory elsewhere:
 
 ::: {#missing-ses .callout-note title="Missing education or income: which approach?"}
 We recommend keeping "Missing" as its own category as the default, and
-multiple imputation as a sensitivity analysis.
+multiple imputation as a sensitivity analysis. That is this guide's choice,
+not a rule from SEPLINE.
 
-- **Why the category is the default:** SEPLINE, the guideline the
-  [socioeconomic recipes](socioeconomic-variables.qmd#missing) follow, keeps
-  people with missing education or income as a group, because they may be a
-  vulnerable group worth looking at in relation to the outcome. The recipes
-  already code them that way, so `education_cat` and `income_cat` have no `NA`.
+- **What SEPLINE says:** SEPLINE, the national guideline the [socioeconomic
+  recipes](socioeconomic-variables.qmd#missing) follow, recommends looking at
+  people with missing values separately in relation to the outcome, because
+  they "may constitute a vulnerable group". It allows more than one way to
+  handle them: a separate category for education when the study has the power
+  for it, otherwise complete-case analysis, and imputation for both education
+  and income ([Hjorth et al. 2025](https://doi.org/10.2147/CLEP.S520772),
+  *Clin Epidemiol*: Introduction, the education section with Table 2, and
+  Table 8 for income).
+- **Why the category is our default:** it keeps those people in the analysis
+  and lets you look at them as a group. The recipes code them that way, so
+  `education_cat` and `income_cat` have no `NA`.
 - **Why it is not enough on its own:** used as a covariate, a missing category
   (the missing-indicator method) can bias the adjusted estimate. Greenland and
   Finkle found that it "can exhibit severe bias even when the data are missing
@@ -55,6 +63,12 @@ multiple imputation as a sensitivity analysis.
 - **The sensitivity analysis:** turn "Missing" back into `NA` and impute, as in
   [Approach 2](#approach-2-multiple-imputation-mice) below. If the two
   estimates differ, report both and say why.
+- **Look at what "Missing" holds first:** in the recipes it covers several
+  reasons (see the categories under [Education](socioeconomic-variables.qmd#education)).
+  Imputation treats them all as gaps that the other variables can predict.
+  That is a poor fit for a value that was never collected: SEPLINE notes that
+  education is missing for most people born in or before 1920 (education
+  section). If your cohort includes them, decide for that group separately.
 :::
 
 ## Inspect missingness
