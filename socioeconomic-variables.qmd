@@ -664,11 +664,15 @@ akm %>% count(year, version) %>% arrange(year) %>% collect()
   data. Nothing to do.
 - **Versions 1 and 2 for the same years:** each person-year then has more than
   one row. Keep the highest version, as in "Check your AKM" below.
-- **Version 1 only for any of those years, or no `version` column:** the
-  errors are in your data, and the recipe cannot correct them. Ask whoever
-  manages your project's data whether version 2 can be added. If not, and
-  your baseline years fall in 1991-2014, report the efterløn
-  misclassification as a limitation.
+- **Version 1 only for any of those years:** the errors are in your data, and
+  the recipe cannot correct them. Ask whoever manages your project's data
+  whether version 2 can be added. If not, and your baseline years fall in
+  1991-2014, report the efterløn misclassification as a limitation.
+- **No `version` column:** you cannot tell from your data which version you
+  have. `VERSION` is in [DST's variable list for
+  AKM](https://www.dst.dk/extranet/ForskningVariabellister/AKM%20-%20Arbejdsklassifikationsmodulet.html)
+  for every year from 1991, so it was left out of your delivery or your
+  files. Ask whoever manages your project's data which version you have.
 
 <details>
 <summary>Check your AKM: one row per person per year</summary>
@@ -685,7 +689,15 @@ akm_data %>% count(pnr, year) %>% filter(n > 1)
 2. **The same person-year has different codes:** check the `version` column
    (step 2 dropped it: rerun step 2 with `select(pnr, year, socio13,
    version)`). If more than one version is present, keep the highest (DST
-   gives no rule for this; it is our reading).
+   gives no rule for this; it is our reading), then rerun step 3:
+
+   ```r
+   akm_data <- akm_data %>%
+     group_by(pnr, year) %>%
+     filter(version == max(version)) %>% # the highest version per person-year
+     ungroup() %>%
+     select(-version) # step 3 needs only pnr, year and socio13
+   ```
 3. **The codes still differ within one version:** neither SEPLINE nor DST says
    which to keep. Pick a documented priority (for example A > B > C > D, by
    attachment to the labour market) and report it as your own choice.
