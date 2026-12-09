@@ -81,6 +81,9 @@ write_parquet(tables$bef, "synth_data/bef/bef.parquet") # save as parquet
 write_parquet(tables$lpr_adm, "synth_data/lpr_adm/lpr_adm.parquet")
 ```
 
+fiktive may print warnings that some columns are filled with NA (for example
+`opr_land`). That is expected: this page does not use those columns.
+
 BEF is delivered quarterly from 2008, so the year 2015 holds up to four
 snapshots per person. With `n = 60` it has 240 rows but 60 people, enough for
 the sample below.
@@ -106,17 +109,17 @@ cohort directly from the BEF register.
 
 ```r
 # Open BEF - lazy connection, no data in R yet
-# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
-bef_data <- open_dataset("synth_data/bef/")
+# fiktive writes lower-case column names (pnr, koen), as the guide's code expects
+bef <- open_dataset("synth_data/bef/")
 
-# 30 people from one snapshot year:
-# quarterly BEF has several rows per person in 2015
+# 30 people from the year 2015:
+# quarterly BEF has up to four rows (snapshots) per person in a year
 set.seed(2026) # the same draw every run (with the fixed order below)
-cohort_pnrs <- bef_data %>%
-  filter(year == 2015) %>% # take one snapshot year
+cohort_pnrs <- bef %>%
+  filter(year == 2015) %>% # rows from the year 2015
   distinct(pnr) %>% # one row per person
   collect() %>% # HERE data is fetched into R
-  arrange(pnr) %>% # a fixed order: an Arrow query does not promise a row order, and the seed fixes positions
+  arrange(pnr) %>% # sort first: Arrow returns rows in no fixed order, and set.seed() only repeats the draw on the same order
   slice_sample(n = 30) %>%
   pull(pnr)
 
@@ -143,9 +146,9 @@ The BEF register stores `koen`, `civst` and `reg` as codes - not as text.
 This recoding turns the codes into readable text:
 
 ```r
-# Continuing from Step 1 - bef_data is already opened with open_dataset()
+# Continuing from Step 1 - bef is already opened with open_dataset()
 
-bef_clean <- bef_data %>%
+bef_clean <- bef %>%
   filter(year == 2015, alder >= 18) %>%
   select(pnr, year, foed_dag, koen, civst, reg) %>%
   collect() %>%                          # fetch into R before mutate
