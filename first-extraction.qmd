@@ -2,13 +2,13 @@
 title: "Practice run on synthetic data"
 subtitle: "Run one complete extraction yourself on synthetic data: population, contacts, variables, saved file"
 date: last-modified
-pagetitle: "Your first register extraction in R"
+pagetitle: "Practise a register extraction in R on synthetic data"
 description: "A first register extraction in R on synthetic DST data from the fiktive package: define a population from BEF, extract LPR contacts, build variables, save."
 ---
 
 On this page you run one complete extraction yourself, on synthetic register
 data on your own computer: pick a small population from [BEF](register-reference.qmd#bef) (the population register), pull their
-hospital contacts from `lpr_adm`, add two variables and save the result. Do it
+hospital contacts from [`lpr_adm`](register-reference.qmd#lpr-adm), add two variables and save the result. Do it
 after [Read a register: open, filter, select,
 collect](extraction-step-by-step.qmd), which explains the pattern you use here;
 this page is the practice, not the explanation. When you are done you have a
@@ -32,11 +32,9 @@ your project's registers.
 The data is synthetic, from
 [`fiktive`](https://github.com/sara-schwartz/fiktive) (MIT licence, Sara
 Schwartz): fictitious persons with the structure and column names of DST
-registers. `load_registers_schema()`, `generate_background_population()`, and
-`generate_registers()` return tibbles. You save those with `write_parquet()`,
-and you practise `open_dataset()` on the files. (These local examples use
-`open_dataset()`; fastreg's `read_register()` is for a configured DST project,
-not ad-hoc local folders.)
+registers. `generate_registers()` returns a list with one tibble per register
+(`tables$bef`, `tables$lpr_adm`). You save those with `write_parquet()`, and
+you practise `open_dataset()` on the files.
 
 The example extracts from [`lpr_adm`](register-reference.qmd#lpr-adm), the LPR2
 table of somatic hospital *contacts* (dates only, no diagnosis join). `lpr_adm`
@@ -80,8 +78,9 @@ write_parquet(tables$bef, "synth_data/bef/bef.parquet") # save as parquet
 write_parquet(tables$lpr_adm, "synth_data/lpr_adm/lpr_adm.parquet")
 ```
 
-BEF is quarterly from 2008, and `year` is an integer, so 2015 holds several rows
-per person. With `n = 60` that year has 240 rows but 60 people, enough for the sample below.
+BEF is delivered quarterly from 2008, so the year 2015 holds up to four
+snapshots per person. With `n = 60` it has 240 rows but 60 people, enough for
+the sample below.
 
 ::: {.callout-tip}
 **The path is relative to your working directory.** `"synth_data/bef/"` is
@@ -90,8 +89,11 @@ save elsewhere, use a full path: `"C:/Users/yourname/projects/synth_data/bef/"`.
 :::
 
 You can now practise the pattern you use on the DST server: open, filter,
-select, collect. On DST you open the registers with `read_register()` instead
-of `open_dataset()`; the rest of the code is the same.
+select, collect. On DST you open the registers with fastreg's `read_register()`
+instead of `open_dataset()`. It gives a DuckDB table rather than an Arrow one
+(which kind depends on the fastreg version, see [Which fastreg version you
+have](parquet-and-fastreg.qmd#fastreg-versions)); the dplyr code on this page
+runs the same on it.
 
 ## Step 1 - Define your study population
 
@@ -123,8 +125,9 @@ appear more than once, so `distinct(pnr)` comes first - that way you sample 30
 people, not 30 rows. `set.seed()` and `arrange(pnr)` together give the same 30
 people every time you run the script.
 
-In a real project, `cohort_pnrs` is a vector you built in a previous script and
-reload with `readRDS("path/to/full_cohort.rds") %>% pull(pnr)`.
+In a real project you take the `pnr` values from your cohort file, made on
+[Build your study population](build-study-population.qmd#save-cohort):
+`readRDS("path/to/full_cohort.rds") %>% pull(pnr)`.
 
 The signs in `filter()`: `,`/`&` = AND, `\|` = OR, `!` = NOT, plus `==`, `!=`,
 `>`, `>=`, `%in%`. Examples and the parentheses pitfall are in [Combining
@@ -305,8 +308,8 @@ your data](inspect-data.qmd).
 
 ## Next steps
 
-You have now made a complete extraction and saved it. Back on DST, the same
-work is done on your project's own registers:
+You have now made a complete extraction and saved it. On DST, the same work is
+done on your project's own registers:
 
 - [Check what your project received](delivery-check.qmd): six checks to run
   once on your project's own registers, if you have not done them yet
