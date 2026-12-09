@@ -4,8 +4,8 @@ subtitle: >-
   Adjust for confounding or for censoring/missing outcomes with
   inverse-probability weights
 date: last-modified
-pagetitle: "IPTW and IPCW in R: inverse probability weighting"
-description: "IPTW vs IPCW in R: inverse probability weights against confounding (WeightIt, cobalt) and against censoring or missing outcomes, with robust standard errors."
+pagetitle: "IPTW in R: inverse probability weighting (and when IPCW applies)"
+description: "IPTW in R: inverse probability weights against confounding (WeightIt, cobalt), balance checks and robust standard errors, plus when censoring weights (IPCW) apply."
 ---
 
 Use this page when you want to control confounding by weighting instead of
@@ -141,10 +141,10 @@ bal.tab(W_trunc, un = TRUE, binary = "std", thresholds = c(m = 0.1)) # balance a
 ```
 
 Stabilised weights (`stabilize = TRUE`) have a narrower range, but with a
-binary exposure and the model `outcome ~ exposure` they give exactly the same
-estimate and confidence interval ([Hernán & Robins, *What
-If*](https://miguelhernan.org/whatifbook), §12.3), so they do not fix extreme
-weights.
+binary exposure and the model `outcome ~ exposure` they give the same estimate
+in a Poisson or logistic model, and nearly the same in a Cox model ([Hernán &
+Robins, *What If*](https://miguelhernan.org/whatifbook), §12.3), so they do not
+fix extreme weights.
 
 ### Step 3: weighted outcome model
 
@@ -245,13 +245,15 @@ This page has no code for IPCW. In register data:
 - **Censoring over follow-up** (for example emigration) in a Cox or Poisson
   model: the probability of staying uncensored changes over time, so the weights
   must be time-varying, estimated for each interval of follow-up (*What If*
-  §12.6 and Part III). The guide does not cover this.
+  §21.5, "Censoring is a time-varying treatment"). The guide does not cover this.
 - **Death from another cause** is a competing event, not censoring to weight
-  away: a world where nobody dies of other causes is not well defined. See
+  away: weighting it away estimates the effect in a world without other causes
+  of death, which is usually not the effect you want (*What If* §8.5). See
   [Competing risks](time-to-event.qmd#competing-risks).
-- **An outcome missing at a fixed time point** (a measurement not taken for
-  everyone) is rare in register data. IPCW is then an alternative to multiple
-  imputation, see [Missing data](missing-data.qmd).
+- **An outcome missing at a fixed time point**, for example a laboratory value
+  that exists only for people who were tested: one censoring weight per person
+  is enough here, and *What If* §12.6 works through exactly this case (body
+  weight not measured at the end of follow-up).
 
 **Next:** check how robust the estimate is ([Sensitivity
 analyses](sensitivity-analyses.qmd)), and get your tables through output
