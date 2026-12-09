@@ -96,8 +96,9 @@ measured on.
 
 ### The cohort: a row id and a baseline year {#row-id}
 
-Every recipe starts from `cohort`, one row per person and index date, with
-`pnr` and `index_date`. Two columns are added once and used everywhere:
+Every recipe starts from `cohort`, one row per person (per matched set, if
+drawn more than once), with `pnr` and `index_date`. Two columns are added once
+and used everywhere:
 
 ```r
 library(dplyr) # mutate, left_join, group_by, summarise

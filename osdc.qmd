@@ -70,7 +70,8 @@ from the end of 2015. The osdc authors judged prescriptions enough to find
 incident cases, but if your study looks at trends over time or compares
 regions, people found through HbA1c alone enter later in some regions than in
 others ([design
-vignette](https://steno-aarhus.github.io/osdc/articles/design.html)).
+vignette](https://steno-aarhus.github.io/osdc/articles/design.html); see also
+[Laboratory results](laboratory-results.qmd#coverage)).
 :::
 
 ## The registers osdc needs {#registers-osdc-needs}
@@ -79,7 +80,9 @@ vignette](https://steno-aarhus.github.io/osdc/articles/design.html)).
 needs all five:
 
 - `bef`: BEF (the population register); osdc uses sex and birth date.
-- `lpr`: LPR2 and LPR3, each prepared and then stacked into one table.
+- `lpr`: LPR in both its formats, LPR2 (up to March 2019) and LPR3 (from
+  early 2019), each prepared and then stacked into one table ([Understand
+  LPR](understand-lpr.qmd)).
 - `lmdb`: LMDB.
 - `hsr`: the health insurance registers `sysi` and `sssy` stacked (see
   [Primary care](primary-care.qmd)); osdc uses only podiatrist services from
@@ -87,7 +90,8 @@ needs all five:
   missing, your project has not requested them.
 - `lab_forsker`: your laboratory results. These are not a DST register and
   never appear in DST's own overview: they come from the Danish Health Data
-  Authority (Sundhedsdatastyrelsen) through a separate application. See
+  Authority (Sundhedsdatastyrelsen; Digital Sundhed Danmark from 1 January
+  2027) through a separate application. See
   [Laboratory results](laboratory-results.qmd) for the table names and how the
   data are reached.
 

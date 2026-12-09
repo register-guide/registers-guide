@@ -341,8 +341,11 @@ digits are the main area. SEPLINE uses that route: it converts with
 `$AUDD2023_HOVED_L1L2_KT` and takes the first two digits ([Hjorth et al.
 2025](https://doi.org/10.2147/CLEP.S520772), Table 3, note a, as corrected in
 [2026](https://doi.org/10.2147/CLEP.S612503)). Both routes give the same main
-area. An `l1l5` file gives it directly, without a `substr()` step, which is why
-the code below uses one.
+area, because in the Hovedområde tree every group code starts with the two
+digits of its main area (in DST's DISCED-15 classification, v1:2026, this
+holds for all 1,601 group codes on the levels between the main area and the
+education code). An `l1l5` file gives it directly, without a `substr()` step,
+which is why the code below uses one.
 
 ::: {.callout-tip title="Example: one education through all five levels" collapse="true"}
 Sygeplejerske, prof.bach. (nurse, professional bachelor) in the Hovedområde (main area) dimension, from DST's

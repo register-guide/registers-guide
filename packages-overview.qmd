@@ -40,7 +40,7 @@ diagnoses - both are on DST.
 
 ## 2. Existing functions for data management and extraction
 
-### `heaven` - Danish register data toolkit
+### `heaven` - Danish register data toolkit {#heaven---danish-register-data-toolkit}
 
 *(pre-installed on DST; on the Comprehensive R Archive Network (CRAN, where R
 packages are published) -
@@ -146,7 +146,7 @@ library(dplyr) # arrange()
 # incidenceMatch() draws controls by row position, and a DuckDB or Arrow query
 # does not promise a row order: sort first, so the seed gives the same controls
 cohort <- cohort %>% arrange(pnr)
-matched <- incidenceMatch(ptid = "pnr", event = "event",    # event: 0/1
+matched <- incidenceMatch(ptid = "pnr", event = "case",     # case: 1 for case, 0 for potential control
                           terms = c("sex", "birth_year"),    # exact matching - character/factor
                           data = cohort, n.controls = 5,
                           case.index = "event_date",         # NA for non-cases

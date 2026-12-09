@@ -2,7 +2,6 @@
 # ("data", "data.csv", data_a/data_b, covariates, prescriptions). A small one:
 library(dplyr)
 library(readr)
-library(tableone)
 library(fastreg)
 set.seed(1)
 n <- 200
