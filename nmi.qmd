@@ -86,26 +86,6 @@ version below runs in two steps: extract, then compute. These code examples
 are based on Pernille Errebo Tonnesen's translation of the SDU Stata code to
 R.
 
-::: {.callout-important}
-**How far this has been checked, and how far it has not.**
-
-**Checked (30 August 2026):** every one of the 50 indicators and all 50 weights
-below were compared against SDU's own
-[`online_nmi.do`](https://pharmacoepi.sdu.dk/nmi/online_nmi.do), character by
-character. All 29 diagnosis patterns and 21 ATC (Anatomical Therapeutic Chemical classification) patterns match, the weights match
-(including the two negative ones, `C09C/C09D` at -2 and `C10AA` at -3), and both
-assessment windows match: 5 years before index for diagnoses, 6 months for drugs.
-
-**Not checked:** we have not run the two implementations on the same people and
-compared the resulting scores. Matching code is not the same as matching output.
-Differences can still arise upstream of the patterns - in which diagnosis sources
-you feed in, how dates are handled, and how the tables are joined.
-
-So this is a faithful transcription, not a validated implementation. If the score
-carries weight in your analysis rather than serving as a covariate among many,
-compare a sample against the Stata version before you publish.
-:::
-
 ### 1. Extract diagnoses and prescriptions
 
 ::: {.callout-important}
@@ -122,7 +102,8 @@ compare a sample against the Stata version before you publish.
   predictors. The article used primary and secondary ICD-10 (International
   Classification of Diseases, 10th revision) diagnoses, and the example below
   does the same (types A and B). If you add more types, report it.
-- **Prescriptions (ATC):** a 6-month lookback before index, from LMDB. Only
+- **Prescriptions (ATC, Anatomical Therapeutic Chemical classification codes):**
+  a 6-month lookback before index, from LMDB. Only
   that window, not the whole register.
 - **Index dates:** both windows must lie inside the registers. LPR has
   outpatient, emergency and psychiatric contacts only from 1995 ([Understand
@@ -330,6 +311,27 @@ filtered to only NMI's codes, the files are small, so you rarely need to clean
 up. If memory is tight anyway, free it with `rm()` + `gc()` (see [Read a
 register](extraction-step-by-step.qmd)) rather than restarting the whole R
 session.
+
+::: {.callout-important}
+**How far this has been checked, and how far it has not.**
+
+**Checked (30 August 2026, re-checked 9 December 2026):** every one of the 50
+indicators and all 50 weights below were compared, pattern by pattern, against
+SDU's own [`online_nmi.do`](https://pharmacoepi.sdu.dk/nmi/online_nmi.do) and
+Table 2 of the article. The R patterns add the D that LPR puts in front of
+ICD-10 codes; otherwise all 29 diagnosis patterns and 21 ATC patterns match, the weights match
+(including the two negative ones, `C09C/C09D` at -2 and `C10AA` at -3), and both
+assessment windows match: 5 years before index for diagnoses, 6 months for drugs.
+
+**Not checked:** we have not run the two implementations on the same people and
+compared the resulting scores. Matching code is not the same as matching output.
+Differences can still arise upstream of the patterns - in which diagnosis sources
+you feed in, how dates are handled, and how the tables are joined.
+
+So this is a faithful transcription, not a validated implementation. If the score
+carries weight in your analysis rather than serving as a covariate among many,
+compare a sample against the Stata version before you publish.
+:::
 
 ### 2. Compute the NMI score
 
