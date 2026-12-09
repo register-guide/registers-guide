@@ -411,7 +411,10 @@ The fix is one shared file that both scripts read. Three steps:
 
 **1. Put the definitions in their own file**, e.g. `00_functions.R`. The `00_`
 prefix places it first, before the numbered scripts (see [section
-2](#run-top-to-bottom)).
+1](#script-structure)). If you have more than one shared file, for example
+`00_population.R` from [Build your study
+population](build-study-population.qmd#person-table), give each its own `00_`
+name and source each one at the top of the scripts that need it.
 
 ```r
 # 00_functions.R ---------------------------------------------------------------
@@ -472,11 +475,14 @@ lazy `read_register()` that only defines a query is fine: it reads nothing until
 population](build-study-population.qmd#person-table) works.
 :::
 
-**The path is relative to your working directory.** `source("00_functions.R")`
-looks in the folder R is currently standing in. Open your work through the
-`.Rproj` file and that folder is fixed to the project folder, so the short path
-always works - see [Log in to DST](log-in-dst.qmd). If `getwd()` shows
-something else, you opened R without the project.
+**The path is relative to your working directory, not to the script.**
+`source("00_functions.R")` looks in the folder R is currently standing in. Open
+your work through the `.Rproj` file and that folder is the project folder (see
+[Create your R project](log-in-dst.qmd#create-your-r-project)). So the short
+path works when `00_functions.R` sits in the project folder itself. If you keep
+it in `R/` with your other scripts, write `source("R/00_functions.R")`. If
+`getwd()` shows something other than your project folder, you opened R without
+the project.
 
 ## 9. Fail early - check your data before the analysis
 
