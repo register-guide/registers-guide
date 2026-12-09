@@ -402,8 +402,9 @@ documentation of
 `HF_KILDE`](https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/Hoejst-fuldfoerte-uddannelse/HF-KILDE)).
 It is written into `hfaudd` as an ordinary code, so an imputed record looks
 exactly like an observed one, and any delivery with `hfaudd` that includes
-immigrants can contain them. The only marker is `hf_kilde`, the source of the record: in DST's
-value set, `9`, `10` and `18` are immigrants' education imputed by DST.
+immigrants can contain them. The only marker is `hf_kilde`, the source of the
+record: in DST's value set, `9`, `10` and `18` are immigrants' education
+imputed by DST.
 
 SEPLINE recommends grouping these as Missing in individual-level analyses
 (Table 2 and 3): imputed values are reliable for groups, where the errors even
@@ -642,7 +643,7 @@ year's counts with a neighbouring year before you trust it:
 `akm %>% filter(year %in% c(2013, 2014)) %>% count(year, socio13) %>% collect()`.
 :::
 
-**AKM versions.** DST has delivered a corrected version 2 of AKM for 1991 to
+**AKM versions:** DST has delivered a corrected version 2 of AKM for 1991 to
 2014 and, for a different error, for 2021 ([DST's register history for
 AKM](https://www.dst.dk/extranet/ForskningVariabellister/Registerhistorik/AKM.html)).
 For 2021 DST says version 2 "erstatter" (replaces) the earlier one; for
@@ -840,23 +841,23 @@ stopifnot(max(income_mean$n_years) <= 3)
 income_mean %>% summarise(n_negative = sum(mean_income < 0, na.rm = TRUE), total = n())
 ```
 
-**Negative means: count them, then decide.** Negative income values are
+**Negative means:** count them, then decide. Negative income values are
 possible, especially for the self-employed (Table 8), but they are rare:
 SEPLINE reports that in 2022, 0.3% of the population had a negative income,
 most often from interest expenses (45%), losses from self-employment (27%) or
 losses on investments (19%), and cites a high correlation between negative
 income and high wealth (income section, "Inaccuracy and Misclassification").
-A row's 3-year mean is
-negative only when its negative years outweigh the others. SEPLINE suggests
-excluding rows with a negative mean, or two sensitivity analyses with them
-counted as Low and as High. Because they are rare, it expects minimal impact
-on the estimates, but says this should be tested in your own study (Table
-8). As written,
-the recipe does neither: it keeps them, they count in the population
-cutpoints in step 7, and step 8 classifies a negative mean like any other
-mean, which in practice puts it in Low unless its group's 20th percentile is
-lower still. That follows from the code, not from SEPLINE, so decide which
-you use and report it.
+A row's 3-year mean is negative only when its negative years outweigh the
+others. SEPLINE suggests excluding rows with a negative mean, or two
+sensitivity analyses with them counted as Low and as High. Because they are
+rare, it expects minimal impact on the estimates, but says this should be
+tested in your own study (Table 8).
+
+As written, the recipe does neither: it keeps them, they count in the
+population cutpoints in step 7, and step 8 classifies a negative mean like
+any other mean, which in practice puts it in Low unless its group's 20th
+percentile is lower still. That follows from the code, not from SEPLINE, so
+decide which you use and report it.
 
 Step 7 computes the cutpoints from the whole population. This is the step
 that has to run inside the database: it joins BEF and FAIK for everyone in
