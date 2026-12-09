@@ -10,11 +10,13 @@ Use this page when a pregnancy or birth variable is your exposure, outcome or
 covariate. It covers three groups of variables from the Medical Birth Register
 (MFR): gestational age and size at birth, parity, and multiple births. For each
 it says which column to use, where the register is weak, and what to write in
-your methods.
+your methods. Mode of delivery and birth complications are not covered here:
+they are flags in the same tables, with the detail for 1997-2018 in separate
+sub-cuts ([MFR marker sub-cuts](register-reference.qmd#mfr-markers)).
 
 The columns of each MFR table are in [Registers and
-variables](register-reference.qmd#mfr), and this page
-does not repeat them. The tables and the code on this page use lower-case
+variables](register-reference.qmd#mfr). This page shows only the ones its
+code uses. The tables and the code on this page use lower-case
 names ([Column names in lower case](parquet-and-fastreg.qmd#lower-case-names)).
 DST (Statistics Denmark) and the Danish Health Data Authority
 (Sundhedsdatastyrelsen, SDS) spell them in upper or mixed case, so check the names in your own delivery with
@@ -27,17 +29,28 @@ guide makes it: `ref`, the cut-off weights from the growth chart you choose
 
 ## Which table holds what {#tables}
 
-The MFR has three eras (1973-1996, 1997-2018 and 2019 onwards), and the
-variable names differ between them. For the first era DST holds `lprmfrlf`
+The MFR has three eras (1973-1996, 1997-2018 and 2019 onwards), each with its
+own data model and variable names. The first era was built from notification
+forms, the later two mainly from the National Patient Register (LPR) ([SDS,
+documentation from
+2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx),
+sheet "Register"). For the first era DST holds `lprmfrlf`
 (live births) and `lprmfrdf` (stillbirths), with gestational age in weeks from
 1978 (`v_svlangde`) and birth weight in grams (`v_vagt`) ([DST, variable
-list](https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRLF%20-%20Levendef%C3%B8dte%20ud%20fra%20LPR.html); see [Family links](family-links.qmd#mfr)). The table below shows
+list](https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRLF%20-%20Levendef%C3%B8dte%20ud%20fra%20LPR.html); see [Family links](family-links.qmd#mfr)).
+The variable list documents only the 1996 version, so check which birth years
+your delivery holds. The table below shows
 the other two eras ([Bliddal et al.
 2018](https://doi.org/10.1007/s10654-018-0356-1);
 [Danish Health Data Authority (Sundhedsdatastyrelsen, SDS), register page](https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/)).
 
 | Variable                | 1997-2018 (`mfr`)                    | 2019 onwards (`mfr_nyfoedte`)       |
 | ----------------------- | ------------------------------------ | ----------------------------------- |
+| Child's pnr             | `cpr_barn`                           | `cprnummer_barn`                    |
+| Mother's pnr            | `cpr_moder`                          | `cprnummer_mor`                     |
+| Birth date              | `foedselsdato`                       | `foedselsdato_barn`                 |
+| Child's sex             | `koen_barn`                          | `koen_barn` (K, M, Ukendt)          |
+| Live or stillborn       | `levende_eller_doedfoedt`            | `levendefoedtdoedfoedt` (1 live, 2 stillborn) |
 | Gestational age         | `gestationsalder_dage` (days)        | `gestationsalder` (days), `gestationsalderuger` (full weeks) |
 | Birth weight (g)        | `vaegt_barn`                         | `vaegt_barn`                        |
 | Parity                  | `paritet`                            | `paritet`                           |
@@ -59,7 +72,8 @@ DST does not say whether stillborn children also have rows in `mfr`, so check
 in Registers and variables). The 2019 table holds live births and stillbirths
 together.
 
-Both gestational age columns are in **days**, so divide by 7 for weeks. SDS
+`gestationsalder_dage` (1997-2018) and `gestationsalder` (2019 onwards) are in
+**days**, so divide by 7 for weeks. SDS
 gives the example 283 days for 40 weeks and 3 days ([SDS, documentation from
 2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx)).
 
@@ -78,6 +92,14 @@ preterm groups (see [Births before 1978](#early-years)). The fertility datasets 
   and `paritet` use -1 for "not stated", not `NA`. Recode -1 to `NA` before you
   compute anything, or a mean is pulled down ([the Nyfoedte
   section](register-reference.qmd#mfr-nyfoedte) lists the fields).
+
+```r
+library(dplyr) # mutate, across, na_if
+
+# births_2019 = your mfr_nyfoedte table, collected. Add the other -1 fields you use
+births_2019 <- births_2019 %>%
+  mutate(across(c(vaegt_barn, paritet), ~ na_if(.x, -1))) # -1 = not stated
+```
 
 ## Gestational age and preterm birth {#gestational-age}
 
