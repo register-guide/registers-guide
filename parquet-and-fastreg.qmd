@@ -365,9 +365,13 @@ open_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/my_register.parq
   )
 ```
 
-If you keep the single file instead, open it with fastreg's
-`read_parquet_file("path/to/my_register.parquet")` and filter on a date column,
-since there is no `year` column.
+If you keep the single file instead, you can open it with fastreg's
+`read_parquet_file("path/to/my_register.parquet")`. It has no `year` column, so
+filter on a date column. On fastreg 0.14.2 or older (CRAN's 0.14.1 included),
+`read_parquet_file()` reads the whole file into memory
+before you can filter, so for a large register the split above is the better
+route. From 0.14.3 it opens the file lazily, like `read_parquet_dataset()`
+([versions](#fastreg-versions)).
 
 ::: {.callout-tip}
 **Read only what you need.** You can save RAM by reading fewer columns or rows
