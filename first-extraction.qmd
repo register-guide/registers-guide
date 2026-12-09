@@ -13,8 +13,8 @@ after [Read a register: open, filter, select,
 collect](extraction-step-by-step.qmd), which explains the pattern you use here;
 this page is the practice, not the explanation. When you are done you have a
 script with the four steps that most extractions in a real project repeat. Put
-all the code on this page in one script and run it from the top: each block
-uses objects made by the blocks before it.
+all the code below the install block in one script and run it from the top:
+each block uses objects made by the blocks before it.
 
 ::: {.callout-important}
 **These examples cannot be run on the DST (Statistics Denmark) server.** The synthetic data
@@ -96,10 +96,13 @@ save elsewhere, use a full path: `"C:/Users/yourname/projects/synth_data/bef/"`.
 
 You can now practise the pattern you use on the DST server: open, filter,
 select, collect. On DST you open the registers with fastreg's `read_register()`
-instead of `open_dataset()`. It gives a DuckDB table rather than an Arrow one
-(which kind depends on the fastreg version, see [Which fastreg version you
+instead of `open_dataset()`. It gives a DuckDB-backed table rather than an
+Arrow one (a `tbl_duckdb_connection` or a duckplyr table, depending on the
+fastreg version, see [Which fastreg version you
 have](parquet-and-fastreg.qmd#fastreg-versions)); the dplyr code on this page
-runs the same on it.
+runs the same on it. The code expects lower-case column names, as fiktive
+writes them; for your own registers see [Column names in lower
+case](parquet-and-fastreg.qmd#lower-case-names).
 
 ## Step 1 - Define your study population
 
