@@ -387,7 +387,7 @@ SG       <- c("KJDF40", "KJDF41") # "Sleeve gastrektomi", "Laparoskopisk sleeve 
 # Add them only if "other" belongs in your exposure definition.
 BS_CODES <- c(RYGB, SG)           # combined vector
 
-# 1A.1 LPR2: procedures 1996 to 31 March 2019 ----------------------------------
+# 2A.1 LPR2: procedures 1996 to 31 March 2019 ----------------------------------
 lpr_sksopr <- read_register("lpr_sksopr")
 lpr_adm    <- read_register("lpr_adm")
 
@@ -400,7 +400,7 @@ exp_lpr2 <- lpr_sksopr %>%
   ) %>%
   collect()
 
-# 1A.2 LPR3: procedures from 2019 onwards --------------------------------------
+# 2A.2 LPR3: procedures from 2019 onwards --------------------------------------
 proc <- read_register("lpr_a_procregistrering")
 lpr_a_k  <- read_register("lpr_a_kontakt") %>%
   filter(lprindberetningssystem == "LPR3")                  # only genuine LPR3 contacts, see Understand LPR
@@ -416,7 +416,7 @@ exp_lpr3 <- proc %>%
   collect() %>%
   mutate(index_date = as.Date(index_date))                  # datetime → date
 
-# 1A.3 Combine and take one procedure per person (the first) -------------------
+# 2A.3 Combine and take one procedure per person (the first) -------------------
 exposure_events <- bind_rows(exp_lpr2, exp_lpr3)           # every bariatric procedure, LPR2 and LPR3
 saveRDS(exposure_events, "path/to/exposure_events.rds")   # Comparison cohort reads every event, not only the first
 
