@@ -223,7 +223,8 @@ A result below or above a limit can also be a plain number in `value`, with
 the direction in a separate column, `operator` (`mindre_end`, less than, or
 `stoerre_end`, greater than, in the [documentation, version
 4](https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf), page 11).
-Such a row converts to 5 without any warning, as if it were exact. Count
+A row with `value` `5` and `operator` `mindre_end` (less than 5) converts to
+5 without any warning, as if it were exact. Count
 `operator` per code before you treat a value as exact. If `operator` is not in
 your delivery, ask for it: without it, a result below a detection limit cannot
 be told from an exact one.
@@ -234,12 +235,12 @@ what each should become:
 ```r
 library(dplyr) # filter, count
 
-lab %>%
+lab %>% # the collected extract from above: suppressWarnings() does not run before collect()
   filter(is.na(suppressWarnings(as.numeric(value)))) %>% # everything as.numeric() would turn into NA
   count(analysiscode, value, sort = TRUE)
 
 lab %>%
-  count(analysiscode, operator) # rows with operator set are not exact values
+  count(analysiscode, operator) # rows with operator set are not exact values; skip if your extract has no operator
 ```
 
 ::: {.callout-warning}
