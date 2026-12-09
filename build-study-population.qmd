@@ -17,6 +17,14 @@ variables](extract-variables.qmd) to [Analysis](analysis.qmd)).
 What you do after this page depends on your study design, see [the end of this
 page](#what-now-choose-your-design).
 
+**Before this page:** fastreg pointed at your registers, because the code
+reads them with `read_register()` from Step 1 on ([Point fastreg at your
+registers](parquet-and-fastreg.qmd#fastreg-paths); SAS (a statistics program) files [converted to
+Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet) first). For Step 3,
+the helper function `get_lpr_diagnoses()`, which fetches diagnoses from LPR
+(the National Patient Register) ([Extract from
+LPR](extract-from-lpr.qmd#reusable-function)).
+
 **What this page saves.** The later pages start from these files, so keep the
 names:
 
@@ -28,10 +36,6 @@ names:
   | `path/to/exposed.rds`           | Step 4                                                    | the exposed after the exclusions, one row per person          | Comparison cohort                |
   | `path/to/full_cohort.rds`       | [the end of this page](#save-cohort) if you have no comparison group; otherwise the end of Comparison cohort or Case-control | the study population: `pnr`, `index_date` and more | every page under Data by subject |
 
-**Before this page:** the helper function `get_lpr_diagnoses()`, which fetches
-diagnoses from LPR (the National Patient Register) ([Extract from
-LPR](extract-from-lpr.qmd#reusable-function)).
-
 <details>
 <summary>What is an index date?</summary>
 
@@ -40,9 +44,10 @@ given person (the definition is under [Index date in Plan your
 study](plan-your-study.qmd#index-date)). In this part of the guide:
 
 - **Exposed:** the date the person received the exposure (e.g. surgery date, diagnosis date, first prescription dispensed)
-- **Comparator cohort:** the index date assigned from the matched exposed person
+- **Comparison cohort:** the index date assigned from the matched exposed person
+- **Case-control:** the case's outcome date, which is also the index date of the controls drawn for that case
 
-Everything that follows - outcome date, covariates at baseline, follow-up time - is calculated relative to index date. The definition of index date is crucial for study validity.
+Everything that follows - outcome date, covariates at baseline, follow-up time - is calculated relative to index date.
 
 </details>
 
@@ -69,8 +74,11 @@ your delivery, but they cannot add people to it.
 
 ### BEF alone cannot decide residence
 
-BEF (the population register) is a snapshot: DST delivers it as quarterly
-pictures, each a status on the last day of the quarter ([Nyt fra
+BEF (the population register) is a snapshot: DST delivers it as pictures of
+the status on the last day of each quarter since 2008, and of 31 December only
+before that ([DST's variable list for
+BEF](https://www.dst.dk/extranet/ForskningVariabellister/BEF%20-%20Befolkningen.html);
+[Nyt fra
 Forskningsservice
 4/2019](https://dst.dk/ext/2940168985/0/forskning/Ekstra-Nyt-fra-Forskningsservice-4-kvartal-2019--pdf),
 PDF, Danish). Check which reference dates your own delivery has.
@@ -94,10 +102,10 @@ You need both registers, plus the death register:
 - **BEF:** the population and demographics: who exists, date of birth and sex.
   Use all snapshots in your study window combined (the union), not one year at a
   time.
-- **VNDS (migrations):** the events: immigrations and emigrations with dates.
+- **VNDS (vandringer ind/ud, migrations in and out of Denmark):** the events: immigrations and emigrations with dates.
   VNDS holds only migration events, so a person born in Denmark who never left
   has no rows in VNDS. Absence of events is the normal case, not an error.
-- **DOD (deaths):** the date of death, applied on top.
+- **DOD (Døde i Danmark, deaths in Denmark):** the date of death, applied on top.
 
 The rule is therefore a default with exceptions: resident since birth, unless
 VNDS says otherwise. For each person, find the latest VNDS event before the
@@ -126,18 +134,20 @@ residence at an index date in 2015.
   splitting it). The code keeps one row per person, direction and date.
   Near-duplicates on different dates are not removed: check with
   `count(pnr, indud_kode)` on a few people.
-- **Immigration before 1971:** CPR (the Civil Registration System) only has complete immigration and emigration
-  data from 1971 (see [Further information](#further-information)). A person
-  born abroad who immigrated before that has no events, and the rule above
-  wrongly counts them as resident since birth.
+- **Immigration before 1973:** VNDS and `vnds_hist` start in 1973 ([DST's
+  register
+  overview](https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html)),
+  although CPR (the Civil Registration System) has complete immigration and
+  emigration data from 1971 (see [Further information](#further-information)).
+  A person born abroad who immigrated before 1973 has no events, and the rule
+  above wrongly counts them as resident since birth.
 - **Greenland:** a status of its own in CPR, not the same as emigration. Find
   out how moves there appear in your delivery.
-- **Disappeared people:** people whose address is unknown to the authorities
-  leave the population without an emigration event in VNDS, because DST counts them
-  separately from emigrations ([DST's documentation of the population
-  figures](https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/befolkningen)),
-  so the rule above counts them as resident; they drop out of BEF, which is
-  one more reason to require presence in BEF as well.
+- **Disappeared people:** CPR records "disappeared" (residence unknown to the
+  authorities) as a status of its own, separate from "emigrated" (see [Further
+  information](#further-information)). If such a person has no emigration
+  event in your VNDS, the rule above counts them as resident; they drop out
+  of BEF, which is one more reason to require presence in BEF as well.
 - **Short stays abroad:** decide whether a short gap breaks "continuous"
   residence, and write the choice down in your methods.
 - **Register coverage is not residence:** five years of residence only gives you
@@ -153,7 +163,18 @@ events. CPR has complete information on municipality of residence in Denmark
 from 1971 and full address from 1977; Greenland is a separate series
 from May 1972. The residence history says nothing about whether the person is
 alive, so the date of death still has to be fetched separately. See [Further
-information](#further-information) for the source.
+information](#further-information) for the source. At DST a person's address
+periods are in the register BEFBOP (Bopælsændringer, changes of residence:
+`pnr`, `adresse_id`, `bop_vfra` the date of moving in or immigrating, `bop_vtil`
+the date of leaving), and the municipality of each address is in BEFADR
+(Adresseregister), joined on `adresse_id` ([DST's variable lists for
+BEFBOP](https://www.dst.dk/extranet/ForskningVariabellister/BEFBOP%20-%20Bop%C3%A6ls%C3%A6ndringer.html)
+and
+[BEFADR](https://www.dst.dk/extranet/ForskningVariabellister/BEFADR%20-%20Adresseregister.html)).
+[DST's register
+overview](https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html)
+gives BEFBOP from 1986, so check what your project has and how far back it
+reaches.
 
 Do not read the gaps uncritically. A gap in the residence history can be either a genuine stay abroad or a missing
 registration, and the history alone cannot tell you which. Count how many
@@ -162,7 +183,7 @@ people in your own cohort have a gap before you decide how to treat them.
 
 ### Code: the person table, migrations and residence {#person-table}
 
-This code makes the four things every design builds on. It keeps the registers
+This code makes the four things that Step 4 and the design pages build on. It keeps the registers
 lazy and only fetches the people you ask for, so nothing here pulls the whole
 population into R:
 
@@ -288,7 +309,8 @@ the three instead, and do not add the old `vnds`: the same migration would be
 counted twice. The two new registers have no `indud_kode`, because every row is
 one direction, so the code adds it. The column names are from DST's variable
 lists for
-[VNDS_HIST](https://www.dst.dk/extranet/ForskningVariabellister/VNDS_HIST%20-%20Historiske%20vandringer%20fra%201973%20til%202004.html)
+[VNDS_HIST](https://www.dst.dk/extranet/ForskningVariabellister/VNDS_HIST%20-%20Historiske%20vandringer%20fra%201973%20til%202004.html),
+[VNDS_IND](https://www.dst.dk/extranet/ForskningVariabellister/VNDS_IND%20-%20Indvandringer.html)
 and
 [VNDS_UD](https://www.dst.dk/extranet/ForskningVariabellister/VNDS_UD%20-%20Udvandringer.html),
 read in December 2026. The lists give the names, not the values, so count
@@ -332,33 +354,29 @@ The index date is not a property of the person:
 
 ## Step 2 - Identify the exposed (or cases) {.step-heading}
 
-You scan the register that defines your exposure. You do not have a
-`cohort_pnrs` list yet, so you query the entire register and filter on the
-exposure criterion. The exposure can be defined in several ways:
+You scan the register that defines your exposure. You do not yet have a list
+of your cohort's `pnr`s to restrict the query to, so you query the entire
+register and filter on the exposure criterion. The exposure can be defined in several ways:
 
   | Type                             | Example                         | Register                                                   |
   | -------------------------------- | ------------------------------- | ---------------------------------------------------------- |
-  | Surgery / procedure (SKS code)   | Bariatric surgery KJDF10/KJDF11 | `lpr_sksopr` (LPR2), `lpr_a_procregistrering` (LPR3)        |
-  | Hospital diagnosis (ICD code)    | Type 2 diabetes E11             | `lpr_diag` + `lpr_adm`, `lpr_a_diagnose` + `lpr_a_kontakt` |
-  | Medication exposure (ATC code)   | Metformin A10BA02               | LMDB (the prescription register)                                                       |
-  | Clinical measurement / biomarker | BMI (body mass index) > 35, HbA1c > 75 mmol/mol   | Laboratory results (HbA1c), clinical quality databases or project-specific data (BMI) |
+  | Surgery / procedure (SKS code, the Danish health care classification) | Bariatric surgery KJDF10/KJDF11 | `lpr_sksopr` (LPR2), `lpr_a_procregistrering` (LPR3)        |
+  | Hospital diagnosis (ICD-10 code, International Classification of Diseases, 10th revision) | Type 2 diabetes E11             | `lpr_diag` + `lpr_adm`, `lpr_a_diagnose` + `lpr_a_kontakt` |
+  | Medication exposure (ATC code, Anatomical Therapeutic Chemical classification) | Metformin A10BA02               | LMDB (the prescription register); washout for new users: see [Medication](medication.qmd#roles) |
+  | Clinical measurement / biomarker | BMI (body mass index) > 35, HbA1c (glycated haemoglobin) > 75 mmol/mol   | Laboratory results (HbA1c), clinical quality databases or project-specific data (BMI) |
 
 Register names may vary on your project - see [Registers and
 variables](register-reference.qmd#overview).
 
-The examples use `read_register()`; it requires fastreg set up with the path to your registers ([Point fastreg at your
-registers](parquet-and-fastreg.qmd#fastreg-paths)). If they are still SAS (a
-statistics program) files, convert them first ([Convert SAS files to
-Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)).
+Pick the tab that matches your exposure. Whichever example you use, its code
+saves `exposure_events.rds` after the `bind_rows()` or `collect()` step. Keep
+that line: Comparison cohort reads the file.
 
-Whichever example you use, its code saves `exposure_events.rds` after the
-`bind_rows()` or `collect()` step. Keep that line: Comparison cohort reads the
-file.
+::: {.panel-tabset}
 
-<details>
-<summary>Example A: exposure defined by a surgery or procedure (SKS codes, the Danish health care classification)</summary>
+### Example A: surgery or procedure (SKS codes)
 
-`lpr_sksopr` holds the procedure code (`c_opr`), its date (`d_odto`) and `recnum`, but not `pnr`; that is in `lpr_adm`. [Procedures and operations](procedures.qmd) has the tables, the checks and the same pattern for a cohort. So you join the two on `recnum` to get person and procedure together, the same pattern as for diagnoses, see [Understand LPR](understand-lpr.qmd#contact-and-diagnosis-tables).
+`lpr_sksopr` holds the procedure code (`c_opr`), its date (`d_odto`) and `recnum`, but not `pnr`; that is in `lpr_adm`. So you join the two on `recnum` to get person and procedure together, the same pattern as for diagnoses, see [Understand LPR](understand-lpr.qmd#contact-and-diagnosis-tables). [Procedures and operations](procedures.qmd) has the tables, the checks and the same pattern for a cohort.
 
 ```r
 # Step 2A: identify the exposed via SKS codes ----------------------------------
@@ -378,7 +396,7 @@ SG       <- c("KJDF40", "KJDF41") # "Sleeve gastrektomi", "Laparoskopisk sleeve 
 # Add them only if "other" belongs in your exposure definition.
 BS_CODES <- c(RYGB, SG)           # combined vector
 
-# 1A.1 LPR2: procedures 1996 to 31 March 2019 ----------------------------------
+# 2A.1 LPR2: procedures 1996 to 31 March 2019 ----------------------------------
 lpr_sksopr <- read_register("lpr_sksopr")
 lpr_adm    <- read_register("lpr_adm")
 
@@ -391,10 +409,14 @@ exp_lpr2 <- lpr_sksopr %>%
   ) %>%
   collect()
 
-# 1A.2 LPR3: procedures from 2019 onwards --------------------------------------
-proc <- read_register("lpr_a_procregistrering")
+# 2A.2 LPR3: procedures from 2019 onwards --------------------------------------
+# LPR_A also holds LPR1, LPR2 and MiniPas rows (DST's remark on the table), so
+# both tables get the same filter as on Procedures. The filter can also drop
+# real contacts: read pitfall 13 (dst-pitfalls.qmd#lpr-a-not-pure-lpr3) first.
+proc <- read_register("lpr_a_procregistrering") %>%
+  filter(lprindberetningssystem == "LPR3")
 lpr_a_k  <- read_register("lpr_a_kontakt") %>%
-  filter(lprindberetningssystem == "LPR3")                  # only genuine LPR3 contacts, see Understand LPR
+  filter(lprindberetningssystem == "LPR3")
 
 exp_lpr3 <- proc %>%
   semi_join(tibble(proc_kode = BS_CODES), by = "proc_kode", copy = TRUE) %>% # only bariatric procedures
@@ -407,14 +429,14 @@ exp_lpr3 <- proc %>%
   collect() %>%
   mutate(index_date = as.Date(index_date))                  # datetime → date
 
-# 1A.3 Combine and take one procedure per person (the first) -------------------
+# 2A.3 Combine and take one procedure per person (the first) -------------------
 exposure_events <- bind_rows(exp_lpr2, exp_lpr3)           # every bariatric procedure, LPR2 and LPR3
 saveRDS(exposure_events, "path/to/exposure_events.rds")   # Comparison cohort reads every event, not only the first
 
 # The result is called "exposed" - only the exposed group, NOT the full cohort yet
 exposed <- exposure_events %>%
   group_by(pnr) %>%                                        # group per person
-  arrange(index_date) %>%                                   # oldest date first
+  arrange(index_date, sks_code) %>%                         # oldest date first; sks_code decides a same-day tie, so every run keeps the same code
   slice(1) %>%                                              # one procedure per person (the first)
   ungroup() %>%                                             # release grouping (see Long ↔ wide format)
   mutate(exposed = 1L)                                      # mark as exposed (1 = yes)
@@ -422,20 +444,22 @@ exposed <- exposure_events %>%
 nrow(exposed)                                              # number of unique operated individuals
 ```
 
-Note that `exposed` holds only the operated individuals. The full cohort
-(exposed + comparison group) is built on [Comparison
-cohort](comparison-cohort.qmd) and saved as `cohort` - and it is `cohort`, not
-`exposed`, that the later pages use as `cohort_pnrs`.
+Before 2019 the code reads `lpr_sksopr` only. DST has a separate register for
+operations at private hospitals, `priv_sksopr` ("Landspatientregistret private
+sygehuse - operationer", 2002 to 31 March 2019, [DST's
+register
+overview](https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html)).
+If your exposure is also done privately, check that your project has the
+`priv_*` registers and read [Private hospitals before
+2019](extract-from-lpr.qmd#private-hospitals).
 
-</details>
-
-<details>
-<summary>Example B: exposure defined by a hospital diagnosis (ICD-10 codes)</summary>
+### Example B: hospital diagnosis (ICD-10 codes)
 
 ```r
 # Step 2B: identify the exposed via ICD diagnosis ------------------------------
-# Same LPR pattern as in Extract from LPR - but without semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE),
-# as the cohort does not yet exist. You query the full population to identify the exposed.
+# Same LPR pattern as in Extract from LPR, but without the semi_join() on the
+# cohort's pnr's, as the cohort does not yet exist. You query the full
+# population to identify the exposed.
 lpr_diag <- read_register("lpr_diag")
 lpr_adm  <- read_register("lpr_adm")
 
@@ -463,7 +487,7 @@ exposed <- exposure_events %>%
 This example pulls from LPR2 only (the patient register up to early 2019; LPR3 is its format from 2019, see [Understand LPR](understand-lpr.qmd#lpr-is-split-into-two-periods)). Decide which registers your exposure needs (LPR2, possibly the psychiatric LPR2 tables, and LPR3) and combine them as in [Extract from LPR](extract-from-lpr.qmd). If you leave out a register, you miss the cases that only appear there. That includes LPR2 contacts that never closed, which are in `uaf_adm` and `uaf_diag` and not in `lpr_adm` ([why](understand-lpr.qmd#lpr2-open-contacts)).
 :::
 
-</details>
+:::
 
 ## Step 3 - Exclude prevalent cases {.step-heading #step-3}
 
@@ -472,14 +496,14 @@ must be excluded, otherwise they count as new cases (incident cases) even though
 they are not. The convention used
 throughout this guide: a diagnosis on or before the index date is prevalent
 (`<=`), and only one after it is an outcome (`>`). This applies whenever the
-index date is an exposure date, including a prevalence study without a
-comparison group, so it belongs here where you build the exposed cohort.
+index date is an exposure date, including a cohort without a comparison
+group, so it belongs here where you build the exposed cohort.
 
 In a case-control study the index date is the outcome date itself, so the rule
 is another: a case is a person's first outcome, and a first outcome before the
 person entered the risk set makes them neither a case nor a control.
 [Case-control](case-control.qmd) applies that rule. From this step it needs
-only the `diagnoses` table.
+only `outcome_diagnoses.rds`, saved below.
 
 Count how many drop out at each exclusion step, so you can describe the
 attrition and later draw a STROBE (Strengthening the Reporting of Observational Studies in Epidemiology) flow diagram (also called a participant or
@@ -506,6 +530,8 @@ all_pnrs <- persons %>%            # the person table from Step 1 (one row per p
   select(pnr) %>%
   collect() %>%
   pull(pnr)                        # vector with every pnr in BEF
+# Millions of pnr's are copied into DuckDB for each register the helper reads,
+# so this step can take a while. It runs once: the result is saved below.
 
 diagnoses <- get_lpr_diagnoses(
   pnr_vector = all_pnrs,           # everyone, not only the exposed
@@ -548,13 +574,6 @@ cat("After prevalence exclusion:", nrow(exposed),
 stopifnot(n_distinct(exposed$pnr) == nrow(exposed))   # check: one row per person
 ```
 
-**Planning a comparison cohort?** Extract the outcome (and exposure) dates for
-the whole population here rather than just for the exposed, and reuse them:
-restricted to the exposed as above, and later for the comparison pool (see
-[Comparison cohort](comparison-cohort.qmd)). Filtering the diagnosis codes
-returns everyone with the diagnosis anyway, so it saves a second query against
-the registers.
-
 ## Step 4 - Apply the inclusion criteria on the index date {.step-heading #step-4}
 
 Criteria such as age and residence in Denmark are decided on each person's own
@@ -570,7 +589,7 @@ exposed <- exposed %>%
   eligible_on(persons, migrations) %>%   # adds foed_dag, koen, death_date, age_at_index, alive, resident, years_resident
   filter(alive, resident) %>%            # alive and resident in Denmark ON the index date
   filter(age_at_index >= 18) %>%         # e.g. adults only - adapt
-  filter(years_resident >= 5)            # 5 years CONTINUOUS residence - adapt, see the fold-out below
+  filter(years_resident >= 5)            # 5 years CONTINUOUS residence - adapt, see below the code
 cat("After inclusion criteria:", nrow(exposed),
     "| excluded:", n_before - nrow(exposed), "\n")
 
@@ -579,24 +598,13 @@ stopifnot(n_distinct(exposed$pnr) == nrow(exposed))   # check: one row per perso
 saveRDS(exposed, "path/to/exposed.rds") # Comparison cohort starts from this file
 ```
 
-<details>
-<summary>How the 5-year residence requirement works, and why not the earliest BEF year</summary>
-
 `years_resident` is the time since the start of the residence spell the index
 date falls in: the latest immigration before index, or the date of birth if
 the person was born in Denmark and has not left since. So `years_resident >= 5`
-means at least 5 years of continuous residence up to the index date.
-
-**Why not use the earliest BEF year?** Because BEF is snapshots and says
-nothing about whether residence was continuous. Someone seen in BEF in 2005, but
-living abroad 2006-2012 and moving home in 2013, has an earliest BEF year of 2005
-and would satisfy a 5-year requirement at index in 2015, even though they have
-only lived here for two years. A BEF-based lookback can also never look further
-back than the BEF years in your delivery. The residence spells from VNDS (the
-migration register) have neither problem, but read the six checks in [Step
-1](#step-1) before you trust them.
-
-</details>
+means at least 5 years of continuous residence up to the index date, not five
+years since the person first appeared in BEF (the example under [Step
+1](#step-1)); a BEF-based count also cannot reach further back than the BEF
+years in your delivery. Read the checks in Step 1 before you trust it.
 
 ## Participant flow diagram (STROBE)
 
@@ -658,7 +666,7 @@ number must not be possible to work out](export.qmd#back-calculation).
 
 ## Next step depends on your design {#what-now-choose-your-design}
 
-- **Prevalence study / cohort without a comparison group:** [save the cohort
+- **Cohort without a comparison group:** [save the cohort
   file](#save-cohort) below, then continue to [Extract
   variables](extract-variables.qmd) and [Assemble and prepare the
   dataset](data-manipulation.qmd).
@@ -688,10 +696,10 @@ columns `pnr`, `index_date`, `exposed`, `sex` and `foed_dag`:
 
 ```r
 # No comparison group: save the cohort file the later pages read ---------------
-library(dplyr) # mutate, select
+library(dplyr) # mutate, case_when, select
 
 cohort <- exposed %>%
-  mutate(sex = if_else(koen == 1L, "Male", "Female")) %>%   # the sex code (1/2) as readable text
+  mutate(sex = case_when(koen == 1 ~ "Male", koen == 2 ~ "Female")) %>%   # 1 = male, 2 = female; 9 (not stated) becomes NA
   select(pnr, index_date, exposed, sex, foed_dag)
 
 stopifnot(n_distinct(cohort$pnr) == nrow(cohort)) # check: one row per person
@@ -707,7 +715,8 @@ saveRDS(cohort, "path/to/full_cohort.rds")
   persons](https://content.ugeskriftet.dk/sites/default/files/scientific_article_files/2018-10/dmb3816.pdf)",
   *Dan Med Bull* 2006;53(4):441-9. Documents what CPR contains and how far back
   it reaches: immigrations and emigrations plus municipality of residence from
-  1971, Greenland from May 1972, and full address from 1977.
+  1971, Greenland from May 1972, and full address from 1977. It also lists the
+  vital statuses CPR records, among them "disappeared" as a status of its own.
 
 ## See also
 
