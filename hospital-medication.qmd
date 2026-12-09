@@ -98,7 +98,7 @@ Each region moves from reporting guide 1.x to reporting guide 2.0 (called
 "SMR2" in the declaration) on its own date. Rows from before and after the move
 are not the same kind of rows.
 
-::: {.callout-note collapse="true" title="Guide 2.0 dates, mixtures and infusion times by region"}
+::: {.callout-note title="Guide 2.0 dates, mixtures and infusion times by region"}
 | Region                | Guide 2.0 from             | Mixtures                                                                    | Infusion time in `d_adm` before 2.0                              |
 | --------------------- | -------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | Nordjylland           | April 2025                 | One row per administration from March 2022, no dose for the components      | Take-down time, from April 2022 (end date not given)             |
@@ -118,8 +118,11 @@ What changes in your data at the move
   2018. Earlier periods therefore contain rows that later periods do not.
   Dropping rows with `v_adm_dosis` 0 in every period removes the first of
   these differences, but not the other two. SDS's data declaration notes "et
-  meget lille antal (17 fra 01-07-2022 til 2023-08-21)" component rows with
-  dose 0 from Hovedstaden and Sjælland (Tabel 13). In one project's delivery from
+  meget lille antal (17 fra 01-07-2022 til 2023-08-21)" (a very small number,
+  17 from 1 July 2022 to 21 August 2023) of component rows with dose 0 from
+  Hovedstaden and Sjælland (Table 13). The declaration also gives two end
+  dates for Nordjylland's dose 0: April 2025 in Table 13 and March 2022 in
+  section 4.1.18. In one project's delivery from
   June 2026, Hovedstaden and Sjælland also had rows with dose 0, and
   Syddanmark still had them after September 2025, so count them per region
   and month in your own delivery rather than relying on the dates above.
