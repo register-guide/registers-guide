@@ -242,7 +242,8 @@ with the D-prefix kept (`DG30`, not `G30`). See below for what it requires.
 
 ```r
 charlson <- charlson_score(data = lpr_diag_data, Person_ID = pnr, diagnosis_variable = c_diag)
-# Returns: one row per person WITH a diagnosis (column ID), with three
+# Returns: one row per person with any diagnosis row (the id column keeps
+# its name, here pnr), with three
 # Charlson variants: CCI_Quan, CCI_Christiensen, CCI_Charlson_Deyo.
 # Use CCI_Christiensen. People with no diagnosis are missing: set them to 0.
 ```
@@ -251,8 +252,11 @@ Do not use `CCI_Quan`: in EpiForsk's code its cancer group leaves out C00-C19
 and C60-C69, which Quan's own list includes (see [Charlson Comorbidity
 Index](comorbidity.qmd#charlson)).
 
-`charlson_score()` needs every diagnosis in each person's lookback window, not a
-code list: it matches the codes to Charlson categories itself. The lookback from
+`charlson_score()` takes every diagnosis, not a code list: it matches the codes
+to Charlson categories itself. Without more arguments it uses all the rows you
+give it, whatever their date, so either cut each person's lookback window
+first, or let the function cut it with `time_variable`, `end_date` and
+`days_before_end_date` (see `help(charlson_score)`). The lookback from
 LPR2 (the patient register up to 2019) and LPR3 (from 2019), and what to do if a person is in the cohort more than once, is
 under [Charlson Comorbidity Index](comorbidity.qmd#charlson) on the Comorbidity
 page.
