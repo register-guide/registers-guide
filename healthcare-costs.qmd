@@ -382,8 +382,9 @@ column is in `full_cohort.rds`, not in `analysis.rds`).
 This is somatic hospital care only: add the other sources the same way, with
 their gaps in mind ([where costs come from](#sources)). For 2002 to 2017,
 the same filter on follow-up needs the dates of `DRGSOMA_HEL` and
-`DRGSOMA_AMB`, which a delivery may lack ([LPR2 DRG costs](#drg-lpr2-dates)). If your follow-up is
-longer than a year, discount each course before the sum
+`DRGSOMA_AMB`, which a delivery may lack ([LPR2 DRG costs](#drg-lpr2-dates)). The recipe also
+discounts each course by the number of whole years between the index date and
+the end of the course, so the first year is not discounted
 ([Discounting](analysing-costs.qmd#discounting)).
 
 ```r
@@ -412,6 +413,7 @@ cohort <- cohort %>%
 price_index <- read_csv("path/to/price_index.csv")
 PRICE_YEAR  <- 2024                                  # the price year you report in
 base_index  <- price_index$index[price_index$year == PRICE_YEAR]
+DISCOUNT_RATE <- 0.035                               # the rate you chose on Analysing costs (Discounting)
 
 courses <- read_register("drg_sghforlob") %>%
   # year is the tariff year (the year in the file name). Keep each activity year
@@ -432,7 +434,9 @@ hospital_cost <- courses %>%
   filter(course_end > index_date, course_end <= cost_end) %>%   # ended in the cost window
   filter(COUNT_INDEX_COURSE | course_start > index_date) %>%    # see the text above
   left_join(price_index, by = c("tariff_year" = "year")) %>%
-  mutate(cost = cost * base_index / index) %>%      # from tariff-year prices to PRICE_YEAR prices
+  mutate(cost = cost * base_index / index,          # from tariff-year prices to PRICE_YEAR prices
+         year_since_index = floor(as.numeric(course_end - index_date) / 365.25), # 0 in the first year
+         cost = cost / (1 + DISCOUNT_RATE)^year_since_index) %>%  # discounted to the index date
   group_by(pnr, index_date) %>%
   summarise(hospital_cost = sum(cost), .groups = "drop")
 
