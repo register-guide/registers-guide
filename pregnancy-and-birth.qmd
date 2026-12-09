@@ -10,17 +10,18 @@ Use this page when a pregnancy or birth variable is your exposure, outcome or
 covariate. It covers three groups of variables from the Medical Birth Register
 (MFR): gestational age and size at birth, parity, and multiple births. For each
 it says which column to use, where the register is weak, and what to write in
-your methods. Mode of delivery and birth complications are not covered here:
-they are flags in the same tables, with the detail for 1997-2018 in separate
-sub-cuts ([MFR marker sub-cuts](register-reference.qmd#mfr-markers)).
+your methods. Mode of delivery and birth complications are not covered here.
+For 1997-2018 they are flags in `mfr`, with the detail in separate datasets
+([MFR marker sub-cuts](register-reference.qmd#mfr-markers)); the 2019 table
+has its own columns, such as `kejsersnit` (caesarean section).
 
 The columns of each MFR table are in [Registers and
 variables](register-reference.qmd#mfr). This page shows only the ones its
-code uses. The tables and the code on this page use lower-case
-names ([Column names in lower case](parquet-and-fastreg.qmd#lower-case-names)).
-DST (Statistics Denmark) and the Danish Health Data Authority
-(Sundhedsdatastyrelsen, SDS) spell them in upper or mixed case, so check the names in your own delivery with
-`colnames()`.
+code uses. The tables and the code on this page use lower-case names ([Column
+names in lower case](parquet-and-fastreg.qmd#lower-case-names)). DST
+(Statistics Denmark) and the Danish Health Data Authority
+(Sundhedsdatastyrelsen, SDS) spell them in upper or mixed case, so check the
+names in your own delivery with `colnames()`.
 
 **Before this page:** nothing for most of the code, which reads the MFR itself.
 One section needs a small table that you make yourself, because no page in the
@@ -58,7 +59,8 @@ the other two eras ([Bliddal et al.
 | Birth serial number     | `foedselsloebenummer`                | `dw_ek_foedsel` (birth event key)   |
 
 For 1997-2018 DST delivers two datasets: `mfr`, which DST titles
-"Levendefødte" (live births), and `mfrdfoed`, titled "Dødsfødsler"
+"Levendefødte fra det medicinske fødselsregister" (live births), and
+`mfrdfoed`, titled "Dødsfødsler fra det medicinske fødselsregister"
 (stillbirths) ([DST's register
 overview](https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html)).
 In SDS's documentation the stillbirth table links to the main table through
@@ -198,8 +200,9 @@ check how much the early years matter.
 ## Small and large for gestational age {#sga-lga}
 
 Small for gestational age (SGA) and large for gestational age (LGA) compare
-birth weight with a reference for the same gestational age and sex. The usual rule is a birth weight below the 10th percentile for SGA and
-above the 90th for LGA. Some studies use the 3rd percentile for severe SGA. The
+birth weight with a reference for the same gestational age and sex. The usual
+rule is a birth weight below the 10th percentile for SGA and above the 90th
+for LGA. Some studies use the 3rd percentile for severe SGA. The
 register does not hold a ready-made SGA variable, so you need a reference and
 a rule, and you need to report both.
 
@@ -241,7 +244,7 @@ includes earlier births, check that the chart you choose covers those weeks.
 Report the chart you used and repeat the analysis with a second one.
 
 Once you have chosen a chart, copy its cut-off weights from the chart's
-published tables into a small table, `ref`, with one row per sex and completed
+publication into a small table, `ref`, with one row per sex and completed
 week, and join it onto the births. The cut-offs follow your rule: the 10th and
 90th percentile, or a number of standard deviations from the mean as in
 Marsál's chart.
@@ -299,7 +302,7 @@ gravidity: miscarriages and induced abortions are not part of it.
 
 In the years Knudsen (1993) studied, the midwife recorded the woman's number of
 previous live births on the notification form, not completed pregnancies
-including stillbirths as SDS defines `paritet` today. A comparison with the
+including stillbirths as SDS defines `paritet` for 1997-2018. A comparison with the
 parity calculated in DST's fertility database found that more than 99.5% of
 women with parity one, who had given birth from 1978, were classified as such
 by both ([Knudsen 1993](https://pubmed.ncbi.nlm.nih.gov/8212355/), abstract in
