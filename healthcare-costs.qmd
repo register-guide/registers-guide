@@ -104,6 +104,19 @@ activity only. So hospital courses that were only in LPR2 and ended in early
 2019, before the switch to LPR3, may have no DRG price at DST: check your own
 data (see the fold-out below).
 
+**The price units differ.** In `DRGSOMA_HEL` and `DRGSOMA_AMB`, `v_pris` and,
+for inpatients, `v_totpris` (the DRG tariff plus the value of the long-stay days) are given
+in 1,000 kr. ("Angivet i 1.000 kr.", given in 1,000 kr.) ([SDS, DRG-grouped
+LPR](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=12)). SDS's
+documentation of the LPR3 data gives no unit for its price columns ([SDS,
+tariff system
+2025](https://www.digitalsundheddanmark.dk/assets-dsd/media/01ag3yns/drg-grupperet-lpr3-data-takstsystem-2025-dokumentation.pdf),
+Tabel 25), while its tariffs are set in kroner, for example a long-stay rate
+of 2,469 kr. per bed day ([Takstsystem
+2026](https://www.digitalsundheddanmark.dk/assets-dsd/media/raylbt1s/takstsystem-2026.pdf),
+section 3.1.1). Before you add LPR2 and LPR3 costs together, compare the prices
+of a few common DRG groups in each period with SDS's published tariffs.
+
 The columns of `DRG_KONTAKTER` and `DRG_SGHFORLOB` are listed on [Registers and
 variables](register-reference.qmd#drg-lpr3). Column names on this page are in
 lower case, as the guide assumes ([Column names in lower case](parquet-and-fastreg.qmd#lower-case-names)).
@@ -111,9 +124,9 @@ lower case, as the guide assumes ([Column names in lower case](parquet-and-fastr
 <details>
 <summary>The LPR2 registers, and stays that crossed into LPR3 in 2019</summary>
 
-- In `DRGSOMA_HEL` and `DRGSOMA_AMB`, `v_pris` is given in 1,000 kr. ("Angivet
-  i 1.000 kr."), and for inpatients `v_aar` is the year of discharge from the
-  last contact of the course, so costs follow the discharge year ([SDS,
+- In `DRGSOMA_HEL` and `DRGSOMA_AMB`, for inpatients `v_aar` is the year of
+  discharge from the last contact of the course, so costs follow the discharge
+  year ([SDS,
   DRG-grouped
   LPR](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=12)).
 - SDS prices a stay that crossed from LPR2 to LPR3 (February or March 2019)
