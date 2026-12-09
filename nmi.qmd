@@ -538,31 +538,18 @@ For a formatted Table 1 across groups, `gtsummary::tbl_summary(by = exposure)` d
 this automatically - see [Descriptive tables](descriptive-tables.qmd).
 
 ::: {.callout-important}
-**Consider whether the 5-year lookback should be an inclusion criterion.** NMI's
-diagnosis window needs at least 5 years of register data before the index
-date. If you make full lookback an inclusion criterion (only people with at
-least 5 years of prior residency/coverage in Denmark), apply it when you
-build your cohort, not here, and apply the same requirement to any
-comparison cohort, so both groups have the same depth of data before index.
-Decide it in [Plan your study](plan-your-study.qmd) and apply it in [Build your
-study population](build-study-population.qmd).
+**A full 5-year lookback needs 5 years of residence before index.** The article
+required "continuous Danish residency 5 years prior to the index date" for this
+reason (Kristensen et al. 2022, Methods). The guide's example already does the
+same: [Build your study population, Step 4](build-study-population.qmd#step-4)
+keeps people with `years_resident >= 5`, and [Comparison
+cohort](comparison-cohort.qmd) and [Case-control](case-control.qmd) apply the
+same rule to the comparison persons and controls. Five calendar years are at
+least 1826 days, so that covers NMI's 1825-day diagnosis window. If you drop
+or shorten the requirement, people who moved to Denmark recently have fewer
+years in the window and get a score that is too low. Residence is not register
+coverage: see **Index dates** in step 1.
 :::
-
-<details>
-<summary>Example: make the 5-year lookback an inclusion criterion (conceptual)</summary>
-
-The idea is to require that each person has resided in Denmark (and is therefore covered by the registers) for the whole diagnosis window, that is from 1825 days (5 years) before their index date. You check this against residence/migration data (VNDS/BEF) and apply it as a filter before you match a comparison cohort:
-
-```r {.fragment}
-# Conceptual - adapt to your residence data
-cohort <- cohort %>%
-  mutate(lookback_ok = residence_start <= index_date - days(1825)) %>%  # resident on the first day of the 1825-day diagnosis window (Step 2.1.2)
-  filter(lookback_ok)                                                    # keep only full lookback
-```
-
-Apply the same requirement to the comparison cohort's assigned index dates, so the two groups are comparable.
-
-</details>
 
 ## More information
 
