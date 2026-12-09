@@ -244,21 +244,6 @@ enters it). Keep all three: without `date.terms`, people who reached the
 inclusion criteria after the case's date can be drawn as its controls.
 :::
 
-## Analysis: conditional logistic regression
-
-The analysis itself belongs to [Regression](regression.qmd) (under
-[Analysis](analysis.qmd)); here only briefly, so you know where this leads.
-Matched case-control data can be analysed with conditional logistic regression
-(`survival::clogit()` with a `strata()` term per matched set), so the matching
-is respected; the odds ratio from an incidence-density design estimates the
-rate/hazard ratio. This is the standard approach for matched case-control
-studies. Before the analysis you attach exposure and covariates to the matched
-persons (from [Extract variables](extract-variables.qmd) and [Assemble and
-prepare the dataset](data-manipulation.qmd)). Measure exposure in a window
-defined relative to each matched set's index date (the case's outcome date),
-the same window for the case and its controls. The matched-set id is called
-`case.id` (Route A) or `Set` (Route B); Step 3 below renames both to `match_id`.
-
 ## Step 3 - One table with fixed names, saved {.step-heading #save-cohort}
 
 The two routes name their columns differently. Give them the names the rest of
@@ -307,19 +292,51 @@ extraction ([the join key](data-manipulation.qmd#join-key)):
   | Join into one analysis table       | [Join extracts and define follow-up](joins.qmd#attach-covariates) (as below)                 |
   | Conditional logistic regression    | [Regression](regression.qmd#matched-case-control-conditional-logistic-regression)            |
 
-The file has `case` and `match_id` where a cohort study has `exposed`, and a
-case-control study has no follow-up. So on [Join extracts and define
-follow-up](joins.qmd) you need only the covariate joins. Start from
-`cohort <- readRDS("path/to/full_cohort.rds") %>% select(pnr, index_date, case, match_id)`
+**The exposure** is measured in a window before each matched set's index date
+(the case's outcome date), the same window for the case and its controls. It is
+made like a covariate at baseline: one row per `pnr` and `index_date`. For
+example, a dispensing in the year before index, from all the fills that
+[Prescriptions](medication.qmd#the-pattern) saves for this cohort (run that
+page first):
+
+```r {.fragment}
+library(dplyr) # distinct, left_join, group_by, summarise
+
+rx <- readRDS("path/to/extract_medication_rx.rds") # all fills: pnr, atc, eksd, vnr (Prescriptions)
+exposure <- readRDS("path/to/full_cohort.rds") %>%
+  distinct(pnr, index_date) %>%                    # one row per person and index date
+  left_join(rx, by = "pnr", relationship = "many-to-many") %>% # a pnr can have several index dates and several fills
+  group_by(pnr, index_date) %>%
+  summarise(exposure = as.integer(any(eksd >= index_date - 365 & eksd < index_date,
+                                      na.rm = TRUE)), # 1 = a fill in the 365 days before index - adapt
+            .groups = "drop")
+```
+
+**Join it with the covariates.** The file has `case` and `match_id` where a
+cohort study has `exposed`, and a case-control study has no follow-up. So on
+[Join extracts and define follow-up](joins.qmd) you need only the covariate
+joins. Start from
+`cohort <- readRDS("path/to/full_cohort.rds") %>% select(pnr, index_date, case, match_id, sex, foed_dag)`
 and `n_start <- nrow(cohort)` (the row count the joins there check against),
-then attach the exposure extract and each covariate extract with
+then attach `exposure` and each covariate extract with
 `left_join(..., by = c("pnr", "index_date"))`, as under [Attach covariates
 measured at index](joins.qmd#attach-covariates). Skip the outcome, death and
 emigration joins, the follow-up time and the final `select()`, which are for
-cohorts. Name the joined table `cc` (`cc <- cohort`): it is the table that
-[Regression](regression.qmd#matched-case-control-conditional-logistic-regression)
-analyses, with `case`, `exposure` (your exposure column, named so) and
-`match_id`.
+cohorts. From [Validate your join](joins.qmd#validate-your-join), run Checks 1
+and 4; Checks 2 and 3 are for the outcome extract. Name the joined table `cc`
+(`cc <- cohort`).
+
+## Analysis: conditional logistic regression
+
+The analysis itself belongs to
+[Regression](regression.qmd#matched-case-control-conditional-logistic-regression);
+here only briefly, so you know where this leads. Matched case-control data are
+analysed with conditional logistic regression (`survival::clogit()` with a
+`strata(match_id)` term), so the matching is respected. With incidence-density
+sampling, the matched odds ratio estimates the rate/hazard ratio. The table
+`cc` from above has the three columns it needs: `case`, `exposure` and
+`match_id` (Step 3 renamed Route A's `case.id` and Route B's `Set` to
+`match_id`).
 
 ## See also
 
