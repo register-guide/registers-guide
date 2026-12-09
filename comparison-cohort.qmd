@@ -184,7 +184,7 @@ as exact calendar years with `time_length(interval(foed_dag, index_date),
 (when the 18 years hold four 29 Februaries) and drop that person at a cutoff such
 as `age_at_index >= 18`. The comparison
 persons get theirs in Step 4 with the same calculation. Compute age that one way
-and reuse it, so the matching age and Table 1 always agree; deriving other
+everywhere, so the matching age and Table 1 always agree; deriving other
 columns, such as BMI, is covered in [Join extracts and define
 follow-up](joins.qmd#derived-variables-create-new-columns).
 
@@ -287,7 +287,8 @@ exp_dt <- exposure_raw %>%                            # one row per exposure eve
   ungroup() %>%
   select(pnr, exposure_date)
 
-# 2.3 Save as .rds, so a new R session can start from here ---------------------
+# 2.3 Optional: save the dates. A new R session can readRDS() them instead of
+# extracting again, but must still rerun Step 1 and the pool block before Step 3.
 saveRDS(outcome, "path/to/outcome_dates.rds")     # first outcome per person
 saveRDS(exp_dt,  "path/to/exposure_dates.rds")    # first exposure per person
 ```
@@ -379,9 +380,12 @@ together. Besides a unique row id (`spell_id`) and the matching variables,
 
 - `case_flag`, passed to the argument `event`: 1 for a case (the exposed
   person, on the residence spell that contains their index date), 0 for a
-  potential control. Do not name the column `event` itself: `matchReport()`
-  then stops with an error, because inside it the name `event` picks up the
-  column instead of the column name.
+  potential control. Do not name the column `event` itself: from heaven
+  2026.10.26 on, `matchReport()` then stops with an error, because inside it the
+  name `event` picks up the column instead of the column name. Versions from
+  August 2022 to September 2026 did the opposite: a column named `event`
+  worked, and any other name silently gave an empty reuse table. Check yours
+  with `packageVersion("heaven")`.
 - `case_index`: the exposed person's index date on their case row, `NA` for
   potential controls.
 - `end_fu`: the date the row can no longer be selected as a control. It is the
@@ -724,7 +728,7 @@ last two are handled in the analysis.
 - **Exposure-free ON index, not "never exposed":** do not exclude everyone ever exposed (crossover).
 - **Exclude prevalent outcome** in both groups, each relative to its own index date.
 - **`set.seed()` and a fixed row order before sampling:** otherwise the matching is not reproducible.
-- **Compute age ONCE** (`time_length(interval())`, as on Build your study population) and reuse the variable, so matching age and Table 1 agree.
+- **Compute age with one formula** (`time_length(interval())`, as on Build your study population and Join extracts), so matching age and Table 1 agree.
 - **One row per person in the pool** (in Route A's matching table, one per residence spell): check it before matching (duplicate rows give duplicate matches).
 - **Avoid over-matching:** match only on confounders.
 - **With replacement** (or crossover) → clustered standard errors in the analysis.
@@ -751,7 +755,7 @@ cover the entire study population, and keep `pnr` and `index_date` together
   | ----------------------------------------------- | ------------------------------------------------------------------------------ |
   | Outcomes (diagnoses)                            | [Extract from LPR](extract-from-lpr.qmd), [Outcomes](outcomes.qmd)             |
   | Date of death and emigration                    | [Death and emigration](death-and-emigration.qmd)                               |
-  | Age at index, sex                               | Already in `full_cohort.rds` (Step 4); derived variables: [Join extracts and define follow-up](joins.qmd#derived-variables-create-new-columns) |
+  | Age at index, sex                               | `sex`, `foed_dag` and `age_at_index` are in `full_cohort.rds` (Step 4); [Join extracts and define follow-up](joins.qmd#derived-variables-create-new-columns) recomputes age as `age` with the same formula, and shows other derived variables |
   | Socioeconomic variables                         | [Socioeconomic variables](socioeconomic-variables.qmd)                     |
   | Other covariates: which page for which variable | [Extract variables](extract-variables.qmd#which-variables)                 |
   | Comorbidity                                     | [Comorbidity](comorbidity.qmd)                                             |
