@@ -40,7 +40,7 @@ Denmark); see [the analysis packages](packages-overview.qmd#analysis-section-pac
 It shows how to **run** the methods and gives the short version of when each
 is defensible. For the theory behind that choice, read:
 
-- [*Flexible Imputation of Missing Data*](https://stefvanbuuren.name/fimd/):
+- [*Flexible Imputation of Missing Data*](https://stefvanbuuren.name/fimd/) (FIMD):
   free online book by the `mice` author, Stef van Buuren.
 - [Sterne et al. 2009](https://doi.org/10.1136/bmj.b2393), *BMJ*:
   "Multiple imputation for missing data in epidemiological and clinical
@@ -56,9 +56,9 @@ not a rule from SEPLINE.
   recipes](socioeconomic-variables.qmd#missing) follow, recommends looking at
   people with missing values separately in relation to the outcome, because
   they "may constitute a vulnerable group". It allows more than one way to
-  handle them: a separate category for education when the study has the power
-  for it, otherwise complete-case analysis, and imputation for both education
-  and income ([Hjorth et al. 2025](https://doi.org/10.2147/CLEP.S520772),
+  handle them: a separate category (for education when the study has the
+  power for it, otherwise complete-case analysis; for income as "missing"),
+  and imputation for both ([Hjorth et al. 2025](https://doi.org/10.2147/CLEP.S520772),
   *Clin Epidemiol*: Introduction, the education section with Table 2, and
   Table 8 for income).
 - **Why the category is our default:** it keeps those people in the analysis
@@ -317,8 +317,8 @@ and calls results with "more than 40%" missing on important variables
 hypothesis-generating ([Jakobsen et al.
 2017](https://doi.org/10.1186/s12874-017-0442-1)). What matters is the
 mechanism and how well the missing values can be predicted from the rest. In
-practice: report how much is missing per variable (STROBE, the reporting
-guideline for observational studies, item 14b), treat results with very high
+practice: report how much is missing per variable (STROBE, Strengthening
+the Reporting of Observational Studies in Epidemiology, item 14b), treat results with very high
 missingness on a key variable as hypothesis-generating, and run complete-case
 and mice side by side as a sensitivity analysis. If they point
 the same way, you stand on firmer ground.
