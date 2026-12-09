@@ -18,6 +18,13 @@ data, and what to do instead. If your code stopped with an error, go to
 Find the row that matches what you see: a trap with a number is further down
 this page, the others are explained on the page about their subject.
 
+The code examples load fastreg and dplyr, open a register with fastreg's
+`read_register()`, for example `bef <- read_register("bef")` ([Set up register
+reading](parquet-and-fastreg.qmd)), and start from your study population:
+`cohort <- readRDS("path/to/full_cohort.rds")`, with `pnr` (the person number)
+and `index_date`, and `cohort_pnrs <- unique(cohort$pnr)` ([Build your study
+population](build-study-population.qmd#save-cohort)).
+
 **Reading and filtering a register**
 
   | If ...                                                        | Trap                                                                                                |
@@ -283,7 +290,7 @@ bef_status <- bef %>%                                         # bef = read_regis
 # Each person's own index date: the status at index -----------------------------
 # The cohort's rows are collected first (only the cohort's pnr), then each row is
 # matched to its own snapshots. pnr + index_date is the key, because the status
-# belongs to the date (see the join key on Assemble and prepare the dataset).
+# belongs to the date (the link under this block explains the key).
 bef_at_index <- bef %>%
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%
   select(pnr, referencetid, kom) %>%
@@ -295,6 +302,9 @@ bef_at_index <- bef %>%
   slice_max(referencetid, n = 1, with_ties = FALSE) %>%
   ungroup()
 ```
+
+Why `pnr` + `index_date` is the key when a person has more than one index
+date: [The join key](data-manipulation.qmd#join-key).
 
 The latest row on or before the date is the status as last registered, not
 proof that the person was alive or living in Denmark on the date. Someone who
