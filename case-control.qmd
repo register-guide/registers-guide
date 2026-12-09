@@ -40,7 +40,7 @@ behave differently.
 - **Classic case-control:** you find cases (with the outcome) and select controls (without the outcome) from the population, often without a defined cohort with follow-up behind it. Exposure is typically ascertained retrospectively (e.g. interview) - vulnerable to recall and selection bias, and choosing controls is hard.
 - **Nested case-control:** the case-control study sits inside a defined cohort (e.g. a registry cohort followed over time). Cases are those who develop the outcome during follow-up; controls are sampled from those who were at risk (outcome-free) exactly when the case had the outcome (risk-set / incidence-density sampling). Exposure comes from registry data collected *before* the outcome → less recall bias.
 
-In register research at DST (Statistics Denmark) you almost always do the nested variant: the cohort already exists in the registers. Advantages: exposure is measured beforehand, and the odds ratio from incidence-density sampling estimates the rate/hazard ratio without a rare-outcome assumption. That is what this page shows.
+In register research at DST (Statistics Denmark) you almost always do the nested variant: the cohort already exists in the registers. Advantages: exposure is measured beforehand, and the matched odds ratio (conditional logistic regression) from incidence-density sampling estimates the rate/hazard ratio without a rare-outcome assumption ([Greenland & Thomas 1982](https://doi.org/10.1093/oxfordjournals.aje.a113439)). That is what this page shows.
 
 </details>
 
@@ -329,5 +329,5 @@ analyses, with `case`, `exposure` (your exposure column, named so) and
   cohort design; build the pool and understand replacement there
 - [Plan your study](plan-your-study.qmd): cohort vs. case-control
 - [Heide-Jørgensen et al. 2018](https://doi.org/10.2147/CLEP.S164456), *Clinical Epidemiology*
-  10:1325-1337: sampling strategies
-  and bias in risk-set sampling
+  10:1325-1337: sampling comparison cohorts with and without replacement in
+  matched cohort studies (the design on Comparison cohort)
