@@ -3,7 +3,7 @@ title: "Death and emigration"
 subtitle: "The date of death from DOD (the register of deaths) and the first emigration after index from VNDS (the migration register), to end follow-up or with death as the outcome, and the underlying cause of death"
 date: last-modified
 pagetitle: "Death and emigration dates from DOD and VNDS"
-description: "Extract the date of death (DOD) and the first emigration after index (VNDS) for your cohort in R, to end follow-up in a register study or to use death as the outcome."
+description: "Extract the date of death (DOD), the first emigration after index (VNDS) and the underlying cause of death for your cohort in R, to end follow-up in a register study or to use death as the outcome."
 ---
 
 Use this page to extract the two dates on which a person leaves the Danish
@@ -15,7 +15,7 @@ follow-up](joins.qmd#death-emigration) joins onto the cohort, and a third with
 the underlying cause of death if your study needs it.
 
 **Before this page:** `path/to/full_cohort.rds`, your cohort with `pnr` (the pseudonymised person ID) and
-`index_date` ([Comparison cohort](comparison-cohort.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group).
+`index_date` ([Comparison cohort](comparison-cohort.qmd), [Case-control](case-control.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group).
 
 Looking for who was resident in Denmark on the index date? That is not decided
 on this page. The rule is in [Define the source
@@ -29,15 +29,16 @@ person's own index date.
   | ----------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
   | The date of death             | [DOD](register-reference.qmd#dod) (Døde i Danmark, the register of deaths)       | [`doddato`](register-reference.qmd#var-dod-doddato)                                                              |
   | The date of an emigration     | [VNDS](register-reference.qmd#vnds) (the migration register)                     | [`haend_dato`](register-reference.qmd#var-vnds-haend_dato) on the rows where `indud_kode` is `"U"`               |
-  | The date of an immigration    | VNDS                                                                             | `haend_dato` on the rows where `indud_kode` is `"I"`                                                             |
-  | The cause of death            | the cause-of-death registers, three of them, one per period                      | [The underlying cause of death](#cause-of-death) below |
+  | The date of an immigration    | VNDS (or `vnds_hist` and `vnds_ind`, see [below](#vnds-split))                   | `haend_dato` on the rows where `indud_kode` is `"I"` (`vnds_ind` has no `indud_kode`: every row is an immigration); used on [Immigrants and descendants](immigrants-and-descendants.qmd#migration) |
+  | The cause of death            | the cause-of-death registers, three of them, split by period (two overlap in 2022) | [The underlying cause of death](#cause-of-death) below |
 
 Two things to know before you start:
 
-- **The date of death is in DOD, not in `dodsaars`.** `dodsaars` is the one
-  whose name looks like "the death register", but it holds causes of death and
-  stopped in 2001. [Four death registers](dst-pitfalls.qmd#death-registers) has
-  the table of all four.
+- **The date of death is in DOD (`doddato`), not in `dodsaars` (`d_dodsdto`).**
+  `dodsaars` also has a date-of-death column, which is why it gets used for
+  censoring, but it is the cause-of-death register for 1970-2001 and stops
+  there: anyone who died after 2001 looks alive. [Four death
+  registers](dst-pitfalls.qmd#death-registers) has the table of all four.
 - **VNDS is closed, with data to 2024, and was replaced by three registers
   in February 2026.** A delivery made before that has only VNDS, and the code
   below reads it. If your
@@ -50,11 +51,12 @@ DOD has one row per person who has died. `read_register()` requires fastreg set
 up with the path to your registers ([Point fastreg at your
 registers](parquet-and-fastreg.qmd#fastreg-paths)). If they are still SAS (a
 statistics program) files, convert them first ([Convert SAS files to
-Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)). On some projects
-DOD is delivered only as a raw SAS file, and then `read_register("dod")` does
-not find it: read it with `haven::read_sas()` and the path your data manager
+Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)). If only DOD is
+left as a SAS file, `read_register("dod")` does not find it; you can also read
+that one file directly with `haven::read_sas()` and the path your data manager
 gives you, add `%>% rename_with(tolower)` (the data is then an ordinary data
-frame in R, so this works on every version), and continue from `semi_join()`.
+frame in R, so this does not depend on fastreg), and continue from
+`semi_join()`.
 
 ```r
 library(fastreg) # read_register()
@@ -62,7 +64,7 @@ library(dplyr) # %>%, semi_join(), select(), collect(), left_join()
 library(tibble) # tibble()
 
 # Date of death (DOD) for the cohort -------------------------------------------
-cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort, saved on Comparison cohort
+cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort file, with pnr and index_date
   select(pnr, index_date)                        # all this page needs from it
 
 # column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
@@ -86,7 +88,11 @@ Emigration ends follow-up just as death does: the person leaves the study on
 the day they emigrate. VNDS has one row per migration event, so one person can
 have several. Take the first exit **after the index date**, not simply the first
 ever: a person may have left and come back, and an exit *before* index censors
-nothing.
+nothing. An exit on the index date itself is not taken either: the residence
+code in [Build your study population](build-study-population.qmd#person-table)
+(`eligible_on()`) counts an emigration on the index date as not resident, so if your cohort applied
+that rule, such a person is not in it. If you built the cohort another way,
+count the emigrations with `haend_dato` equal to the index date.
 
 Count the event codes in your own VNDS before you filter on them, see [Check
 before you rely on the dates](#checks).
@@ -97,7 +103,7 @@ library(dplyr) # %>%, semi_join(), filter(), left_join(), slice()
 library(tibble) # tibble()
 
 # Emigration date (VNDS) for the cohort ----------------------------------------
-cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort, saved on Comparison cohort
+cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort file, with pnr and index_date
   select(pnr, index_date)                        # all this block needs from it
 
 # All emigrations for the cohort's persons:
@@ -162,9 +168,9 @@ you do with it:
 - **Censoring:** death ends follow-up for another outcome. This is what [Calculate
   follow-up time, censoring date and event variable](joins.qmd#follow-up-time) does.
 - **Competing event:** death prevents the outcome from ever happening, and you
-  want that handled in the analysis. See the status with three values in
-  [Calculate follow-up time, censoring date and event variable](joins.qmd#follow-up-time) and
-  [Competing risks](time-to-event.qmd#competing-risks).
+  want that handled in the analysis. See [Competing risks: a status with three
+  values](joins.qmd#competing-risks-status) and [Competing
+  risks](time-to-event.qmd#competing-risks).
 - **The outcome:** you study death from any cause (all-cause mortality). Then
   the death date is the event date, and there is no other outcome to join on.
 
@@ -172,15 +178,16 @@ For the third role the change is one line added where follow-up time is
 calculated, and the outcome lines left out where the extracts are attached. Two
 consequences come with it (a death after emigration does
 not count, and a death on the index date gives no follow-up time): see [Death
-as the outcome?](joins.qmd#death-as-outcome) on Join extracts and define
+as the outcome](joins.qmd#death-as-outcome) on Join extracts and define
 follow-up. Death from a specific cause needs the cause-of-death registers as
 well, see [the underlying cause of death](#cause-of-death) below.
 
 ## The underlying cause of death {#cause-of-death}
 
 The underlying cause is the one disease or injury that started the chain of
-events leading to death. It is split across three registers, one per period
-([Four death registers](dst-pitfalls.qmd#death-registers)), and each names the
+events leading to death. It is split across three registers by period, and the
+last two overlap in 2022 ([Four death
+registers](dst-pitfalls.qmd#death-registers)). Each names the
 date and the cause in its own way:
 
   | Register       | Years      | Date of death | Underlying cause               |
@@ -214,7 +221,7 @@ library(dplyr)   # semi_join(), select(), collect(), bind_rows(), distinct()
 library(tibble)  # tibble()
 
 # Underlying cause of death for the cohort -----------------------------------
-cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort, saved on Comparison cohort
+cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort file, with pnr and index_date
   select(pnr)                                    # all this block needs from it
 
 # The same three steps for each register: keep the cohort, give the date and
@@ -222,33 +229,38 @@ cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort, saved on Compari
 cause_1970 <- read_register("dodsaars") %>%      # 1970-2001
   semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%
   select(pnr, death_date = d_dodsdto, cause = c_dod1) %>%
-  collect()
+  collect() %>%
+  mutate(death_date = as.Date(death_date))   # a Date in all three, or bind_rows() stops
 
 cause_2002 <- read_register("dodsaasg") %>%      # 2002-2022
   semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%
   select(pnr, death_date = d_dodsdato, cause = c_dodtilgrundl_acme) %>%
-  collect()
+  collect() %>%
+  mutate(death_date = as.Date(death_date))   # a Date in all three, or bind_rows() stops
 
 cause_2022 <- read_register("dodsaarsager") %>%  # 2022 onwards
   semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%
   select(pnr, death_date = doedsdato, cause = doedsaarsag_tilgrundliggende) %>%
-  collect()
+  collect() %>%
+  mutate(death_date = as.Date(death_date))   # a Date in all three, or bind_rows() stops
 
 causes <- bind_rows(
   "dodsaars"     = cause_1970,
   "dodsaasg"     = cause_2002,
   "dodsaarsager" = cause_2022,
   .id = "register"                               # which register each row came from
-) %>%
-  mutate(death_date = as.Date(death_date))       # one date type for all three
+)
 
 # A person in more than one register: the two last overlap in 2022. Look at
 # them before you choose which row to keep.
 causes %>% count(pnr) %>% filter(n > 1) %>% nrow()
 
+# One row per person: the earliest death_date. On the same date in dodsaasg and
+# dodsaarsager, the dodsaasg row is kept: it comes before dodsaarsager in
+# bind_rows(), and arrange() keeps that order on a tie (tested on dplyr 1.2.0).
 cause_of_death <- causes %>%
   arrange(pnr, death_date) %>%
-  distinct(pnr, .keep_all = TRUE)                # one row per person
+  distinct(pnr, .keep_all = TRUE)
 
 saveRDS(cause_of_death, "path/to/extract_cause_of_death.rds")
 ```
@@ -256,13 +268,20 @@ saveRDS(cause_of_death, "path/to/extract_cause_of_death.rds")
 Before you use the codes:
 
 - **Look at the codes in your own delivery.** Causes of death are coded in
-  ICD-10 from 1994 and in an older revision before that, so the code system
-  changes inside `dodsaars` ([Helweg-Larsen
-  2011](https://doi.org/10.1177/1403494811399958)). Check too whether your
-  codes carry the letter `D` in front, as LPR's do ([only the patient
-  registers have the D-prefix](understand-lpr.qmd#d-prefix-not-everywhere)),
-  before you match them:
-  `cause_of_death %>% count(register, first_letter = substr(cause, 1, 1))`.
+  ICD-10 from 1994 and in ICD-8 before that, so the code system changes
+  inside `dodsaars` ([Helweg-Larsen
+  2011](https://doi.org/10.1177/1403494811399958); [eSundhed, the cause of
+  death register](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=17)).
+  Sundhedsdatastyrelsen's documentation says the codes have no `D` in front,
+  unlike LPR's ([only the patient registers have the
+  D-prefix](understand-lpr.qmd#d-prefix-not-everywhere)), and that where the
+  World Health Organization (WHO) has only a three-character code, the Danish
+  code adds a 9 (`A469` for `A46`), so match a three-character code list on the first three characters,
+  not on the whole code.
+  Check the prefix in your own delivery: a prefix is a `D` followed by a
+  letter, while a `D` followed by a digit is a real ICD-10 code (`D50` is iron deficiency
+  anaemia in [WHO's ICD-10](https://icd.who.int/browse10/2019/en#/D50)):
+  `cause_of_death %>% count(register, d_then_letter = grepl("^D[A-Z]", cause))`.
 - **A death in `dod` with no cause.** Count the people with a `death_date` in
   `extract_death.rds` but no row in `extract_cause_of_death.rds`. Some are
   deaths after the last year your cause registers reach.
@@ -273,14 +292,14 @@ Before you use the codes:
 To use the cause on [Join extracts and define follow-up](joins.qmd), attach it
 in [Attach the outcome, date of death and
 emigration](joins.qmd#death-emigration), after the other joins. For
-cause-specific death, follow [Death as the outcome?](joins.qmd#death-as-outcome),
-but give only the deaths from your causes an event date, and build the
-three-value status in "Competing risks?" there, so the other deaths count as
-the competing event:
+cause-specific death, follow [Death as the outcome](joins.qmd#death-as-outcome),
+but give only the deaths from your causes an event date, and build the [status
+with three values](joins.qmd#competing-risks-status) there, so the other deaths
+count as the competing event:
 
 ```r {.fragment}
-# your_codes: three-character codes, written as in your delivery (check the
-# D-prefix above)
+# your_codes: three-character codes without a D in front (I21, not DI21), plus
+# the ICD-8 codes if your study has deaths before 1994
 cohort <- cohort %>%
   left_join(readRDS("path/to/extract_cause_of_death.rds") %>% select(pnr, cause),
             by = "pnr") %>%                                   # NA = no cause registered
@@ -294,15 +313,19 @@ cohort <- cohort %>%
   ordered. If your study ends later than the last death in your DOD, people who
   died after that look alive. Check the span of your own DOD:
   `read_register("dod") %>% summarise(first = min(doddato), last = max(doddato)) %>% collect()`.
-  Only if DOD does not reach back far enough do you need `dodsaars` as well
-  ([Four death registers](dst-pitfalls.qmd#death-registers)). Do not stack the
-  two by default: both cover 1970 to 2001, so the same deaths would be counted
-  twice.
-- **Does your migration register reach as far as your study?** The same holds
-  for emigrations, and the old VNDS is closed, so it no longer grows. If your
-  study ends later than the last `haend_dato` in your delivery, people who
-  emigrated after that look resident. Look at `summarise(max(haend_dato))` on
-  your own VNDS.
+  DOD itself covers 1970 to 2025 ([DST's register
+  overview](https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html)),
+  so if your DOD starts too late, your project most likely has fewer years
+  than DST holds, and the clean fix is to ask for the missing years. Use
+  `dodsaars` for the early deaths only if that is not possible ([Four death registers](dst-pitfalls.qmd#death-registers)), and do
+  not stack the two by default: both cover 1970 to 2001, so the same deaths
+  would be counted twice.
+- **Does your migration register reach as far as your study?** The old VNDS
+  is closed and ends on 31 December 2024 ([DST's register
+  overview](https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html)).
+  If your study ends later, people who emigrated after that date look
+  resident: you need [the registers that replaced it](#vnds-split). Look at
+  `summarise(max(haend_dato))` on your own delivery as well.
 - **Are the event codes `"I"` and `"U"` in your VNDS?** Count them with
   `count(indud_kode)` before you filter. This and five more checks on migration
   data, among them people who leave the population without an emigration
