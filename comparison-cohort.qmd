@@ -380,12 +380,12 @@ together. Besides a unique row id (`spell_id`) and the matching variables,
 
 - `case_flag`, passed to the argument `event`: 1 for a case (the exposed
   person, on the residence spell that contains their index date), 0 for a
-  potential control. Do not name the column `event` itself: in heaven
-  2026.11.24, `matchReport()` then stops with an error, because inside it the
-  name `event` picks up the column instead of the column name. Versions before
-  2026.10.26 did the opposite: a column named `event` worked, and any other
-  name silently gave an empty reuse table. Check yours with
-  `packageVersion("heaven")`.
+  potential control. Do not name the column `event` itself: from heaven
+  2026.10.26 on, `matchReport()` then stops with an error, because inside it the
+  name `event` picks up the column instead of the column name. Versions from
+  August 2022 to September 2026 did the opposite: a column named `event`
+  worked, and any other name silently gave an empty reuse table. Check yours
+  with `packageVersion("heaven")`.
 - `case_index`: the exposed person's index date on their case row, `NA` for
   potential controls.
 - `end_fu`: the date the row can no longer be selected as a control. It is the
