@@ -5,7 +5,7 @@ subtitle: >-
   follow-up time - one analysis dataset
 date: last-modified
 pagetitle: "Join extracts and define follow-up time"
-description: "Join register extracts onto the cohort on pnr and index_date in R with left_join(), validate the joins, and calculate follow-up time, the censoring date and the event variable."
+description: "Join register extracts onto the cohort on pnr and index_date in R with left_join(), validate the joins, and calculate follow-up time, the end of follow-up and the event variable."
 ---
 
 Use this page to turn your cohort and your separate extracts into the one
@@ -189,19 +189,22 @@ Two habits worth keeping:
   the same type in every branch (`1L`/`0L`, or text in all of them). Both are in
   the [Function guide](function-guide.qmd).
 
-The censoring date and the event indicator are derived variables too, but they
+The end of follow-up and the event indicator are derived variables too, but they
 need dates from several extracts at once, so they come next.
 
 ## Calculate follow-up time, censoring date and event variable {#follow-up-time}
 
-Before you can analyse, each cohort member needs a **censoring date** (when
-follow-up ends) and an **event variable** (did they experience the outcome?).
+Before you can analyse, each cohort member needs an **end of follow-up**
+(the column `censor_date`) and an **event variable** (did they experience the
+outcome?). Follow-up ends at the outcome or, if that comes first, at censoring.
 A person is **censored** when their follow-up ends before they have had the
-outcome: at death (unless death is the outcome), emigration, crossover or the
-end of the study. You know they had not had the outcome by that date, and
-nothing about what came after it.
+outcome: at death (unless death is the outcome or a competing event),
+emigration, crossover or the end of the study. You know they had not had the
+outcome by that date, and nothing about what came after it. So for a person
+with the outcome, `censor_date` holds the outcome date; the column keeps that
+name because the analysis pages read it.
 
-The censoring date is the *earliest* of: event date, date of death, emigration
+The end of follow-up is the *earliest* of: event date, date of death, emigration
 date, the date a comparison person becomes exposed themselves (crossover) and
 end of study period. `event_date`, `death_date` and `emigration_date` were
 attached [above](#death-emigration). Three things in the code below:
@@ -210,18 +213,18 @@ attached [above](#death-emigration). Three things in the code below:
   cohort, use the same end date as in the matching.
 - **The earliest date per row** comes from `pmin()`, the vectorised version of
   `min()`. With `na.rm = TRUE` a missing date (no death date = alive) is
-  skipped instead of making the censoring date `NA`.
-- **The outcome counts only up to the censoring date** (`event_date <=
+  skipped instead of making the end of follow-up `NA`.
+- **The outcome counts only up to the end of follow-up** (`event_date <=
   censor_date`), so a diagnosis recorded after the person emigrated does not
   count.
 
 ```r
-# Calculate follow-up time, censoring date and event variable ------------------
+# Calculate follow-up time, end of follow-up and event variable ----------------
 study_end <- as.Date("2022-12-31") # replace with your study end ("yyyy-mm-dd", R's date format)
 
 cohort <- cohort %>%
   mutate(
-    # Censoring date = the earliest of all possible stopping reasons
+    # End of follow-up = the earliest of the event and every censoring reason
     censor_date = pmin(
       event_date,
       death_date,
@@ -235,7 +238,7 @@ cohort <- cohort %>%
     time_days = as.numeric(censor_date - index_date),
     followup_years = time_days / 365.25,
 
-    # Outcome variable: 1 = outcome on or before the censoring date, 0 = censored
+    # Outcome variable: 1 = outcome on or before the end of follow-up, 0 = censored
     outcome = as.integer(!is.na(event_date) & event_date <= censor_date)
   ) %>%
   filter(time_days > 0) # drop zero/negative follow-up (see below)
