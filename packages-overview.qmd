@@ -23,7 +23,7 @@ for it is on [Socioeconomic variables](socioeconomic-variables.qmd).
 ::: {.wide-first-col}
   | Algorithm                                                                                           | What it does                                              | Use it to                                                                     | Article                                                          |
   | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-  | **[Open Source Diabetes Classifier (OSDC)](osdc.qmd)**                                              | Finds people with diabetes and classifies them as T1D or T2D | Define a diabetes population, type and inclusion date                         | [Isaksen et al. 2023](https://doi.org/10.2147/CLEP.S407019)      |
+  | **[Open Source Diabetes Classifier (OSDC)](osdc.qmd)**                                              | Finds people with diabetes and classifies them as type 1 (T1D) or type 2 (T2D) | Define a diabetes population, type and inclusion date                         | [Isaksen et al. 2023](https://doi.org/10.2147/CLEP.S407019)      |
   | **[Nordic Multimorbidity Index (NMI)](nmi.qmd)**                                                    | Weighted mortality-risk score (50 predictors)             | Predict 5-year mortality; use with care as comorbidity burden | [Kristensen et al. 2022](https://doi.org/10.2147/CLEP.S353398)   |
   | **[SEPLINE - Socioeconomic Position in Epidemiological Research](socioeconomic-variables.qmd)** | National guideline for socioeconomic variables            | Education, income, employment as covariates                                   | [Hjorth et al. 2025](https://doi.org/10.2147/CLEP.S520772)       |
 :::
@@ -357,7 +357,7 @@ the top of your analysis scripts.
 ```r
 library(survival)
 cox <- coxph(Surv(time, event) ~ age + sex + nmi, data = cohort)
-summary(cox) # HR, 95% CI, p-values - pass to Publish or gtsummary for formatted output
+summary(cox) # hazard ratios (HR), 95% CI, p-values - pass to Publish or gtsummary for formatted output
 ```
 
 ### `gtsummary` - Table 1 and manuscript tables
@@ -487,7 +487,7 @@ plot(regressionTable(cox_model)) # forest plot (calls plotConfidence())
 [cran.r-project.org/package=MatchIt](https://cran.r-project.org/package=MatchIt))*
 
 Matches exposed to unexposed on observed covariates. Supports nearest-neighbour,
-exact and optimal matching. `summary()` gives balance statistics (SMD),
+exact and optimal matching. `summary()` gives balance statistics (standardised mean differences, SMD),
 `match.data()` returns the matched dataset. It matches on covariates at one
 point in time and has no index date, so it does not do risk-set sampling: it is
 not a substitute for `heaven::exposureMatch()` or `heaven::incidenceMatch()` (see
@@ -622,7 +622,7 @@ summary(clust)   # summarise clusters
 ```
 
 ::: {.callout-note}
-`id`, `atc` and `timing` use bare column names (NSE - no quotes). `lmdb_data` must have one row per prescription dispensing.
+`id`, `atc` and `timing` use bare column names (non-standard evaluation, NSE: no quotes). `lmdb_data` must have one row per prescription dispensing.
 :::
 
 </details>
@@ -654,13 +654,13 @@ Tools from the [analysis section](analysis.qmd) beyond `survival` and
   | Package                                                                                                | For                                                    | Page                                                         |
   | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------ |
   | `MASS` (`glm.nb`)                                                                                      | negative binomial regression (overdispersion in rates) | [Rates (Poisson)](rates-poisson.qmd)                     |
-  | [`Epi`](https://cran.r-project.org/package=Epi), [`popEpi`](https://cran.r-project.org/package=popEpi) | person-time, Lexis splitting, rates, SIR/SMR           | [Rates (Poisson)](rates-poisson.qmd)                     |
+  | [`Epi`](https://cran.r-project.org/package=Epi), [`popEpi`](https://cran.r-project.org/package=popEpi) | person-time, Lexis splitting, rates, standardised incidence and mortality ratios (SIR/SMR) | [Rates (Poisson)](rates-poisson.qmd)                     |
   | `splines` (`ns`)                                                                                       | non-linear relationships (smooth curves)               | [Regression](regression.qmd#splines)                     |
-  | [`interactionR`](https://cran.r-project.org/package=interactionR)                                      | additive interaction (RERI)                            | [Regression](regression.qmd)                             |
+  | [`interactionR`](https://cran.r-project.org/package=interactionR)                                      | additive interaction (relative excess risk due to interaction, RERI) | [Regression](regression.qmd)                             |
   | [`lme4`](https://cran.r-project.org/package=lme4), [`coxme`](https://cran.r-project.org/package=coxme) | mixed models / random effects                          | [Regression](regression.qmd)                             |
   | `sandwich`, `lmtest`                                                                                   | cluster-robust standard errors                         | [Regression](regression.qmd#clustered-standard-errors) |
   | [`rms`](https://cran.r-project.org/package=rms)                                                        | flexible regression modelling with splines             | [Regression](regression.qmd#splines)                     |
-  | [`survRM2`](https://cran.r-project.org/package=survRM2)                                                | RMST (when proportional hazards is violated)           | [Time-to-event](time-to-event.qmd)                       |
+  | [`survRM2`](https://cran.r-project.org/package=survRM2)                                                | restricted mean survival time, RMST (when proportional hazards is violated) | [Time-to-event](time-to-event.qmd)                       |
   | [`SCCS`](https://cran.r-project.org/package=SCCS)                                                      | self-controlled case series                            | [Self-controlled designs](special-designs.qmd)           |
   | [`CMAverse`](https://bs1125.github.io/CMAverse/)                                                       | causal mediation analysis                              | [Regression](regression.qmd)                             |
   | [`pwr`](https://cran.r-project.org/package=pwr)                                                        | power and sample size                                  | [Plan your study](plan-your-study.qmd)                    |
