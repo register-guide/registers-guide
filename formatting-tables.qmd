@@ -2,6 +2,7 @@
 title: "What a code means: DST's format tables"
 subtitle: "Translate codes to text with Statistics Denmark's (DST's) SAS (a statistics program) format files"
 date: last-modified
+toc-depth: 4
 pagetitle: "DST format tables: translate codes to text"
 description: "Load DST's SAS format files from E:/Formater/ in R and join them on to turn codes into labels: municipality names, SOCIO13 employment and HFAUDD education."
 ---
@@ -121,7 +122,10 @@ mun_table <- read_sas(
 
 ::: {.callout-note}
 Format tables are loaded directly into R's memory (not lazy evaluation). You
-must `collect()` DuckDB data before joining with them.
+must `collect()` DuckDB data before joining with them. Filter and select
+first, as in [Filter rows and select columns before
+`collect()`](extraction-step-by-step.qmd#filter-before-collect); in a study you
+would usually keep only your cohort.
 :::
 
 ::: {.callout-tip}
@@ -141,8 +145,11 @@ ships them as data, which is handy for testing outside DST:
   you the *region*, not the municipality name - for the name you still need the
   format table below.
 
-`heaven` is pre-installed on DST. The format tables below are still the route
-for every code `heaven` does not cover, and they are what DST itself publishes.
+`heaven` is pre-installed on DST; check which copy you have with
+`packageVersion("heaven")`, since `edu_code` is only as new as that copy.
+Outside DST, install it from CRAN with `install.packages("heaven")`. The format
+tables below are still the route for every code `heaven` does not cover, and
+they are what DST itself publishes.
 :::
 
 ## Which variant to pick: `_k`, `_t` or `_kt` {#which-variant}
@@ -187,7 +194,9 @@ mun_table <- read_sas(
 # Use for years after the 2007 municipal reform (V4)
 
 bef_with_mun <- bef %>%
-  collect() %>% # collect BEFORE joining with SAS file
+  filter(year == 2020) %>% # only the rows you need (your cohort, your years)
+  select(pnr, year, kom) %>% # only the columns you use
+  collect() %>% # into R before joining with the SAS file
   mutate(kom = as.character(kom)) %>% # c_ file: START is character, kom is often numeric
   left_join(mun_table, by = c("kom" = "START")) # attach municipality name via the kom code
 ```
@@ -206,7 +215,9 @@ socio13_table <- read_sas(
 # (see "Which variant to pick")
 
 akm_with_labels <- akm %>%
-  collect() %>% # collect BEFORE joining with SAS file
+  filter(year == 2020) %>% # only the rows you need (your cohort, your years)
+  select(pnr, year, socio13) %>% # only the columns you use
+  collect() %>% # into R before joining with the SAS file
   left_join(socio13_table, by = c("socio13" = "START")) # attach label per code
 ```
 
@@ -220,7 +231,7 @@ variables](socioeconomic-variables.qmd#employment).
 `hfaudd`, from the education register UDDA, is the four-digit code for the
 **specific education**. Its level - the
 thing almost every analysis actually needs - lives in a separate lookup, and the
-filename tells you exactly which lookup you are getting.
+filename tells you which lookup you are getting.
 
 You cannot read the level off the digits. `4272` is an electrician (Elektriker,
 installationsteknik): its first two digits, `42`, are not a main area at all,
@@ -228,7 +239,7 @@ and its main area is `30` (vocational). Only the lookup gives the right answer.
 
 ::: {.callout-note}
 **These files are dictionaries, not data.** A `.sas7bdat` in the format folders
-holds no people and no register records. It is a two-column translation table -
+holds no people and no register records. It is a translation table -
 one row per code, with the code and what it means - and they are tiny, a few
 hundred KB. You read one into R and `left_join()` it onto your own data, exactly
 like the municipality example above. Nothing about your cohort changes; you are
@@ -378,7 +389,8 @@ udda_level <- udda_level %>%
 
 # Join it on, then check how many found no match
 udda_with_level <- udda %>%
-  collect() %>% # collect BEFORE joining with SAS file
+  select(pnr, year, hfaudd) %>% # only the columns you use; filter to your cohort and years too
+  collect() %>% # into R before joining with the SAS file
   mutate(hfaudd = str_pad(as.character(hfaudd), width = 4, pad = "0")) %>% # four-character text with leading zeros, as in the c_ file (NA stays NA)
   left_join(udda_level, by = c("hfaudd" = "START"))
 
