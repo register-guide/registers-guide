@@ -101,10 +101,10 @@ You need both registers, plus the death register:
 - **BEF:** the population and demographics: who exists, date of birth and sex.
   Use all snapshots in your study window combined (the union), not one year at a
   time.
-- **VNDS (migrations):** the events: immigrations and emigrations with dates.
+- **VNDS (vandringer ind/ud, migrations in and out of Denmark):** the events: immigrations and emigrations with dates.
   VNDS holds only migration events, so a person born in Denmark who never left
   has no rows in VNDS. Absence of events is the normal case, not an error.
-- **DOD (deaths):** the date of death, applied on top.
+- **DOD (Døde i Danmark, deaths in Denmark):** the date of death, applied on top.
 
 The rule is therefore a default with exceptions: resident since birth, unless
 VNDS says otherwise. For each person, find the latest VNDS event before the
@@ -353,9 +353,9 @@ register and filter on the exposure criterion. The exposure can be defined in se
   | Type                             | Example                         | Register                                                   |
   | -------------------------------- | ------------------------------- | ---------------------------------------------------------- |
   | Surgery / procedure (SKS code)   | Bariatric surgery KJDF10/KJDF11 | `lpr_sksopr` (LPR2), `lpr_a_procregistrering` (LPR3)        |
-  | Hospital diagnosis (ICD code)    | Type 2 diabetes E11             | `lpr_diag` + `lpr_adm`, `lpr_a_diagnose` + `lpr_a_kontakt` |
-  | Medication exposure (ATC code)   | Metformin A10BA02               | LMDB (the prescription register); washout for new users: see [Medication](medication.qmd#roles) |
-  | Clinical measurement / biomarker | BMI (body mass index) > 35, HbA1c > 75 mmol/mol   | Laboratory results (HbA1c), clinical quality databases or project-specific data (BMI) |
+  | Hospital diagnosis (ICD-10 code, International Classification of Diseases, 10th revision) | Type 2 diabetes E11             | `lpr_diag` + `lpr_adm`, `lpr_a_diagnose` + `lpr_a_kontakt` |
+  | Medication exposure (ATC code, Anatomical Therapeutic Chemical classification) | Metformin A10BA02               | LMDB (the prescription register); washout for new users: see [Medication](medication.qmd#roles) |
+  | Clinical measurement / biomarker | BMI (body mass index) > 35, HbA1c (glycated haemoglobin) > 75 mmol/mol   | Laboratory results (HbA1c), clinical quality databases or project-specific data (BMI) |
 
 Register names may vary on your project - see [Registers and
 variables](register-reference.qmd#overview).
