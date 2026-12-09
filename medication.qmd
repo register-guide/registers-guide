@@ -258,12 +258,17 @@ that meets the rule. The package is on GitHub only and in development; it
 computes no score and is not a comorbidity index.
 
 On 26 September 2026 the 15 ATC conditions then in the bundled list (14 on the
-2-within-365 rule, plus pain) matched `mb_flag_users()` on the real LMDB at
-DST (Statistics Denmark). Conditions have been added to the list since. The DST check covers those
+2-within-365 rule, plus pain) gave the same users as the package's
+one-condition function, `mb_flag_users()`, on the real LMDB at DST (Statistics
+Denmark). Conditions have been added to the list since. The DST check covers those
 15, not automatically a condition added later.
 
 Do not use `mb_extract_diagnosis_batch()` from this page. It has not been run
 on DST.
+
+The code opens LMDB as a view on one plain DuckDB connection, as in [Several
+registers on one DuckDB
+connection](parquet-and-fastreg.qmd#duckdb-views).
 
 ```r
 # remotes::install_github("sara-schwartz/regmorbidity")
@@ -276,7 +281,7 @@ library(dplyr)        # tbl
 # "Several registers on one DuckDB connection". This function's window
 # step is written for dbplyr. duckplyr::read_parquet_duckdb() gives a
 # duckplyr table, and so does read_register() from fastreg 0.14.3 on
-# (see the fastreg versions on Set up registers). The plain connection
+# (see "Which fastreg version you have" on Set up register reading). The plain connection
 # works whichever fastreg version you have.
 con <- dbConnect(duckdb())
 dbExecute(con, "CREATE VIEW lmdb AS SELECT * FROM read_parquet(
