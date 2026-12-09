@@ -485,7 +485,10 @@ page_ids <- function(lines) {
   seen <- character()
   for (l in prose) {
     if (!grepl("^#{1,6} ", l)) next
-    if (grepl("\\{#[^}]*\\}\\s*$", l)) next                # already has an explicit id
+    # A heading with an explicit id gets no derived id from pandoc. The #id can
+    # come after a class ({.step-heading #step-3}), so look for # anywhere in the
+    # trailing {...} block, not only right after the brace.
+    if (grepl("\\{([^}]*[[:space:]])?#[^}]*\\}\\s*$", l)) next
     id <- heading_id(sub("^#{1,6} ", "", l))
     if (!nzchar(id)) next
     n <- sum(seen == id)
