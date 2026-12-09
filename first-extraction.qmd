@@ -293,16 +293,19 @@ see [Output control and export](export.qmd).
 ## Count N at each exclusion
 
 If your extraction includes exclusion steps - e.g. "remove persons with an early
-diagnosis" - count N before and after each step. Here the example exclusion
-drops contacts before 2016; replace `raw` and `clean` with your own objects:
+diagnosis" - count N before and after each step. N is people, not rows:
+`contacts` has several rows per person, so count distinct `pnr` with
+`n_distinct()`. Here the example exclusion removes persons with a contact
+before 2016; replace `raw` and `clean` with your own objects:
 
 ```r
 raw <- contacts
-clean <- contacts %>% filter(year >= 2016) # example exclusion: contacts before 2016
+early <- raw %>% filter(year < 2016) %>% distinct(pnr) # persons with a contact before 2016
+clean <- raw %>% anti_join(early, by = "pnr") # drop all rows of those persons
 
-cat("Raw extraction:        ", nrow(raw), "\n") # all rows before exclusion
-cat("After exclusions:      ", nrow(clean), "\n") # after each step
-cat("Excluded in total:     ", nrow(raw) - nrow(clean), "\n") # difference
+cat("Persons before exclusion:", n_distinct(raw$pnr), "\n")
+cat("Persons after exclusion: ", n_distinct(clean$pnr), "\n")
+cat("Persons excluded:        ", n_distinct(raw$pnr) - n_distinct(clean$pnr), "\n")
 ```
 
 Repeat the pattern for each exclusion step. The counts are the basis for a
