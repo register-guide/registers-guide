@@ -18,7 +18,7 @@ guide, and you can tell whether an object is data in R or still an unsent query.
 
 The reason for the pattern is size. `read_csv()` or `readRDS()` reads the entire
 file into memory at once, which works for your own small datasets, but BEF (the population register) and
-LMDB (the prescription register) have many millions of rows and would crash your session. A lazy connection
+LMDB (the prescription register) have many millions of rows and can crash your session. A lazy connection
 lets you filter before you fetch, so only the rows you need reach memory.
 
 ## The pattern: open connection → filter → select → fetch
@@ -73,10 +73,10 @@ library(dplyr) # filter, select, collect
 
 # 2. Filter rows and select columns - still no data in R
 # Note: from 2008 one year of BEF holds up to four rows per person (quarterly
-# snapshots). Which row applies on a date: DST pitfalls 5.
+# snapshots). Which row applies on a date: see the link below the code.
 bef_filtered <- bef %>%
   filter(year == 2020) %>%
-  select(pnr, koen, foed_dag, familie_id)
+  select(pnr, koen, foed_dag, familie_id) # person ID, sex, date of birth, family ID
 
 # 3. collect() - HERE the selected data is moved into R's memory
 bef_data <- bef_filtered %>% collect()
@@ -84,6 +84,10 @@ bef_data <- bef_filtered %>% collect()
 
 Steps 1 and 2 are instructions only and cost almost no memory. `collect()` in
 step 3 is the only line that moves data.
+
+`bef_data` may hold more than one row per person (quarterly snapshots).
+Which row to keep for a date is in [Which row applies on a
+date](dst-pitfalls.qmd#bef-row-at-date).
 
 ::: {.callout-note}
 **Column names in lower case.** Column names in DST (Statistics Denmark)
@@ -141,15 +145,16 @@ library(dplyr) # filter, select, compute, collect
 # compute(): run the query and keep the result as a table inside DuckDB
 lmdb_cohort <- read_register("lmdb") %>%
   filter(year >= 2010) %>% # reduce rows first - compute() is not a shortcut
-  select(pnr, atc, eksd) %>% # reduce columns first
+  select(pnr, atc, eksd) %>% # reduce columns first: person ID, ATC (Anatomical Therapeutic Chemical) drug code, dispensing date
   compute()
 
 # lmdb_cohort is still lazy: you can keep filtering and joining on it,
 # and every later query reads the stored result instead of the whole register.
 # collect() only at the end, once the result is small:
 statins <- lmdb_cohort %>%
-  # C10AA = statins; C10A alone would also catch fibrates, bile acid
-  # sequestrants, nicotinic acid and ezetimibe
+  # C10AA = statins as single substances. C10A alone would also catch
+  # fibrates, ezetimibe and other lipid-modifying drugs; combination
+  # products are in C10B. Decide which of these your study needs.
   filter(substr(atc, 1, 5) == "C10AA") %>%
   collect()
 ```
