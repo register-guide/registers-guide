@@ -12,7 +12,7 @@ material for exposure time. You end with two `.rds` files: every dispensing,
 one row per fill, and one row per person and index date with medication at
 baseline and the first dispensing after index, ready to join onto the cohort.
 
-**Before this page:** `path/to/full_cohort.rds`, your cohort ([Comparison cohort](comparison-cohort.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group).
+**Before this page:** `path/to/full_cohort.rds`, your cohort with `pnr` (the pseudonymised person ID) and `index_date` ([Comparison cohort](comparison-cohort.qmd), [Case-control](case-control.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group).
 
 Looking for medication given in hospital (the Hospital Medication Register,
 SMR)? That is on [Hospital medication (SMR)](hospital-medication.qmd).
@@ -90,6 +90,7 @@ dispensings, and the role is decided by where `eksd` falls relative to
   | Role                                   | When                                          | What you do                                    | Page                                      |
   | -------------------------------------- | --------------------------------------------- | ---------------------------------------------- | ----------------------------------------- |
   | **Exposure**                           | The date exposure starts                      | First `eksd` = the person's index date         | [Build your study population](build-study-population.qmd) |
+  | **Exposure** (case-control)            | `eksd < index_date` (e.g. the 365 days before) | Ever/never in that window, one row per `pnr` and `index_date` | [Case-control](case-control.qmd#what-now) |
   | **Covariate** (medication at baseline) | `eksd <= index_date` (e.g. 6-12 months before) | Ever/never or a count in a window before index | [Comorbidity](comorbidity.qmd)        |
   | **Outcome** (new treatment)            | `eksd > index_date`                           | First `eksd` after index                       | [Outcomes](outcomes.qmd)              |
   | **Time-varying** (on/off treatment)    | Changes during follow-up                      | Start/stop format                              | [Time-varying](time-varying.qmd)      |
@@ -116,7 +117,7 @@ Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)).
 library(fastreg) # read_register()
 library(dplyr)
 
-cohort_pnrs <- unique(readRDS("path/to/full_cohort.rds")$pnr) # your cohort, saved on Comparison cohort
+cohort_pnrs <- unique(readRDS("path/to/full_cohort.rds")$pnr) # pnr from your cohort file
 
 # Open LMDB once. The later examples on this page use `lmdb` from here.
 # column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
