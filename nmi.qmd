@@ -13,7 +13,7 @@ single continuous score. You end with `extract_nmi.rds`: one score per person
 and index date.
 
 **Before this page:** `path/to/full_cohort.rds`, your cohort with `pnr` (the pseudonymised person ID) and
-`index_date` ([Comparison cohort](comparison-cohort.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group);
+`index_date` ([Comparison cohort](comparison-cohort.qmd) or [Case-control](case-control.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group);
 `get_lpr_diagnoses()` ([Extract from
 LPR](extract-from-lpr.qmd#reusable-function)).
 
@@ -64,7 +64,7 @@ outside the population it was built in; say so in your methods. Use it as:
   logistic model.
 - **A summary variable:** for mortality risk in Table 1.
 
-## Leave out predictors that are your exposure or outcome {#when-to-use-it-and-when-not}
+## Leave out predictors that are your exposure or outcome {#drop-predictors}
 
 Your own exposure or outcome should not be one of the score's predictors. The
 article advises avoiding items closely related to the exposure under study.
@@ -127,7 +127,7 @@ disk space.
 # 1. EXTRACT diagnoses and prescriptions ---------------------------------------
 library(dplyr)
 
-cohort <- readRDS("path/to/full_cohort.rds") # your cohort, saved on Comparison cohort (pnr + index_date)
+cohort <- readRDS("path/to/full_cohort.rds") # your cohort: pnr + index_date
 
 # NMI diagnosis codes (3-char ICD, no D-prefix).
 # paste0("C", 76:80) makes "C76".."C80" - glues the letter onto each number
@@ -304,8 +304,7 @@ saveRDS(nmi_lmdb, "path/to/nmi_lmdb.rds") # pnr, index_date, eksd, atc - already
 
 </details>
 
-You started from `full_cohort.rds` ([Comparison
-cohort](comparison-cohort.qmd): `pnr` + `index_date`) and now have
+You started from `full_cohort.rds` and now have
 `nmi_diagnoses.rds` and `nmi_lmdb.rds`. Save them. Because the extraction is
 filtered to only NMI's codes, the files are small, so you rarely need to clean
 up. If memory is tight anyway, free it with `rm()` + `gc()` (see [Read a
@@ -402,8 +401,8 @@ dx <- dx %>%
 # cohort has repeated pnr (e.g. a comparison group matched with replacement,
 # so the same pnr has several index_dates), grouping on pnr alone would merge
 # a person's different index_dates' windows back together and attach the
-# wrong flags to each - see comparison-cohort.qmd's replacement-matching
-# callout for the general version of this. Since index_date was already
+# wrong flags to each (see Comparison cohort, Step 4: why pnr alone is not a
+# safe key). Since index_date was already
 # attached in 2.1.1, grouping on both here costs nothing even if your cohort
 # has no repeats.
 dx <- dx %>%
@@ -562,5 +561,5 @@ list and weights. Confirmed column names are in Registers and variables, under
 
 ## Next step
 
-Join `extract_nmi.rds` onto your cohort with the other extracts in [Assemble and
-prepare the dataset](data-manipulation.qmd).
+Join `extract_nmi.rds` onto your cohort, by `pnr` and `index_date`, in [Join
+extracts and define follow-up](joins.qmd#attach-covariates).
