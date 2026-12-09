@@ -75,12 +75,30 @@ directly in RStudio's Help panel. You can also type `?functionname` or
 `help(functionname)` in the console, or `args(functionname)` for a quick list of
 arguments.
 
-For packages on **CRAN** (the Comprehensive R Archive Network, where R packages are published) there is an online page with documentation and
-vignettes (e.g. `https://cran.r-project.org/package=MatchIt`). Some packages for Danish
-register data live only on GitHub; for those, `?functionname` gives the arguments.
+For packages on **CRAN** (the Comprehensive R Archive Network, where R
+packages are published) there is an online page with documentation and
+vignettes (e.g. `https://cran.r-project.org/package=MatchIt`). Some packages
+for Danish register data live only on GitHub; for those, `?functionname` gives
+the arguments.
 Either way, check that the package is installed on your DST project before you
 rely on it (see [Algorithms & special packages](packages-overview.qmd)).
 :::
+
+The examples on this page use these packages. Load them at the top of your
+script:
+
+```r
+library(dplyr)     # %>%, tibble(), filter(), select(), mutate(), joins, group_by()
+library(tidyr)     # pivot_longer(), replace_na()
+library(stringr)   # str_detect()
+library(lubridate) # year(), ymd(), dmy(), time_length()
+library(arrow)     # open_dataset(), schema(), write_parquet()
+library(fastreg)   # read_register(), read_parquet_dataset()
+```
+
+Most examples start from a table you already have, under a made-up name such
+as `lpr_adm`, `full_cohort`, `cohort_pnrs` or `df`: put your own in its place.
+`pnr` is the person ID column that links the registers.
 
 ## The pipe - `%>%` {#the-pipe}
 
@@ -208,6 +226,7 @@ on `year` ([why](parquet-and-fastreg.qmd#when-read-register-fails)).
 #### Local synthetic data (fiktive)
 
 ```r
+library(arrow) # open_dataset()
 bef <- open_dataset("synth_data/bef/") # path to locally saved synthetic register
 ```
 
