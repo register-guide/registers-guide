@@ -415,7 +415,7 @@ For the DuckDB-backed objects that `read_register()` (fastreg) returns, use
 
 ::: {.callout-warning}
 **Do not trust `colnames()` on a lazy Arrow query after `rename_with()`.** It
-can return an empty vector silently, so a column that exists is reported as
+can return `NULL` silently, so a column that exists is reported as
 missing. The operations themselves are fine - it is only the name check that
 fails (tested with arrow 23.0.1 on synthetic data, not on DST). Use
 `names(collect(head(tbl, 0)))`, which fetches the structure with zero rows.
