@@ -8,8 +8,9 @@ description: "R recipes for education (UDDA, HFAUDD), employment (AKM, SOCIO13) 
 
 Use this page when you need socioeconomic position as a covariate (or an
 exposure): educational level, labour market affiliation or household income at
-baseline. The page gives you three stand-alone recipes, one per dimension, and
-you end with `extract_ses.rds`: one category per cohort row in `education_cat`,
+baseline. The page gives you three stand-alone recipes, one per dimension
+([education](#education), [employment](#employment), [income](#faik-income)),
+and you end with `extract_ses.rds`: one category per cohort row in `education_cat`,
 `occupation_cat` and `income_cat`. Run the recipes you need, in any order.
 
 Every recipe follows the same pattern in its code: open the register → fetch →
@@ -21,9 +22,10 @@ order: what the variable is, SEPLINE's categories, the code, checks and known
 errors in the register, and a fold with the choices SEPLINE leaves open.
 
 **Before this page:** `path/to/full_cohort.rds`, one row per person and index
-date, with `pnr` (the pseudonymised person ID) and `index_date` ([Comparison cohort](comparison-cohort.qmd),
-or [Build your study population](build-study-population.qmd#save-cohort) if
-you have no comparison group). The [Setup](#setup) reads it; run the Setup
+date, with `pnr` (the pseudonymised person ID) and `index_date` ([Comparison
+cohort](comparison-cohort.qmd) or [Case-control](case-control.qmd), or [Build
+your study population](build-study-population.qmd#save-cohort) if you have no
+comparison group). The [Setup](#setup) reads it; run the Setup
 first, also when a link brings you straight to one recipe.
 
 ## SEPLINE: the guideline these recipes follow {#sepline-in-brief}
