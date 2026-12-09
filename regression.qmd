@@ -259,17 +259,27 @@ young ages and steeply later. That is a **curve**, not a straight line.
 
 A **spline** lets the variable enter as a **smooth curve** instead of a straight
 line, so the model finds the shape itself. You only decide how bendy the curve
-may be (via the number of *degrees of freedom* - how many "bends" the curve may
-have).
+may be, via the number of *degrees of freedom*: more means a more flexible
+curve. With `df = 3`, `ns()` joins three pieces of curve at two points (knots)
+that it places across the range of the variable.
 
 ```r
 library(splines) # ns() = "natural spline" (a smooth curve)
 
-glm(
+model_spline <- glm(
   outcome ~ ns(age, df = 3) + exposure + sex, # age as a smooth curve instead of a straight line
   data = df,
   family = binomial
 )
+
+# The curve: predicted risk across age, for one group (unexposed women)
+age_grid <- data.frame(
+  age      = seq(min(df$age, na.rm = TRUE), max(df$age, na.rm = TRUE), length.out = 100),
+  exposure = 0,       # unexposed
+  sex      = "Female" # women
+)
+age_grid$risk <- predict(model_spline, newdata = age_grid, type = "response") # risk, not log-odds
+plot(age_grid$age, age_grid$risk, type = "l", xlab = "Age at index", ylab = "Predicted risk")
 ```
 
 - `ns(age, df = 3)` replaces the straight line for `age` with a smooth curve.
@@ -283,8 +293,8 @@ glm(
   after adjustment).
 - **You no longer read off a single number.** A spline variable has no single
   odds ratio, because the effect changes across the values. Instead you **plot**
-  the fitted curve (e.g. predicted risk against age) to show the relationship.
-  The `ggeffects` or `marginaleffects` packages do this in a few lines.
+  the fitted curve (predicted risk against age), as in the last lines of the
+  code above.
 
 ## Reading your result {#read-the-output}
 
