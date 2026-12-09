@@ -199,18 +199,27 @@ model %>%
   tbl_regression(exponentiate = TRUE) # OR for each term, including the interaction term
 ```
 
-- `exposure * sex` means "both variables plus their interplay". It is the
-  **interaction term** `exposure:sex` that you read off.
+- `exposure * sex` means "both variables plus their interplay". The
+  **interaction term** is the row `exposure * Male` in the table: how many
+  times larger the exposure's OR is in men than in women.
+- With the interaction in the model, the `exposure` row is the OR **in the
+  reference group only** (here women, because "Female" comes first in
+  alphabetical order), not an overall effect. The OR in men is the `exposure`
+  OR multiplied by the `exposure * Male` OR. For the OR in men with its
+  confidence interval, fit the model again with men as the reference
+  (`relevel()`, see Logistic regression above): the `exposure` row is then the
+  OR in men.
 - If the interaction term's OR sits close to 1 (and p is large), you have **no
   clear evidence** that the effect differs between the groups - which is not
   the same as showing it is equal (interaction tests have low power), so report
   the stratum-specific estimates regardless. If it differs clearly from 1, the
   effect (on the odds ratio scale) depends on sex, and you should then report group-specific
-  estimates (e.g. by running the model separately for each sex, or with
-  `emmeans` / `marginaleffects`).
+  estimates (from this model as above, with `emmeans` / `marginaleffects`, or
+  by running the model separately for each sex, which also lets the other
+  covariates' effects differ by sex).
 
 A product term tests interaction on the multiplicative (ratio) scale: does the
-exposure change the odds ratio differently between groups? For public health
+exposure's odds ratio differ between the groups? For public health
 the additive scale (differences in absolute risk) is often more relevant, and
 it is measured with RERI (relative excess risk due to interaction). The two
 scales can give different answers, so be explicit about which you report. See
