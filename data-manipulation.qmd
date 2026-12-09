@@ -3,7 +3,7 @@ title: "Assemble and prepare the dataset"
 subtitle: "Joins, pivots and preparing your analysis dataset"
 date: last-modified
 pagetitle: "Assemble an analysis-ready dataset in R"
-description: "Turn register extracts (LPR, LMDB, BEF) into one analysis-ready dataset in R: reduce each to one row per person, reshape where needed, then join them."
+description: "Turn register extracts (LPR, LMDB, BEF) into one analysis-ready dataset in R: reduce each to one row per key (pnr, or pnr and index date), then join them onto the cohort."
 ---
 
 You arrive at this part of the guide with separate RDS (R's own file format,
@@ -15,7 +15,7 @@ with one analysis-ready dataset ready for [Analysis](analysis.qmd).
 
 Before you can analyse, you need to:
 
-1. Shape each extract into **one row per cohort row**: one row per person, or
+1. Shape each extract into **one row per key**: one row per person, or
    per person and index date if a `pnr` (the pseudonymised person ID) is in your cohort more than once (most
    registers are in long format with many rows per person)
 2. Assemble them into **one analysis-ready dataset** with `left_join()`
@@ -109,7 +109,7 @@ The two central operations in this part of the guide are **pivots** and
   |                  | Pivots                                                             | Joins                                                    |
   | ---------------- | ------------------------------------------------------------------ | -------------------------------------------------------- |
   | **What it does** | Reshapes one table - changes the form, not the content             | Combines two tables - adds columns from another table    |
-  | **Input**        | One table                                                          | Two tables with a shared key (typically `pnr`)           |
+  | **Input**        | One table                                                          | Two tables with a shared key (`pnr`, or `pnr` + `index_date`) |
   | **Output**       | Same data, new shape                                               | Wider table with columns from both                       |
   | **Used for**     | Long → wide format (`pivot_wider`) or wide → long (`pivot_longer`) | Assemble cohort + outcomes + covariates into one dataset |
 
@@ -122,8 +122,8 @@ Two **core pages** take you from separate extracts to one analysis-ready
 dataset:
 
 1. **[Long ↔ wide format](long-wide.qmd):** get each extract down to **one
-   row per person**. Understand the difference between long and wide format, and
-   use either `group_by() + slice()` (one representative value per person) or
+   row per key** ([the join key](#join-key)). Understand the difference between long and wide format, and
+   use either `group_by() + slice()` (one representative value per key) or
    `pivot_wider()` (several time points side by side).
 2. **[Join extracts and define follow-up](joins.qmd):** join the extracts onto
    the cohort with `left_join()`, validate the joins, and calculate follow-up
@@ -144,7 +144,7 @@ data](missing-data.qmd).
 
 ## Next steps
 
-Start by getting each extract down to one row per person:
+Start by getting each extract down to one row per key:
 
 → [Long ↔ wide format](long-wide.qmd)
 
