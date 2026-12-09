@@ -97,9 +97,11 @@ this guide is written for 0.14.1, the version `install.packages()` gives you.
 Two differences are known on the newer versions (tested on synthetic data with
 0.15.4, December 2026):
 
-- `rename_with()` on a large register stops before `collect()` with "No
-  relational implementation for `rename_with()`". The guide's code does not
-  rename columns after reading ([Column names in lower case](#lower-case-names)).
+- `rename_with()` on a large register stops before `collect()` with "This
+  operation cannot be carried out by DuckDB, and the input is a stingy duckplyr
+  frame", followed by "No relational implementation for `rename_with()`". The
+  guide's code does not rename columns after reading ([Column names in lower
+  case](#lower-case-names)).
 - `%in%` directly on a text column works, where 0.14.2 and older stop ([Read a
   register](extraction-step-by-step.qmd#in-text-column)).
 
