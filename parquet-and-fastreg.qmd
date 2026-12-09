@@ -46,14 +46,16 @@ between projects. Then look in `E:/rawdata/[projectnumber]/`, where DST
 delivers the registers. Open the folder of one register and look at the file
 endings:
 
-- **`.parquet`, in subfolders named `year=2019`, `year=2020` and so on**: the
-  register is converted with fastreg. Note the path of the folder that holds
+- **`.parquet` files named `part-...`, in subfolders named `year=2019`,
+  `year=2020` and so on**: the register is in fastreg's layout (fastreg's own
+  conversion writes it, and so does the arrow code further down this page).
+  Note the path of the folder that holds
   the register folders (the folder where you see `bef/`): you need it in
   step 3.
 - **`.parquet`, but no `year=` subfolders**: the registers are in parquet, but
   not in fastreg's layout, so `read_register()` cannot find them by name. Do
-  step 2, then go to [When `read_register()` cannot find the
-  register](#when-read-register-fails) instead of steps 3 and 4.
+  steps 2 and 3, then go to [When `read_register()` cannot find the
+  register](#when-read-register-fails) instead of step 4.
 - **`.sas7bdat`, and no parquet copy in either folder**: that register is not
   converted. SAS files under `rawdata/` alone do not tell you that: they are
   the originals, and a converted copy can be under `workdata/`. Look at a few
