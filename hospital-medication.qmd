@@ -50,7 +50,9 @@ to your DST registers. SDS also warns that replacement civil registration (CPR)
 numbers are not unique across regions, so read `v_cpr` together with the region
 ([data declaration, section 4.1.16](https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf)).
 
-The column names below are the ones in SDS's data declaration. Check them
+The column names below are the ones in SDS's data declaration, which writes
+them in capitals (`V_CPR`). The guide's code uses them in lower case ([Column
+names in lower case](parquet-and-fastreg.qmd#lower-case-names)). Check them
 against the columns in your own delivery with `colnames()`.
 
 {{< include _generated/smr-columns.md >}}
@@ -148,23 +150,28 @@ the drug was given ([data declaration, section
 4.1.22](https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf)),
 and WHO (World Health Organization) revises the ATC system every year. A drug can therefore have one code
 early in the register and another later. The monoclonal antibodies are an
-example: they were under `L01XC` and are now under `L01F` in [WHO's ATC
-index](https://atcddd.fhi.no/atc_ddd_index/?code=L01F). A filter on the old
+example: they moved from `L01XC` to `L01F` in 2022, and two combination
+products (pertuzumab with trastuzumab, nivolumab with relatlimab) moved from
+`L01XY` to `L01FY` in 2024 ([WHO's ATC
+alterations](https://atcddd.fhi.no/atc_ddd_alterations__cumulative/atc_alterations/);
+the current group is in [WHO's ATC
+index](https://atcddd.fhi.no/atc_ddd_index/?code=L01F)). A filter on the old
 code alone loses the later rows, and the drop looks like a break in the
 register. Look up whether the drugs in your study changed code during your
 study period, and filter on both the old and the new code.
 
 ## Check your drugs before you use them {#check}
 
-Plot the number of administrations per region and month for the drugs in your
-study, as the [LPR (the National Patient Register) page](understand-lpr.qmd#lpr3-spike) does for the change in
-diagnoses around 2019-2020. A region where a drug is absent, or where the
+Count the administrations per region and month for the drugs in your study,
+and plot them. The [LPR (the National Patient Register)
+page](understand-lpr.qmd#lpr3-spike) suggests the same check, per year, for the
+jump in diagnoses around 2019-2020. A region where a drug is absent, or where the
 count jumps at a move to guide 2.0, tells you where the register cannot answer
 your question. The sketch below uses the declaration's column names in lower
 case and the monoclonal antibodies as the example, under both their old and
-their new ATC code. `smr` is your opened SMR table, opened in the same way as
-`lmdb` in [Extract the dispensings](medication.qmd#the-pattern): `read_register()`
-with your SMR table's name. If SMR came as one
+their new ATC code. It opens SMR with `read_register()`, as [Extract the
+dispensings](medication.qmd#the-pattern) opens LMDB: replace `"smr"` with your
+SMR table's name. If SMR came as one
 file without a year in its name, fastreg before 0.15.2 cannot find it by name:
 see [When `read_register()` cannot find the
 register](parquet-and-fastreg.qmd#when-read-register-fails). The sketch also
@@ -172,15 +179,21 @@ counts the rows with dose 0, so you can see where and when they occur in your
 delivery.
 
 ```r
+library(fastreg) # read_register
 library(dplyr)   # filter, select, collect, mutate, count
 library(ggplot2) # ggplot, geom_col, facet_wrap
 
+smr <- read_register("smr") # your SMR table's name; SMR comes from SDS, not DST
+
 smr_counts <- smr %>%
-  filter(grepl("^L01XC|^L01F", c_atc)) %>%    # monoclonal antibodies: old code L01XC, current code L01F
+  # monoclonal antibodies: L01XC until 2022 (two combinations L01XY until 2024), L01F now
+  filter(grepl("^L01XC|^L01XY0[23]|^L01F", c_atc)) %>%
   select(k_region_id, d_adm, v_adm_dosis, c_slettet) %>% # no c_slettet in your delivery: drop it here
   collect() %>%
   filter(c_slettet == 0) %>%                  # ... and drop this line
-  mutate(month = as.Date(format(as.Date(d_adm), "%Y-%m-01"))) %>%
+  # format() keeps d_adm's own time zone; as.Date() on a datetime uses UTC and
+  # can move an administration just after midnight into the previous month
+  mutate(month = as.Date(format(d_adm, "%Y-%m-01"))) %>%
   count(k_region_id, month,
         dose_0 = v_adm_dosis == 0)            # administrations per region and month, dose 0 or not
 
@@ -188,6 +201,10 @@ ggplot(smr_counts, aes(x = month, y = n, fill = dose_0)) +
   geom_col() +                                 # stacked: the dose-0 rows show as their own colour
   facet_wrap(~ k_region_id, scales = "free_y") # one panel per region
 ```
+
+The declaration publishes no code list for `k_region_id`: it says only that
+the column holds the region number (section 4.1.3). Look at the values in your
+delivery with `count(smr, k_region_id)` before you label the panels.
 
 A figure that leaves the research machine must be aggregated, as in [Figures
 for publication](figures.qmd). Months with few administrations are small cells,
