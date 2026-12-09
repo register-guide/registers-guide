@@ -1,6 +1,6 @@
 ---
 title: "DST pitfalls"
-subtitle: "14 mistakes with Statistics Denmark (DST) registers that give a wrong result without a clear error message"
+subtitle: "14 mistakes with Statistics Denmark (DST) registers that are easy to make and hard to notice"
 date: last-modified
 pagetitle: "Pitfalls with Statistics Denmark (DST) data"
 description: "Common errors with Danish registers at Statistics Denmark (DST): DODSAARS ends in 2001, BEF is a status snapshot, date formats and immortal time bias."
@@ -18,6 +18,13 @@ data, and what to do instead. If your code stopped with an error, go to
 Find the row that matches what you see: a trap with a number is further down
 this page, the others are explained on the page about their subject.
 
+The code examples load fastreg and dplyr, open a register with fastreg's
+`read_register()`, for example `bef <- read_register("bef")` ([Set up register
+reading](parquet-and-fastreg.qmd)), and start from your study population:
+`cohort <- readRDS("path/to/full_cohort.rds")`, with `pnr` (the person number)
+and `index_date`, and `cohort_pnrs <- unique(cohort$pnr)` ([Build your study
+population](build-study-population.qmd#save-cohort)).
+
 **Reading and filtering a register**
 
   | If ...                                                        | Trap                                                                                                |
@@ -25,7 +32,7 @@ this page, the others are explained on the page about their subject.
   | a large extraction slows the server or your process is closed | [2. RAM (the server's working memory) is shared](#ram-is-shared---clean-up-after-large-extractions) |
   | a join stops with "Column `pnr` not found"                    | [3. Column names must be in lower case](#tolower)                                                   |
   | a date filter keeps no rows, or every row                     | [4. Date columns are not always in Date format](#4-date-columns-are-not-always-in-date-format)      |
-  | a filter on a local list of values keeps every row            | [8. `!!` (bang-bang) forgotten](#bang-bang)                                                         |
+  | a filter on a local list of values stops with an error or keeps every row | [8. `!!` (bang-bang) forgotten](#bang-bang)                                             |
   | a filter on `year` returns everything or nothing              | [11. `year` is a folder name, not a date](#year-is-not-a-date)                                      |
   | the distribution from `table()` looks complete                | [`table()` hides missing values (`NA`) by default](inspect-data.qmd#table-hides-na)                 |
   | a filter returns zero rows and no error                       | [No error, but zero rows](troubleshooting.qmd#zero-rows)                                            |
@@ -105,7 +112,11 @@ RAM (the server's working memory) is shared by everyone on the server. One
 oversized extraction slows the server for all users, and DST closes processes
 automatically when the memory is close to full ([DST's guide on reducing RAM
 use](https://www.dst.dk/Site/Dst/SingleFiles/GetArchiveFile.aspx?fi=4500415120635&fo=0&ext=forskning),
-PDF in Danish), so it can also cost you your unsaved work.
+PDF in Danish), so it can also cost you your unsaved work. On the shared
+application servers you are logged off above 250 GB of RAM, and when a server
+has under 10% free RAM, the user with the largest use is logged off ([Arbejde
+på Forskermaskinen](https://www.dst.dk/ext/2641233193/0/forskning/Arbejde-paa-Forskermaskinen-(pdf)--pdf),
+PDF in Danish, August 2026).
 
 ```r
 library(fastreg) # read_register(), read_parquet_dataset()
@@ -143,9 +154,9 @@ not found", even though the column is there under another spelling.
 
 This guide assumes Parquet files with lower-case column names, and its code
 does not rename columns after reading ([Column names in lower
-case](parquet-and-fastreg.qmd#lower-case-names)). fastreg's `convert()` writes
-the names in lower case; if your project makes its Parquet files another way,
-lower-case the names before the files are written.
+case](parquet-and-fastreg.qmd#lower-case-names)). fastreg's `convert()` (0.6.0 or
+newer) writes the names in lower case; if your project makes its Parquet
+files another way, lower-case the names before the files are written.
 
 **Check** the names of each register you use:
 
@@ -181,7 +192,7 @@ differently.
   | Date        | `2020-05-15`            | `"Date"`               | Nothing - can be used directly              |
   | Character   | `"2020-05-15"`          | `"character"`          | `as.Date(column)`                           |
   | Datetime    | `"2020-05-15 14:32:00"` | `"POSIXct" "POSIXt"`   | `as.Date(column)` after `collect()`         |
-  | SAS integer | `21990`                 | `"numeric"`            | `as.Date(column, origin = "1960-01-01")`    |
+  | SAS integer | `22050`                 | `"numeric"`            | `as.Date(column, origin = "1960-01-01")`    |
 
 **The rule:** always check `class()` on a date column before using it in
 calculations.
@@ -283,7 +294,7 @@ bef_status <- bef %>%                                         # bef = read_regis
 # Each person's own index date: the status at index -----------------------------
 # The cohort's rows are collected first (only the cohort's pnr), then each row is
 # matched to its own snapshots. pnr + index_date is the key, because the status
-# belongs to the date (see the join key on Assemble and prepare the dataset).
+# belongs to the date (the link under this block explains the key).
 bef_at_index <- bef %>%
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%
   select(pnr, referencetid, kom) %>%
@@ -295,6 +306,9 @@ bef_at_index <- bef %>%
   slice_max(referencetid, n = 1, with_ties = FALSE) %>%
   ungroup()
 ```
+
+Why `pnr` + `index_date` is the key when a person has more than one index
+date: [The join key](data-manipulation.qmd#join-key).
 
 The latest row on or before the date is the status as last registered, not
 proof that the person was alive or living in Denmark on the date. Someone who
@@ -324,11 +338,14 @@ LPR3 (the patient register from 2019) has two diagnosis types, and the table hol
 diagnosis) and B (bidiagnose, secondary diagnosis). G (grundmorbus, underlying
 condition) is an LPR2 (the patient register up to 2019) type and is not reported in LPR3. The six LPR2 types and
 their years are in [Understand LPR (the National Patient Register)](understand-lpr.qmd#diagtype). So you still
-choose the types yourself with a filter on `diag_kode_type`:
+choose the types yourself with a filter on `diag_kode_type`. It is a text
+column, so the filter is a `semi_join()`: `%in%` directly on a text column
+stops on fastreg 0.14.2 and older ([Read a
+register](extraction-step-by-step.qmd#in-text-column)).
 
 ```r {.fragment}
 lpr_a_diagnose %>%
-  filter(diag_kode_type %in% c("A", "B")) %>% # state the types you want; do not assume the table is A only
+  semi_join(tibble(diag_kode_type = c("A", "B")), by = "diag_kode_type", copy = TRUE) %>% # state the types you want; do not assume the table is A only
   ...
 ```
 
@@ -367,7 +384,7 @@ or a confusing message.
 year <- c(2018, 2019, 2020) # local R vector - unluckily named like the column
 
 # WRONG - "year" is taken to be the column, so this compares the column with itself
-bef %>% filter(year %in% year) # keeps every row, or a confusing error
+bef %>% filter(year %in% year) # read_register() on fastreg 0.14.1: "Binder Error: No function matches ... contains"; data in R: keeps every row
 
 # CORRECT - !! says: "use the local R vector"
 bef %>% filter(year %in% !!year)
@@ -375,11 +392,16 @@ bef %>% filter(year %in% !!year)
 
 ::: {.callout-note}
 This guide puts `!!` in front of every local R object used inside `filter()`,
-`mutate()` etc. on a lazy Arrow or DuckDB table, typically code or year lists
-(`%in% !!codes`, `>= !!min_date`). To filter on `pnr` against the whole cohort,
-use `semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE)` instead: it
-takes a local table directly and needs no `!!`. The full explanation is in
-[Functions: overview](function-guide.qmd#bang-bang-two-exclamation-marks).
+`mutate()` etc. on a lazy Arrow or DuckDB table, typically year and code lists
+and dates (`year %in% !!my_years`, `substr(c_diag, 1, 4) %in% !!my_codes`,
+`>= !!min_date`). A list of exact values for a text column (`pnr`,
+`diag_kode_type`) goes in a `semi_join()` instead, for example
+`semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE)`: it takes a
+local table directly and needs no `!!`, and `%in%` directly on a text column
+stops on fastreg 0.14.2 and older ([Read a
+register](extraction-step-by-step.qmd#in-text-column)). The full explanation
+of `!!` is in [Functions:
+overview](function-guide.qmd#bang-bang-two-exclamation-marks).
 :::
 
 ## 9. `nmi_count` is not `nmi` {#nmi-count}
@@ -397,8 +419,10 @@ adjusting for something different than you think - and you get no error message.
 
 ## 10. Immortal time bias - exposure defined using the future {#immortal-time-bias}
 
-**Immortal time bias** arises when a person is given follow-up time during which
-they could not, by construction, have had the outcome. There is no error and no
+**Immortal time** is follow-up during which, because of how exposure is defined,
+the outcome could not occur. **Immortal time bias** arises when that time is
+counted as exposed time, or left out (Suissa 2008, cited at the end of this section).
+There is no error and no
 warning, only an effect estimate that looks too good. It is easy to do with
 register data, because you define the groups looking back at what eventually
 happened.
@@ -436,13 +460,19 @@ follow-up must coincide.
   date (the core rule in [Comparison cohort](comparison-cohort.qmd)).
 - **Treat exposure as time-varying:** the person contributes *unexposed*
   person-time until surgery, then *exposed* time after - never exposed time
-  before they were exposed (see [Time-varying variables](time-varying.qmd)).
+  before they were exposed. The start/stop setup with `tmerge()` is on
+  [Time-varying variables](time-varying.qmd); for an exposure that starts at
+  surgery, `tdc(surgery_day)` with no value is 0 before that day and 1 from it.
 
-Defining a *baseline covariate* from post-index information is the same error
-(e.g. the Open Source Diabetes Classifier, OSDC diabetes type, see [OSDC](osdc.qmd)). Whenever
+Defining a *baseline covariate* from post-index information is a related error
+(e.g. the diabetes type from the Open Source Diabetes Classifier, OSDC, see
+[The type is decided with data from after your index
+date](osdc.qmd#type-uses-future-data)). Whenever
 a variable is built from the future, ask whether you are conditioning on the
-person having survived to see it. Background: [Hernán & Robins, *What If*,
-§3.6](https://miguelhernan.org/whatifbook) (target trial, time zero).
+person having survived to see it. Background: [Suissa
+2008](https://doi.org/10.1093/aje/kwm324), "Immortal time bias in
+pharmaco-epidemiology", *Am J Epidemiol* 167(4):492-499, and Hernán & Robins,
+[*Causal Inference: What If*](https://miguelhernan.org/whatifbook).
 
 ## 11. `year` is a folder name, not a date {#year-is-not-a-date}
 
@@ -456,8 +486,8 @@ two uses look identical in the code.
 
 It is only a year at all if the register arrived as one file per year. Some
 registers arrive as a single file covering everything, and then every row
-carries the same `year` whatever its date. In the delivery this guide was
-written from, `dodsaars` spans 1970 to 2001 and says 2024 on every row, and
+carries the same `year` whatever its date. In one delivery, `dodsaars` spans
+1970 to 2001 and says 2024 on every row, and
 `lpr_a_kontakt` is one file holding every contact that ended in 2017 or later,
 so counting by `year` puts LPR1 (the oldest format of the National Patient Register), LPR2, MiniPAS (records from private hospitals)
 and LPR3 contacts in the same single year.
@@ -501,7 +531,7 @@ extraction is wrong.
 The name suggests these tables hold LPR3 data only. They do not: LPR_A also
 carries older LPR1, LPR2 and MiniPAS (private-hospital) rows, reloaded into
 the same table and tagged by `lprindberetningssystem`, for contacts that ended
-in 2017 or later ([DST's remark on
+in 2017 or later. DST says so for the contact table ([DST's remark on
 LPR_A_KONTAKT](https://www.dst.dk/extranet/ForskningVariabellister/Bemaerkning/LPR_A_KONTAKT%20-%20Landspatientregistret%20%28LPR3%29%20-Kontaktoplysninger%20omkring%20de%20enkelte%20kontakter.html)).
 
 Combine LPR2 (`lpr_adm`) and LPR_A without filtering, and the same contacts
@@ -509,7 +539,8 @@ are counted twice, once from each table. Both LPR_A tables need the filter
 `lprindberetningssystem == "LPR3"`, and that filter can drop real contacts when
 your `lpr_adm` delivery ends before 31 March 2019. Why the tables are mixed is
 in [Understand LPR](understand-lpr.qmd#lpr-a-format), and the code with the
-check on your own delivery is in [Extract from
+check on your own delivery, including that both tables have the column, is in
+[Extract from
 LPR](extract-from-lpr.qmd#lpr3-filter-caveat).
 
 ## 14. LPR2 contacts that never closed are not in `lpr_adm` {#lpr2-open-contacts}
