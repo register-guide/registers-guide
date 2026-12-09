@@ -1,9 +1,9 @@
 ---
 title: "Inspect and understand your data"
-subtitle: "Commands to check what an extract contains: columns and types, values, missing values, dates and register coverage"
+subtitle: "Commands to check what an extract contains: size, columns and types, values, missing values and dates"
 date: last-modified
 pagetitle: "Inspect your register data in R"
-description: "R commands to inspect a register extract: column types, glimpse, table and summary, missing values, dates, and whether each register covers your follow-up."
+description: "R commands to inspect a register extract you have collected: size, column types, glimpse, table and summary, missing values and dates."
 ---
 
 Use this page every time you have pulled data into R and before you build
@@ -188,6 +188,9 @@ table(bef_data$koen, bef_data$civst) # cross-table: distribution of sex across m
 table(bef_data$koen, useNA = "ifany") # count NAs too - otherwise they are hidden (see warning below)
 ```
 
+To see what a code such as `G` in `civst` means, look the column up in [Find a
+variable](find-a-variable.qmd).
+
 ::: {#table-hides-na .callout-warning}
 **`table()` hides NA by default.** Without `useNA = "ifany"`, `table()` only
 counts the "real" values and drops missing values entirely - so the distribution
@@ -348,13 +351,15 @@ barplot(table(bef_data$koen))                   # bar chart
 
 ## Next steps
 
-You can now inspect a dataset. Next steps are to know *which* registers contain
-what:
+You can now inspect a dataset. Next, check your delivery as a whole, then look
+up what the registers hold:
 
 - [Check what your project received](delivery-check.qmd): six checks to run
   once on your own delivery before you build a cohort
 - [Registers and variables](register-reference.qmd#overview): the overview
   table of what each register holds
+- [Find a variable](find-a-variable.qmd): what each column holds and what its
+  codes mean
 - [Functions: overview](function-guide.qmd): `filter()`, `select()`, `mutate()`,
   `left_join()` and more
 - [`dataReporter`](packages-overview.qmd#datareporter-automatic-data-quality-report):
