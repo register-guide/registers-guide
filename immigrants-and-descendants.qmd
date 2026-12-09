@@ -31,9 +31,10 @@ with [column names in lower case](parquet-and-fastreg.qmd#lower-case-names).
 | Person of Danish origin, immigrant or descendant | BEF (the population register) | `ie_type` | 1985 |
 | Country of origin | BEF | `opr_land` | 1985 |
 | Date, direction and country of each migration | VNDS | `haend_dato`, `indud_kode`, `indud_land` | 1973 |
-| First and latest immigration | BEF | `foerste_indvandring`, `seneste_indvandring` | 2004 |
+| Immigration date | BEF | `van_vtil` | 1985 to 2003 (not in 1996) |
+| First and latest immigration (replaces `van_vtil`) | BEF | `foerste_indvandring`, `seneste_indvandring` | 2004 |
 | Months of residence in Denmark | BEF | `opholdmd_dk` | 1985 |
-| Ground of residence, for example refugee | OPHG (opholdsgrundlag, ground of residence) | `kategori`, `grundlag`, `forklar` | 1997 |
+| Ground of residence, for example refugee | OPHG (opholdsgrundlag, ground of residence) | `kategori`, `grundlag`, `forklar`, `imputeret` | 1997 |
 
 BEF is the population register and VNDS the migration register. DST closed
 VNDS in February 2026 and split it into `VNDS_ind`, `VNDS_ud` and `VNDS_hist`;
@@ -61,8 +62,8 @@ its documentation of
 The codes and labels are in DST's classification [Herkomst,
 v1:1980](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/herkomst),
 valid from 1 January 1980 and still valid, where unknown is 9. DST's own page
-for IE_TYPE has also shown a value set where unknown is 0, and at other times
-says the variable has no value set. Run `count(ie_type)` on your own delivery to
+for IE_TYPE changes: on 5 December 2026 it listed a value set where unknown is
+0, and on 9 December 2026 it said the variable has no value set. Run `count(ie_type)` on your own delivery to
 see which codes it holds, and treat any code other than 1, 2 and 3 as unknown.
 
 When no parent is known, DST uses the person's own information: if there is no
@@ -71,8 +72,8 @@ counted as an immigrant (our translation). A person with no known parent who is 
 foreign citizen is a descendant, and a person with no known parent who was born
 in Denmark is of Danish origin. Read literally, the last two clauses overlap:
 a person born in Denmark with no known parent who is a foreign citizen fits
-both, and DST does not say which wins. Such persons are few, but if your study
-is about origin, look at how `ie_type` codes them in your delivery.
+both, and DST does not say which wins. If your study is about origin, look at
+how `ie_type` codes them in your delivery.
 
 ## Country of origin (`opr_land`) {#opr-land}
 
@@ -85,9 +86,12 @@ OPR_LAND](https://www.dst.dk/da/Statistik/dokumentation/Times/cpr-oplysninger/op
   For an immigrant it is the country of birth, for a descendant the country of
   citizenship.
 - If only one parent is known, it is that parent's country of birth, or the
-  parent's country of citizenship if the parent was born in Denmark.
+  parent's country of citizenship if the parent was born in Denmark (our
+  reading: DST does not say whose citizenship).
 - If both parents are known, it is the mother's country of birth, or her country
-  of citizenship if she was born in Denmark.
+  of citizenship if she was born in Denmark (our reading: DST says "moderens fødeland,
+  henholdsvis statsborgerskabsland", the mother's country of birth or of
+  citizenship respectively).
 
 So a descendant's country of origin follows the parents, not the place where the
 descendant was born. DST's definition does not tell you whether one of the
@@ -150,16 +154,25 @@ grouping, define it in the methods.
 
 ## Migration type and arrival {#migration}
 
-Which register holds the migration events, and how to use them to decide residence
-on an index date, are covered in
+VNDS (the migration register) has one row per move: the date (`haend_dato`),
+whether it was an immigration or an emigration (`indud_kode`) and the country
+moved from or to (`indud_land`). How to use these events to decide residence
+on an index date is covered in
 [Build your study population, Step 1](build-study-population.qmd#step-1) and in
 the [VNDS section of Registers and variables](register-reference.qmd#vnds).
 
 For the reason for migration, the registers say little. The ground of residence
-in OPHG is registered from 1997 and can be used to identify refugees. Before
+in OPHG is registered from 1997 and can be used to identify refugees. DST
+imputes the ground of residence when it cannot link the permit to CPR ([Hjorth
+et al. 2025](https://doi.org/10.2147/CLEP.S520772)), and OPHG has a column
+`imputeret`, "Imputeret opholdstilladelse" (imputed residence permit) in
+[DST's variable list for
+OPHG](https://www.dst.dk/extranet/ForskningVariabellister/OPHG%20-%20Opholdsgrundlag.html):
+check its values in your delivery before you count refugees. Before
 1997 there is a register at DST with mainly imputed values, which SEPLINE does
 not recommend for small study populations. Some studies approximate refugee
-status by country of origin and arrival in 1986 to 1992 ([Hjorth et al.
+status by coding people from the largest refugee-sending countries between
+1986 and 1992 ([Hjorth et al.
 2025](https://doi.org/10.2147/CLEP.S520772), section on ethnicity). Length of
 stay can be calculated from the migration events or taken from
 `opholdmd_dk` in BEF from 1985.
@@ -176,13 +189,15 @@ stay can be calculated from the migration events or taken from
   the whole calendar year. DST's page for IE_TYPE describes the population as
   people with permanent residence in Denmark on 1 January of the year (our
   translation). Newly registered residents and people without a
-  Danish CPR number, such as asylum seekers, are missing. After 2008 the
+  Danish CPR number, such as asylum seekers, are missing. From 2008 the
   information is quarterly. SEPLINE suggests using a nearby year if the index
   year is missing ([Hjorth et al.
   2025](https://doi.org/10.2147/CLEP.S520772)).
-- **Event tables from the second quarter of 2019.** In DST's event tables, such
-  as births, deaths and migrations, `ie_type` and `opr_land` are formed on the
-  event date and not at the end of the quarter.
+- **Event tables from the second quarter of 2019.** In DST's event tables
+  (`doede_kvartal`, `foedte_kvartal`, `indvandre_kvartal`, `bef_indvandre_aar`
+  and others, listed on DST's IE_TYPE page), `ie_type` and `opr_land` are formed
+  on the event date and not at the end of the quarter. BEF itself is not one of
+  them. Check whether your delivery has any of these tables.
 - **No history before arrival.** Births, diagnoses and education abroad are not
   in the Danish registers. For education, see how [missing education is
   handled](socioeconomic-variables.qmd#imputed-education). A sensitivity analysis
