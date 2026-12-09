@@ -321,7 +321,7 @@ edu_lookup <- edu_format %>%
 
 ```r
 # 4. The lookup, from heaven (for testing outside DST)
-library(heaven) # pre-installed on DST
+library(heaven) # for edu_code; installing heaven: packages-overview.qmd
 library(stringr) # str_pad()
 data(edu_code) # one row per education code
 
@@ -403,8 +403,8 @@ The imputed education is one of the sources DST builds `hfaudd` from ([DST's
 documentation of
 `HF_KILDE`](https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/Hoejst-fuldfoerte-uddannelse/HF-KILDE)).
 It is written into `hfaudd` as an ordinary code, so an imputed record looks
-exactly like an observed one, and every delivery with `hfaudd` contains
-them. The only marker is `hf_kilde`, the source of the record: in DST's
+exactly like an observed one, and any delivery with `hfaudd` that includes
+immigrants can contain them. The only marker is `hf_kilde`, the source of the record: in DST's
 value set, `9`, `10` and `18` are immigrants' education imputed by DST.
 
 SEPLINE recommends grouping these as Missing in individual-level analyses
