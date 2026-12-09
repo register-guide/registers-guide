@@ -119,9 +119,13 @@ data.frame normal again. Rule of thumb: always end a `group_by()` chain with
 ```r
 # LPR / all_dx: find first diagnosis AFTER index per person (for outcome definition)
 # A diagnosis on or before index is a prevalent case (excluded in Build your study population), not an outcome.
-first_hip_fracture <- cohort %>% # the cohort has pnr + index_date
-  left_join(all_dx, by = "pnr") %>%
-  filter(grepl("^D(S720|S721|S722)", c_diag)) %>% # only hip fracture codes: c_diag starts with D, then S720, S721 or S722 (see Extract from LPR)
+first_hip_fracture <- all_dx %>%
+  # only hip fracture codes, ICD-10 (used in LPR from 1994): c_diag starts with D,
+  # then S720, S721 or S722. Follow-up before 1994 also needs ICD-8 codes (see Extract from LPR).
+  # Filter first: all_dx holds every diagnosis of the cohort.
+  filter(grepl("^D(S720|S721|S722)", c_diag)) %>%
+  inner_join(cohort %>% select(pnr, index_date), by = "pnr",
+             relationship = "many-to-many") %>% # a pnr can have several diagnoses AND several index dates
   filter(date_contact > index_date) %>% # only diagnoses after index
   group_by(pnr, index_date) %>% # per person and index date: a person matched more than once has several index dates
   arrange(date_contact) %>% # oldest date first (ascending - no desc)
@@ -130,6 +134,11 @@ first_hip_fracture <- cohort %>% # the cohort has pnr + index_date
   select(pnr, index_date, event_date = date_contact)
 # → ready for join: cohort %>% left_join(first_hip_fracture, by = c("pnr", "index_date"))
 ```
+
+A person can be in the cohort more than once, with one index date per matched
+set, so the result is keyed on `pnr` and `index_date` ([the join
+key](data-manipulation.qmd#join-key)). The full outcome recipe, which saves
+`extract_hip_fracture.rds` for the join, is on [Outcomes](outcomes.qmd).
 
 The same pattern gives the first emigration after the index date from VNDS
 (the migration register): see [Death and
@@ -159,14 +168,15 @@ df_wide <- df_long %>%
 ```
 
 ::: {.callout-warning}
-**You CANNOT `pivot_wider()` an entire LPR table.** LPR potentially has hundreds
-of unique ICD (International Classification of Diseases) codes per person - `pivot_wider()` would give you one column per
-code, i.e. thousands of columns and a dataset that is impossible to work with.
+**You CANNOT `pivot_wider()` an entire LPR table.** Across a cohort, LPR can
+hold thousands of different ICD (International Classification of Diseases)
+codes. `pivot_wider()` would give you one column per code, a dataset that is
+impossible to work with.
 
-Instead use the pattern from [Extract from LPR](extract-from-lpr.qmd):
-extract the first date for one specific diagnosis group (with
-`group_by() + slice()` above), save as `extract_hip_fracture.rds`, and join it as
-one column with `left_join()`.
+Instead use the pattern on [Outcomes](outcomes.qmd): take the first date of one
+diagnosis group per person and index date (with `group_by() + slice()` above),
+save it as `extract_hip_fracture.rds`, and join it onto the cohort as one
+column with `left_join()`.
 :::
 
 <details>
