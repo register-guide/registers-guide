@@ -219,12 +219,12 @@ income <- averageIncome(...) %>% as_tibble()
 
 Code-sharing package from the Statens Serum Institut. Particularly useful:
 `flatten_date_intervals()` which merges overlapping hospital contacts into
-continuous periods - necessary before comorbidity lookback. It also has a
-Charlson score for Danish ICD-8 and ICD-10 data.
+continuous periods, for example before you count admissions or days in
+hospital. It also has a Charlson score for Danish ICD-8 and ICD-10 data.
 
 **`flatten_date_intervals()`: overlapping contacts**
 
-A person can have two overlapping admissions in LPR (e.g. a transfer). Before comorbidity lookback, overlapping periods must be merged:
+A person can have two overlapping admissions in LPR (e.g. a transfer). To count admissions or days in hospital, merge the overlapping periods first:
 
 ```r
 library(EpiForsk)
