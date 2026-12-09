@@ -20,9 +20,10 @@ person's cost window ([the recipe](#cost-per-person)). Hospital costs before
 psychiatry, general practice and medication are priced in other ways ([where
 costs come from](#sources)).
 
-**Before this page:** `path/to/analysis.rds`, one row per `pnr` (the
-pseudonymised person ID) and `index_date` ([Join extracts and define
-follow-up](joins.qmd#follow-up-time)); `path/to/extract_death.rds` and
+**Before this page:** `path/to/analysis.rds`, one row per cohort row, keyed by
+`pnr` (the pseudonymised person ID) and `index_date` ([Join extracts and define
+follow-up](joins.qmd#follow-up-time); the same `pnr` and `index_date` can
+appear twice when a person was drawn into two matched sets on the same date); `path/to/extract_death.rds` and
 `path/to/extract_emigration.rds` ([Death and
 emigration](death-and-emigration.qmd)); and a price index file with one row per
 year and the columns `year` and `index` ([Prices](analysing-costs.qmd#price-year)).
@@ -358,7 +359,7 @@ library(fastreg) # read_register()
 library(dplyr)
 library(readr)   # read_csv()
 
-# The analysis dataset from Join extracts: one row per pnr and index_date
+# The analysis dataset from Join extracts: one row per cohort row (pnr + index_date can repeat)
 cohort     <- readRDS("path/to/analysis.rds")
 death      <- readRDS("path/to/extract_death.rds")      # pnr + death_date
 emigration <- readRDS("path/to/extract_emigration.rds") # pnr + index_date + emigration_date
@@ -395,7 +396,8 @@ courses <- read_register("drg_sghforlob") %>%
 # Costs are counted relative to each index date, so the key is pnr + index_date:
 # a pnr in the cohort twice gets each cost window summed on its own.
 courses_kept <- courses %>%
-  inner_join(cohort %>% select(pnr, index_date, cost_end), by = "pnr",
+  # distinct(): a pnr + index_date that repeats across matched sets must count its courses once
+  inner_join(cohort %>% distinct(pnr, index_date, cost_end), by = "pnr",
              relationship = "many-to-many") %>%      # every course meets every index date of that pnr
   filter(course_end > index_date, course_end <= cost_end) %>%   # ended in the cost window
   filter(COUNT_INDEX_COURSE | course_start > index_date)        # see the text above
