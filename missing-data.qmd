@@ -26,9 +26,9 @@ look like gaps and are not, or not yet:
 - **No row in an event register** (prescriptions, hospital contacts) usually
   means no event, not an unknown value ([Inspect and understand your
   data](inspect-data.qmd) has the details).
-- **Death or emigration** ends follow-up. That is censoring, handled by the
-  [censoring date](joins.qmd#follow-up-time) and the time-to-event model, not
-  a missing outcome to impute.
+- **Death or emigration** ends follow-up. It is handled by the [censoring
+  date](joins.qmd#follow-up-time) and the time-to-event model (death can also
+  be a competing risk), not as a missing outcome to impute.
 - **An "unknown" code** is a value until you turn it into `NA`; naniar and mice
   only see `NA` (see [Inspect missingness](#inspect-missingness)).
 
@@ -174,9 +174,9 @@ mice::complete(imp, 1) # the first completed dataset (mice:: because tidyr also 
 Categorical variables must be factors before `mice()`: it chooses the
 imputation method from the column type, and mice 3.19 dropped character
 columns from the imputation model. `imp$loggedEvents` lists anything it
-dropped. `factor()`
-sorts the levels alphabetically, so the first level (here "High" income) becomes
-the reference in the model; give `levels =` if you want another.
+dropped. `factor()` sorts the levels alphabetically, so the first level (here
+"High" income) becomes the reference in the model; give `levels =` if you want
+another.
 
 ### With a Cox model {#cox-model}
 
