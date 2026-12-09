@@ -8,8 +8,9 @@ description: "Extract drug exposure from LMDB, the Danish Prescription Register,
 
 Use this page to extract dispensed prescriptions for your cohort and turn them
 into a variable: a first dispensing date, a user/non-user flag, or the raw
-material for exposure time. You end with an `.rds` file of dispensings, one row
-per fill, that the later steps on this page reduce to one row per person.
+material for exposure time. You end with two `.rds` files: every dispensing,
+one row per fill, and one row per person and index date with medication at
+baseline and the first dispensing after index, ready to join onto the cohort.
 
 **Before this page:** `path/to/full_cohort.rds`, your cohort ([Comparison cohort](comparison-cohort.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group).
 
@@ -83,6 +84,9 @@ dispensings, and the role is decided by where `eksd` falls relative to
   | **Outcome** (new treatment)            | `eksd > index_date`                           | First `eksd` after index                       | [Outcomes](outcomes.qmd)              |
   | **Time-varying** (on/off treatment)    | Changes during follow-up                      | Start/stop format                              | [Time-varying](time-varying.qmd)      |
 
+The code for the covariate and the outcome is in [Place the dispensings
+around the index date](#index-date), once you have extracted the dispensings.
+
 If the first dispensing defines the index date, require a period before it
 with no dispensing of the drug (a washout). Otherwise people who have been on
 the drug for years enter as new users. LMDB starts in 1995, so nobody has a
@@ -119,8 +123,7 @@ medication <- medication_rx %>%
   slice(1) %>%
   ungroup() # first dispensing per person
 
-saveRDS(medication_rx, "path/to/extract_medication_rx.rds") # keep all fills: the user definition below needs them
-saveRDS(medication, "path/to/extract_medication.rds")
+saveRDS(medication_rx, "path/to/extract_medication_rx.rds") # keep all fills: the steps below need them
 ```
 
 `substr(atc, 1, 5) == "A10BJ"` matches the whole ATC group (all GLP-1
@@ -130,8 +133,55 @@ regular expression as in LPR: `grepl("^A10BJ|^A10BA", atc)`. Code matching
 LPR](extract-from-lpr.qmd) and [Functions:
 overview](function-guide.qmd#filter-conditions). Reducing to one row per
 person is explained in [Long ↔ wide format](long-wide.qmd). Here it is
-`slice(1)` for the first dispensing, but it could also be ever/never or a count
-in a window (see the role table above).
+`slice(1)` for the first dispensing ever, which is what you need when the first
+dispensing defines the index date. For a covariate or an outcome, the dispensing
+has to be placed relative to the index date, which is the next step.
+
+## Place the dispensings around the index date {#index-date}
+
+For a covariate or an outcome, the role table comes down to one filter on
+`eksd` against the cohort's `index_date`. Join on `pnr`, then keep `pnr` and `index_date` together: with
+matching with replacement one person can have several index dates ([the join
+key](data-manipulation.qmd#join-key)), and grouping by `pnr` alone would merge
+them.
+
+```r
+library(dplyr) # select, distinct, inner_join, filter, mutate, group_by, summarise, left_join
+
+cohort <- readRDS("path/to/full_cohort.rds") %>%
+  distinct(pnr, index_date) # one row per person and index date
+
+# Every fill for every index date of the same person
+rx_by_index <- cohort %>%
+  inner_join(medication_rx, by = "pnr", relationship = "many-to-many")
+
+# Covariate: any fill in the year before index. A fill ON the index day counts
+# as baseline here; decide this once and write it into your methods.
+baseline_use <- rx_by_index %>%
+  filter(eksd <= index_date, eksd > index_date - 365) %>%
+  distinct(pnr, index_date) %>%
+  mutate(rx_baseline = TRUE)
+
+# Outcome: the first fill after index
+first_rx_after <- rx_by_index %>%
+  filter(eksd > index_date) %>%
+  group_by(pnr, index_date) %>% # one row per person AND index date
+  summarise(first_rx_after = min(eksd), .groups = "drop")
+
+# One row per cohort row: no fill means FALSE or NA, not a missing row
+medication_by_index <- cohort %>%
+  left_join(baseline_use, by = c("pnr", "index_date")) %>%
+  left_join(first_rx_after, by = c("pnr", "index_date")) %>%
+  mutate(rx_baseline = coalesce(rx_baseline, FALSE)) # no fill in the window = not a user
+
+saveRDS(medication_by_index, "path/to/extract_medication.rds") # pnr + index_date, rx_baseline, first_rx_after
+```
+
+The window (365 days) is your choice, like the numbers in the user definition
+below. If the outcome is *new* treatment, people with `rx_baseline == TRUE` were
+already treated, so exclude them or analyse them separately. Join the file onto
+the cohort on `pnr` and `index_date`, the same way the other extracts are
+joined in [Join extracts and define follow-up](joins.qmd).
 
 ## Define users: at least N dispensings within a window {#defining-users}
 
@@ -546,8 +596,8 @@ exposure.
 - [Hospital medication (SMR)](hospital-medication.qmd): medication given at
   public hospitals, which LMDB does not hold
 - [Time-varying variables](time-varying.qmd): on/off treatment over time
-- [Assemble and prepare the dataset](data-manipulation.qmd): the
-  next step, joining the medication extract onto the cohort
+- [Join extracts and define follow-up](joins.qmd): the next step,
+  joining `extract_medication.rds` onto the cohort on `pnr` and `index_date`
 - [RECORD-PE](https://www.equator-network.org/reporting-guidelines/record-pe/):
   reporting standard for pharmacoepidemiology on routinely collected data
   (extends STROBE, Strengthening the Reporting of Observational Studies in
