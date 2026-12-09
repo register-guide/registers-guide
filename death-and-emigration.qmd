@@ -29,7 +29,7 @@ person's own index date.
   | ----------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
   | The date of death             | [DOD](register-reference.qmd#dod) (Døde i Danmark, the register of deaths)       | [`doddato`](register-reference.qmd#var-dod-doddato)                                                              |
   | The date of an emigration     | [VNDS](register-reference.qmd#vnds) (the migration register)                     | [`haend_dato`](register-reference.qmd#var-vnds-haend_dato) on the rows where `indud_kode` is `"U"`               |
-  | The date of an immigration    | VNDS (or `vnds_hist` and `vnds_ind`, see [below](#vnds-split))                   | `haend_dato` on the rows where `indud_kode` is `"I"`; used on [Immigrants and descendants](immigrants-and-descendants.qmd#migration) |
+  | The date of an immigration    | VNDS (or `vnds_hist` and `vnds_ind`, see [below](#vnds-split))                   | `haend_dato` on the rows where `indud_kode` is `"I"` (`vnds_ind` has no `indud_kode`: every row is an immigration); used on [Immigrants and descendants](immigrants-and-descendants.qmd#migration) |
   | The cause of death            | the cause-of-death registers, three of them, split by period (two overlap in 2022) | [The underlying cause of death](#cause-of-death) below |
 
 Two things to know before you start:
@@ -92,7 +92,7 @@ nothing. An exit on the index date itself is not taken either: the residence
 code in [Build your study population](build-study-population.qmd#person-table)
 (`eligible_on()`) counts an emigration on the index date as not resident, so if your cohort applied
 that rule, such a person is not in it. If you built the cohort another way,
-count them.
+count the emigrations with `haend_dato` equal to the index date.
 
 Count the event codes in your own VNDS before you filter on them, see [Check
 before you rely on the dates](#checks).
@@ -255,10 +255,12 @@ causes <- bind_rows(
 # them before you choose which row to keep.
 causes %>% count(pnr) %>% filter(n > 1) %>% nrow()
 
+# One row per person: the earliest death_date. On the same date in dodsaasg and
+# dodsaarsager, the dodsaasg row is kept: it comes before dodsaarsager in
+# bind_rows(), and arrange() keeps that order on a tie (tested on dplyr 1.2.0).
 cause_of_death <- causes %>%
   arrange(pnr, death_date) %>%
-  distinct(pnr, .keep_all = TRUE)                # one row per person: the earliest death_date; on the
-                                                 # same date the dodsaasg row (first in bind_rows())
+  distinct(pnr, .keep_all = TRUE)
 
 saveRDS(cause_of_death, "path/to/extract_cause_of_death.rds")
 ```
@@ -266,15 +268,15 @@ saveRDS(cause_of_death, "path/to/extract_cause_of_death.rds")
 Before you use the codes:
 
 - **Look at the codes in your own delivery.** Causes of death are coded in
-  ICD-10 from 1994 and in ICD-8 from 1969 to 1993, so the code system changes
+  ICD-10 from 1994 and in ICD-8 before that, so the code system changes
   inside `dodsaars` ([Helweg-Larsen
   2011](https://doi.org/10.1177/1403494811399958); [eSundhed, the cause of
   death register](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=17)).
   Sundhedsdatastyrelsen's documentation says the codes have no `D` in front,
   unlike LPR's ([only the patient registers have the
-  D-prefix](understand-lpr.qmd#d-prefix-not-everywhere)), and that where WHO
-  has only a three-character code, the Danish code adds a 9 (`A469` for
-  `A46`), so match a three-character code list on the first three characters,
+  D-prefix](understand-lpr.qmd#d-prefix-not-everywhere)), and that where the
+  World Health Organization (WHO) has only a three-character code, the Danish
+  code adds a 9 (`A469` for `A46`), so match a three-character code list on the first three characters,
   not on the whole code.
   Check the prefix in your own delivery: a prefix is a `D` followed by a
   letter, while a `D` followed by a digit is a real ICD-10 code (`D50` is iron deficiency
