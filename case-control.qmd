@@ -28,8 +28,10 @@ and `path/to/outcome_diagnoses.rds` (Step 3).
 The examples show the shape of each step. They have **not yet been run end to end
 on real register data**, so treat them as a starting point: check the column names
 against your own delivery, and check the logic against your analysis plan.
-Confirm too that `heaven::incidenceMatch()` and `Epi::ccwc()` are available on
-your project.
+Confirm too that [`heaven`](packages-overview.qmd#heaven---danish-register-data-toolkit)
+(for `incidenceMatch()`) and `Epi` (for `ccwc()`) are installed on your project.
+The code was checked with heaven 2026.11.24 and Epi 2.66; another version can
+behave differently.
 :::
 
 <details>
@@ -38,7 +40,7 @@ your project.
 - **Classic case-control:** you find cases (with the outcome) and select controls (without the outcome) from the population, often without a defined cohort with follow-up behind it. Exposure is typically ascertained retrospectively (e.g. interview) - vulnerable to recall and selection bias, and choosing controls is hard.
 - **Nested case-control:** the case-control study sits inside a defined cohort (e.g. a registry cohort followed over time). Cases are those who develop the outcome during follow-up; controls are sampled from those who were at risk (outcome-free) exactly when the case had the outcome (risk-set / incidence-density sampling). Exposure comes from registry data collected *before* the outcome → less recall bias.
 
-In register research at DST (Statistics Denmark) you almost always do the nested variant: the cohort already exists in the registers. Advantages: exposure is measured beforehand, and the odds ratio from incidence-density sampling estimates the rate/hazard ratio without a rare-outcome assumption. That is what this page shows.
+In register research at DST (Statistics Denmark) you almost always do the nested variant: the cohort already exists in the registers. Advantages: exposure is measured beforehand, and the matched odds ratio (conditional logistic regression) from incidence-density sampling estimates the rate/hazard ratio without a rare-outcome assumption ([Greenland & Thomas 1982](https://doi.org/10.1093/oxfordjournals.aje.a113439)). That is what this page shows.
 
 </details>
 
@@ -59,10 +61,15 @@ the outcome (case), not an exposure.
 ## Step 0 - Build the pool {.step-heading #step-0}
 
 The pool is everyone who could be a case or a control, with the dates their
-eligibility depends on. It comes from the person table on [Build your study
-population](build-study-population.qmd), restricted to the sex and birth years
-of the people with the outcome: a control must match a case on both, so nobody
-else is needed. The filter runs in DuckDB, before anything is collected.
+eligibility depends on. It comes from the person table `persons` on [Build your
+study population](build-study-population.qmd): one row per `pnr` (the
+pseudonymised person ID) with `foed_dag` (date of birth), `koen` (sex: 1 = male,
+2 = female, and 9 = not stated in DST's classification) and `death_date`. It is restricted to the sex and birth years of the
+people with the outcome: a control must match a case on both, so nobody else is
+needed. `persons` is a lazy table: `read_register()` hands the register to
+DuckDB, a database engine, and nothing is read into R until `collect()`
+([lazy queries](function-guide.qmd#lazy-query)). So the filter runs in DuckDB,
+and only the pool is read into R.
 
 ```r
 # Step 0: the pool for case-control --------------------------------------------
@@ -106,9 +113,19 @@ spells <- residence_spells(pool$pnr, persons, migrations)
 
 Cases are identified here, from each person's first outcome date. A first
 outcome before the person entered the risk set makes them neither a case nor a
-control (the last line of the code below). You need one row per person and
+control (the `filter()` line in the code below). You need one row per person and
 residence spell, with matching variables and the dates eligibility depends on:
-the `pool` and `spells` from Step 0. Compared with a comparison cohort:
+the `pool` and `spells` from Step 0.
+
+The study starts at `STUDY_START`, and nobody is at risk before it. Choose it so
+that `diagnoses` has some years before it: a person whose outcome falls in
+those years already had it, so they drop out instead of counting as a new case.
+The outcome codes are ICD-10 (the International Classification of Diseases,
+10th revision), which LPR (the National Patient Register) has used since 1994
+([before 1994 the codes are ICD-8, the 8th revision](understand-lpr.qmd#icd8)),
+so an outcome before 1994 is not in `diagnoses` at all.
+
+Compared with a comparison cohort:
 
 - **Exposure is not an eligibility criterion here:** unlike the comparison
   cohort, where a control must be exposure-free at index. In case-control,
@@ -124,7 +141,8 @@ the `pool` and `spells` from Step 0. Compared with a comparison cohort:
 #          first_outcome_date) and 'spells' = one row per residence spell, both
 #          from Step 0. incidenceMatch() allows only one at-risk interval per row,
 #          so a person who left and came back gets one row per spell.
-STUDY_END <- as.Date("2022-12-31")                # we choose: last day of the study
+STUDY_START <- as.Date("2000-01-01")              # we choose: first day a case can occur (years of diagnoses before it)
+STUDY_END   <- as.Date("2022-12-31")              # we choose: last day of the study
 
 all_persons <- pool %>%
   inner_join(spells, by = "pnr", relationship = "one-to-many") %>%
@@ -132,8 +150,10 @@ all_persons <- pool %>%
     spell_id   = paste(pnr, spell_start),          # one id per row (incidenceMatch needs a unique id)
     pnr,
     # 1 = case: the outcome falls within the study period AND within this spell (resident
-    # when it happened); 0 = potential control. An outcome after STUDY_END is NOT a case.
-    case       = if_else(!is.na(first_outcome_date) & first_outcome_date <= STUDY_END &
+    # when it happened); 0 = potential control. An outcome before STUDY_START or after
+    # STUDY_END is NOT a case.
+    case       = if_else(!is.na(first_outcome_date) &
+                           first_outcome_date >= STUDY_START & first_outcome_date <= STUDY_END &
                            spell_start <= first_outcome_date &
                            (is.na(spell_end) | spell_end > first_outcome_date), 1L, 0L),
     sex        = as.factor(sex),                   # matching variable MUST be factor/character
@@ -141,15 +161,17 @@ all_persons <- pool %>%
     case_index = if_else(case == 1L, first_outcome_date, as.Date(NA)),  # the case index = outcome date (NA if not a case)
     # Entry = the date the person first meets the inclusion criteria within this spell:
     # here age >= 18 and 5 years continuous residence, in calendar years as
-    # time_length() counts them on Build your study population - adapt
+    # time_length() counts them on Build your study population - adapt - and
+    # never before the study starts
     entry      = pmax(add_with_rollback(foed_dag,    years(18), roll_to_first = TRUE),   # 18th birthday
-                      add_with_rollback(spell_start, years(5),  roll_to_first = TRUE)),  # 5 years in this spell
-    entry_term = entry - 1,                        # for heaven's date.terms, which compare with a strict <: counts a person from entry itself
+                      add_with_rollback(spell_start, years(5),  roll_to_first = TRUE),   # 5 years in this spell
+                      STUDY_START),                                                       # study start
+    entry_term = entry - 1,                        # for heaven's date.terms, which compare with a strict < (heaven 2026.11.24): counts a person from entry itself
     # end_fu = when this row leaves the risk set: the EARLIEST of the next migration event
     #          (end of the spell), death, own outcome (they become a case then) or study end.
     end_fu     = pmin(spell_end, death_date, first_outcome_date, STUDY_END, na.rm = TRUE)
   ) %>%
-  filter(entry < end_fu) %>%                       # never at risk in this spell (e.g. outcome before entry) -> neither case nor control
+  filter(entry <= end_fu) %>%                      # at risk from entry itself, as entry_term says; outcome before entry -> neither case nor control
   arrange(spell_id)                                # a fixed row order: both routes draw by row position, and a DuckDB or Arrow query does not promise a row order
 ```
 
@@ -180,8 +202,8 @@ matched <- incidenceMatch(
 # dplyr functions work on it as it is; as_tibble(matched) turns it into a tibble
 ```
 
-**Route B: `Epi::ccwc()`.** Simple risk-set sampling from entry and
-exit times; not counter-matching). Confirm arguments with `?Epi::ccwc`.
+**Route B: `Epi::ccwc()`.** Risk-set sampling from each row's entry and exit
+dates. Confirm the arguments with `?Epi::ccwc`.
 
 <details>
 <summary>Route B code: sample with Epi::ccwc() instead of heaven</summary>
@@ -190,11 +212,10 @@ exit times; not counter-matching). Confirm arguments with `?Epi::ccwc`.
 # Step 2 (Route B): sample with Epi::ccwc() ------------------------------------
 library(Epi)   # ccwc - case-control within cohort
 
-cohort <- all_persons %>%
+ccwc_in <- all_persons %>%
   mutate(
-    entry = entry,                                # each row's own entry date (from Step 1)
-    exit  = end_fu,                               # exit time = end of risk time (from Step 1)
-    fail  = case                                  # 1 if the person is a case at exit (0 if outcome after STUDY_END)
+    exit = end_fu,                                # exit time = end of risk time (from Step 1); entry is already there
+    fail = case                                   # 1 if the person is a case at exit (0: no outcome in this spell within the study period)
   )
 
 set.seed(20260620) # ccwc() samples at random: with the seed and the sorted rows from Step 1, the same controls every run
@@ -203,10 +224,16 @@ ncc <- ccwc(
   controls = 5,                                   # controls per case
   match    = list(sex, birth_year),               # matching variables
   include  = list(pnr),                           # keep pnr in the output
-  data     = cohort
+  data     = ccwc_in
 )
 # Output: the matched-set id is called 'Set' here (not 'case.id') and the case
-# indicator 'Fail' (1 = case, 0 = control)
+# indicator 'Fail' (1 = case, 0 = control).
+# Where Route B differs from Route A (Epi 2.66 and heaven 2026.11.24):
+# - cases in one stratum with the same date share one Set, with 5 controls per case in it
+#   (ccwc() warns "there were tied failure times"); clogit() handles that
+# - a person whose exit is the case's date can be its control here, not in Route A
+# - a case with no eligible control is dropped here ("cases could not be
+#   matched"); Route A keeps it as a set of one
 ```
 
 </details>
@@ -216,24 +243,12 @@ ncc <- ccwc(
 inclusion and exclusion criteria before sampling and to everyone (cases and
 pool), and set a `seed`. A control can be drawn for several cases, and a person
 can be a control before becoming a case; both follow from sampling from the risk
-set, so do not remove them. `incidenceMatch()` itself handles the risk-set time dimension via
-`case.index` + `end.followup`.
+set, so do not remove them. `incidenceMatch()` handles the risk-set time
+dimension with three arguments: `case.index` (the case's date), `end.followup`
+(when a row leaves the risk set) and `date.terms` (here `entry_term`, when a row
+enters it). Keep all three: without `date.terms`, people who reached the
+inclusion criteria after the case's date can be drawn as its controls.
 :::
-
-## Analysis: conditional logistic regression
-
-The analysis itself belongs to [Regression](regression.qmd) (under
-[Analysis](analysis.qmd)); here only briefly, so you know where this leads.
-Matched case-control data can be analysed with conditional logistic regression
-(`survival::clogit()` with a `strata()` term per matched set), so the matching
-is respected; the odds ratio from an incidence-density design estimates the
-rate/hazard ratio. This is the standard approach for matched case-control
-studies. Before the analysis you attach exposure and covariates to the matched
-persons (from [Extract variables](extract-variables.qmd) and [Assemble and
-prepare the dataset](data-manipulation.qmd)). Measure exposure in a window
-defined relative to each matched set's index date (the case's outcome date),
-the same window for the case and its controls. The matched-set id is called
-`case.id` (Route A) or `Set` (Route B); Step 3 below renames both to `match_id`.
 
 ## Step 3 - One table with fixed names, saved {.step-heading #save-cohort}
 
@@ -252,7 +267,7 @@ cohort <- as_tibble(matched) %>%
   transmute(pnr, index_date = case_index, case, match_id = case.id)
 
 # Route B: use these lines in place of the three above. ccwc() returns the time
-# as a number of days, so it is turned back into a date.
+# as a number of days (Epi 2.66), so it is turned back into a date.
 # cohort <- as_tibble(ncc) %>%
 #   transmute(pnr, index_date = as.Date(Time, origin = "1970-01-01"),
 #             case = Fail, match_id = Set)
@@ -264,7 +279,7 @@ cohort <- cohort %>%
 saveRDS(cohort, "path/to/full_cohort.rds")
 ```
 
-The same `pnr` (the pseudonymised person ID) can be on several rows (a control drawn for several cases, or a
+The same `pnr` can be on several rows (a control drawn for several cases, or a
 control who later becomes a case), each with its own `index_date`. So join on
 `pnr` and `index_date` together, never on `pnr` alone ([why, on Comparison
 cohort](comparison-cohort.qmd#pnr-not-safe-key)).
@@ -283,19 +298,51 @@ extraction ([the join key](data-manipulation.qmd#join-key)):
   | Join into one analysis table       | [Join extracts and define follow-up](joins.qmd#attach-covariates) (as below)                 |
   | Conditional logistic regression    | [Regression](regression.qmd#matched-case-control-conditional-logistic-regression)            |
 
-The file has `case` and `match_id` where a cohort study has `exposed`, and a
-case-control study has no follow-up. So on [Join extracts and define
-follow-up](joins.qmd) you need only the covariate joins. Start from
-`cohort <- readRDS("path/to/full_cohort.rds") %>% select(pnr, index_date, case, match_id)`
+**The exposure** is measured in a window before each matched set's index date
+(the case's outcome date), the same window for the case and its controls. It is
+made like a covariate at baseline: one row per `pnr` and `index_date`. For
+example, a dispensing in the year before index, from all the fills that
+[Prescriptions](medication.qmd#the-pattern) saves for this cohort (run that
+page first):
+
+```r {.fragment}
+library(dplyr) # distinct, left_join, group_by, summarise
+
+rx <- readRDS("path/to/extract_medication_rx.rds") # all fills: pnr, atc, eksd, vnr (Prescriptions)
+exposure <- readRDS("path/to/full_cohort.rds") %>%
+  distinct(pnr, index_date) %>%                    # one row per person and index date
+  left_join(rx, by = "pnr", relationship = "many-to-many") %>% # a pnr can have several index dates and several fills
+  group_by(pnr, index_date) %>%
+  summarise(exposure = as.integer(any(eksd >= index_date - 365 & eksd < index_date,
+                                      na.rm = TRUE)), # 1 = a fill in the 365 days before index - adapt
+            .groups = "drop")
+```
+
+**Join it with the covariates.** The file has `case` and `match_id` where a
+cohort study has `exposed`, and a case-control study has no follow-up. So on
+[Join extracts and define follow-up](joins.qmd) you need only the covariate
+joins. Start from
+`cohort <- readRDS("path/to/full_cohort.rds") %>% select(pnr, index_date, case, match_id, sex, foed_dag)`
 and `n_start <- nrow(cohort)` (the row count the joins there check against),
-then attach the exposure extract and each covariate extract with
+then attach `exposure` and each covariate extract with
 `left_join(..., by = c("pnr", "index_date"))`, as under [Attach covariates
 measured at index](joins.qmd#attach-covariates). Skip the outcome, death and
 emigration joins, the follow-up time and the final `select()`, which are for
-cohorts. Name the joined table `cc` (`cc <- cohort`): it is the table that
-[Regression](regression.qmd#matched-case-control-conditional-logistic-regression)
-analyses, with `case`, `exposure` (your exposure column, named so) and
-`match_id`.
+cohorts. From [Validate your join](joins.qmd#validate-your-join), run Checks 1
+and 4, and Check 3 with each covariate extract in place of `hip_fracture`.
+Check 2 is for the outcome. Name the joined table `cc` (`cc <- cohort`).
+
+## Analysis: conditional logistic regression
+
+The analysis itself belongs to
+[Regression](regression.qmd#matched-case-control-conditional-logistic-regression);
+here only briefly, so you know where this leads. Matched case-control data are
+analysed with conditional logistic regression (`survival::clogit()` with a
+`strata(match_id)` term), so the matching is respected. With incidence-density
+sampling, the matched odds ratio estimates the rate/hazard ratio. The table
+`cc` from above has the three columns it needs: `case`, `exposure` and
+`match_id` (Step 3 renamed Route A's `case.id` and Route B's `Set` to
+`match_id`).
 
 ## See also
 
@@ -305,5 +352,5 @@ analyses, with `case`, `exposure` (your exposure column, named so) and
   cohort design; build the pool and understand replacement there
 - [Plan your study](plan-your-study.qmd): cohort vs. case-control
 - [Heide-Jørgensen et al. 2018](https://doi.org/10.2147/CLEP.S164456), *Clinical Epidemiology*
-  10:1325-1337: sampling strategies
-  and bias in risk-set sampling
+  10:1325-1337: sampling comparison cohorts with and without replacement in
+  matched cohort studies (the design on Comparison cohort)
