@@ -35,8 +35,10 @@ One rule decides which columns an extract carries and what you join it on:
 - **Belongs to the person, whatever the date** (date of birth, sex, date of
   death): `pnr` alone.
 
-The reason is matching with replacement. The same `pnr` can then be in your
-cohort several times, once per matched set, each time with its own index date.
+The reason is that the same `pnr` can be in your cohort several times, each
+time with its own index date: matched with replacement (once per matched set),
+a comparison person who later becomes exposed (crossover), or a control drawn
+for several cases or who later becomes a case.
 A value keyed on `pnr` alone is attached to all of those rows, including the
 ones where it was measured in the wrong window, and nothing warns you. When
 every `pnr` is in the cohort once, the two keys give the same result, so use
