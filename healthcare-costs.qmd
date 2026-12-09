@@ -261,7 +261,7 @@ DRG_KONTAKTER](https://www.dst.dk/extranet/ForskningVariabellister/Registerhisto
 14 May 2024). `aktivitetsaar` is the year the last contact of the hospital
 course ended ([SDS, DRG-grouped LPR3 data, tariff system
 2025](https://www.digitalsundheddanmark.dk/assets-dsd/media/01ag3yns/drg-grupperet-lpr3-data-takstsystem-2025-dokumentation.pdf),
-section 3).
+section 3.3).
 
 - **Do not stack the yearly files.** Most activity is in three files, priced
   each time with a different tariff system.
@@ -300,10 +300,11 @@ fits a study whose costs all fall within three years.
 LPR3 records a hospital stay as one or more **contacts**: a patient moved from
 one department to another has a contact in each. SDS joins the contacts of one
 person at the same hospital, in the same course of illness and each starting at
-most four hours after the previous one ended, into one **hospital course**
+most four hours after the previous one ended, and with the same DRG course
+type (DRG forløbstype), into one **hospital course**
 (DRG-sygehusforløb) ([SDS,
 tariff system 2025](https://www.digitalsundheddanmark.dk/assets-dsd/media/01ag3yns/drg-grupperet-lpr3-data-takstsystem-2025-dokumentation.pdf),
-section 3). Both are priced:
+section 3.3). Both are priced:
 
 - `DRG_KONTAKTER` has one row per contact. `pris_drg` is the tariff of the
   contact's DRG group.
