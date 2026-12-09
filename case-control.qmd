@@ -28,8 +28,10 @@ and `path/to/outcome_diagnoses.rds` (Step 3).
 The examples show the shape of each step. They have **not yet been run end to end
 on real register data**, so treat them as a starting point: check the column names
 against your own delivery, and check the logic against your analysis plan.
-Confirm too that `heaven::incidenceMatch()` and `Epi::ccwc()` are available on
-your project.
+Confirm too that [`heaven`](packages-overview.qmd#heaven---danish-register-data-toolkit)
+(for `incidenceMatch()`) and `Epi` (for `ccwc()`) are installed on your project.
+The code was checked with heaven 2026.9.4 and Epi 2.66; another version can
+behave differently.
 :::
 
 <details>
@@ -106,7 +108,7 @@ spells <- residence_spells(pool$pnr, persons, migrations)
 
 Cases are identified here, from each person's first outcome date. A first
 outcome before the person entered the risk set makes them neither a case nor a
-control (the last line of the code below). You need one row per person and
+control (the `filter()` line in the code below). You need one row per person and
 residence spell, with matching variables and the dates eligibility depends on:
 the `pool` and `spells` from Step 0.
 
@@ -158,12 +160,12 @@ all_persons <- pool %>%
     entry      = pmax(add_with_rollback(foed_dag,    years(18), roll_to_first = TRUE),   # 18th birthday
                       add_with_rollback(spell_start, years(5),  roll_to_first = TRUE),   # 5 years in this spell
                       STUDY_START),                                                       # study start
-    entry_term = entry - 1,                        # for heaven's date.terms, which compare with a strict <: counts a person from entry itself
+    entry_term = entry - 1,                        # for heaven's date.terms, which compare with a strict < (heaven 2026.9.4): counts a person from entry itself
     # end_fu = when this row leaves the risk set: the EARLIEST of the next migration event
     #          (end of the spell), death, own outcome (they become a case then) or study end.
     end_fu     = pmin(spell_end, death_date, first_outcome_date, STUDY_END, na.rm = TRUE)
   ) %>%
-  filter(entry < end_fu) %>%                       # never at risk in this spell (e.g. outcome before entry) -> neither case nor control
+  filter(entry <= end_fu) %>%                      # at risk from entry itself, as entry_term says; outcome before entry -> neither case nor control
   arrange(spell_id)                                # a fixed row order: both routes draw by row position, and a DuckDB or Arrow query does not promise a row order
 ```
 
@@ -230,8 +232,11 @@ ncc <- ccwc(
 inclusion and exclusion criteria before sampling and to everyone (cases and
 pool), and set a `seed`. A control can be drawn for several cases, and a person
 can be a control before becoming a case; both follow from sampling from the risk
-set, so do not remove them. `incidenceMatch()` itself handles the risk-set time dimension via
-`case.index` + `end.followup`.
+set, so do not remove them. `incidenceMatch()` handles the risk-set time
+dimension with three arguments: `case.index` (the case's date), `end.followup`
+(when a row leaves the risk set) and `date.terms` (here `entry_term`, when a row
+enters it). Keep all three: without `date.terms`, people who reached the
+inclusion criteria after the case's date can be drawn as its controls.
 :::
 
 ## Analysis: conditional logistic regression
@@ -266,7 +271,7 @@ cohort <- as_tibble(matched) %>%
   transmute(pnr, index_date = case_index, case, match_id = case.id)
 
 # Route B: use these lines in place of the three above. ccwc() returns the time
-# as a number of days, so it is turned back into a date.
+# as a number of days (Epi 2.66), so it is turned back into a date.
 # cohort <- as_tibble(ncc) %>%
 #   transmute(pnr, index_date = as.Date(Time, origin = "1970-01-01"),
 #             case = Fail, match_id = Set)
