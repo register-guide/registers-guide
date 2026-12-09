@@ -9,7 +9,7 @@ description: "Fix R errors in DST register work: six first steps, a stuck consol
 Use this page when something has already gone wrong: a red error message, a
 console that will not respond, or a result that came back empty. Start with the
 six steps, then look your message up in the two error tables, and if you are
-still stuck, the last section says where to ask without breaking Statistics Denmark's (DST's) rules.
+still stuck, [Where to ask](#where-to-ask) says how to get help without breaking Statistics Denmark's (DST's) rules.
 If your code runs fine but you suspect the *answer* is wrong, use [DST
 pitfalls](dst-pitfalls.qmd) instead: it collects the traps that produce a
 plausible-looking result without any error.
@@ -22,14 +22,15 @@ Before you go looking in the code, do this in order:
    appears?
 2. **Run `class(object)`:** is it data (`"data.frame"`) or still a connection
    (`"prudent_duckplyr_df"`, which also says `"data.frame"`, or
-   `"tbl_duckdb_connection"` or `"arrow_dplyr_query"`)? See [Read a register: do
+   `"tbl_duckdb_connection"`, `"FileSystemDataset"` or `"arrow_dplyr_query"`)? See [Read a register: do
    you have data or just a
    connection?](extraction-step-by-step.qmd#check-do-you-have-data-or-just-a-connection)
 3. **Check the column names:** is the column named exactly what you think? A
    single letter or difference in capitalisation is enough to fail. Use
-   `names(object)` on data in R; on a lazy object use
-   `names(collect(head(object, 0)))`, because `names()` and `colnames()` can
-   mislead there (see [Inspect your data](inspect-data.qmd#the-shape)).
+   `colnames(object)`. On some lazy objects `names()` gives the connection's
+   parts (`src`, `lazy_query`) instead of the columns, and if `colnames()`
+   gives `NULL`, use `names(collect(head(object, 0)))` (see [Inspect your
+   data](inspect-data.qmd#the-shape)).
 4. **Isolate the failing line:** run it alone and see what happens.
 5. **Restart the R session** (Ctrl/Cmd+Shift+F10) and run from the top. This
    clears stale objects left behind by earlier runs, which is a surprisingly
@@ -39,13 +40,12 @@ Before you go looking in the code, do this in order:
    in the **Help** panel (bottom right) - what the function does, its arguments,
    and examples.
 
-Still stuck after that? [Where to ask](#where-to-ask) is at the bottom of this
-page.
+Still stuck after that? See [Where to ask](#where-to-ask).
 
 ## The console is stuck {#console-stuck}
 
-Before any of the above: if the console will not give you a `>` back, there is
-no error message to read. R is waiting, not failing.
+If the console will not give you a `>` back, there is no error message to
+read: R is waiting, not failing.
 
 ### R shows `+` instead of `>`
 
@@ -70,7 +70,7 @@ What usually causes it:
 while R is busy. That sends an interrupt and usually returns you to `>`.
 
 If nothing happens, R is inside compiled code that is not checking for
-interrupts. Large `collect()` calls on arrow or DuckDB do this. Then:
+interrupts. Large `collect()` calls on arrow or DuckDB can do this. Then:
 
 1. **Session > Interrupt R.**
 2. If that does not work either, **Session > Restart R**
@@ -116,19 +116,27 @@ guide](https://r-cubed-intro.rostools.org/appendix/troubleshooting).
 ## Error messages specific to register work {#dst-errors}
 
 These are the ones you meet in a DST workflow rather than in R generally.
-Quote the line after `!` or `Caused by error:`: that is the part to search for.
+`read_register()` comes from fastreg, an R package that converts the registers
+from SAS files to Parquet and reads them. Arrow and DuckDB are the two engines
+that run your query against the Parquet files; dbplyr and duckplyr are the
+packages that let dplyr code run on DuckDB (see [Arrow vs.
+DuckDB](extraction-step-by-step.qmd#arrow-vs-duckdb)).
+When you search, use the line after `!` or `Caused by error:`, not the
+`Error in ...` line above it.
 
   | Error message                                    | Typical cause                                                  | Solution                                                                                        |
   | ------------------------------------------------ | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-  | `Can't select columns that don't exist` / ``Column `pnr` doesn't exist`` (from `select()`), or `object 'pnr' not found` (from `filter()` or `mutate()`; on a `read_register()` table: ``Object `pnr` not found``) | The column is called `PNR`: the Parquet files have upper-case names. This happens with data not converted with fastreg, or converted with a fastreg older than 0.6.0: from 0.6.0 fastreg writes column names in lower case ([NEWS](https://dp-next.github.io/fastreg/news/)) | Check with `colnames()`. Lower-case the names when the files are written ([how](parquet-and-fastreg.qmd#lower-case-names)), or, for files you cannot rewrite, add `%>% rename_all(tolower)` right after you open the data - see [pitfall 3](dst-pitfalls.qmd#tolower)  |
+  | `Can't select columns that don't exist` / ``Column `pnr` doesn't exist`` (from `select()`), or `object 'pnr' not found` (from `filter()` or `mutate()`; on a `read_register()` table from fastreg 0.14.2 or older: ``Object `pnr` not found``) | The column is called `PNR`: the Parquet files have upper-case names. This happens with data not converted with fastreg, or converted with a fastreg older than 0.6.0: from 0.6.0 fastreg writes column names in lower case ([NEWS](https://dp-next.github.io/fastreg/news/)) | Check with `colnames()`. Lower-case the names when the files are written ([how](parquet-and-fastreg.qmd#lower-case-names)), or, for files you cannot rewrite, add `%>% rename_all(tolower)` right after you open the data - see [pitfall 3](dst-pitfalls.qmd#tolower)  |
   | `Error: object 'my_list' not found`              | `my_list` was never created in this session (not run, or misspelt) | Run the line that creates it; check the name with `ls()`. `!!` does not fix this - see [pitfall 8](dst-pitfalls.qmd#bang-bang) for what `!!` is for |
   | `Error: could not find function "read_register"` | `library(fastreg)` missing                                     | Add `library(fastreg)` at the top of the script                                                 |
   | `read_register()` stops with `` `values` must have at least one element ``, `` `name` must be one of ... `` or `Can't set the ... path without a project ID` | fastreg cannot find the register: the `options()` call has not been run, a path in it is wrong, or the register is not laid out as fastreg expects | See [If the test fails](parquet-and-fastreg.qmd#test-fails) on Set up register reading |
-  | `non-numeric argument to binary operator`        | Date column is `character`, not `Date`                         | `mutate(date = as.Date(date))` - see [pitfall 4](dst-pitfalls.qmd#4-date-columns-are-not-always-in-date-format) |
-  | `rapi_execute` / `rapi_prepare` error, or a date filter that returns 0 rows | `rapi` only means that DuckDB could not run the query - the real cause is in the rest of the message. A common cause: a datetime column (e.g. `kont_starttidspunkt`) is converted with `as.Date()` or compared with a date inside `filter()` before `collect()` | Create the cut-off as a datetime before the pipe, `cutoff <- as.POSIXct("2023-01-01", tz = "UTC")`, then `filter(kont_starttidspunkt >= cutoff)` - see [pitfall 4](dst-pitfalls.qmd#4-date-columns-are-not-always-in-date-format) |
+  | `non-numeric argument to binary operator` or `can only subtract from "Date" objects` | Date column is `character`, not `Date`                         | `mutate(date = as.Date(date))` - see [pitfall 4](dst-pitfalls.qmd#4-date-columns-are-not-always-in-date-format) |
+  | A date filter that keeps 0 rows, or every row with the warning `Incompatible methods ("Ops.POSIXt", "Ops.Date")`; or an error: `rapi_execute` / `rapi_prepare`, or `This operation cannot be carried out by DuckDB` | `rapi` only means that DuckDB could not run the query - the real cause is in the rest of the message. A common cause: a datetime column (e.g. `kont_starttidspunkt`) is converted with `as.Date()` or compared with a date inside `filter()` before `collect()` | Create the cut-off as a datetime before the pipe, `cutoff <- as.POSIXct("2023-01-01", tz = "UTC")`, then `filter(kont_starttidspunkt >= cutoff)`. If that still stops with `This operation cannot be carried out by DuckDB` (seen with fastreg 0.14.3 or newer tables on duckplyr 1.2.1 and duckdb 1.5.2), `select()` the columns you need, `collect()`, and filter in R - see [pitfall 4](dst-pitfalls.qmd#4-date-columns-are-not-always-in-date-format) |
   | `Arrow table filter pushdown ... not supported yet` | `%in%` directly on a text column, on a register opened with `read_register()` from fastreg 0.14.2 or older ([versions](parquet-and-fastreg.qmd#fastreg-versions)) | Keep the rows with `semi_join(tibble(col = values), by = "col", copy = TRUE)` - see [Read a register](extraction-step-by-step.qmd#in-text-column) |
-  | `no applicable method for 'filter'`, or `object 'x' not found` from a `filter()` call, where `x` is a column you know exists | `dplyr` is not loaded, or another package has masked its `filter()`, so R runs `stats::filter()` (the "no applicable method" message also appears when the object is not a data frame or table) | Add `library(dplyr)` as the last of your `library()` calls, or write `dplyr::filter()` |
-  | `Can't join ... due to incompatible types`       | Join on columns of different type (e.g. numeric vs. character) on data in R (dplyr) or on a duckplyr table. Arrow gives its own `Incompatible data types` error. A DuckDB table opened through dbplyr gives no error at all, see [No error, but zero rows](#zero-rows) | Convert the numeric side to the type the register uses (text): `mutate(pnr = as.character(pnr))`, then check `nchar(pnr)` on both sides. If the numeric side has lost leading zeros, pad it back first, e.g. `stringr::str_pad(pnr, 10, pad = "0")` (10 = the width of the text key). See [No error, but zero rows](#zero-rows) |
+  | `This operation cannot be carried out by DuckDB, and the input is a stingy duckplyr frame` | On fastreg 0.14.3 or newer ([versions](parquet-and-fastreg.qmd#fastreg-versions)), `read_register()` gives a duckplyr table, and DuckDB cannot run this step on it. The line after `•` or `Caused by error:` names the step, or shows an ordinary error such as a misspelt column | For `rename_with()`, use `rename_all()`. Otherwise `filter()` and `select()` first, then `collect()` and do the step in R. For dates, see the date row above |
+  | `object 'x' not found` from a `filter()` call, where `x` is a column you know exists | `dplyr` is not loaded, or another package has masked its `filter()`, so R runs `stats::filter()` | Add `library(dplyr)` as the last of your `library()` calls, or write `dplyr::filter()` |
+  | `no applicable method for 'filter' applied to an object of class "..."` | `dplyr` is loaded, but the object is not a data frame or table (e.g. a text vector, or a function such as `t` because the object was never created) | Run `class(object)`; filter the data frame or table, not the vector |
+  | `Can't join ... due to incompatible types`       | Join on columns of different type (e.g. numeric vs. character) on data in R (dplyr) or on a duckplyr table. Arrow gives its own `Incompatible data types` error. A DuckDB table opened through dbplyr gives no error at all, see [No error, but zero rows](#zero-rows) | Convert the numeric side to the type the register uses (text): `mutate(pnr = as.character(pnr))`, then check `nchar(pnr)` on both sides. If the numeric side has lost leading zeros, pad it back to the width of the text side first: see that width with `select(pnr) %>% head(1000) %>% collect() %>% count(width = nchar(pnr))` on the text side, then `stringr::str_pad(pnr, width = w, pad = "0")` with `w` set to it. See [No error, but zero rows](#zero-rows) |
   | `object of type 'closure' is not subsettable` (or `'builtin'`, for names like `c`) | The object you meant was never created (or is misspelt), so R found the built-in *function* of that name (e.g. `data`, `df`, `t`) | Create the object first / check its name. Unique object names (not `data`, `df`, `t`) make this error easier to spot |
 
 ::: {.callout-note}
@@ -145,11 +153,12 @@ This is the failure mode that does not announce itself. A filter that cannot
 match returns an empty result, R reports success, and the empty table looks like
 a finding: "no patients were exposed". Two ways to produce it:
 
-- **A pattern longer than the column:** `atc2` in LMDB (the prescription register) holds three characters,
+- **A pattern longer than the column:** `atc2` in LMDB (Lægemiddeldatabasen, the prescription register) holds three characters,
   so `grepl("N02A", atc2)` compares four characters against three and matches
   nothing. See [Medication (ATC)](medication.qmd#atc-columns).
 - **A type mismatch in a join or filter:** a join on a character `pnr` (the pseudonymised person ID) and a
-  numeric one fails in dplyr, duckplyr and arrow (see the table above). A
+  numeric one fails in dplyr, duckplyr and arrow (dplyr 1.2, duckplyr 1.2,
+  arrow 23 and duckdb 1.5, checked December 2026; see the table above). A
   DuckDB table opened through dbplyr (`to_duckdb()`, `read_register()` in
   fastreg 0.14.2 or older, or a `tbl()` on a DBI connection, DBI being R's database interface package) runs the join
   without an error: DuckDB turns the text into a number, so `"0101"` matches
@@ -187,11 +196,12 @@ a confident wrong answer.
   | #   | Where                              | When                                                                                                |
   | --- | ---------------------------------- | --------------------------------------------------------------------------------------------------- |
   | 1   | Colleague or supervisor            | Ask first - they know your data and workflow                                                        |
-  | 2   | Google                             | Search for the error message including `Error:`                                                     |
-  | 3   | Stack Overflow                     | The world's largest collection of coding questions and answers                                      |
-  | 4   | Zheer's R Coding Café              | [r-coding-cafe.zheer.dk](https://r-coding-cafe.zheer.dk/) - register-data specific                  |
-  | 5   | Official package documentation     | Search the package name + "documentation"                                                           |
-  | 6   | AI (Claude, ChatGPT)               | Good for code problems, but easy to believe wrong answers - use only when you understand the answer |
+  | 2   | Your institution's authorisation contact (*autorisationsansvarlig*) | Questions about DST's rules for working on the research servers ([DST's rules](https://www.dst.dk/da/TilSalg/data-til-forskning/regler-og-datasikkerhed/regler-for-arbejdet-med-mikrodata), page in Danish) |
+  | 3   | Google                             | Search for the line after `!` or `Caused by error:`, in quotes                                      |
+  | 4   | Stack Overflow                     | Search the existing answers before you post a question                                              |
+  | 5   | Zheer's R Coding Café              | [r-coding-cafe.zheer.dk](https://r-coding-cafe.zheer.dk/): general R help, open to staff at Steno Diabetes Center Aarhus, the Department of Endocrinology at Aarhus University Hospital and three Aarhus University departments; check the site for dates |
+  | 6   | Official package documentation     | Search the package name + "documentation"                                                           |
+  | 7   | AI (Claude, ChatGPT)               | Good for code problems, but easy to believe wrong answers - use only when you understand the answer |
 
 Two ready-made references worth bookmarking: [Common
 errors](https://www.epirhandbook.com/en/new_pages/errors.html) and [Getting
@@ -199,8 +209,9 @@ help](https://www.epirhandbook.com/en/new_pages/help.html), both in The
 Epidemiologist R Handbook.
 
 ::: {.callout-important}
-**On DST there is an extra rule: no data in the question.** DST's rules say
-that when you describe your dataset or a problem, you always use made-up
+**On DST there is an extra rule: no data in the question.** [DST's
+rules](https://www.dst.dk/da/TilSalg/data-til-forskning/regler-og-datasikkerhed/regler-for-arbejdet-med-mikrodata)
+(page in Danish) say that when you describe your dataset or a problem, you always use made-up
 examples. Not a value, not a row, not a pasted error message that happens to
 contain one. This applies to written questions to colleagues, to DST support
 and to any AI tool. When you need to show the problem, build a small fake
@@ -248,7 +259,7 @@ AI is good at explaining error messages and suggesting solutions - but you need 
 
 **Give AI this:**
 
-1. **The exact error message** (including `Error:` and line number if there is one)
+1. **The error message, with every data value replaced by a made-up one:** never copied off the DST screen (see the box above)
 2. **The failing code:** as little as possible, but enough to reproduce the error
 3. **What you expected vs. what happened**
 4. **Which packages you are using** (e.g. "dplyr and arrow on DST")
@@ -272,8 +283,8 @@ Code examples from AI are starting points - not guarantees. Check that column na
 </details>
 
 **DST has its own AI code tool.** Forskermaskinen (DST's research server environment) offers [an AI tool for code
-help →](https://www.dst.dk/da/TilSalg/data-til-forskning/analyseplatform/forskermaskinen)
-covering R, SAS, SPSS, Stata and Python. It is for code only, the no-data rule
+help](https://www.dst.dk/da/TilSalg/data-til-forskning/analyseplatform/forskermaskinen)
+(page in Danish) covering R, SAS, SPSS, Stata and Python. It is for code only, the no-data rule
 above applies in full, and your conversations are not saved when you close it -
 so treat it as help with syntax, not as a notebook.
 
