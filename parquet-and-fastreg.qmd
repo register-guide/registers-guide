@@ -187,8 +187,9 @@ differently.
 
 The code in this guide assumes Parquet files whose column names are in lower
 case: `pnr`, `koen`, `foed_dag`, not `PNR`, `KOEN`, `FOED_DAG`. R treats `pnr`
-and `PNR` as two different names, so code written for one stops on the other,
-for example with "Column `pnr` not found". Look at the names in the five rows
+and `PNR` as two different names, so code written for one usually stops on the
+other, for example with "Column `pnr` doesn't exist" from `select()` or "object
+'pnr' not found" from `filter()`. Look at the names in the five rows
 the test printed:
 
 - **Converted with fastreg's `convert()`**: the names are already lower case.
