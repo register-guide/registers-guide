@@ -13,7 +13,7 @@ single continuous score. You end with `extract_nmi.rds`: one score per person
 and index date.
 
 **Before this page:** `path/to/full_cohort.rds`, your cohort with `pnr` (the pseudonymised person ID) and
-`index_date` ([Comparison cohort](comparison-cohort.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group);
+`index_date` ([Comparison cohort](comparison-cohort.qmd) or [Case-control](case-control.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group);
 `get_lpr_diagnoses()` ([Extract from
 LPR](extract-from-lpr.qmd#reusable-function)).
 
@@ -35,11 +35,12 @@ a measure of disease burden, because its predictors were selected and weighted
 for how much they added to the mortality model, not to cover disease burden. As
 a result:
 
-- Several common chronic diseases are not included in the model (e.g.
-  hypertension and type 1 diabetes).
+- Several common chronic diseases are not predictors (e.g. hypertension,
+  atrial fibrillation and chronic ischaemic heart disease, all three among the
+  common diagnoses the article lists for its development cohort, Table 1).
 - Some items are mortality proxies, not diseases in their own right (e.g.
   laxatives, iron).
-- Some weights are negative (e.g. statins -3, angiotensin II receptor blockers (ARBs) -2), which
+- Two weights are negative (statins -3, angiotensin II receptor blockers (ARBs) -2), which
   only makes sense in a mortality model, not in a measure of disease burden.
 
 **If your goal is comorbidity burden, define comorbidity directly instead.** See
@@ -53,21 +54,29 @@ score.
 
 A continuous mortality-risk score per person. It was developed and
 validated in Danish data to predict 5-year mortality, where it discriminated
-better than the Charlson and Elixhauser indices; the authors say it should
-still be validated in other Nordic countries (Kristensen et al. 2022,
-abstract). Use it as:
+better than the Charlson and Elixhauser indices. It was developed in Danish
+residents aged 40 and over, and the authors write that it "should be validated
+in other patient populations and other Nordic countries" (Kristensen et al.
+2022, abstract). If your cohort includes people under 40, the score is used
+outside the population it was built in; say so in your methods. Use it as:
 
 - **A covariate:** summarising mortality-associated illness in a Cox or
   logistic model.
 - **A summary variable:** for mortality risk in Table 1.
 
-## Leave out predictors that are your exposure or outcome {#when-to-use-it-and-when-not}
+## Leave out predictors that are your exposure or outcome {#drop-predictors}
 
 Your own exposure or outcome should not be one of the score's predictors. The
 article advises avoiding items closely related to the exposure under study.
 In a dementia study, for example, drop the dementia predictors (`dx_F00_G319`
 and `rx_N06D`), since dementia would otherwise be part of the score you adjust
 for. Say in your methods which predictors you dropped.
+
+In the code below, set those flags to 0 just before the score is computed: the
+line `mutate(across(any_of(c("dx_F00_G319", "rx_N06D")), ~ 0L))` in step 2.3
+is commented out; switch it on and change the names to your own predictors.
+The weights were estimated with all 50 predictors, so a reduced score is no
+longer the published NMI; say that too.
 
 ## R implementation
 
@@ -77,50 +86,40 @@ version below runs in two steps: extract, then compute. These code examples
 are based on Pernille Errebo Tonnesen's translation of the SDU Stata code to
 R.
 
-::: {.callout-important}
-**How far this has been checked, and how far it has not.**
-
-**Checked (30 August 2026):** every one of the 50 indicators and all 50 weights
-below were compared against SDU's own
-[`online_nmi.do`](https://pharmacoepi.sdu.dk/nmi/online_nmi.do), character by
-character. All 29 diagnosis patterns and 21 ATC (Anatomical Therapeutic Chemical classification) patterns match, the weights match
-(including the two negative ones, `C09C/C09D` at -2 and `C10AA` at -3), and both
-assessment windows match: 5 years before index for diagnoses, 6 months for drugs.
-
-**Not checked:** we have not run the two implementations on the same people and
-compared the resulting scores. Matching code is not the same as matching output.
-Differences can still arise upstream of the patterns - in which diagnosis sources
-you feed in, how dates are handled, and how the tables are joined.
-
-So this is a faithful transcription, not a validated implementation. If the score
-carries weight in your analysis rather than serving as a covariate among many,
-compare a sample against the Stata version before you publish.
-:::
-
 ### 1. Extract diagnoses and prescriptions
 
 ::: {.callout-important}
 **What NMI needs, and over which period:**
 
-- **Diagnoses:** a 5-year lookback before index, from LPR2 somatic and
-  psychiatric (the files at DST, Statistics Denmark, end 31 March 2019) and LPR3 (from February or March
-  2019, by region; [Understand
-  LPR](understand-lpr.qmd#lpr-is-split-into-two-periods)). A somatic-only
-  pull (e.g. `lpr_adm` alone) misses the psychiatric predictors (F00-03, F10,
-  F17). The article used primary and secondary diagnoses, and the example below
+- **Diagnoses:** a 5-year lookback before index, from both LPR2 (somatic and
+  psychiatric; Statistics Denmark's (DST's) files end 31 March 2019) and LPR3
+  (from February or March 2019, depending on region; [Understand
+  LPR](understand-lpr.qmd#lpr-is-split-into-two-periods)).
+  `get_lpr_diagnoses()` reads all of them. A somatic-only pull (e.g. `lpr_adm`
+  alone) misses every LPR2 diagnosis made in psychiatric departments, which
+  are kept in separate tables ([Understand LPR](understand-lpr.qmd#psychiatry)),
+  and so part of the dementia (F00-F03), alcohol (F10) and tobacco (F17)
+  predictors. The article used primary and secondary ICD-10 (International
+  Classification of Diseases, 10th revision) diagnoses, and the example below
   does the same (types A and B). If you add more types, report it.
-- **Prescriptions (ATC):** a 6-month lookback before index, from LMDB. Only
+- **Prescriptions (ATC, Anatomical Therapeutic Chemical classification codes):**
+  a 6-month lookback before index, from LMDB. Only
   that window, not the whole register.
+- **Index dates:** both windows must lie inside the registers. LPR has
+  outpatient, emergency and psychiatric contacts only from 1995 ([Understand
+  LPR](understand-lpr.qmd#lpr-is-split-into-two-periods)), and LMDB starts in
+  1995 ([What LMDB covers](medication.qmd#coverage)). An index date before
+  about 2000 therefore gets an incomplete window and can get a score that is
+  too low, with no error. The weights were estimated in a cohort followed from
+  2013 to 2018 (Kristensen et al. 2022, abstract), so on LPR2 data, before
+  LPR3 started in 2019.
 :::
 
-*Diagnoses* - You can use the two approaches from [Extract from
-LPR](extract-from-lpr.qmd): either extract **all** diagnoses and ATC codes
-for the whole cohort (not recommended - time-, RAM- and space-heavy, especially
-for a large cohort), or **filter to only the codes NMI needs before
-`collect()`**, so the saved `.rds` files stay small.
-
-You can also use the `get_lpr_diagnoses()` pattern from [Extract from
-LPR](extract-from-lpr.qmd) as in the example here:
+*Diagnoses:* filter to the ICD codes NMI needs before `collect()`, as
+`get_lpr_diagnoses()` from [Extract from LPR](extract-from-lpr.qmd) does in the
+example below, so the saved `.rds` file stays small. Extracting all diagnoses
+for the whole cohort also works, but it is slow and needs much more RAM and
+disk space.
 
 <details>
 <summary>See the code: extract NMI diagnoses (LPR2 + LPR3)</summary>
@@ -129,7 +128,7 @@ LPR](extract-from-lpr.qmd) as in the example here:
 # 1. EXTRACT diagnoses and prescriptions ---------------------------------------
 library(dplyr)
 
-cohort <- readRDS("path/to/full_cohort.rds") # your cohort, saved on Comparison cohort (pnr + index_date)
+cohort <- readRDS("path/to/full_cohort.rds") # your cohort: pnr + index_date
 
 # NMI diagnosis codes (3-char ICD, no D-prefix).
 # paste0("C", 76:80) makes "C76".."C80" - glues the letter onto each number
@@ -201,17 +200,17 @@ nmi_icd <- c(
   "N19" # unspecified kidney failure
 )
 
-# You can now extract the ICD and ATC codes with the steps in Extract from LPR, or with its get_lpr_diagnoses() helper. With the helper, the code looks like this.
+# Extract with get_lpr_diagnoses() from Extract from LPR (or its step-by-step code).
 # get_lpr_diagnoses() is not a package function: run its definition first
 # (Extract from LPR, "the whole pattern as one function"), or the next line stops with
 # 'could not find function'.
 nmi_diagnoses <- get_lpr_diagnoses(
   pnr_vector = unique(cohort$pnr), # all the cohort's pnr
   icd_codes = nmi_icd, # only NMI codes are collected
-  diagtypes = c("A", "B") # action (A) and secondary (B) diagnoses, as the article's "primary and secondary diagnoses"; add more types (e.g. "G") only if you have a reason, and say so in your methods
+  diagtypes = c("A", "B") # action (A) and secondary (B) diagnoses, as in the article; report any other types you add
 )
 stopifnot(nrow(nmi_diagnoses) > 0) # catch an empty extraction here, not three steps later
-saveRDS(nmi_diagnoses, "path/to/nmi_diagnoses.rds") # columns: pnr, date_contact, c_diag, c_diagtype, icd3
+saveRDS(nmi_diagnoses, "path/to/nmi_diagnoses.rds") # columns: source, pnr, c_pattype, date_contact, date_end, c_diag, c_diagtype, icd3
 ```
 
 </details>
@@ -233,7 +232,7 @@ conditions. That density difference is what turns the compute step's join in ste
 below from harmless (diagnoses) into one that has pulled tens of GB into RAM
 and crashed the R session in practice (prescriptions) - it is not something
 inherent to either register. If your
-own diagnosis extraction turns out to be unusually large (a broad International Classification of Diseases, ICD code
+own diagnosis extraction turns out to be unusually large (a broad ICD code
 list, a hospital-heavy cohort), the same fix applies there too: window at
 extraction instead of after `collect()`, the same way as below.
 :::
@@ -306,13 +305,33 @@ saveRDS(nmi_lmdb, "path/to/nmi_lmdb.rds") # pnr, index_date, eksd, atc - already
 
 </details>
 
-You started from `full_cohort.rds` ([Comparison
-cohort](comparison-cohort.qmd): `pnr` + `index_date`) and now have
+You started from `full_cohort.rds` and now have
 `nmi_diagnoses.rds` and `nmi_lmdb.rds`. Save them. Because the extraction is
 filtered to only NMI's codes, the files are small, so you rarely need to clean
 up. If memory is tight anyway, free it with `rm()` + `gc()` (see [Read a
 register](extraction-step-by-step.qmd)) rather than restarting the whole R
 session.
+
+::: {.callout-important}
+**How far this has been checked, and how far it has not.**
+
+**Checked (30 August 2026, re-checked 9 December 2026):** every one of the 50
+indicators and all 50 weights below were compared, pattern by pattern, against
+SDU's own [`online_nmi.do`](https://pharmacoepi.sdu.dk/nmi/online_nmi.do) and
+Table 2 of the article. The R patterns add the D that LPR puts in front of
+ICD-10 codes; otherwise all 29 diagnosis patterns and 21 ATC patterns match, the weights match
+(including the two negative ones, `C09C/C09D` at -2 and `C10AA` at -3), and both
+assessment windows match: 5 years before index for diagnoses, 6 months for drugs.
+
+**Not checked:** we have not run the two implementations on the same people and
+compared the resulting scores. Matching code is not the same as matching output.
+Differences can still arise upstream of the patterns - in which diagnosis sources
+you feed in, how dates are handled, and how the tables are joined.
+
+So this is a faithful transcription, not a validated implementation. If the score
+carries weight in your analysis rather than serving as a covariate among many,
+compare a sample against the Stata version before you publish.
+:::
 
 ### 2. Compute the NMI score
 
@@ -383,8 +402,8 @@ dx <- dx %>%
 # cohort has repeated pnr (e.g. a comparison group matched with replacement,
 # so the same pnr has several index_dates), grouping on pnr alone would merge
 # a person's different index_dates' windows back together and attach the
-# wrong flags to each - see comparison-cohort.qmd's replacement-matching
-# callout for the general version of this. Since index_date was already
+# wrong flags to each (see Comparison cohort, Step 4: why pnr alone is not a
+# safe key). Since index_date was already
 # attached in 2.1.1, grouping on both here costs nothing even if your cohort
 # has no repeats.
 dx <- dx %>%
@@ -429,12 +448,13 @@ rx <- rx_raw %>%
   group_by(pnr, index_date) %>%
   summarise(across(starts_with("rx_"), ~ as.integer(any(.))), .groups = "drop")
 
-# 2.3 Combine and score (weights from Table 2) ---------------------------------
+# 2.3 Combine and score (weights from Table 2 in Kristensen et al. 2022) -------
 nmi_data <- cohort %>%   # reload your cohort here if needed (the name may be something other than "cohort")
   left_join(dx, by = c("pnr", "index_date")) %>%   # attach the diagnosis flags to every cohort member
   left_join(rx, by = c("pnr", "index_date")) %>%   # and the drug flags
   # people with no diagnosis/prescription aren't in dx/rx -> left_join gives NA -> set to 0 (they have none)
   mutate(across(c(starts_with("dx_"), starts_with("rx_")), ~ replace_na(., 0))) %>%
+  # mutate(across(any_of(c("dx_F00_G319", "rx_N06D")), ~ 0L)) %>%   # drop predictors that are your exposure or outcome (here: dementia)
   mutate(
     nmi =
       10 * dx_B18 + 19 * dx_C34 + 4 * dx_C50 + 5 * dx_C61 + 8 * dx_C67 +
@@ -451,7 +471,7 @@ nmi_data <- cohort %>%   # reload your cohort here if needed (the name may be so
       8 * rx_A06A + 5 * rx_A07DA +
       4 * rx_A10A +
       2 * rx_B01AC + 5 * rx_B03A + 4 * rx_C01AA + 5 * rx_C03C_C03EB + 3 * rx_C03DA +
-      (-2) * rx_C09C_C09D + (-3) * rx_C10AA +   # negative weights: protective in the mortality model (lower the score)
+      (-2) * rx_C09C_C09D + (-3) * rx_C10AA +   # the two negative weights lower the score; the authors warn they are not protective effects
       2 * rx_H02AB + 1 * rx_J01C + 2 * rx_N02A + 2 * rx_N02BE +
       1 * rx_N05BA_N05CF + 7 * rx_N05AA_N05AX + 3 * rx_N06A + 11 * rx_N06D +
       7 * rx_N07BC + 3 * rx_R03AC02_R03AC05 + 5 * rx_R03BB04_R03BB07
@@ -481,9 +501,13 @@ general version of this pattern, used the same way elsewhere in the guide.
 The score is one number per (`pnr`, `index_date`) in `extract_nmi.rds`. It is
 joined to your analysis dataset in [Join extracts and define
 follow-up](joins.qmd#attach-covariates). Look at its distribution before you use
-it: NMI is right-skewed (many low, a few
-high), so median [IQR (interquartile range)] often describes it better than the
-mean, though mean + CI (confidence interval) is fine for comparing groups.
+it: NMI is right-skewed (many low, a few high). In the development cohort the
+median was 0, 47% scored 0, and scores ran from -5 to 94 (Kristensen et al.
+2022, Table 3), so the score can be negative. The median [IQR (interquartile
+range)] often describes it better than the mean, though mean + CI (confidence
+interval) is fine for comparing groups. Minimum, maximum and a histogram are for
+looking at on the DST server; do not export them as they are ([Min, max, median
+and percentiles](export.qmd#min-max-median)).
 
 <details>
 <summary>See the code: describe the NMI score</summary>
@@ -494,8 +518,8 @@ library(dplyr)
 analysis <- readRDS("path/to/analysis.rds") # your assembled dataset (Join extracts and define follow-up) - it already holds nmi
 
 # Distribution overall
-summary(analysis$nmi)
-hist(analysis$nmi)
+summary(analysis$nmi) # Min and Max are single persons' values: look, but do not export them
+hist(analysis$nmi)    # check for bars with few people before you export a histogram
 
 # By group (e.g. exposed vs comparison cohort): mean + 95% CI and median [IQR]
 analysis %>%
@@ -521,31 +545,18 @@ For a formatted Table 1 across groups, `gtsummary::tbl_summary(by = exposure)` d
 this automatically - see [Descriptive tables](descriptive-tables.qmd).
 
 ::: {.callout-important}
-**Consider whether the 5-year lookback should be an inclusion criterion.** NMI's
-diagnosis window needs at least 5 years of register data before the index
-date. If you make full lookback an inclusion criterion (only people with at
-least 5 years of prior residency/coverage in Denmark), apply it when you
-build your cohort, not here, and apply the same requirement to any
-comparison cohort, so both groups have the same depth of data before index.
-Decide it in [Plan your study](plan-your-study.qmd) and apply it in [Build your
-study population](build-study-population.qmd).
+**A full 5-year lookback needs 5 years of residence before index.** The article
+required "continuous Danish residency 5 years prior to the index date" for this
+reason (Kristensen et al. 2022, Methods). The guide's example already does the
+same: [Build your study population, Step 4](build-study-population.qmd#step-4)
+keeps people with `years_resident >= 5`, and [Comparison
+cohort](comparison-cohort.qmd) and [Case-control](case-control.qmd) apply the
+same rule to the comparison persons and controls. Five calendar years are at
+least 1826 days, so that covers NMI's 1825-day diagnosis window. If you drop
+or shorten the requirement, people who moved to Denmark recently have fewer
+years in the window and get a score that is too low. Residence is not register
+coverage: see **Index dates** in step 1.
 :::
-
-<details>
-<summary>Example: make the 5-year lookback an inclusion criterion (conceptual)</summary>
-
-The idea is to require that each person has resided in Denmark (and is therefore covered by the registers) for the whole diagnosis window, that is from 1825 days (5 years) before their index date. You check this against residence/migration data (VNDS/BEF) and apply it as a filter before you match a comparison cohort:
-
-```r {.fragment}
-# Conceptual - adapt to your residence data
-cohort <- cohort %>%
-  mutate(lookback_ok = residence_start <= index_date - days(1825)) %>%  # resident on the first day of the 1825-day diagnosis window (Step 2.1.2)
-  filter(lookback_ok)                                                    # keep only full lookback
-```
-
-Apply the same requirement to the comparison cohort's assigned index dates, so the two groups are comparable.
-
-</details>
 
 ## More information
 
@@ -555,5 +566,5 @@ list and weights. Confirmed column names are in Registers and variables, under
 
 ## Next step
 
-Join `extract_nmi.rds` onto your cohort with the other extracts in [Assemble and
-prepare the dataset](data-manipulation.qmd).
+Join `extract_nmi.rds` onto your cohort, by `pnr` and `index_date`, in [Join
+extracts and define follow-up](joins.qmd#attach-covariates).
