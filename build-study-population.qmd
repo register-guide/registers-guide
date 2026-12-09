@@ -17,6 +17,14 @@ variables](extract-variables.qmd) to [Analysis](analysis.qmd)).
 What you do after this page depends on your study design, see [the end of this
 page](#what-now-choose-your-design).
 
+**Before this page:** fastreg pointed at your registers, because the code
+reads them with `read_register()` from Step 1 on ([Point fastreg at your
+registers](parquet-and-fastreg.qmd#fastreg-paths); SAS (a statistics program) files [converted to
+Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet) first). For Step 3,
+the helper function `get_lpr_diagnoses()`, which fetches diagnoses from LPR
+(the National Patient Register) ([Extract from
+LPR](extract-from-lpr.qmd#reusable-function)).
+
 **What this page saves.** The later pages start from these files, so keep the
 names:
 
@@ -27,10 +35,6 @@ names:
   | `path/to/outcome_diagnoses.rds` | Step 3                                                    | outcome contacts for everyone in BEF                          | Comparison cohort, Case-control  |
   | `path/to/exposed.rds`           | Step 4                                                    | the exposed after the exclusions, one row per person          | Comparison cohort                |
   | `path/to/full_cohort.rds`       | [the end of this page](#save-cohort) if you have no comparison group; otherwise the end of Comparison cohort or Case-control | the study population: `pnr`, `index_date` and more | every page under Data by subject |
-
-**Before this page:** the helper function `get_lpr_diagnoses()`, which fetches
-diagnoses from LPR (the National Patient Register) ([Extract from
-LPR](extract-from-lpr.qmd#reusable-function)).
 
 <details>
 <summary>What is an index date?</summary>
@@ -348,11 +352,6 @@ register and filter on the exposure criterion. The exposure can be defined in se
 
 Register names may vary on your project - see [Registers and
 variables](register-reference.qmd#overview).
-
-The examples use `read_register()`; it requires fastreg set up with the path to your registers ([Point fastreg at your
-registers](parquet-and-fastreg.qmd#fastreg-paths)). If they are still SAS (a
-statistics program) files, convert them first ([Convert SAS files to
-Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)).
 
 Whichever example you use, its code saves `exposure_events.rds` after the
 `bind_rows()` or `collect()` step. Keep that line: Comparison cohort reads the
