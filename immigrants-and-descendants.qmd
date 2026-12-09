@@ -32,7 +32,7 @@ with [column names in lower case](parquet-and-fastreg.qmd#lower-case-names).
 | Country of origin | BEF | `opr_land` | 1985 |
 | Date, direction and country of each migration | VNDS | `haend_dato`, `indud_kode`, `indud_land` | 1973 |
 | Immigration date | BEF | `van_vtil` | 1985 to 2003 (not in 1996) |
-| First and latest immigration (replaces `van_vtil`) | BEF | `foerste_indvandring`, `seneste_indvandring` | 2004 |
+| First and latest immigration (from 2004, after `van_vtil` ends) | BEF | `foerste_indvandring`, `seneste_indvandring` | 2004 |
 | Months of residence in Denmark | BEF | `opholdmd_dk` | 1985 |
 | Ground of residence, for example refugee | OPHG (opholdsgrundlag, ground of residence) | `kategori`, `grundlag`, `forklar`, `imputeret` | 1997 |
 
@@ -124,8 +124,9 @@ valid from 1 January 2021. It has three groupings.
 | EU/EØS-lande (EU/EEA, the European Union and the European Economic Area, and countries outside it) | EU/EEA, outside the EU/EEA |
 | World regions (the default hierarchy) | Europe, Africa, America, Asia, Oceania, stateless and unknown, with subgroups such as EU-27 without the United Kingdom |
 
-DST's classification only lists the Western countries. DST's 2019 column
-(below) describes them as the EU and associated countries plus the four
+DST's classification only lists the Western countries. [DST's 2019
+column](https://www.dst.dk/da/presse/rigsstat-klumme/2019/2019-07-11-derfor-inddeler-vi-verden-i-vestlige-og-ikke-vestlige-lande)
+describes them as the EU and associated countries plus the four
 Anglo-Saxon countries (our translation). In the list they are the EU countries,
 the United Kingdom, Andorra, Iceland, Liechtenstein, Monaco, Norway, San Marino,
 Switzerland, the Vatican, Canada, the USA, Australia and New Zealand, plus
@@ -224,7 +225,7 @@ Someone who arrived shortly before index may still have no snapshot: BEF
 counts the population on fixed dates, once a year before 2008 and every quarter
 from 2008 ([DST's variable list for
 BEF](https://www.dst.dk/extranet/ForskningVariabellister/BEF%20-%20Befolkningen.html)).
-For them the sketch takes the first snapshot in the year after index, as
+For them the sketch takes the first snapshot within a year (366 days) after index, as
 SEPLINE suggests a nearby year when the index year is missing ([Hjorth et al.
 2025](https://doi.org/10.2147/CLEP.S520772)). Origin can change (see
 [Limitations](#limitations)), so the sketch counts how many statuses it took
@@ -294,7 +295,7 @@ group (`NIVEAU` 1) followed by its countries (`NIVEAU` 2), with the code in
 
 ```{.r .dst-only}
 library(dplyr) # rename_with, arrange, mutate, if_else, filter, transmute, left_join, anti_join, count
-library(readr) # read_csv2
+library(readr) # read_csv2, cols
 library(tidyr) # fill
 
 # DST's CSV is semicolon-separated; read every column as text so the codes stay as written
@@ -322,7 +323,8 @@ count(cohort, country_group)
 Give any code the file does not have a group by hand, once, and say so in your
 methods. Look at where the unknown codes land too: in the Western grouping,
 stateless (5103) and unknown abroad (5102, 5999) are non-Western, and in the
-EU/EEA grouping the unknown codes it lists are outside the EU/EEA. Set them
+EU/EEA grouping the unknown codes it lists are outside the EU/EEA, apart from
+unspecified Faroe Islands (5901). Set them
 apart if that matters for your question.
 
 ## See also
