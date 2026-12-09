@@ -28,8 +28,9 @@ almost always use are:
 - **`atc`:** the drug's ATC code (Anatomical Therapeutic Chemical
   classification), for example `"A10BA02"` for metformin.
 - **`eksd`:** the dispensing date, the day the prescription was collected at
-  the pharmacy. Use it as the prescription date, in the same way as
-  `date_contact` in LPR (the National Patient Register).
+  the pharmacy. Use it as the prescription date, in the same way as the
+  contact date for diagnoses in LPR (the National Patient Register), called
+  `date_contact` on [Extract from LPR](extract-from-lpr.qmd).
 
 The full column list is in [Registers and variables](register-reference.qmd#lmdb).
 
@@ -103,9 +104,10 @@ washout that reaches further back than that.
 
 ## Extract the dispensings for your cohort {#the-pattern}
 
-ATC codes have no D-prefix (unlike the ICD codes, International Classification of Diseases, in LPR, see [Understand
-LPR](understand-lpr.qmd#icd-codes-and-the-d-prefix)), so you match directly
-on the start of the code. `read_register()` requires fastreg set up with the path to your registers ([Point fastreg at your
+ATC codes have no D-prefix, unlike the ICD codes (International Classification
+of Diseases) in LPR ([Understand
+LPR](understand-lpr.qmd#icd-codes-and-the-d-prefix)), so you match directly on
+the start of the code. `read_register()` requires fastreg set up with the path to your registers ([Point fastreg at your
 registers](parquet-and-fastreg.qmd#fastreg-paths)). If they are still SAS (a
 statistics program) files, convert them first ([Convert SAS files to
 Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)).
@@ -402,8 +404,7 @@ lmdb %>%
 ```
 
 ::: {.callout-tip}
-**In doubt? Use `grepl()`.** It works for every code length and every fastreg
-version, so it is never wrong.
+**In doubt? Use `grepl()` with `^`.** It works for every code length.
 :::
 
 ::: {.callout-note collapse="true" title="Does it save memory to filter on `atc2` first? (No)"}
@@ -460,9 +461,9 @@ the columns are missing. `colnames()` works on what `read_register()` and
 data](inspect-data.qmd#the-shape).
 :::
 
-`atc3` and `atc4` are not filled in for every product. Not all preparations
-are classified to that depth, so do not assume the columns are complete. Count
-the blanks in your own extract before you build anything on them.
+Do not assume that `atc3` and `atc4` are filled in for every product: count
+the blanks for the codes you need in your own extract before you build anything
+on them.
 
 ## Tell products apart when they share an ATC code: `vnr` and `indo` {#same-atc-different-product}
 
@@ -506,7 +507,7 @@ ozempic_vnr <- c("xxxxxx", "yyyyyy") # placeholders - replace with your looked-u
 # 2. Keep only the dispensings whose vnr is on your list:
 medication_rx %>%
   filter(atc == "A10BJ06") %>% # semaglutide (Ozempic AND Wegovy)
-  filter(vnr %in% !!ozempic_vnr) # keep only rows with a vnr from your list
+  filter(vnr %in% ozempic_vnr) # keep only rows with a vnr from your list
 ```
 
 Keep the two names in the last line apart: `vnr` on its own is the register's
@@ -514,9 +515,9 @@ column holding the varenummer, the product's ID, just as `pnr` is the person's
 ID. `ozempic_vnr` is your own R vector of the varenumbers you
 looked up for Ozempic; you choose the name yourself (same pattern as the code
 list in [Read a register](extraction-step-by-step.qmd)). `%in%`
-keeps the rows where `vnr` is found in your list, and `!!` sends your local list
-into the lazy query (explained in [Extract from LPR](extract-from-lpr.qmd)
-and [Functions: overview](function-guide.qmd#filter-conditions)).
+keeps the rows where `vnr` is found in your list. `medication_rx` is already in
+R, so no `!!` is needed here ([Functions:
+overview](function-guide.qmd#filter-conditions) explains when it is).
 
 ::: {.callout-note}
 Which `vnr` belongs to which product depends on package and strength (one
