@@ -445,10 +445,14 @@ follow-up must coincide.
   date (the core rule in [Comparison cohort](comparison-cohort.qmd)).
 - **Treat exposure as time-varying:** the person contributes *unexposed*
   person-time until surgery, then *exposed* time after - never exposed time
-  before they were exposed (see [Time-varying variables](time-varying.qmd)).
+  before they were exposed. The start/stop setup with `tmerge()` is on
+  [Time-varying variables](time-varying.qmd); for an exposure that starts at
+  surgery, `tdc(surgery_day)` with no value is 0 before that day and 1 from it.
 
-Defining a *baseline covariate* from post-index information is the same error
-(e.g. the Open Source Diabetes Classifier, OSDC diabetes type, see [OSDC](osdc.qmd)). Whenever
+Defining a *baseline covariate* from post-index information is a related error
+(e.g. the diabetes type from the Open Source Diabetes Classifier, OSDC, see
+[The type is decided with data from after your index
+date](osdc.qmd#type-uses-future-data)). Whenever
 a variable is built from the future, ask whether you are conditioning on the
 person having survived to see it. Background: [Suissa
 2008](https://doi.org/10.1093/aje/kwm324), "Immortal time bias in
