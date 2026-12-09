@@ -1360,22 +1360,25 @@ Used to give an understandable error if a required file is missing.
 
 **What it does:** a **sanity check**. If the condition is `TRUE`, nothing
 happens and the code continues. If it is `FALSE`, the code **stops** with an
-error. Use it for assumptions that MUST hold, e.g. "one row per person":
+error. Use it for assumptions that MUST hold, e.g. that a join did not add
+rows:
 
-```r
-stopifnot(n_distinct(df$pnr) == nrow(df)) # errors if there are duplicates
+```r {.fragment}
+n_start <- nrow(cohort) # before the join
+cohort <- cohort %>% left_join(ses_data, by = c("pnr", "index_date"))
+stopifnot(nrow(cohort) == n_start) # stops if the join added rows
 ```
 
-**What do you do if it stops?** Then the assumption does not hold - e.g. there
-is more than one row per person. Find the duplicates and fix the cause:
+Do not check for one row per `pnr`: in a matched cohort the same person can
+have several rows ([the join key](data-manipulation.qmd#join-key)).
 
-```r
-df %>% count(pnr) %>% filter(n > 1) # see which pnr's recur
-df <- df %>% distinct(pnr, .keep_all = TRUE) # keep one row per person (if that is correct)
+**What do you do if it stops?** Then the table you joined on has more than one
+row for some key. Find those keys, and reduce that table to one row per key
+before the join ([Long ↔ wide format](long-wide.qmd)):
+
+```r {.fragment}
+ses_data %>% count(pnr, index_date) %>% filter(n > 1) # the keys that repeat
 ```
-
-Duplicates often come from a join that multiplied rows, or from duplicate
-person-year rows in the source data.
 
 ### `gc()`
 
