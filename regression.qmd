@@ -149,7 +149,7 @@ model_cc <- clogit(
 model_cc %>%
   tbl_regression(exponentiate = TRUE) # -> odds ratios
 
-model_cc$nevent # number of cases the model used
+model_cc$nevent # cases left after rows with NA are dropped
 sum(cc$case)    # number of cases in cc
 ```
 
@@ -157,7 +157,9 @@ sum(cc$case)    # number of cases in cc
 - A row with `NA` in any model variable is dropped, without a warning. If that
   row is a case, its matched set no longer contributes anything, because the
   controls are compared only with their own case. The last two lines show how
-  many cases were used against how many you have.
+  many cases are left against how many you have. A set whose case has no
+  control left (for example a set of one from Route A on Case-control) also
+  contributes nothing, and `nevent` still counts its case.
 - `education_cat` is text, so its reference level is "Long", the value first in
   alphabetical order. Choose another with `relevel()`, as under Logistic
   regression above.
