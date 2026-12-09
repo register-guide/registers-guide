@@ -61,7 +61,7 @@ Use this when the register is not stored the way fastreg expects, so
 `read_register()` cannot find it by name. You get the same table, but filter on
 a date column rather than `year` if the register has no `year=` subfolders
 ([why](parquet-and-fastreg.qmd#when-read-register-fails)). Arrow's
-`open_dataset()` also opens a path, as an Arrow table ([Arrow vs.
+`open_dataset()` also opens a path, as a lazy Arrow dataset ([Arrow vs.
 DuckDB](#arrow-vs-duckdb)).
 :::
 
@@ -159,9 +159,9 @@ the server's memory until your R session ends. It only saves you from copying it
 into R as well, and from re-reading the whole register for every later query. So
 the rule above still applies: `filter()` and `select()` first.
 
-It works on the DuckDB-backed tables that `read_register()` and
-`read_parquet_duckdb()` give you. On an `open_dataset()` table (arrow), add
-`to_duckdb()` before `compute()`.
+It works on the DuckDB-backed tables that fastreg's `read_register()` and
+`read_parquet_dataset()`, and duckplyr's `read_parquet_duckdb()`, give you. On
+an `open_dataset()` table (arrow), add `to_duckdb()` before `compute()`.
 
 ::: {.callout-note}
 **Later: keeping only your cohort.** Once you have built a study population, you
@@ -228,10 +228,10 @@ class(my_object)
   | What `class()` returns    | What it means       | What to do              |
   | ------------------------- | ------------------- | ----------------------- |
   | `"tbl_df" "tbl" "data.frame"` (and no `"prudent_duckplyr_df"`) | Data is in R        | Nothing - you are ready |
-  | `"prudent_duckplyr_df" "duckplyr_df" "tbl_df" "tbl" "data.frame"` | Unsent DuckDB query (from `read_parquet_duckdb()`, and from `read_register()` in fastreg 0.14.3 or newer) | Add `%>% collect()`     |
-  | `"tbl_duckdb_connection"` ... | Unsent DuckDB query (from `to_duckdb()`, and from `read_register()` in fastreg 0.14.2 or older) | Add `%>% collect()`     |
-  | `"FileSystemDataset"` ... `"ArrowObject"` | Arrow connection (from `open_dataset()`) | Filter/select, then `%>% collect()` |
-  | `"arrow_dplyr_query"`     | Unsent Arrow query  | Add `%>% collect()`     |
+  | `"prudent_duckplyr_df" "duckplyr_df" "tbl_df" "tbl" "data.frame"` | Unsent DuckDB query (from duckplyr's `read_parquet_duckdb()`, and from `read_register()` in fastreg 0.14.3 or newer) | `filter()` and `select()` first, then `%>% collect()` |
+  | `"tbl_duckdb_connection"` ... | Unsent DuckDB query (from `read_register()` and `read_parquet_dataset()` in fastreg 0.14.2 or older, and from arrow's `to_duckdb()`) | `filter()` and `select()` first, then `%>% collect()` |
+  | `"FileSystemDataset"` ... `"ArrowObject"` | Arrow connection (from `open_dataset()` with nothing after it) | `filter()` and `select()` first, then `%>% collect()` |
+  | `"arrow_dplyr_query"`     | Unsent Arrow query  | `filter()` and `select()` first, then `%>% collect()` |
 
 Which of the two DuckDB rows you get from `read_register()` depends on the
 fastreg version ([versions](parquet-and-fastreg.qmd#fastreg-versions)). The
@@ -261,7 +261,7 @@ gc()                 # frees memory R no longer uses, so it can be handed back
 ```{mermaid}
 flowchart TD
     P[("Parquet register<br>on the DST server")]:::store
-    L["read_register() or open_dataset()"]:::lazy
+    L["read_register() or read_parquet_dataset()"]:::lazy
     F["filter() - choose rows"]:::lazy
     S["select() - choose columns"]:::lazy
     J["inner_join() - link (optional)"]:::lazy
@@ -298,7 +298,7 @@ You do not need to know these names to use the pattern above, but here is what h
 
 | | Arrow | DuckDB |
 |---|---|---|
-| You get one from | `open_dataset()` | `read_register()` (fastreg), or `to_duckdb()` |
+| You get one from | `open_dataset()` | `read_register()` or `read_parquet_dataset()` (fastreg), or `to_duckdb()` |
 | Speed | fast at reading parquet | also very fast |
 | dplyr coverage | does not support every function | supports almost all of them |
 
