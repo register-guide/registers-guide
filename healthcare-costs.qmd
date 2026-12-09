@@ -12,9 +12,12 @@ priced in its own way. This page says where the costs are, and how to read the
 DRG (Diagnosis Related Groups) registers at Statistics Denmark (DST), which
 put a price on hospital contacts.
 
-**Before this page:** `cohort`, one row per person (per person and index date,
-if a `pnr` repeats) with `pnr` (the pseudonymised person ID), `index_date` and `censor_date` ([Join extracts
-and define follow-up](joins.qmd#follow-up-time)).
+**Before this page:** `path/to/analysis.rds`, one row per `pnr` (the
+pseudonymised person ID) and `index_date` ([Join extracts and define
+follow-up](joins.qmd#follow-up-time)); `path/to/extract_death.rds` and
+`path/to/extract_emigration.rds` ([Death and
+emigration](death-and-emigration.qmd)); and a price index file with one row per
+year and the columns `year` and `index` ([Prices](analysing-costs.qmd#price-year)).
 
 Looking for how to analyse costs once you have them: models, censoring, price
 year? That is on [Analysing costs](analysing-costs.qmd).
@@ -356,9 +359,19 @@ patient, so say in your methods that you used them.
 
 The recipe below takes the hospital courses in `DRG_SGHFORLOB` (the [course
 price](#drg-price-level)), with each activity year priced in its own tariff
-year (see [above](#drg-tariff-year)). It keeps the courses that ended during
-each person's follow-up, brings the prices to one price year and sums them
+year (see [above](#drg-tariff-year)). It keeps the courses that ended in
+each person's cost window, brings the prices to one price year and sums them
 per person and index date ([the join key](data-manipulation.qmd#join-key)). A course counts in the year it ended, as `aktivitetsaar` does.
+
+The cost window runs from the index date to the end of your horizon, death,
+emigration or the end of your data, whichever comes first. Death ends the
+costs; emigration and the end of the data censor them ([Censored
+costs](analysing-costs.qmd#censoring)). It is not the `censor_date` from Join
+extracts, which also stops at the outcome event: costs after the outcome would
+be lost. If a comparison person who later becomes exposed is censored at
+`crossover_date` on Join extracts, stop their cost window there too (the
+column is in `full_cohort.rds`, not in `analysis.rds`).
+
 This is somatic hospital care only: add the other sources the same way, with
 their gaps in mind ([where costs come from](#sources)). For 2002 to 2017,
 the same filter on follow-up needs the dates of `DRGSOMA_HEL` and
@@ -371,9 +384,21 @@ library(fastreg) # read_register()
 library(dplyr)
 library(readr)   # read_csv()
 
-# cohort: one row per person (per person and index date, if a pnr repeats) with
-# pnr, index_date and censor_date (the end of follow-up, defined on Join
-# extracts and define follow-up)
+# The analysis dataset from Join extracts: one row per pnr and index_date
+cohort     <- readRDS("path/to/analysis.rds")
+death      <- readRDS("path/to/extract_death.rds")      # pnr + death_date
+emigration <- readRDS("path/to/extract_emigration.rds") # pnr + index_date + emigration_date
+
+HORIZON_YEARS <- 5                       # the horizon of your estimand (Analysing costs)
+study_end     <- as.Date("2022-12-31")   # the last date your data cover
+
+# The end of the cost window. Not censor_date, which also stops at the outcome
+cohort <- cohort %>%
+  left_join(death, by = "pnr") %>%                      # NA = still alive
+  left_join(emigration, by = c("pnr", "index_date")) %>% # NA = no emigration after index
+  mutate(cost_end = pmin(index_date + round(365.25 * HORIZON_YEARS), # end of the horizon
+                         death_date, emigration_date, study_end, na.rm = TRUE))
+
 # price_index: one row per year with the columns year and index, taken from
 # StatBank PRIS8 or the Danish Regions' health price index (see Analysing costs)
 price_index <- read_csv("path/to/price_index.csv")
@@ -393,18 +418,26 @@ courses <- read_register("drg_sghforlob") %>%
 # Costs are counted relative to each index date, so the key is pnr + index_date:
 # a pnr in the cohort twice gets each follow-up period summed on its own.
 hospital_cost <- courses %>%
-  inner_join(cohort %>% select(pnr, index_date, censor_date), by = "pnr",
+  inner_join(cohort %>% select(pnr, index_date, cost_end), by = "pnr",
              relationship = "many-to-many") %>%      # every course meets every index date of that pnr
-  filter(course_end > index_date, course_end <= censor_date) %>%   # ended during follow-up
+  filter(course_end > index_date, course_end <= cost_end) %>%   # ended in the cost window
   left_join(price_index, by = c("tariff_year" = "year")) %>%
   mutate(cost = cost * base_index / index) %>%      # from tariff-year prices to PRICE_YEAR prices
   group_by(pnr, index_date) %>%
   summarise(hospital_cost = sum(cost), .groups = "drop")
 
-# A person with no course during follow-up has a cost of 0, not a missing value
+# A person with no course in the cost window has a cost of 0, not a missing value
 cohort <- cohort %>%
   left_join(hospital_cost, by = c("pnr", "index_date")) %>%
   mutate(hospital_cost = coalesce(hospital_cost, 0))
+
+# cost: the sum of every source you add (here hospital care only).
+# followup_years is replaced by the length of the cost window, the time
+# Analysing costs needs, not the follow-up for the outcome
+cohort %>%
+  mutate(cost = hospital_cost,
+         followup_years = as.numeric(cost_end - index_date) / 365.25) %>%
+  saveRDS("path/to/cost_analysis.rds")   # read by Analysing costs
 ```
 
 Check before you go on: count the courses per `tariff_year` (each activity
