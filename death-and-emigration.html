@@ -6,8 +6,8 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
-<meta name="description" content="Extract the date of death (DOD) and the first emigration after index (VNDS) for your cohort in R, to end follow-up in a register study or to use death as the outcome.">
+<meta name="dcterms.date" content="2026-12-09">
+<meta name="description" content="Extract the date of death (DOD), the first emigration after index (VNDS) and the underlying cause of death for your cohort in R, to end follow-up in a register study or to use death as the outcome.">
 
 <title>Death and emigration dates from DOD and VNDS – Register Guide</title>
 <style>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -119,7 +119,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <meta property="og:title" content="Death and emigration dates from DOD and VNDS">
-<meta property="og:description" content="Extract the date of death (DOD) and the first emigration after index (VNDS) for your cohort in R, to end follow-up in a register study or to use death as the outcome.">
+<meta property="og:description" content="Extract the date of death (DOD), the first emigration after index (VNDS) and the underlying cause of death for your cohort in R, to end follow-up in a register study or to use death as the outcome.">
 <meta property="og:site_name" content="Register Guide">
 </head>
 
@@ -655,7 +655,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div>
   <div class="description">
-    Extract the date of death (DOD) and the first emigration after index (VNDS) for your cohort in R, to end follow-up in a register study or to use death as the outcome.
+    Extract the date of death (DOD), the first emigration after index (VNDS) and the underlying cause of death for your cohort in R, to end follow-up in a register study or to use death as the outcome.
   </div>
 </div>
 
@@ -666,7 +666,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -679,7 +679,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>Use this page to extract the two dates on which a person leaves the Danish registers: the date of death and the date of emigration. After either date you cannot know what happened to the person, so follow-up has to end there. Ending follow-up at such a date is called censoring. You finish with two small <code>.rds</code> files (R’s own file format), one per date, that <a href="./joins.html#death-emigration">Join extracts and define follow-up</a> joins onto the cohort, and a third with the underlying cause of death if your study needs it.</p>
-<p><strong>Before this page:</strong> <code>path/to/full_cohort.rds</code>, your cohort with <code>pnr</code> (the pseudonymised person ID) and <code>index_date</code> (<a href="./comparison-cohort.html">Comparison cohort</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group).</p>
+<p><strong>Before this page:</strong> <code>path/to/full_cohort.rds</code>, your cohort with <code>pnr</code> (the pseudonymised person ID) and <code>index_date</code> (<a href="./comparison-cohort.html">Comparison cohort</a>, <a href="./case-control.html">Case-control</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group).</p>
 <p>Looking for who was resident in Denmark on the index date? That is not decided on this page. The rule is in <a href="./build-study-population.html#step-1">Define the source population</a>, and <a href="./build-study-population.html#step-4">Step 4</a> on the same page applies it on each person’s own index date.</p>
 <section id="which-register" class="level2">
 <h2 class="anchored" data-anchor-id="which-register">Which register holds what</h2>
@@ -704,31 +704,31 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="odd">
 <td>The date of an immigration</td>
-<td>VNDS</td>
-<td><code>haend_dato</code> on the rows where <code>indud_kode</code> is <code>"I"</code></td>
+<td>VNDS (or <code>vnds_hist</code> and <code>vnds_ind</code>, see <a href="#vnds-split">below</a>)</td>
+<td><code>haend_dato</code> on the rows where <code>indud_kode</code> is <code>"I"</code> (<code>vnds_ind</code> has no <code>indud_kode</code>: every row is an immigration); used on <a href="./immigrants-and-descendants.html#migration">Immigrants and descendants</a></td>
 </tr>
 <tr class="even">
 <td>The cause of death</td>
-<td>the cause-of-death registers, three of them, one per period</td>
+<td>the cause-of-death registers, three of them, split by period (two overlap in 2022)</td>
 <td><a href="#cause-of-death">The underlying cause of death</a> below</td>
 </tr>
 </tbody>
 </table>
 <p>Two things to know before you start:</p>
 <ul>
-<li><strong>The date of death is in DOD, not in <code>dodsaars</code>.</strong> <code>dodsaars</code> is the one whose name looks like “the death register”, but it holds causes of death and stopped in 2001. <a href="./dst-pitfalls.html#death-registers">Four death registers</a> has the table of all four.</li>
+<li><strong>The date of death is in DOD (<code>doddato</code>), not in <code>dodsaars</code> (<code>d_dodsdto</code>).</strong> <code>dodsaars</code> also has a date-of-death column, which is why it gets used for censoring, but it is the cause-of-death register for 1970-2001 and stops there: anyone who died after 2001 looks alive. <a href="./dst-pitfalls.html#death-registers">Four death registers</a> has the table of all four.</li>
 <li><strong>VNDS is closed, with data to 2024, and was replaced by three registers in February 2026.</strong> A delivery made before that has only VNDS, and the code below reads it. If your project has the new ones, see <a href="#vnds-split">If your project has the registers that replaced VNDS</a>.</li>
 </ul>
 </section>
 <section id="date-of-death" class="level2">
 <h2 class="anchored" data-anchor-id="date-of-death">Date of death (DOD)</h2>
-<p>DOD has one row per person who has died. <code>read_register()</code> requires fastreg set up with the path to your registers (<a href="./parquet-and-fastreg.html#fastreg-paths">Point fastreg at your registers</a>). If they are still SAS (a statistics program) files, convert them first (<a href="./parquet-and-fastreg.html#convert-sas-to-parquet">Convert SAS files to Parquet</a>). On some projects DOD is delivered only as a raw SAS file, and then <code>read_register("dod")</code> does not find it: read it with <code>haven::read_sas()</code> and the path your data manager gives you, add <code>%&gt;% rename_with(tolower)</code> (the data is then an ordinary data frame in R, so this works on every version), and continue from <code>semi_join()</code>.</p>
+<p>DOD has one row per person who has died. <code>read_register()</code> requires fastreg set up with the path to your registers (<a href="./parquet-and-fastreg.html#fastreg-paths">Point fastreg at your registers</a>). If they are still SAS (a statistics program) files, convert them first (<a href="./parquet-and-fastreg.html#convert-sas-to-parquet">Convert SAS files to Parquet</a>). If only DOD is left as a SAS file, <code>read_register("dod")</code> does not find it; you can also read that one file directly with <code>haven::read_sas()</code> and the path your data manager gives you, add <code>%&gt;% rename_with(tolower)</code> (the data is then an ordinary data frame in R, so this does not depend on fastreg), and continue from <code>semi_join()</code>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;%, semi_join(), select(), collect(), left_join()</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tibble) <span class="co"># tibble()</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Date of death (DOD) for the cohort -------------------------------------------</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>) <span class="sc">%&gt;%</span> <span class="co"># your cohort, saved on Comparison cohort</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>) <span class="sc">%&gt;%</span> <span class="co"># your cohort file, with pnr and index_date</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, index_date)                        <span class="co"># all this page needs from it</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># column names in lower case (parquet-and-fastreg.qmd#lower-case-names)</span></span>
@@ -744,14 +744,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="emigration" class="level2">
 <h2 class="anchored" data-anchor-id="emigration">Emigration date (VNDS)</h2>
-<p>Emigration ends follow-up just as death does: the person leaves the study on the day they emigrate. VNDS has one row per migration event, so one person can have several. Take the first exit <strong>after the index date</strong>, not simply the first ever: a person may have left and come back, and an exit <em>before</em> index censors nothing.</p>
+<p>Emigration ends follow-up just as death does: the person leaves the study on the day they emigrate. VNDS has one row per migration event, so one person can have several. Take the first exit <strong>after the index date</strong>, not simply the first ever: a person may have left and come back, and an exit <em>before</em> index censors nothing. An exit on the index date itself is not taken either: the residence code in <a href="./build-study-population.html#person-table">Build your study population</a> (<code>eligible_on()</code>) counts an emigration on the index date as not resident, so if your cohort applied that rule, such a person is not in it. If you built the cohort another way, count the emigrations with <code>haend_dato</code> equal to the index date.</p>
 <p>Count the event codes in your own VNDS before you filter on them, see <a href="#checks">Check before you rely on the dates</a>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;%, semi_join(), filter(), left_join(), slice()</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tibble) <span class="co"># tibble()</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Emigration date (VNDS) for the cohort ----------------------------------------</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>) <span class="sc">%&gt;%</span> <span class="co"># your cohort, saved on Comparison cohort</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>) <span class="sc">%&gt;%</span> <span class="co"># your cohort file, with pnr and index_date</span></span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, index_date)                        <span class="co"># all this block needs from it</span></span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># All emigrations for the cohort's persons:</span></span>
@@ -792,14 +792,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The date of death has one of three roles in a study, and the role decides what you do with it:</p>
 <ul>
 <li><strong>Censoring:</strong> death ends follow-up for another outcome. This is what <a href="./joins.html#follow-up-time">Calculate follow-up time, censoring date and event variable</a> does.</li>
-<li><strong>Competing event:</strong> death prevents the outcome from ever happening, and you want that handled in the analysis. See the status with three values in <a href="./joins.html#follow-up-time">Calculate follow-up time, censoring date and event variable</a> and <a href="./time-to-event.html#competing-risks">Competing risks</a>.</li>
+<li><strong>Competing event:</strong> death prevents the outcome from ever happening, and you want that handled in the analysis. See <a href="./joins.html#competing-risks-status">Competing risks: a status with three values</a> and <a href="./time-to-event.html#competing-risks">Competing risks</a>.</li>
 <li><strong>The outcome:</strong> you study death from any cause (all-cause mortality). Then the death date is the event date, and there is no other outcome to join on.</li>
 </ul>
-<p>For the third role the change is one line added where follow-up time is calculated, and the outcome lines left out where the extracts are attached. Two consequences come with it (a death after emigration does not count, and a death on the index date gives no follow-up time): see <a href="./joins.html#death-as-outcome">Death as the outcome?</a> on Join extracts and define follow-up. Death from a specific cause needs the cause-of-death registers as well, see <a href="#cause-of-death">the underlying cause of death</a> below.</p>
+<p>For the third role the change is one line added where follow-up time is calculated, and the outcome lines left out where the extracts are attached. Two consequences come with it (a death after emigration does not count, and a death on the index date gives no follow-up time): see <a href="./joins.html#death-as-outcome">Death as the outcome</a> on Join extracts and define follow-up. Death from a specific cause needs the cause-of-death registers as well, see <a href="#cause-of-death">the underlying cause of death</a> below.</p>
 </section>
 <section id="cause-of-death" class="level2">
 <h2 class="anchored" data-anchor-id="cause-of-death">The underlying cause of death</h2>
-<p>The underlying cause is the one disease or injury that started the chain of events leading to death. It is split across three registers, one per period (<a href="./dst-pitfalls.html#death-registers">Four death registers</a>), and each names the date and the cause in its own way:</p>
+<p>The underlying cause is the one disease or injury that started the chain of events leading to death. It is split across three registers by period, and the last two overlap in 2022 (<a href="./dst-pitfalls.html#death-registers">Four death registers</a>). Each names the date and the cause in its own way:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 20%">
@@ -843,7 +843,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tibble)  <span class="co"># tibble()</span></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Underlying cause of death for the cohort -----------------------------------</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>) <span class="sc">%&gt;%</span> <span class="co"># your cohort, saved on Comparison cohort</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>) <span class="sc">%&gt;%</span> <span class="co"># your cohort file, with pnr and index_date</span></span>
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr)                                    <span class="co"># all this block needs from it</span></span>
 <span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># The same three steps for each register: keep the cohort, give the date and</span></span>
@@ -851,44 +851,49 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>cause_1970 <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"dodsaars"</span>) <span class="sc">%&gt;%</span>      <span class="co"># 1970-2001</span></span>
 <span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort<span class="sc">$</span>pnr), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">death_date =</span> d_dodsdto, <span class="at">cause =</span> c_dod1) <span class="sc">%&gt;%</span></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>cause_2002 <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"dodsaasg"</span>) <span class="sc">%&gt;%</span>      <span class="co"># 2002-2022</span></span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort<span class="sc">$</span>pnr), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">death_date =</span> d_dodsdato, <span class="at">cause =</span> c_dodtilgrundl_acme) <span class="sc">%&gt;%</span></span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>cause_2022 <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"dodsaarsager"</span>) <span class="sc">%&gt;%</span>  <span class="co"># 2022 onwards</span></span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort<span class="sc">$</span>pnr), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">death_date =</span> doedsdato, <span class="at">cause =</span> doedsaarsag_tilgrundliggende) <span class="sc">%&gt;%</span></span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>causes <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>  <span class="st">"dodsaars"</span>     <span class="ot">=</span> cause_1970,</span>
-<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>  <span class="st">"dodsaasg"</span>     <span class="ot">=</span> cause_2002,</span>
-<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>  <span class="st">"dodsaarsager"</span> <span class="ot">=</span> cause_2022,</span>
-<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">.id =</span> <span class="st">"register"</span>                               <span class="co"># which register each row came from</span></span>
-<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
-<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">death_date =</span> <span class="fu">as.Date</span>(death_date))       <span class="co"># one date type for all three</span></span>
-<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a><span class="co"># A person in more than one register: the two last overlap in 2022. Look at</span></span>
-<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a><span class="co"># them before you choose which row to keep.</span></span>
-<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>causes <span class="sc">%&gt;%</span> <span class="fu">count</span>(pnr) <span class="sc">%&gt;%</span> <span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span> <span class="fu">nrow</span>()</span>
-<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>cause_of_death <span class="ot">&lt;-</span> causes <span class="sc">%&gt;%</span></span>
-<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(pnr, death_date) <span class="sc">%&gt;%</span></span>
-<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)                <span class="co"># one row per person</span></span>
-<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(cause_of_death, <span class="st">"path/to/extract_cause_of_death.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">death_date =</span> <span class="fu">as.Date</span>(death_date))   <span class="co"># a Date in all three, or bind_rows() stops</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>cause_2002 <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"dodsaasg"</span>) <span class="sc">%&gt;%</span>      <span class="co"># 2002-2022</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort<span class="sc">$</span>pnr), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">death_date =</span> d_dodsdato, <span class="at">cause =</span> c_dodtilgrundl_acme) <span class="sc">%&gt;%</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">death_date =</span> <span class="fu">as.Date</span>(death_date))   <span class="co"># a Date in all three, or bind_rows() stops</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>cause_2022 <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"dodsaarsager"</span>) <span class="sc">%&gt;%</span>  <span class="co"># 2022 onwards</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort<span class="sc">$</span>pnr), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, <span class="at">death_date =</span> doedsdato, <span class="at">cause =</span> doedsaarsag_tilgrundliggende) <span class="sc">%&gt;%</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">death_date =</span> <span class="fu">as.Date</span>(death_date))   <span class="co"># a Date in all three, or bind_rows() stops</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>causes <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>  <span class="st">"dodsaars"</span>     <span class="ot">=</span> cause_1970,</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>  <span class="st">"dodsaasg"</span>     <span class="ot">=</span> cause_2002,</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>  <span class="st">"dodsaarsager"</span> <span class="ot">=</span> cause_2022,</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>  <span class="at">.id =</span> <span class="st">"register"</span>                               <span class="co"># which register each row came from</span></span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a><span class="co"># A person in more than one register: the two last overlap in 2022. Look at</span></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a><span class="co"># them before you choose which row to keep.</span></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>causes <span class="sc">%&gt;%</span> <span class="fu">count</span>(pnr) <span class="sc">%&gt;%</span> <span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span> <span class="fu">nrow</span>()</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a><span class="co"># One row per person: the earliest death_date. On the same date in dodsaasg and</span></span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a><span class="co"># dodsaarsager, the dodsaasg row is kept: it comes before dodsaarsager in</span></span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a><span class="co"># bind_rows(), and arrange() keeps that order on a tie (tested on dplyr 1.2.0).</span></span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>cause_of_death <span class="ot">&lt;-</span> causes <span class="sc">%&gt;%</span></span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(pnr, death_date) <span class="sc">%&gt;%</span></span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(cause_of_death, <span class="st">"path/to/extract_cause_of_death.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Before you use the codes:</p>
 <ul>
-<li><strong>Look at the codes in your own delivery.</strong> Causes of death are coded in ICD-10 from 1994 and in an older revision before that, so the code system changes inside <code>dodsaars</code> (<a href="https://doi.org/10.1177/1403494811399958">Helweg-Larsen 2011</a>). Check too whether your codes carry the letter <code>D</code> in front, as LPR’s do (<a href="./understand-lpr.html#d-prefix-not-everywhere">only the patient registers have the D-prefix</a>), before you match them: <code>cause_of_death %&gt;% count(register, first_letter = substr(cause, 1, 1))</code>.</li>
+<li><strong>Look at the codes in your own delivery.</strong> Causes of death are coded in ICD-10 from 1994 and in ICD-8 before that, so the code system changes inside <code>dodsaars</code> (<a href="https://doi.org/10.1177/1403494811399958">Helweg-Larsen 2011</a>; <a href="https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=17">eSundhed, the cause of death register</a>). Sundhedsdatastyrelsen’s documentation says the codes have no <code>D</code> in front, unlike LPR’s (<a href="./understand-lpr.html#d-prefix-not-everywhere">only the patient registers have the D-prefix</a>), and that where the World Health Organization (WHO) has only a three-character code, the Danish code adds a 9 (<code>A469</code> for <code>A46</code>), so match a three-character code list on the first three characters, not on the whole code. Check the prefix in your own delivery: a prefix is a <code>D</code> followed by a letter, while a <code>D</code> followed by a digit is a real ICD-10 code (<code>D50</code> is iron deficiency anaemia in <a href="https://icd.who.int/browse10/2019/en#/D50">WHO’s ICD-10</a>): <code>cause_of_death %&gt;% count(register, d_then_letter = grepl("^D[A-Z]", cause))</code>.</li>
 <li><strong>A death in <code>dod</code> with no cause.</strong> Count the people with a <code>death_date</code> in <code>extract_death.rds</code> but no row in <code>extract_cause_of_death.rds</code>. Some are deaths after the last year your cause registers reach.</li>
 <li><strong>Cause-specific death as the outcome.</strong> The event is a death whose underlying cause is in your code list, and a death from another cause is a competing event (<a href="./time-to-event.html#competing-risks">Competing risks</a>).</li>
 </ul>
-<p>To use the cause on <a href="./joins.html">Join extracts and define follow-up</a>, attach it in <a href="./joins.html#death-emigration">Attach the outcome, date of death and emigration</a>, after the other joins. For cause-specific death, follow <a href="./joins.html#death-as-outcome">Death as the outcome?</a>, but give only the deaths from your causes an event date, and build the three-value status in “Competing risks?” there, so the other deaths count as the competing event:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># your_codes: three-character codes, written as in your delivery (check the</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># D-prefix above)</span></span>
+<p>To use the cause on <a href="./joins.html">Join extracts and define follow-up</a>, attach it in <a href="./joins.html#death-emigration">Attach the outcome, date of death and emigration</a>, after the other joins. For cause-specific death, follow <a href="./joins.html#death-as-outcome">Death as the outcome</a>, but give only the deaths from your causes an event date, and build the <a href="./joins.html#competing-risks-status">status with three values</a> there, so the other deaths count as the competing event:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># your_codes: three-character codes without a D in front (I21, not DI21), plus</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># the ICD-8 codes if your study has deaths before 1994</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(<span class="fu">readRDS</span>(<span class="st">"path/to/extract_cause_of_death.rds"</span>) <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, cause),</span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="sc">%&gt;%</span>                                   <span class="co"># NA = no cause registered</span></span>
@@ -898,8 +903,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="checks" class="level2">
 <h2 class="anchored" data-anchor-id="checks">Check before you rely on the dates</h2>
 <ul>
-<li><strong>Does DOD reach as far as your study?</strong> Your project received the years it ordered. If your study ends later than the last death in your DOD, people who died after that look alive. Check the span of your own DOD: <code>read_register("dod") %&gt;% summarise(first = min(doddato), last = max(doddato)) %&gt;% collect()</code>. Only if DOD does not reach back far enough do you need <code>dodsaars</code> as well (<a href="./dst-pitfalls.html#death-registers">Four death registers</a>). Do not stack the two by default: both cover 1970 to 2001, so the same deaths would be counted twice.</li>
-<li><strong>Does your migration register reach as far as your study?</strong> The same holds for emigrations, and the old VNDS is closed, so it no longer grows. If your study ends later than the last <code>haend_dato</code> in your delivery, people who emigrated after that look resident. Look at <code>summarise(max(haend_dato))</code> on your own VNDS.</li>
+<li><strong>Does DOD reach as far as your study?</strong> Your project received the years it ordered. If your study ends later than the last death in your DOD, people who died after that look alive. Check the span of your own DOD: <code>read_register("dod") %&gt;% summarise(first = min(doddato), last = max(doddato)) %&gt;% collect()</code>. DOD itself covers 1970 to 2025 (<a href="https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html">DST’s register overview</a>), so if your DOD starts too late, your project most likely has fewer years than DST holds, and the clean fix is to ask for the missing years. Use <code>dodsaars</code> for the early deaths only if that is not possible (<a href="./dst-pitfalls.html#death-registers">Four death registers</a>), and do not stack the two by default: both cover 1970 to 2001, so the same deaths would be counted twice.</li>
+<li><strong>Does your migration register reach as far as your study?</strong> The old VNDS is closed and ends on 31 December 2024 (<a href="https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html">DST’s register overview</a>). If your study ends later, people who emigrated after that date look resident: you need <a href="#vnds-split">the registers that replaced it</a>. Look at <code>summarise(max(haend_dato))</code> on your own delivery as well.</li>
 <li><strong>Are the event codes <code>"I"</code> and <code>"U"</code> in your VNDS?</strong> Count them with <code>count(indud_kode)</code> before you filter. This and five more checks on migration data, among them people who leave the population without an emigration event, are in <a href="./build-study-population.html#use-bef-and-vnds-together">Use BEF and VNDS together</a> (BEF is the population register).</li>
 <li><strong>Does anyone die on or before their index date?</strong> A death before index points to a problem in the cohort. A death on the index date gives no follow-up time. Both are removed with the rows that have <a href="./joins.html#follow-up-time">zero or negative follow-up</a>, so count them first.</li>
 </ul>

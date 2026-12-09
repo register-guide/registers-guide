@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="The Danish Hospital Medication Register (SMR) from the Danish Health Data Authority: coverage from 15 May 2018, gaps by region and drug, breaks at reporting guide 2.0, and a check per region and month in R.">
 
 <title>Hospital medication (SMR, Sygehusmedicinregisteret) – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -661,7 +661,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -673,13 +673,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Use this page if your study needs medication given in hospital, which is not in the prescription register LMDB (see <a href="./medication.html#coverage">Medication (ATC)</a>). Cancer drugs and biologics given at a hospital are typical examples. SMR is not a DST (Statistics Denmark) register. It is held by the Danish Health Data Authority (Sundhedsdatastyrelsen, SDS), its data quality has not yet been evaluated, and some clinical specialties are missing (<a href="https://doi.org/10.2147/CLEP.S487838">Rosenkrantz et al. 2024</a>). This page says what to check before you rely on it.</p>
+<p>Use this page if your study needs medication given in hospital, which is not in the prescription register LMDB (see <a href="./medication.html#coverage">Medication (ATC)</a>). Cancer drugs and biologics given at a hospital are typical examples. The Hospital Medication Register (Sygehusmedicinregisteret, SMR) is not a DST (Statistics Denmark) register. It is held by the Danish Health Data Authority (Sundhedsdatastyrelsen, SDS), its data quality has not yet been evaluated in published studies, and some clinical specialties are missing (<a href="https://doi.org/10.2147/CLEP.S487838">Rosenkrantz et al. 2024</a>, who call it the Danish National Hospital Medication Register, DHMR). This page says what to check before you rely on it.</p>
+<div class="callout callout-style-simple callout-tip">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>In short:</strong> SMR starts on 15 May 2018 and covers public hospitals only. No region is complete in every area, and the declaration marks Hovedstaden and Sjælland as not complete in all of them. Cancer drugs are largely missing for Nordjylland and Syddanmark, and in Midtjylland they start between 2019 and 2023 depending on the department. Rows from before and after a region’s move to reporting guide 2.0 differ. <a href="#check">Count your drugs per region and month</a> before you rely on them.</p>
+</div>
+</div>
+</div>
 <p>Looking for prescriptions dispensed at community pharmacies, the ones in LMDB? That is on <a href="./medication.html">Medication (ATC)</a>.</p>
 <section id="what-smr-holds" class="level2">
 <h2 class="anchored" data-anchor-id="what-smr-holds">What SMR holds</h2>
-<p>The Hospital Medication Register (Sygehusmedicinregisteret, SMR) holds medication given or dispensed at public hospitals and hospital outpatient clinics, reported by the five regions. The regions started reporting on 15 May 2018, so there is nothing before that date (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf">data declaration, June 2026</a>, section 1.2). Private hospitals, hospices and specialist hospitals run as independent institutions are not reported (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf">data declaration, June 2026</a>).</p>
+<p>SMR holds medication given or dispensed at public hospitals and hospital outpatient clinics, reported by the five regions. The regions started reporting on 15 May 2018, so there is nothing before that date (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf">data declaration, June 2026</a>, section 1.2). Private hospitals, hospices and specialist hospitals run as independent institutions are not reported (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf">data declaration, June 2026</a>).</p>
 <p>You apply for SMR through Forskerservice (the research service of SDS), which says that data are as a rule made available on research machines at SDS or at DST (<a href="https://web.archive.org/web/20261206065307/https://sundhedsdatastyrelsen.dk/data-og-registre/forskerservice">Forskerservice</a>). Ask Forskerservice how SMR will reach your project before you plan the linkage to your DST registers. SDS also warns that replacement civil registration (CPR) numbers are not unique across regions, so read <code>v_cpr</code> together with the region (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf">data declaration, section 4.1.16</a>).</p>
-<p>The column names below are the ones in SDS’s data declaration. Check them against the columns in your own delivery with <code>colnames()</code>.</p>
+<p>The column names below are the ones in SDS’s data declaration, which writes them in capitals (<code>V_CPR</code>). The guide’s code uses them in lower case (<a href="./parquet-and-fastreg.html#lower-case-names">Column names in lower case</a>). Check them against the columns in your own delivery with <code>colnames()</code>.</p>
 <!-- Generated from schema/registers/smr.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
 <p><strong>Source:</strong> <a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf">SMR in documentation on digitalsundheddanmark.dk</a></p>
 <p><strong>More in this guide:</strong> <a href="./hospital-medication.html#completeness">Hospital medication: completeness by region and drug</a>.</p>
@@ -977,13 +987,13 @@ Value sets for the coded columns (1)
 </section>
 <section id="completeness" class="level2">
 <h2 class="anchored" data-anchor-id="completeness">Completeness differs by region and drug</h2>
-<p>At the end of 2022 SDS wrote that heavy medicines (cancer drugs and biologics) were missing for Region Nordjylland and Region Syddanmark. Dispensed medicine was missing for Region Hovedstaden, Region Sjælland, Region Nordjylland and Region Syddanmark, and only partly reported by Region Midtjylland. A cost could be calculated for only about 60% of the reported administrations (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/q2kdxb1j/gevinstrealisering-i-forbindelse-med-smr2-projektet.pdf">SDS, gevinstrealisering i forbindelse med SMR2-projektet, 9 March 2023</a>).</p>
+<p>SDS’s data declaration (June 2026, section 2) lists, region by region, which treatment areas, drug types and departments are incomplete, and from when. Its overview (Table 1) marks Hovedstaden and Sjælland as not complete in every row. Dispensed medicine, for example, is in the data from July 2022 for Hovedstaden and Sjælland, from February 2023 for Syddanmark and from March 2022 for Nordjylland, and only partly for Midtjylland (Table 4). For Nordjylland, section 4.1.13 (on <code>c_adm_type</code>) instead says that dispensed medicine was first recorded from April 2025, so check the dates in your own delivery. In an earlier status, from the end of 2022, SDS still listed cancer drugs and biologics as not reported from Nordjylland and Syddanmark, and could calculate a cost for only about 60% of the reported administrations (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/q2kdxb1j/gevinstrealisering-i-forbindelse-med-smr2-projektet.pdf">SDS, gevinstrealisering i forbindelse med SMR2-projektet (benefit realisation in the SMR2 project), 9 March 2023</a>).</p>
 <p>The June 2026 declaration describes cancer drugs region by region:</p>
 <ul>
 <li><strong>Midtjylland</strong> reports them from early 2019 for oncology departments, from September 2019 for haematology outpatients, from mid-2021 for haematology inpatients and from early 2023 for children and young people.</li>
-<li><strong>Nordjylland</strong> does not give parenteral cancer drugs in the medication module, so they are not reported. Reporting from the haematology department starts in August 2025.</li>
-<li><strong>Syddanmark</strong> does not handle cancer drugs in the medication module. An electronic treatment scheme was in use in some departments in September 2025, and SDS calls the data incomplete.</li>
-<li><strong>Hovedstaden and Sjælland</strong> do not report cytostatics dispensed for home treatment.</li>
+<li><strong>Nordjylland</strong> does not give parenteral cancer drugs in the medication module, so they are not reported. Oral cancer drugs and biologics for parenteral use are only partly recorded. Reporting from the haematology department starts in August 2025.</li>
+<li><strong>Syddanmark</strong> does not handle cancer drugs in the medication module. An electronic treatment scheme was in use in some departments in September 2025, and SDS calls the data incomplete. Biologics for parenteral use are recorded in the medication module of EPJ SYD, the region’s health record system, which the last hospitals moved to on 29 May 2022 (section 4.1.12). The declaration gives no start date for the biologics, and at the end of 2022 SDS still listed them as missing for Syddanmark (SDS’s end-2022 memo), so count them per month before you rely on earlier years.</li>
+<li>In <strong>Hovedstaden and Sjælland</strong>, Rigshospitalet and Roskilde Hospital do not report medicines dispensed for cytostatic treatment at home, and the declaration gives no date for when they will.</li>
 </ul>
 <p>A zero count for a cancer drug or a biologic in a region is therefore not evidence of no use. The same section lists other gaps, such as intensive care and anaesthesia, eye departments and some outpatient clinics. Read the entries for the departments and drugs in your study.</p>
 </section>
@@ -991,16 +1001,14 @@ Value sets for the coded columns (1)
 <h2 class="anchored" data-anchor-id="guide-2">Breaks when a region moves to reporting guide 2.0</h2>
 <p>Each region moves from reporting guide 1.x to reporting guide 2.0 (called “SMR2” in the declaration) on its own date. Rows from before and after the move are not the same kind of rows.</p>
 <div class="callout callout-style-simple callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
 <span class="screen-reader-only">Note</span>Guide 2.0 dates, mixtures and infusion times by region
 </div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <table class="caption-top table">
 <colgroup>
@@ -1046,12 +1054,11 @@ Value sets for the coded columns (1)
 </table>
 </div>
 </div>
-</div>
 <p>What changes in your data at the move (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf">data declaration, sections 2.4 and 4.1</a>):</p>
 <ul>
 <li><strong>Rows that disappear.</strong> Guide 2.0 does not allow dose 0 (an administration that was planned but not given), future administrations or the patient’s own medicine. Nordjylland, Midtjylland and Syddanmark reported dose 0 before the move, Midtjylland reported dispensed medicine as administrations dated in the future from February 2021, and Nordjylland reported own medicine from May
 <ol start="2018" type="1">
-<li>Earlier periods therefore contain rows that later periods do not. Dropping rows with <code>v_adm_dosis</code> 0 in every period removes the first of these differences, but not the other two. SDS’s data declaration notes “et meget lille antal (17 fra 01-07-2022 til 2023-08-21)” component rows with dose 0 from Hovedstaden and Sjælland (Tabel 13). In one project’s delivery from June 2026, Hovedstaden and Sjælland also had rows with dose 0, and Syddanmark still had them after September 2025, so count them per region and month in your own delivery rather than relying on the dates above.</li>
+<li>Earlier periods therefore contain rows that later periods do not. Dropping rows with <code>v_adm_dosis</code> 0 in every period removes the first of these differences, but not the other two. SDS’s data declaration notes “et meget lille antal (17 fra 01-07-2022 til 2023-08-21)” (a very small number, 17 from 1 July 2022 to 21 August 2023) of component rows with dose 0 from Hovedstaden and Sjælland (Table 13). The declaration also gives two end dates for Nordjylland’s dose 0: April 2025 in Table 13 and March 2022 in section 4.1.18. In one project’s delivery from June 2026, Hovedstaden and Sjælland also had rows with dose 0, and Syddanmark still had them after September 2025, so count them per region and month in your own delivery rather than relying on the dates above.</li>
 </ol></li>
 <li><strong>A new administration key.</strong> Under 2.0 <code>k_adm_id</code> is a new synthetic key. SDS writes that it “Er ikke kompatibel, med nøglen i version 1.x.” (is not compatible with the key in version 1.x). Do not use it to link rows reported before and after a region’s move.</li>
 <li><strong>Deleted rows.</strong> A row that was reported and later deleted in the hospital system stays in SMR with <code>c_slettet = 1</code>. Rows that are not deleted have <code>c_slettet = 0</code>. If your delivery has the column, remove the deleted rows.</li>
@@ -1061,26 +1068,31 @@ Value sets for the coded columns (1)
 </section>
 <section id="atc-changes" class="level2">
 <h2 class="anchored" data-anchor-id="atc-changes">ATC codes change over time</h2>
-<p><code>c_atc</code> is the Anatomical Therapeutic Chemical (ATC) code that was valid when the drug was given (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf">data declaration, section 4.1.22</a>), and WHO (World Health Organization) revises the ATC system every year. A drug can therefore have one code early in the register and another later. The monoclonal antibodies are an example: they were under <code>L01XC</code> and are now under <code>L01F</code> in <a href="https://atcddd.fhi.no/atc_ddd_index/?code=L01F">WHO’s ATC index</a>. A filter on the old code alone loses the later rows, and the drop looks like a break in the register. Look up whether the drugs in your study changed code during your study period, and filter on both the old and the new code.</p>
+<p><code>c_atc</code> is the Anatomical Therapeutic Chemical (ATC) code that was valid when the drug was given (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf">data declaration, section 4.1.22</a>), and WHO (World Health Organization) revises the ATC system every year. A drug can therefore have one code early in the register and another later. The monoclonal antibodies are an example: they moved from <code>L01XC</code> to <code>L01F</code> in 2022, and two combination products (pertuzumab with trastuzumab, nivolumab with relatlimab) moved from <code>L01XY</code> to <code>L01FY</code> in 2024 (<a href="https://atcddd.fhi.no/atc_ddd_alterations__cumulative/atc_alterations/">WHO’s ATC alterations</a>; the current group is in <a href="https://atcddd.fhi.no/atc_ddd_index/?code=L01F">WHO’s ATC index</a>). A filter on the old code alone loses the later rows, and the drop looks like a break in the register. Look up whether the drugs in your study changed code during your study period, and filter on both the old and the new code.</p>
 </section>
 <section id="check" class="level2">
 <h2 class="anchored" data-anchor-id="check">Check your drugs before you use them</h2>
-<p>Plot the number of administrations per region and month for the drugs in your study, as the <a href="./understand-lpr.html#lpr3-spike">LPR (the National Patient Register) page</a> does for the change in diagnoses around 2019-2020. A region where a drug is absent, or where the count jumps at a move to guide 2.0, tells you where the register cannot answer your question. The sketch below uses the declaration’s column names in lower case and the monoclonal antibodies as the example, under both their old and their new ATC code. <code>smr</code> is your opened SMR table, opened in the same way as <code>lmdb</code> in <a href="./medication.html#the-pattern">Extract the dispensings</a>: <code>read_register()</code> with your SMR table’s name. If SMR came as one file without a year in its name, fastreg before 0.15.2 cannot find it by name: see <a href="./parquet-and-fastreg.html#when-read-register-fails">When <code>read_register()</code> cannot find the register</a>. The sketch also counts the rows with dose 0, so you can see where and when they occur in your delivery.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)   <span class="co"># filter, select, collect, mutate, count</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2) <span class="co"># ggplot, geom_col, facet_wrap</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>smr_counts <span class="ot">&lt;-</span> smr <span class="sc">%&gt;%</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">grepl</span>(<span class="st">"^L01XC|^L01F"</span>, c_atc)) <span class="sc">%&gt;%</span>    <span class="co"># monoclonal antibodies: old code L01XC, current code L01F</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(k_region_id, d_adm, v_adm_dosis, c_slettet) <span class="sc">%&gt;%</span> <span class="co"># no c_slettet in your delivery: drop it here</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(c_slettet <span class="sc">==</span> <span class="dv">0</span>) <span class="sc">%&gt;%</span>                  <span class="co"># ... and drop this line</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">as.Date</span>(<span class="fu">format</span>(<span class="fu">as.Date</span>(d_adm), <span class="st">"%Y-%m-01"</span>))) <span class="sc">%&gt;%</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(k_region_id, month,</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        <span class="at">dose_0 =</span> v_adm_dosis <span class="sc">==</span> <span class="dv">0</span>)            <span class="co"># administrations per region and month, dose 0 or not</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(smr_counts, <span class="fu">aes</span>(<span class="at">x =</span> month, <span class="at">y =</span> n, <span class="at">fill =</span> dose_0)) <span class="sc">+</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span>                                 <span class="co"># stacked: the dose-0 rows show as their own colour</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> k_region_id, <span class="at">scales =</span> <span class="st">"free_y"</span>) <span class="co"># one panel per region</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Count the administrations per region and month for the drugs in your study, and plot them. The <a href="./understand-lpr.html#lpr3-spike">LPR (the National Patient Register) page</a> suggests the same check, per year, for the jump in diagnoses around 2019-2020. A region where a drug is absent, or where the count jumps at a move to guide 2.0, tells you where the register cannot answer your question. The sketch below uses the declaration’s column names in lower case and the monoclonal antibodies as the example, under both their old and their new ATC code. It opens SMR with <code>read_register()</code>, as <a href="./medication.html#the-pattern">Extract the dispensings</a> opens LMDB: replace <code>"smr"</code> with your SMR table’s name. If SMR came as one file without a year in its name, fastreg before 0.15.2 cannot find it by name: see <a href="./parquet-and-fastreg.html#when-read-register-fails">When <code>read_register()</code> cannot find the register</a>. The sketch also counts the rows with dose 0, so you can see where and when they occur in your delivery.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)   <span class="co"># filter, select, collect, mutate, count</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2) <span class="co"># ggplot, geom_col, facet_wrap</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>smr <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"smr"</span>) <span class="co"># your SMR table's name; SMR comes from SDS, not DST</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>smr_counts <span class="ot">&lt;-</span> smr <span class="sc">%&gt;%</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="co"># monoclonal antibodies: L01XC before 2022 (two combinations L01XY before 2024), L01F now</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">grepl</span>(<span class="st">"^L01XC|^L01XY0[23]|^L01F"</span>, c_atc)) <span class="sc">%&gt;%</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(k_region_id, d_adm, v_adm_dosis, c_slettet) <span class="sc">%&gt;%</span> <span class="co"># no c_slettet in your delivery: drop it here</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(c_slettet <span class="sc">==</span> <span class="dv">0</span>) <span class="sc">%&gt;%</span>                  <span class="co"># ... and drop this line</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">as.Date</span>(<span class="fu">format</span>(d_adm, <span class="st">"%Y-%m-01"</span>))) <span class="sc">%&gt;%</span> <span class="co"># first day of the month of d_adm</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(k_region_id, month,</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        <span class="at">dose_0 =</span> v_adm_dosis <span class="sc">==</span> <span class="dv">0</span>)            <span class="co"># administrations per region and month, dose 0 or not</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(smr_counts, <span class="fu">aes</span>(<span class="at">x =</span> month, <span class="at">y =</span> n, <span class="at">fill =</span> dose_0)) <span class="sc">+</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span>                                 <span class="co"># stacked: the dose-0 rows show as their own colour</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> k_region_id, <span class="at">scales =</span> <span class="st">"free_y"</span>) <span class="co"># one panel per region</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The declaration publishes no code list for <code>k_region_id</code>: it says only that the column holds the region number (section 4.1.3). Look at the values in your delivery with <code>count(smr, k_region_id)</code> before you label the panels.</p>
 <p>A figure that leaves the research machine must be aggregated, as in <a href="./figures.html">Figures for publication</a>. Months with few administrations are small cells, see <a href="./export.html">Output control and export</a>.</p>
 </section>
 <section id="see-also" class="level2">

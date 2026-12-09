@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Fix R errors in DST register work: six first steps, a stuck console, common read_register, DuckDB and Arrow errors, zero-row results, and where to ask for help.">
 
 <title>Troubleshooting R errors on DST – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -666,7 +666,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -678,23 +678,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Use this page when something has already gone wrong: a red error message, a console that will not respond, or a result that came back empty. Start with the six steps, then look your message up in the two error tables, and if you are still stuck, the last section says where to ask without breaking Statistics Denmark’s (DST’s) rules. If your code runs fine but you suspect the <em>answer</em> is wrong, use <a href="./dst-pitfalls.html">DST pitfalls</a> instead: it collects the traps that produce a plausible-looking result without any error.</p>
+<p>Use this page when something has already gone wrong: a red error message, a console that will not respond, or a result that came back empty. Start with the six steps, then look your message up in the two error tables, and if you are still stuck, <a href="#where-to-ask">Where to ask</a> says how to get help without breaking Statistics Denmark’s (DST’s) rules. If your code runs fine but you suspect the <em>answer</em> is wrong, use <a href="./dst-pitfalls.html">DST pitfalls</a> instead: it collects the traps that produce a plausible-looking result without any error.</p>
 <section id="six-steps" class="level2">
 <h2 class="anchored" data-anchor-id="six-steps">Start here: six steps</h2>
 <p>Before you go looking in the code, do this in order:</p>
 <ol type="1">
 <li><strong>Read the error message:</strong> which line is mentioned? Which object name appears?</li>
-<li><strong>Run <code>class(object)</code>:</strong> is it data (<code>"data.frame"</code>) or still a connection (<code>"prudent_duckplyr_df"</code>, which also says <code>"data.frame"</code>, or <code>"tbl_duckdb_connection"</code> or <code>"arrow_dplyr_query"</code>)? See <a href="./extraction-step-by-step.html#check-do-you-have-data-or-just-a-connection">Read a register: do you have data or just a connection?</a></li>
-<li><strong>Check the column names:</strong> is the column named exactly what you think? A single letter or difference in capitalisation is enough to fail. Use <code>names(object)</code> on data in R; on a lazy object use <code>names(collect(head(object, 0)))</code>, because <code>names()</code> and <code>colnames()</code> can mislead there (see <a href="./inspect-data.html#the-shape">Inspect your data</a>).</li>
+<li><strong>Run <code>class(object)</code>:</strong> is it data (<code>"data.frame"</code>) or still a connection (<code>"prudent_duckplyr_df"</code>, which also says <code>"data.frame"</code>, or <code>"tbl_duckdb_connection"</code>, <code>"FileSystemDataset"</code> or <code>"arrow_dplyr_query"</code>)? See <a href="./extraction-step-by-step.html#check-do-you-have-data-or-just-a-connection">Read a register: do you have data or just a connection?</a></li>
+<li><strong>Check the column names:</strong> is the column named exactly what you think? A single letter or difference in capitalisation is enough to fail. Use <code>colnames(object)</code>. On some lazy objects <code>names()</code> gives the connection’s parts (<code>src</code>, <code>lazy_query</code>) instead of the columns, and if <code>colnames()</code> gives <code>NULL</code>, use <code>names(collect(head(object, 0)))</code> (see <a href="./inspect-data.html#the-shape">Inspect your data</a>).</li>
 <li><strong>Isolate the failing line:</strong> run it alone and see what happens.</li>
 <li><strong>Restart the R session</strong> (Ctrl/Cmd+Shift+F10) and run from the top. This clears stale objects left behind by earlier runs, which is a surprisingly common cause. It also throws away everything in memory, so read <a href="#console-stuck">The console is stuck</a> first if you have unsaved results.</li>
 <li><strong>Use <code>?functionname</code>:</strong> type e.g.&nbsp;<code>?colSums</code> in the console to open the help in the <strong>Help</strong> panel (bottom right) - what the function does, its arguments, and examples.</li>
 </ol>
-<p>Still stuck after that? <a href="#where-to-ask">Where to ask</a> is at the bottom of this page.</p>
+<p>Still stuck after that? See <a href="#where-to-ask">Where to ask</a>.</p>
 </section>
 <section id="console-stuck" class="level2">
 <h2 class="anchored" data-anchor-id="console-stuck">The console is stuck</h2>
-<p>Before any of the above: if the console will not give you a <code>&gt;</code> back, there is no error message to read. R is waiting, not failing.</p>
+<p>If the console will not give you a <code>&gt;</code> back, there is no error message to read: R is waiting, not failing.</p>
 <section id="r-shows-instead-of" class="level3">
 <h3 class="anchored" data-anchor-id="r-shows-instead-of">R shows <code>+</code> instead of <code>&gt;</code></h3>
 <p>R could not finish reading your command and is waiting for the rest of it. Everything you type next is swallowed as a continuation, which is why the commands after it appear to do nothing at all.</p>
@@ -709,7 +709,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="something-has-been-running-too-long" class="level3">
 <h3 class="anchored" data-anchor-id="something-has-been-running-too-long">Something has been running too long</h3>
 <p><strong>Press Esc</strong>, or click the red stop sign that appears in the console toolbar while R is busy. That sends an interrupt and usually returns you to <code>&gt;</code>.</p>
-<p>If nothing happens, R is inside compiled code that is not checking for interrupts. Large <code>collect()</code> calls on arrow or DuckDB do this. Then:</p>
+<p>If nothing happens, R is inside compiled code that is not checking for interrupts. Large <code>collect()</code> calls on arrow or DuckDB can do this. Then:</p>
 <ol type="1">
 <li><strong>Session &gt; Interrupt R.</strong></li>
 <li>If that does not work either, <strong>Session &gt; Restart R</strong> (Ctrl/Cmd+Shift+F10).</li>
@@ -771,7 +771,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="dst-errors" class="level2">
 <h2 class="anchored" data-anchor-id="dst-errors">Error messages specific to register work</h2>
-<p>These are the ones you meet in a DST workflow rather than in R generally. Quote the line after <code>!</code> or <code>Caused by error:</code>: that is the part to search for.</p>
+<p>These are the ones you meet in a DST workflow rather than in R generally. <code>read_register()</code> comes from fastreg, an R package that converts the registers from SAS files to Parquet and reads them. Arrow and DuckDB are the two engines that run your query against the Parquet files; dbplyr and duckplyr are the packages that let dplyr code run on DuckDB (see <a href="./extraction-step-by-step.html#arrow-vs-duckdb">Arrow vs. DuckDB</a>). When you search, use the line after <code>!</code> or <code>Caused by error:</code>, not the <code>Error in ...</code> line above it.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -782,7 +782,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>Can't select columns that don't exist</code> / <code>Column `pnr` doesn't exist</code> (from <code>select()</code>), or <code>object 'pnr' not found</code> (from <code>filter()</code> or <code>mutate()</code>; on a <code>read_register()</code> table: <code>Object `pnr` not found</code>)</td>
+<td><code>Can't select columns that don't exist</code> / <code>Column `pnr` doesn't exist</code> (from <code>select()</code>), or <code>object 'pnr' not found</code> (from <code>filter()</code> or <code>mutate()</code>; on a <code>read_register()</code> table from fastreg 0.14.2 or older: <code>Object `pnr` not found</code>)</td>
 <td>The column is called <code>PNR</code>: the Parquet files have upper-case names. This happens with data not converted with fastreg, or converted with a fastreg older than 0.6.0: from 0.6.0 fastreg writes column names in lower case (<a href="https://dp-next.github.io/fastreg/news/">NEWS</a>)</td>
 <td>Check with <code>colnames()</code>. Lower-case the names when the files are written (<a href="./parquet-and-fastreg.html#lower-case-names">how</a>), or, for files you cannot rewrite, add <code>%&gt;% rename_all(tolower)</code> right after you open the data - see <a href="./dst-pitfalls.html#tolower">pitfall 3</a></td>
 </tr>
@@ -802,14 +802,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>See <a href="./parquet-and-fastreg.html#test-fails">If the test fails</a> on Set up register reading</td>
 </tr>
 <tr class="odd">
-<td><code>non-numeric argument to binary operator</code></td>
+<td><code>non-numeric argument to binary operator</code> or <code>can only subtract from "Date" objects</code></td>
 <td>Date column is <code>character</code>, not <code>Date</code></td>
 <td><code>mutate(date = as.Date(date))</code> - see <a href="./dst-pitfalls.html#4-date-columns-are-not-always-in-date-format">pitfall 4</a></td>
 </tr>
 <tr class="even">
-<td><code>rapi_execute</code> / <code>rapi_prepare</code> error, or a date filter that returns 0 rows</td>
+<td>A date filter that keeps 0 rows, or every row with the warning <code>Incompatible methods ("Ops.POSIXt", "Ops.Date")</code>; or an error: <code>rapi_execute</code> / <code>rapi_prepare</code>, or <code>This operation cannot be carried out by DuckDB</code></td>
 <td><code>rapi</code> only means that DuckDB could not run the query - the real cause is in the rest of the message. A common cause: a datetime column (e.g.&nbsp;<code>kont_starttidspunkt</code>) is converted with <code>as.Date()</code> or compared with a date inside <code>filter()</code> before <code>collect()</code></td>
-<td>Create the cut-off as a datetime before the pipe, <code>cutoff &lt;- as.POSIXct("2023-01-01", tz = "UTC")</code>, then <code>filter(kont_starttidspunkt &gt;= cutoff)</code> - see <a href="./dst-pitfalls.html#4-date-columns-are-not-always-in-date-format">pitfall 4</a></td>
+<td>Create the cut-off as a datetime before the pipe, <code>cutoff &lt;- as.POSIXct("2023-01-01", tz = "UTC")</code>, then <code>filter(kont_starttidspunkt &gt;= cutoff)</code>. If that still stops with <code>This operation cannot be carried out by DuckDB</code> (seen with fastreg 0.14.3 or newer tables on duckplyr 1.2.1 and duckdb 1.5.2), <code>select()</code> the columns you need, <code>collect()</code>, and filter in R - see <a href="./dst-pitfalls.html#4-date-columns-are-not-always-in-date-format">pitfall 4</a></td>
 </tr>
 <tr class="odd">
 <td><code>Arrow table filter pushdown ... not supported yet</code></td>
@@ -817,14 +817,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>Keep the rows with <code>semi_join(tibble(col = values), by = "col", copy = TRUE)</code> - see <a href="./extraction-step-by-step.html#in-text-column">Read a register</a></td>
 </tr>
 <tr class="even">
-<td><code>no applicable method for 'filter'</code>, or <code>object 'x' not found</code> from a <code>filter()</code> call, where <code>x</code> is a column you know exists</td>
-<td><code>dplyr</code> is not loaded, or another package has masked its <code>filter()</code>, so R runs <code>stats::filter()</code> (the “no applicable method” message also appears when the object is not a data frame or table)</td>
+<td><code>This operation cannot be carried out by DuckDB, and the input is a stingy duckplyr frame</code></td>
+<td>On fastreg 0.14.3 or newer (<a href="./parquet-and-fastreg.html#fastreg-versions">versions</a>), <code>read_register()</code> gives a duckplyr table, and DuckDB cannot run this step on it. The line after <code>•</code> or <code>Caused by error:</code> names the step, or shows an ordinary error such as a misspelt column</td>
+<td>For <code>rename_with()</code>, use <code>rename_all()</code>. Otherwise <code>filter()</code> and <code>select()</code> first, then <code>collect()</code> and do the step in R. For dates, see the date row above</td>
+</tr>
+<tr class="odd">
+<td><code>object 'x' not found</code> from a <code>filter()</code> call, where <code>x</code> is a column you know exists</td>
+<td><code>dplyr</code> is not loaded, or another package has masked its <code>filter()</code>, so R runs <code>stats::filter()</code></td>
 <td>Add <code>library(dplyr)</code> as the last of your <code>library()</code> calls, or write <code>dplyr::filter()</code></td>
+</tr>
+<tr class="even">
+<td><code>no applicable method for 'filter' applied to an object of class "..."</code></td>
+<td><code>dplyr</code> is loaded, but the object is not a data frame or table (e.g.&nbsp;a text vector, or a function such as <code>t</code> because the object was never created)</td>
+<td>Run <code>class(object)</code>; filter the data frame or table, not the vector</td>
 </tr>
 <tr class="odd">
 <td><code>Can't join ... due to incompatible types</code></td>
 <td>Join on columns of different type (e.g.&nbsp;numeric vs.&nbsp;character) on data in R (dplyr) or on a duckplyr table. Arrow gives its own <code>Incompatible data types</code> error. A DuckDB table opened through dbplyr gives no error at all, see <a href="#zero-rows">No error, but zero rows</a></td>
-<td>Convert the numeric side to the type the register uses (text): <code>mutate(pnr = as.character(pnr))</code>, then check <code>nchar(pnr)</code> on both sides. If the numeric side has lost leading zeros, pad it back first, e.g.&nbsp;<code>stringr::str_pad(pnr, 10, pad = "0")</code> (10 = the width of the text key). See <a href="#zero-rows">No error, but zero rows</a></td>
+<td>Convert the numeric side to the type the register uses (text): <code>mutate(pnr = as.character(pnr))</code>, then check <code>nchar(pnr)</code> on both sides. If the numeric side has lost leading zeros, pad it back to the width of the text side first: see that width with <code>select(pnr) %&gt;% head(1000) %&gt;% collect() %&gt;% count(width = nchar(pnr))</code> on the text side, then <code>stringr::str_pad(pnr, width = w, pad = "0")</code> with <code>w</code> set to it. See <a href="#zero-rows">No error, but zero rows</a></td>
 </tr>
 <tr class="even">
 <td><code>object of type 'closure' is not subsettable</code> (or <code>'builtin'</code>, for names like <code>c</code>)</td>
@@ -848,8 +858,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="zero-rows">No error, but zero rows</h2>
 <p>This is the failure mode that does not announce itself. A filter that cannot match returns an empty result, R reports success, and the empty table looks like a finding: “no patients were exposed”. Two ways to produce it:</p>
 <ul>
-<li><strong>A pattern longer than the column:</strong> <code>atc2</code> in LMDB (the prescription register) holds three characters, so <code>grepl("N02A", atc2)</code> compares four characters against three and matches nothing. See <a href="./medication.html#atc-columns">Medication (ATC)</a>.</li>
-<li><strong>A type mismatch in a join or filter:</strong> a join on a character <code>pnr</code> (the pseudonymised person ID) and a numeric one fails in dplyr, duckplyr and arrow (see the table above). A DuckDB table opened through dbplyr (<code>to_duckdb()</code>, <code>read_register()</code> in fastreg 0.14.2 or older, or a <code>tbl()</code> on a DBI connection, DBI being R’s database interface package) runs the join without an error: DuckDB turns the text into a number, so <code>"0101"</code> matches <code>101</code>. That can match too much as well as too little. And converting one side yourself can leave values that never meet: a code stored as a number loses its leading zero (<code>0001</code> becomes <code>1</code>), so it no longer matches the text <code>"0001"</code>, the same way a format table joined on the wrong type does (see <a href="./formatting-tables.html#education-level">What a code means: DST’s format tables</a>). Make the key types match before every join.</li>
+<li><strong>A pattern longer than the column:</strong> <code>atc2</code> in LMDB (Lægemiddeldatabasen, the prescription register) holds three characters, so <code>grepl("N02A", atc2)</code> compares four characters against three and matches nothing. See <a href="./medication.html#atc-columns">Medication (ATC)</a>.</li>
+<li><strong>A type mismatch in a join or filter:</strong> a join on a character <code>pnr</code> (the pseudonymised person ID) and a numeric one fails in dplyr, duckplyr and arrow (dplyr 1.2, duckplyr 1.2, arrow 23 and duckdb 1.5, checked December 2026; see the table above). A DuckDB table opened through dbplyr (<code>to_duckdb()</code>, <code>read_register()</code> in fastreg 0.14.2 or older, or a <code>tbl()</code> on a DBI connection, DBI being R’s database interface package) runs the join without an error: DuckDB turns the text into a number, so <code>"0101"</code> matches <code>101</code>. That can match too much as well as too little. And converting one side yourself can leave values that never meet: a code stored as a number loses its leading zero (<code>0001</code> becomes <code>1</code>), so it no longer matches the text <code>"0001"</code>, the same way a format table joined on the wrong type does (see <a href="./formatting-tables.html#education-level">What a code means: DST’s format tables</a>). Make the key types match before every join.</li>
 </ul>
 <p>So treat an empty result as a <strong>bug until proven otherwise</strong>. Count the rows before and after the filter, and check that the values you filter on actually occur:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
@@ -881,26 +891,31 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="even">
 <td>2</td>
-<td>Google</td>
-<td>Search for the error message including <code>Error:</code></td>
+<td>Your institution’s authorisation contact (<em>autorisationsansvarlig</em>)</td>
+<td>Questions about DST’s rules for working on the research servers (<a href="https://www.dst.dk/da/TilSalg/data-til-forskning/regler-og-datasikkerhed/regler-for-arbejdet-med-mikrodata">DST’s rules</a>, page in Danish)</td>
 </tr>
 <tr class="odd">
 <td>3</td>
-<td>Stack Overflow</td>
-<td>The world’s largest collection of coding questions and answers</td>
+<td>Google</td>
+<td>Search for the line after <code>!</code> or <code>Caused by error:</code>, in quotes</td>
 </tr>
 <tr class="even">
 <td>4</td>
-<td>Zheer’s R Coding Café</td>
-<td><a href="https://r-coding-cafe.zheer.dk/">r-coding-cafe.zheer.dk</a> - register-data specific</td>
+<td>Stack Overflow</td>
+<td>Search the existing answers before you post a question</td>
 </tr>
 <tr class="odd">
 <td>5</td>
-<td>Official package documentation</td>
-<td>Search the package name + “documentation”</td>
+<td>Zheer’s R Coding Café</td>
+<td><a href="https://r-coding-cafe.zheer.dk/">r-coding-cafe.zheer.dk</a>: general R help, open to staff at Steno Diabetes Center Aarhus, the Department of Endocrinology at Aarhus University Hospital and three Aarhus University departments; check the site for dates</td>
 </tr>
 <tr class="even">
 <td>6</td>
+<td>Official package documentation</td>
+<td>Search the package name + “documentation”</td>
+</tr>
+<tr class="odd">
+<td>7</td>
 <td>AI (Claude, ChatGPT)</td>
 <td>Good for code problems, but easy to believe wrong answers - use only when you understand the answer</td>
 </tr>
@@ -913,7 +928,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>On DST there is an extra rule: no data in the question.</strong> DST’s rules say that when you describe your dataset or a problem, you always use made-up examples. Not a value, not a row, not a pasted error message that happens to contain one. This applies to written questions to colleagues, to DST support and to any AI tool. When you need to show the problem, build a small fake dataset that reproduces it. (Showing your screen is a different rule: you may show it to people approved for the data you work with, see <a href="./log-in-dst.html#the-rules-you-sign-up-to-in-short">Log in to DST</a>.)</p>
+<p><strong>On DST there is an extra rule: no data in the question.</strong> <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/regler-og-datasikkerhed/regler-for-arbejdet-med-mikrodata">DST’s rules</a> (page in Danish) say that when you describe your dataset or a problem, you always use made-up examples. Not a value, not a row, not a pasted error message that happens to contain one. This applies to written questions to colleagues, to DST support and to any AI tool. When you need to show the problem, build a small fake dataset that reproduces it. (Showing your screen is a different rule: you may show it to people approved for the data you work with, see <a href="./log-in-dst.html#the-rules-you-sign-up-to-in-short">Log in to DST</a>.)</p>
 </div>
 </div>
 </div>
@@ -935,7 +950,7 @@ How to use AI most effectively for R code
 <p>AI is good at explaining error messages and suggesting solutions - but you need to give it enough context, and you must verify the answer yourself.</p>
 <p><strong>Give AI this:</strong></p>
 <ol type="1">
-<li><strong>The exact error message</strong> (including <code>Error:</code> and line number if there is one)</li>
+<li><strong>The error message, with every data value replaced by a made-up one:</strong> never copied off the DST screen (see the box above)</li>
 <li><strong>The failing code:</strong> as little as possible, but enough to reproduce the error</li>
 <li><strong>What you expected vs.&nbsp;what happened</strong></li>
 <li><strong>Which packages you are using</strong> (e.g.&nbsp;“dplyr and arrow on DST”)</li>
@@ -945,7 +960,7 @@ How to use AI most effectively for R code
 <p><strong>Ask AI to ask questions before answering:</strong> Write “ask me questions before you answer if you need information”. AI often guesses at context it does not have - this produces better answers if it asks about e.g.&nbsp;your package version, register type or what you actually want to achieve.</p>
 <p><strong>Always verify the answer:</strong> Code examples from AI are starting points - not guarantees. Check that column names, function names and logic match your data with <code>names()</code>, <code>class()</code> and <code>head()</code>.</p>
 </details>
-<p><strong>DST has its own AI code tool.</strong> Forskermaskinen (DST’s research server environment) offers <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/analyseplatform/forskermaskinen">an AI tool for code help →</a> covering R, SAS, SPSS, Stata and Python. It is for code only, the no-data rule above applies in full, and your conversations are not saved when you close it - so treat it as help with syntax, not as a notebook.</p>
+<p><strong>DST has its own AI code tool.</strong> Forskermaskinen (DST’s research server environment) offers <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/analyseplatform/forskermaskinen">an AI tool for code help</a> (page in Danish) covering R, SAS, SPSS, Stata and Python. It is for code only, the no-data rule above applies in full, and your conversations are not saved when you close it - so treat it as help with syntax, not as a notebook.</p>
 </section>
 <section id="see-also" class="level2">
 <h2 class="anchored" data-anchor-id="see-also">See also</h2>

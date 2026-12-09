@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Common errors with Danish registers at Statistics Denmark (DST): DODSAARS ends in 2001, BEF is a status snapshot, date formats and immortal time bias.">
 
 <title>Pitfalls with Statistics Denmark (DST) data – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -658,7 +658,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./troubleshooting.html">When something is wrong</a></li><li class="breadcrumb-item"><a href="./dst-pitfalls.html">The code ran but the answer looks wrong (DST pitfalls)</a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title">DST pitfalls</h1>
-<p class="subtitle lead">14 mistakes with Statistics Denmark (DST) registers that give a wrong result without a clear error message</p>
+<p class="subtitle lead">14 mistakes with Statistics Denmark (DST) registers that are easy to make and hard to notice</p>
 </div>
 
 <div>
@@ -674,7 +674,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -690,6 +690,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="trap-index" class="level2">
 <h2 class="anchored" data-anchor-id="trap-index">Find your trap</h2>
 <p>Find the row that matches what you see: a trap with a number is further down this page, the others are explained on the page about their subject.</p>
+<p>The code examples load fastreg and dplyr, open a register with fastreg’s <code>read_register()</code>, for example <code>bef &lt;- read_register("bef")</code> (<a href="./parquet-and-fastreg.html">Set up register reading</a>), and start from your study population: <code>cohort &lt;- readRDS("path/to/full_cohort.rds")</code>, with <code>pnr</code> (the person number) and <code>index_date</code>, and <code>cohort_pnrs &lt;- unique(cohort$pnr)</code> (<a href="./build-study-population.html#save-cohort">Build your study population</a>).</p>
 <p><strong>Reading and filtering a register</strong></p>
 <table class="caption-top table">
 <thead>
@@ -712,7 +713,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td><a href="#4-date-columns-are-not-always-in-date-format">4. Date columns are not always in Date format</a></td>
 </tr>
 <tr class="even">
-<td>a filter on a local list of values keeps every row</td>
+<td>a filter on a local list of values stops with an error or keeps every row</td>
 <td><a href="#bang-bang">8. <code>!!</code> (bang-bang) forgotten</a></td>
 </tr>
 <tr class="odd">
@@ -904,7 +905,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="ram-is-shared---clean-up-after-large-extractions" class="level2">
 <h2 class="anchored" data-anchor-id="ram-is-shared---clean-up-after-large-extractions">2. RAM is shared - clean up after large extractions</h2>
-<p>RAM (the server’s working memory) is shared by everyone on the server. One oversized extraction slows the server for all users, and DST closes processes automatically when the memory is close to full (<a href="https://www.dst.dk/Site/Dst/SingleFiles/GetArchiveFile.aspx?fi=4500415120635&amp;fo=0&amp;ext=forskning">DST’s guide on reducing RAM use</a>, PDF in Danish), so it can also cost you your unsaved work.</p>
+<p>RAM (the server’s working memory) is shared by everyone on the server. One oversized extraction slows the server for all users, and DST closes processes automatically when the memory is close to full (<a href="https://www.dst.dk/Site/Dst/SingleFiles/GetArchiveFile.aspx?fi=4500415120635&amp;fo=0&amp;ext=forskning">DST’s guide on reducing RAM use</a>, PDF in Danish), so it can also cost you your unsaved work. On the shared application servers you are logged off above 250 GB of RAM, and when a server has under 10% free RAM, the user with the largest use is logged off (<a href="https://www.dst.dk/ext/2641233193/0/forskning/Arbejde-paa-Forskermaskinen-(pdf)--pdf">Arbejde på Forskermaskinen</a>, PDF in Danish, August 2026).</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register(), read_parquet_dataset()</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;%, semi_join(), filter(), select(), collect(), tibble()</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -936,7 +937,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="tolower" class="level2">
 <h2 class="anchored" data-anchor-id="tolower">3. Column names must be in lower case</h2>
 <p>Raw column names vary by register and year: <code>PNR</code>, <code>pnr</code>, <code>Pnr</code>. R treats them as different names, so <code>semi_join(..., by = "pnr")</code> stops with “Column <code>pnr</code> not found”, even though the column is there under another spelling.</p>
-<p>This guide assumes Parquet files with lower-case column names, and its code does not rename columns after reading (<a href="./parquet-and-fastreg.html#lower-case-names">Column names in lower case</a>). fastreg’s <code>convert()</code> writes the names in lower case; if your project makes its Parquet files another way, lower-case the names before the files are written.</p>
+<p>This guide assumes Parquet files with lower-case column names, and its code does not rename columns after reading (<a href="./parquet-and-fastreg.html#lower-case-names">Column names in lower case</a>). fastreg’s <code>convert()</code> (0.6.0 or newer) writes the names in lower case; if your project makes its Parquet files another way, lower-case the names before the files are written.</p>
 <p><strong>Check</strong> the names of each register you use:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(<span class="fu">read_register</span>(<span class="st">"bef"</span>)) <span class="co"># colnames(), not names(): names() gives "src" "lazy_query" on fastreg 0.14.2 and older</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>If they are upper case and you cannot rewrite the files</strong> (for example Parquet files shared by the whole project), add <code>rename_all(tolower)</code> as the first step after every read of those files:</p>
@@ -984,7 +985,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="even">
 <td>SAS integer</td>
-<td><code>21990</code></td>
+<td><code>22050</code></td>
 <td><code>"numeric"</code></td>
 <td><code>as.Date(column, origin = "1960-01-01")</code></td>
 </tr>
@@ -1051,7 +1052,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Each person's own index date: the status at index -----------------------------</span></span>
 <span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="co"># The cohort's rows are collected first (only the cohort's pnr), then each row is</span></span>
 <span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="co"># matched to its own snapshots. pnr + index_date is the key, because the status</span></span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="co"># belongs to the date (see the join key on Assemble and prepare the dataset).</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="co"># belongs to the date (the link under this block explains the key).</span></span>
 <span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>bef_at_index <span class="ot">&lt;-</span> bef <span class="sc">%&gt;%</span></span>
 <span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort_pnrs), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, referencetid, kom) <span class="sc">%&gt;%</span></span>
@@ -1062,6 +1063,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr, index_date) <span class="sc">%&gt;%</span></span>
 <span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(referencetid, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Why <code>pnr</code> + <code>index_date</code> is the key when a person has more than one index date: <a href="./data-manipulation.html#join-key">The join key</a>.</p>
 <p>The latest row on or before the date is the status as last registered, not proof that the person was alive or living in Denmark on the date. Someone who died or emigrated keeps their last snapshot. Use DOD (the register of deaths) for death, not <code>dodsaars</code> (<a href="#death-registers">pitfall 1</a>), and the residence rule on <a href="./build-study-population.html#step-1">Build your study population</a> for residence.</p>
 <p>Three pages ask a different question and use another rule, each for a reason given on the page: <a href="./build-study-population.html#person-table">Build your study population</a> takes the latest snapshot overall (the corrected date of birth), <a href="./socioeconomic-variables.html">Socioeconomic variables</a> the December snapshot (the family a person belongs to on 31 December, as FAIK income does), and <a href="./family-links.html#step-1">Family links</a> the first snapshot with a parent’s id.</p>
 </section>
@@ -1069,9 +1071,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="lpr-a-not-a-diagnoses" class="level2">
 <h2 class="anchored" data-anchor-id="lpr-a-not-a-diagnoses">6. The “a” in <code>lpr_a_diagnose</code> does not mean A-type diagnoses</h2>
 <p>DST describes the LPR_A tables (DST’s <code>lpr_a_*</code> patient-register tables) as an “LPR analyse model” in <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/nyt-og-meddelelser/2025/nyt-om-grunddata-2-kvartal-2025">its release note from June 2025</a>, which is the likely origin of the “a” in the table name. It does not mean that the table holds only A-diagnoses (aktionsdiagnose, the main diagnosis of a contact).</p>
-<p>LPR3 (the patient register from 2019) has two diagnosis types, and the table holds both: A (aktionsdiagnose, main diagnosis) and B (bidiagnose, secondary diagnosis). G (grundmorbus, underlying condition) is an LPR2 (the patient register up to 2019) type and is not reported in LPR3. The six LPR2 types and their years are in <a href="./understand-lpr.html#diagtype">Understand LPR (the National Patient Register)</a>. So you still choose the types yourself with a filter on <code>diag_kode_type</code>:</p>
+<p>LPR3 (the patient register from 2019) has two diagnosis types, and the table holds both: A (aktionsdiagnose, main diagnosis) and B (bidiagnose, secondary diagnosis). G (grundmorbus, underlying condition) is an LPR2 (the patient register up to 2019) type and is not reported in LPR3. The six LPR2 types and their years are in <a href="./understand-lpr.html#diagtype">Understand LPR (the National Patient Register)</a>. So you still choose the types yourself with a filter on <code>diag_kode_type</code>. It is a text column, so the filter is a <code>semi_join()</code>: <code>%in%</code> directly on a text column stops on fastreg 0.14.2 and older (<a href="./extraction-step-by-step.html#in-text-column">Read a register</a>).</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>lpr_a_diagnose <span class="sc">%&gt;%</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(diag_kode_type <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>)) <span class="sc">%&gt;%</span> <span class="co"># state the types you want; do not assume the table is A only</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">diag_kode_type =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>)), <span class="at">by =</span> <span class="st">"diag_kode_type"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="co"># state the types you want; do not assume the table is A only</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  ...</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="categorical-codes-are-not-consistent-across-registers" class="level2">
@@ -1091,7 +1093,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>year <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2018</span>, <span class="dv">2019</span>, <span class="dv">2020</span>) <span class="co"># local R vector - unluckily named like the column</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co"># WRONG - "year" is taken to be the column, so this compares the column with itself</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>bef <span class="sc">%&gt;%</span> <span class="fu">filter</span>(year <span class="sc">%in%</span> year) <span class="co"># keeps every row, or a confusing error</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>bef <span class="sc">%&gt;%</span> <span class="fu">filter</span>(year <span class="sc">%in%</span> year) <span class="co"># read_register() on fastreg 0.14.1: "Binder Error: No function matches ... contains"; data in R: keeps every row</span></span>
 <span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co"># CORRECT - !! says: "use the local R vector"</span></span>
 <span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>bef <span class="sc">%&gt;%</span> <span class="fu">filter</span>(year <span class="sc">%in%</span> <span class="sc">!!</span>year)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1101,7 +1103,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p>This guide puts <code>!!</code> in front of every local R object used inside <code>filter()</code>, <code>mutate()</code> etc. on a lazy Arrow or DuckDB table, typically code or year lists (<code>%in% !!codes</code>, <code>&gt;= !!min_date</code>). To filter on <code>pnr</code> against the whole cohort, use <code>semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE)</code> instead: it takes a local table directly and needs no <code>!!</code>. The full explanation is in <a href="./function-guide.html#bang-bang-two-exclamation-marks">Functions: overview</a>.</p>
+<p>This guide puts <code>!!</code> in front of every local R object used inside <code>filter()</code>, <code>mutate()</code> etc. on a lazy Arrow or DuckDB table, typically year and code lists and dates (<code>year %in% !!my_years</code>, <code>substr(c_diag, 1, 4) %in% !!my_codes</code>, <code>&gt;= !!min_date</code>). A list of exact values for a text column (<code>pnr</code>, <code>diag_kode_type</code>) goes in a <code>semi_join()</code> instead, for example <code>semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE)</code>: it takes a local table directly and needs no <code>!!</code>, and <code>%in%</code> directly on a text column stops on fastreg 0.14.2 and older (<a href="./extraction-step-by-step.html#in-text-column">Read a register</a>). The full explanation of <code>!!</code> is in <a href="./function-guide.html#bang-bang-two-exclamation-marks">Functions: overview</a>.</p>
 </div>
 </div>
 </div>
@@ -1134,7 +1136,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="immortal-time-bias" class="level2">
 <h2 class="anchored" data-anchor-id="immortal-time-bias">10. Immortal time bias - exposure defined using the future</h2>
-<p><strong>Immortal time bias</strong> arises when a person is given follow-up time during which they could not, by construction, have had the outcome. There is no error and no warning, only an effect estimate that looks too good. It is easy to do with register data, because you define the groups looking back at what eventually happened.</p>
+<p><strong>Immortal time</strong> is follow-up during which, because of how exposure is defined, the outcome could not occur. <strong>Immortal time bias</strong> arises when that time is counted as exposed time, or left out (Suissa 2008, cited at the end of this section). There is no error and no warning, only an effect estimate that looks too good. It is easy to do with register data, because you define the groups looking back at what eventually happened.</p>
 <p>An example with made-up numbers. Question: does bariatric surgery lower mortality in people with type 2 diabetes (T2D)? You take everyone diagnosed with T2D in 2010, split them into a surgery group (had surgery at some point during follow-up) and a no-surgery group, and start counting follow-up for everyone at the diagnosis date.</p>
 <p>To land in the surgery group, a person had to survive long enough to be operated. Say the average wait from diagnosis to surgery is 2 years. Those 2 years are <em>immortal</em>: anyone who died in that window never reached surgery and so fell into the no-surgery group instead. The surgery group has been given about 2 years of guaranteed-alive person-time, labelled as surgery time.</p>
 <table class="caption-top table">
@@ -1183,14 +1185,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The fix is to align time zero: eligibility, exposure assignment and start of follow-up must coincide.</p>
 <ul>
 <li><strong>Risk-set (incidence-density) matching:</strong> start each person’s follow-up at the moment they become exposed, and assign each comparator the <em>same</em> index date (the core rule in <a href="./comparison-cohort.html">Comparison cohort</a>).</li>
-<li><strong>Treat exposure as time-varying:</strong> the person contributes <em>unexposed</em> person-time until surgery, then <em>exposed</em> time after - never exposed time before they were exposed (see <a href="./time-varying.html">Time-varying variables</a>).</li>
+<li><strong>Treat exposure as time-varying:</strong> the person contributes <em>unexposed</em> person-time until surgery, then <em>exposed</em> time after - never exposed time before they were exposed. The start/stop setup with <code>tmerge()</code> is on <a href="./time-varying.html">Time-varying variables</a>; for an exposure that starts at surgery, <code>tdc(surgery_day)</code> with no value is 0 before that day and 1 from it.</li>
 </ul>
-<p>Defining a <em>baseline covariate</em> from post-index information is the same error (e.g.&nbsp;the Open Source Diabetes Classifier, OSDC diabetes type, see <a href="./osdc.html">OSDC</a>). Whenever a variable is built from the future, ask whether you are conditioning on the person having survived to see it. Background: <a href="https://miguelhernan.org/whatifbook">Hernán &amp; Robins, <em>What If</em>, §3.6</a> (target trial, time zero).</p>
+<p>Defining a <em>baseline covariate</em> from post-index information is a related error (e.g.&nbsp;the diabetes type from the Open Source Diabetes Classifier, OSDC, see <a href="./osdc.html#type-uses-future-data">The type is decided with data from after your index date</a>). Whenever a variable is built from the future, ask whether you are conditioning on the person having survived to see it. Background: <a href="https://doi.org/10.1093/aje/kwm324">Suissa 2008</a>, “Immortal time bias in pharmaco-epidemiology”, <em>Am J Epidemiol</em> 167(4):492-499, and Hernán &amp; Robins, <a href="https://miguelhernan.org/whatifbook"><em>Causal Inference: What If</em></a>.</p>
 </section>
 <section id="year-is-not-a-date" class="level2">
 <h2 class="anchored" data-anchor-id="year-is-not-a-date">11. <code>year</code> is a folder name, not a date</h2>
 <p>In a register converted to parquet with fastreg, <code>year</code> says which yearly file a row came from. Filtering on it is fast, because only the files for those years are read, but it does not tell you when anything happened. <code>year == 2020</code> in BEF does not say which quarterly snapshot you have. When the timing matters, use the register’s own date column (<code>hf_vfra</code> in the education register, UDDA, <code>d_inddto</code> in <code>lpr_adm</code>, <code>referencetid</code> in BEF, with <a href="#bef-row-at-date">the rule in pitfall 5</a>). The two uses look identical in the code.</p>
-<p>It is only a year at all if the register arrived as one file per year. Some registers arrive as a single file covering everything, and then every row carries the same <code>year</code> whatever its date. In the delivery this guide was written from, <code>dodsaars</code> spans 1970 to 2001 and says 2024 on every row, and <code>lpr_a_kontakt</code> is one file holding every contact that ended in 2017 or later, so counting by <code>year</code> puts LPR1 (the oldest format of the National Patient Register), LPR2, MiniPAS (records from private hospitals) and LPR3 contacts in the same single year.</p>
+<p>It is only a year at all if the register arrived as one file per year. Some registers arrive as a single file covering everything, and then every row carries the same <code>year</code> whatever its date. In one delivery, <code>dodsaars</code> spans 1970 to 2001 and says 2024 on every row, and <code>lpr_a_kontakt</code> is one file holding every contact that ended in 2017 or later, so counting by <code>year</code> puts LPR1 (the oldest format of the National Patient Register), LPR2, MiniPAS (records from private hospitals) and LPR3 contacts in the same single year.</p>
 <p>Check with <code>count(year)</code> before you filter on it. One value means the column labels the delivery, not the data, and a year filter will return everything or nothing. Use the register’s own date column instead, <code>kont_starttidspunkt</code> in <code>lpr_a_kontakt</code>. It is per register: <code>lpr_diag</code> in the same delivery is split by year, but by the year the contact ended (<a href="./understand-lpr.html#lpr2-open-contacts">Understand LPR</a>), so <code>year == 2016</code> there still includes contacts that started earlier.</p>
 <p>Why four reporting systems end up in one file, and how to filter them, is explained in <a href="./understand-lpr.html#lpr-a-format">Understand LPR</a>. How the <code>year</code> column is made is in <a href="./file-formats.html#year-column">Reading a register that is split by year</a>.</p>
 </section>
@@ -1210,8 +1212,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="lpr-a-not-pure-lpr3" class="level2">
 <h2 class="anchored" data-anchor-id="lpr-a-not-pure-lpr3">13. <code>lpr_a_kontakt</code>/<code>lpr_a_diagnose</code> are not pure LPR3</h2>
-<p>The name suggests these tables hold LPR3 data only. They do not: LPR_A also carries older LPR1, LPR2 and MiniPAS (private-hospital) rows, reloaded into the same table and tagged by <code>lprindberetningssystem</code>, for contacts that ended in 2017 or later (<a href="https://www.dst.dk/extranet/ForskningVariabellister/Bemaerkning/LPR_A_KONTAKT%20-%20Landspatientregistret%20%28LPR3%29%20-Kontaktoplysninger%20omkring%20de%20enkelte%20kontakter.html">DST’s remark on LPR_A_KONTAKT</a>).</p>
-<p>Combine LPR2 (<code>lpr_adm</code>) and LPR_A without filtering, and the same contacts are counted twice, once from each table. Both LPR_A tables need the filter <code>lprindberetningssystem == "LPR3"</code>, and that filter can drop real contacts when your <code>lpr_adm</code> delivery ends before 31 March 2019. Why the tables are mixed is in <a href="./understand-lpr.html#lpr-a-format">Understand LPR</a>, and the code with the check on your own delivery is in <a href="./extract-from-lpr.html#lpr3-filter-caveat">Extract from LPR</a>.</p>
+<p>The name suggests these tables hold LPR3 data only. They do not: LPR_A also carries older LPR1, LPR2 and MiniPAS (private-hospital) rows, reloaded into the same table and tagged by <code>lprindberetningssystem</code>, for contacts that ended in 2017 or later. DST says so for the contact table (<a href="https://www.dst.dk/extranet/ForskningVariabellister/Bemaerkning/LPR_A_KONTAKT%20-%20Landspatientregistret%20%28LPR3%29%20-Kontaktoplysninger%20omkring%20de%20enkelte%20kontakter.html">DST’s remark on LPR_A_KONTAKT</a>).</p>
+<p>Combine LPR2 (<code>lpr_adm</code>) and LPR_A without filtering, and the same contacts are counted twice, once from each table. Both LPR_A tables need the filter <code>lprindberetningssystem == "LPR3"</code>, and that filter can drop real contacts when your <code>lpr_adm</code> delivery ends before 31 March 2019. Why the tables are mixed is in <a href="./understand-lpr.html#lpr-a-format">Understand LPR</a>, and the code with the check on your own delivery, including that both tables have the column, is in <a href="./extract-from-lpr.html#lpr3-filter-caveat">Extract from LPR</a>.</p>
 </section>
 <section id="lpr2-open-contacts" class="level2">
 <h2 class="anchored" data-anchor-id="lpr2-open-contacts">14. LPR2 contacts that never closed are not in <code>lpr_adm</code></h2>

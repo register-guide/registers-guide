@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="The extraction pattern for Danish registers in R: open a register lazily with fastreg or arrow, filter and select, then collect() or compute() in DuckDB.">
 
 <title>Extracting register data step by step in R – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -634,11 +634,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#the-pattern-open-connection-filter-select-fetch" id="toc-the-pattern-open-connection-filter-select-fetch" class="nav-link active" data-scroll-target="#the-pattern-open-connection-filter-select-fetch">The pattern: open connection → filter → select → fetch</a></li>
+  <li><a href="#the-pattern-open-filter-select-collect" id="toc-the-pattern-open-filter-select-collect" class="nav-link active" data-scroll-target="#the-pattern-open-filter-select-collect">The pattern: open → filter → select → collect</a></li>
   <li><a href="#filter-before-collect" id="toc-filter-before-collect" class="nav-link" data-scroll-target="#filter-before-collect">Filter rows and select columns before <code>collect()</code></a>
   <ul class="collapse">
   <li><a href="#compute-vs-collect" id="toc-compute-vs-collect" class="nav-link" data-scroll-target="#compute-vs-collect">Very large registers: <code>compute()</code> instead of <code>collect()</code></a></li>
   </ul></li>
+  <li><a href="#filter-on-a-list" id="toc-filter-on-a-list" class="nav-link" data-scroll-target="#filter-on-a-list">Filter on a list of values</a></li>
   <li><a href="#check-do-you-have-data-or-just-a-connection" id="toc-check-do-you-have-data-or-just-a-connection" class="nav-link" data-scroll-target="#check-do-you-have-data-or-just-a-connection">Check: do you have data or just a connection?</a></li>
   <li><a href="#what-happens-visually" id="toc-what-happens-visually" class="nav-link" data-scroll-target="#what-happens-visually">The pattern as a diagram</a></li>
   <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps">Next steps</a></li>
@@ -667,7 +668,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -679,12 +680,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>This page teaches the one pattern that every extraction in the guide follows: open a register as a lazy connection, filter the rows, select the columns, and only then fetch the result into R with <code>collect()</code>. It assumes your registers can be read: <a href="./parquet-and-fastreg.html">Set up register reading</a> ends with a test read, and <a href="./file-formats.html">Your project folder and its file types</a> explains why parquet registers open lazily. You can try the pattern yourself afterwards in <a href="./first-extraction.html">the practice run</a>. When you are done you can read any extraction in the guide, and you can tell whether an object is data in R or still an unsent query.</p>
-<p>The reason for the pattern is size. <code>read_csv()</code> or <code>readRDS()</code> reads the entire file into memory at once, which works for your own small datasets, but BEF (the population register) and LMDB (the prescription register) have many millions of rows and would crash your session. A lazy connection lets you filter before you fetch, so only the rows you need reach memory.</p>
-<section id="the-pattern-open-connection-filter-select-fetch" class="level2">
-<h2 class="anchored" data-anchor-id="the-pattern-open-connection-filter-select-fetch">The pattern: open connection → filter → select → fetch</h2>
+<p>This page teaches the one pattern that every extraction in the guide follows: open a register as a lazy connection, filter the rows, select the columns, and only then fetch the result into R with <code>collect()</code>. It assumes your registers can be read: <a href="./parquet-and-fastreg.html">Set up register reading</a> ends with a test read, and <a href="./file-formats.html">Your project folder and its file types</a> explains why parquet registers open lazily. When you are done you can read any extraction in the guide, and you can tell whether an object is data in R or still an unsent query.</p>
+<p>The reason for the pattern is size. <code>read_csv()</code> or <code>readRDS()</code> reads the entire file into memory at once, which works for your own small datasets, but BEF (the population register) and LMDB (the prescription register) have many millions of rows and can crash your session. A lazy connection lets you filter before you fetch, so only the rows you need reach memory.</p>
+<section id="the-pattern-open-filter-select-collect" class="level2">
+<h2 class="anchored" data-anchor-id="the-pattern-open-filter-select-collect">The pattern: open → filter → select → collect</h2>
 <p>Think of a supermarket. You can either buy the whole shop and sort at home - or send a shopping list and only have what is on the list delivered. Lazy loading is the latter: you describe what you want, and only fetch the items at the end with <code>collect()</code>.</p>
-<p><strong>Step 1 - open the register</strong> as a lazy connection. Pick the way that matches your project (the rest of the pattern is identical whichever you choose):</p>
+<p><strong>Step 1: open the register</strong> as a lazy connection. Pick the way that matches your project (the rest of the pattern is identical whichever you choose):</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">fastreg (recommended)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">From a path (fastreg)</a></li></ul>
 <div class="tab-content">
@@ -692,7 +693,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;%</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"bef"</span>) <span class="co"># column names in lower case (parquet-and-fastreg.qmd#lower-case-names)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"bef"</span>) <span class="co"># assumes lower-case column names, see the note below</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>This assumes you have pointed fastreg at your registers with one <code>options()</code> call at the top of the script - see <a href="./parquet-and-fastreg.html#fastreg-paths">Point fastreg at your registers</a>. That call is not repeated in the guide’s examples: it belongs at the top of the script, once, not before each read.</p>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
@@ -701,23 +702,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">read_parquet_dataset</span>(</span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"E:/workdata/[projectnumber]/[your-parquet-folder]/bef/"</span></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Use this when the register is not stored the way fastreg expects, so <code>read_register()</code> cannot find it by name. You get the same table, but filter on a date column rather than <code>year</code> if the register has no <code>year=</code> subfolders (<a href="./parquet-and-fastreg.html#when-read-register-fails">why</a>). Arrow’s <code>open_dataset()</code> also opens a path, as an Arrow table (<a href="#arrow-vs-duckdb">Arrow vs. DuckDB</a>).</p>
+<p>Use this when the register is not stored the way fastreg expects, so <code>read_register()</code> cannot find it by name. You get the same table, but filter on a date column rather than <code>year</code> if the register has no <code>year=</code> subfolders (<a href="./parquet-and-fastreg.html#when-read-register-fails">why</a>). Arrow’s <code>open_dataset()</code> also opens a path, as a lazy Arrow dataset (<a href="#arrow-vs-duckdb">Arrow vs. DuckDB</a>).</p>
 </div>
 </div>
 </div>
-<p><strong>Steps 2-3 - filter, select, then fetch.</strong> <code>bef</code> is now a lazy connection (no data has moved). The rest is the same regardless of how you opened it:</p>
+<p><strong>Steps 2-3: filter, select, then collect.</strong> <code>bef</code> is now a lazy connection (no data has moved). The rest is the same regardless of how you opened it:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># filter, select, collect</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Filter rows and select columns - still no data in R</span></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Note: from 2008 one year of BEF holds up to four rows per person (quarterly</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># snapshots). Which row applies on a date: DST pitfalls 5.</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># snapshots). Which row applies on a date: see the link below the code.</span></span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>bef_filtered <span class="ot">&lt;-</span> bef <span class="sc">%&gt;%</span></span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2020</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, koen, foed_dag, familie_id)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, koen, foed_dag, familie_id) <span class="co"># person ID, sex, date of birth, family ID</span></span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. collect() - HERE the selected data is moved into R's memory</span></span>
 <span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>bef_data <span class="ot">&lt;-</span> bef_filtered <span class="sc">%&gt;%</span> <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Steps 1 and 2 are instructions only and cost almost no memory. <code>collect()</code> in step 3 is the only line that moves data.</p>
+<p><code>bef_data</code> may hold more than one row per person (quarterly snapshots). Which row to keep for a date is in <a href="./dst-pitfalls.html#bef-row-at-date">Which row applies on a date</a>.</p>
 <div class="callout callout-style-simple callout-note">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -725,6 +727,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="callout-body-container">
 <p><strong>Column names in lower case.</strong> Column names in DST (Statistics Denmark) registers are not capitalised consistently (<code>PNR</code>, <code>pnr</code>, <code>Pnr</code>). The guide’s code assumes Parquet files with every name in lower case, so it can use <code>pnr</code> (the pseudonymised person ID) everywhere and does not rename columns after reading. fastreg’s <code>convert()</code> writes the names that way. Check yours once, and see what to do if they are upper case, in <a href="./parquet-and-fastreg.html#lower-case-names">Column names in lower case</a>.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-simple callout-warning">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Never write an actual CPR (the Civil Registration System) number (pnr) in your code.</strong> Use only variable names and vectors. A CPR number identifies a person, and a script is the file you are most likely to show a colleague or bring home.</p>
 </div>
 </div>
 </div>
@@ -761,17 +773,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># compute(): run the query and keep the result as a table inside DuckDB</span></span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>lmdb_cohort <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lmdb"</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">&gt;=</span> <span class="dv">2010</span>) <span class="sc">%&gt;%</span> <span class="co"># reduce rows first - compute() is not a shortcut</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, atc, eksd) <span class="sc">%&gt;%</span> <span class="co"># reduce columns first</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">compute</span>()</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co"># lmdb_cohort is still lazy: you can keep filtering and joining on it,</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co"># and every later query reads the stored result instead of the whole register.</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="co"># collect() only at the end, once the result is small:</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>statins <span class="ot">&lt;-</span> lmdb_cohort <span class="sc">%&gt;%</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="co"># C10AA = statins; C10A alone would also catch fibrates, bile acid</span></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="co"># sequestrants, nicotinic acid and ezetimibe</span></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">substr</span>(atc, <span class="dv">1</span>, <span class="dv">5</span>) <span class="sc">==</span> <span class="st">"C10AA"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># reduce columns first: person ID, ATC (Anatomical Therapeutic Chemical)</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="co"># drug code, dispensing date</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, atc, eksd) <span class="sc">%&gt;%</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">compute</span>()</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="co"># lmdb_cohort is still lazy: you can keep filtering and joining on it,</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co"># and every later query reads the stored result instead of the whole register.</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="co"># collect() only at the end, once the result is small:</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>statins <span class="ot">&lt;-</span> lmdb_cohort <span class="sc">%&gt;%</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="co"># C10AA = statins as single substances. C10A alone would also catch</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="co"># fibrates, ezetimibe and other lipid-modifying drugs; combination</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  <span class="co"># products are in C10B. Decide which of these your study needs.</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">substr</span>(atc, <span class="dv">1</span>, <span class="dv">5</span>) <span class="sc">==</span> <span class="st">"C10AA"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -804,27 +819,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <p><code>compute()</code> does not make the data disappear: DuckDB still holds the result in the server’s memory until your R session ends. It only saves you from copying it into R as well, and from re-reading the whole register for every later query. So the rule above still applies: <code>filter()</code> and <code>select()</code> first.</p>
-<p>It works on the DuckDB-backed tables that <code>read_register()</code> and <code>read_parquet_duckdb()</code> give you. On an <code>open_dataset()</code> table (arrow), add <code>to_duckdb()</code> before <code>compute()</code>.</p>
-<div class="callout callout-style-simple callout-note">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p><strong>Later: keeping only your cohort.</strong> Once you have built a study population, you will usually want only your cohort’s people from a register. That is done with <a href="./function-guide.html#semi-join"><code>semi_join()</code></a> against your cohort’s <code>pnr</code>, and it first matters once the cohort exists (<a href="./build-study-population.html">Build your study population</a>).</p>
-</div>
-</div>
-</div>
-<div class="callout callout-style-simple callout-warning">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p><strong>Never write an actual CPR (the Civil Registration System) number (pnr) in your code.</strong> Use only variable names and vectors. A CPR number identifies a person, and a script is the file you are most likely to show a colleague or bring home.</p>
-</div>
-</div>
-</div>
+<p>It works on the DuckDB-backed tables that fastreg’s <code>read_register()</code> and <code>read_parquet_dataset()</code>, and duckplyr’s <code>read_parquet_duckdb()</code>, give you. On an <code>open_dataset()</code> dataset (arrow), add <code>to_duckdb()</code> before <code>compute()</code>.</p>
+</section>
+</section>
+<section id="filter-on-a-list" class="level2">
+<h2 class="anchored" data-anchor-id="filter-on-a-list">Filter on a list of values</h2>
+<p>Two things can surprise you when a lazy query filters on a list of codes or years: a list you made in R inside <code>filter()</code>, and <code>%in%</code> on a text column.</p>
 <details>
 <summary>
 What <code>!!</code> means, and when you need it
@@ -843,7 +843,7 @@ What <code>!!</code> means, and when you need it
 </div>
 </div>
 </div>
-<p>The other place this comes up is subsetting a register to your cohort’s <code>pnr</code>. There you use <code>semi_join()</code>, which takes an ordinary local table and avoids <code>!!</code> entirely. See <a href="./extract-from-lpr.html">Extract from LPR (the National Patient Register)</a>.</p>
+<p>The other place this comes up is subsetting a register to your cohort’s <code>pnr</code>. There you use <code>semi_join(..., copy = TRUE)</code>, which copies the small local table into the register’s source and avoids <code>!!</code> entirely. See <a href="./function-guide.html#semi-join"><code>semi_join()</code></a>.</p>
 </details>
 <div id="in-text-column" class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
@@ -851,7 +851,7 @@ What <code>!!</code> means, and when you need it
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong><code>%in%</code> directly on a text column stops on fastreg 0.14.2 and older.</strong> On a register opened with <code>read_register()</code> from fastreg 0.14.1, the CRAN release, <code>filter(c_diagtype %in% c("A", "B"))</code> stops at <code>collect()</code> with the error “Arrow table filter pushdown … not supported yet”. On 0.15.4 the same filter ran without an error (synthetic data, December 2026; <a href="./parquet-and-fastreg.html#fastreg-versions">versions</a>). Three forms work on 0.14.1:</p>
+<p><strong><code>%in%</code> directly on a text column stops when arrow hands the data to DuckDB.</strong> That happens with <code>read_register()</code> and <code>read_parquet_dataset()</code> from fastreg 0.14.1, the CRAN release, and with <code>open_dataset() %&gt;% to_duckdb()</code> (tested with arrow 23.0.1.2 and duckdb 1.5.2): <code>filter(c_diagtype %in% c("A", "B"))</code> stops at <code>collect()</code> with the error “Arrow table filter pushdown … not supported yet”. On fastreg 0.15.4, <code>read_register()</code> ran the same filter without an error (synthetic data, December 2026; <a href="./parquet-and-fastreg.html#fastreg-versions">versions</a>). Three forms work on 0.14.1:</p>
 <ul>
 <li><code>%in%</code> on a number column: <code>filter(year %in% !!my_years)</code>.</li>
 <li><code>%in%</code> on the result of a function: <code>filter(substr(c_diag, 1, 4) %in% !!my_codes)</code>, as in the fold-out above.</li>
@@ -861,7 +861,16 @@ What <code>!!</code> means, and when you need it
 </div>
 </div>
 </div>
-</section>
+<div class="callout callout-style-simple callout-note">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p><strong>Later: keeping only your cohort.</strong> Once you have built a study population, you will usually want only your cohort’s people from a register. That is done with <a href="./function-guide.html#semi-join"><code>semi_join()</code></a> against your cohort’s <code>pnr</code>, and it first matters once the cohort exists (<a href="./build-study-population.html">Build your study population</a>).</p>
+</div>
+</div>
+</div>
 </section>
 <section id="check-do-you-have-data-or-just-a-connection" class="level2">
 <h2 class="anchored" data-anchor-id="check-do-you-have-data-or-just-a-connection">Check: do you have data or just a connection?</h2>
@@ -888,33 +897,33 @@ What <code>!!</code> means, and when you need it
 </tr>
 <tr class="even">
 <td><code>"prudent_duckplyr_df" "duckplyr_df" "tbl_df" "tbl" "data.frame"</code></td>
-<td>Unsent DuckDB query (from <code>read_parquet_duckdb()</code>, and from <code>read_register()</code> in fastreg 0.14.3 or newer)</td>
-<td>Add <code>%&gt;% collect()</code></td>
+<td>Unsent DuckDB query (from duckplyr’s <code>read_parquet_duckdb()</code>, and from <code>read_register()</code> and <code>read_parquet_dataset()</code> in fastreg 0.14.3 or newer)</td>
+<td><code>filter()</code> and <code>select()</code> first, then <code>%&gt;% collect()</code></td>
 </tr>
 <tr class="odd">
 <td><code>"tbl_duckdb_connection"</code> …</td>
-<td>Unsent DuckDB query (from <code>to_duckdb()</code>, and from <code>read_register()</code> in fastreg 0.14.2 or older)</td>
-<td>Add <code>%&gt;% collect()</code></td>
+<td>Unsent DuckDB query (from <code>read_register()</code> and <code>read_parquet_dataset()</code> in fastreg 0.14.2 or older, and from arrow’s <code>to_duckdb()</code>)</td>
+<td><code>filter()</code> and <code>select()</code> first, then <code>%&gt;% collect()</code></td>
 </tr>
 <tr class="even">
 <td><code>"FileSystemDataset"</code> … <code>"ArrowObject"</code></td>
-<td>Arrow connection (from <code>open_dataset()</code>)</td>
-<td>Filter/select, then <code>%&gt;% collect()</code></td>
+<td>Arrow connection (from <code>open_dataset()</code> with nothing after it)</td>
+<td><code>filter()</code> and <code>select()</code> first, then <code>%&gt;% collect()</code></td>
 </tr>
 <tr class="odd">
 <td><code>"arrow_dplyr_query"</code></td>
 <td>Unsent Arrow query</td>
-<td>Add <code>%&gt;% collect()</code></td>
+<td><code>filter()</code> and <code>select()</code> first, then <code>%&gt;% collect()</code></td>
 </tr>
 </tbody>
 </table>
-<p>Which of the two DuckDB rows you get from <code>read_register()</code> depends on the fastreg version (<a href="./parquet-and-fastreg.html#fastreg-versions">versions</a>). The duckplyr result says <code>"data.frame"</code> even though nothing has been fetched yet: look for <code>"prudent_duckplyr_df"</code>. As long as that is in the list, the data has not been collected. (<code>"Table"</code> is an Arrow table that is already in memory, which you rarely meet in this guide.)</p>
+<p>Which of the two DuckDB rows you get from <code>read_register()</code> or <code>read_parquet_dataset()</code> depends on the fastreg version (<a href="./parquet-and-fastreg.html#fastreg-versions">versions</a>). The duckplyr result says <code>"data.frame"</code> even though nothing has been fetched yet: look for <code>"prudent_duckplyr_df"</code>. As long as that is in the list, the data has not been collected. (<code>"Table"</code> is an Arrow table that is already in memory, which you rarely meet in this guide.)</p>
 <details>
 <summary>
 RAM is shared: clean up with <code>rm()</code> and <code>gc()</code> after large extractions
 </summary>
 <p>On DST all users share the server’s memory. When the memory bar in RStudio turns red, it slows everyone’s sessions.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span>(large_register)   <span class="co"># removes the object from your R session (disappears from the list in the top right of RStudio)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span>(bef_data)         <span class="co"># the collected data frame; removing a lazy connection frees almost nothing</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">gc</span>()                 <span class="co"># frees memory R no longer uses, so it can be handed back</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>rm()</code> removes the object from your active session - it can no longer be used in code and disappears from the Environment panel (top right in RStudio).</p>
 <p><code>gc()</code> (<em>garbage collection</em>) does not affect your session - all your other objects are still there. R normally holds on to freed memory a little longer, because it is faster to reuse than to request new memory from the operating system. <code>gc()</code> makes R free that memory now, so it can be returned to the operating system and become available to other users on the shared DST server (how much is actually handed back, and when, depends on the system). You lose nothing - it helps your colleagues.</p>
@@ -930,7 +939,7 @@ RAM is shared: clean up with <code>rm()</code> and <code>gc()</code> after large
 
 <pre class="mermaid mermaid-js">flowchart TD
     P[("Parquet register&lt;br&gt;on the DST server")]:::store
-    L["read_register() or open_dataset()"]:::lazy
+    L["read_register() or read_parquet_dataset()"]:::lazy
     F["filter() - choose rows"]:::lazy
     S["select() - choose columns"]:::lazy
     J["inner_join() - link (optional)"]:::lazy
@@ -961,7 +970,7 @@ RAM is shared: clean up with <code>rm()</code> and <code>gc()</code> after large
 Parquet, Arrow and DuckDB: what each one is and when each is used
 </summary>
 <p>You do not need to know these names to use the pattern above, but here is what happens under the hood.</p>
-<p><strong>Parquet</strong> is a file format that stores data <em>column by column</em> rather than row by row. If you only want <code>pnr</code> and <code>year</code>, the computer reads only those two columns - not the rest. That is why it is fast. Getting your registers into parquet is covered on <a href="./parquet-and-fastreg.html#convert-sas-to-parquet">Convert SAS files to Parquet</a>.</p>
+<p><strong>Parquet</strong> is the file format the registers are stored in. It stores data column by column, so the engine reads only the columns you ask for (<a href="./parquet-and-fastreg.html#what-is-parquet">What is parquet, and why use it?</a>).</p>
 <p><strong>Arrow</strong> and <strong>DuckDB</strong> are the two engines that run your query against the parquet. Both are lazy and both end at <code>collect()</code>, so your code looks the same either way. The difference is coverage:</p>
 <table class="caption-top table">
 <colgroup>
@@ -980,7 +989,7 @@ Parquet, Arrow and DuckDB: what each one is and when each is used
 <tr class="odd">
 <td>You get one from</td>
 <td><code>open_dataset()</code></td>
-<td><code>read_register()</code> (fastreg), or <code>to_duckdb()</code></td>
+<td><code>read_register()</code> or <code>read_parquet_dataset()</code> (fastreg), or <code>to_duckdb()</code></td>
 </tr>
 <tr class="even">
 <td>Speed</td>
@@ -998,7 +1007,7 @@ Parquet, Arrow and DuckDB: what each one is and when each is used
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">open_dataset</span>(<span class="st">"path/to/bef/"</span>) <span class="sc">%&gt;%</span> <span class="fu">to_duckdb</span>()   <span class="co"># now queried by DuckDB</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>read_register()</code> hands you a DuckDB-backed table already, so this step is built in and you do not call <code>to_duckdb()</code> yourself.</p>
 <p>If you hit an error about an <em>“unsupported function”</em> in Arrow, that is the coverage gap: switch to DuckDB with <code>to_duckdb()</code>, or <code>collect()</code> into R first and do the operation there.</p>
-<p>The handover has one gap of its own: <code>%in%</code> directly on a text column stops with an error. See <a href="#in-text-column">the warning under Filter rows</a>.</p>
+<p>The handover has one gap of its own: <code>%in%</code> directly on a text column stops with an error. See <a href="#in-text-column">the <code>%in%</code> warning</a>.</p>
 </details>
 </section>
 <section id="next-steps" class="level2">

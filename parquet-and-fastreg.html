@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -694,15 +694,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>If your registers are in parquet but not in that layout, you can still follow the guide: open each register by its full path with fastreg’s <code>read_parquet_dataset()</code> instead of <code>read_register()</code>, and filter on a date column where the examples filter on <code>year</code> (<a href="#when-read-register-fails">how</a>).</p>
 <section id="what-is-parquet" class="level2">
 <h2 class="anchored" data-anchor-id="what-is-parquet">What is parquet, and why use it?</h2>
-<p><strong>Parquet</strong> is a file format built for exactly the kind of work this guide does: a large table, read many times, usually filtered down to a few columns and a cohort’s worth of rows. A SAS file (<code>.sas7bdat</code>) or an <code>.rds</code> file has to be read in whole before you can use any of it; parquet lets you open a <em>connection</em> and read only what you actually ask for.</p>
+<p><strong>Parquet</strong> is a file format built for exactly the kind of work this guide does: a large table, read many times, usually filtered down to a few columns and a cohort’s worth of rows. With haven’s <code>read_sas()</code> or base R’s <code>readRDS()</code>, every row of a SAS file (<code>.sas7bdat</code>) or an <code>.rds</code> file comes into R before you can filter it. Parquet lets you open a <em>connection</em> and read only what you actually ask for.</p>
 <p>That is why a filtered, cohort-sized extract from a register with tens of millions of rows can come back in seconds, without ever loading the whole register into RAM, and why almost every register on DST (Statistics Denmark) is worth converting to parquet once. The lazy pattern itself is explained in <a href="./extraction-step-by-step.html">Read a register: open, filter, select, collect</a>.</p>
 </section>
 <section id="check-file-types" class="level2">
 <h2 class="anchored" data-anchor-id="check-file-types">Step 1 - Check that your registers are in parquet</h2>
 <p>Open File Explorer on the server and look in the two folders under your project number (<a href="./file-formats.html#what-a-project-folder-looks-like">what a project folder looks like</a>). Start with <code>E:/workdata/[projectnumber]/</code>: in the layout this guide’s examples follow, the converted registers are in a folder of their own there, and its name differs between projects. Then look in <code>E:/rawdata/[projectnumber]/</code>, where DST delivers the registers. Open the folder of one register and look at the file endings:</p>
 <ul>
-<li><strong><code>.parquet</code>, in subfolders named <code>year=2019</code>, <code>year=2020</code> and so on</strong>: the register is converted with fastreg. Note the path of the folder that holds the register folders (the folder where you see <code>bef/</code>): you need it in step 3.</li>
-<li><strong><code>.parquet</code>, but no <code>year=</code> subfolders</strong>: the registers are in parquet, but not in fastreg’s layout, so <code>read_register()</code> cannot find them by name. Do step 2, then go to <a href="#when-read-register-fails">When <code>read_register()</code> cannot find the register</a> instead of steps 3 and 4.</li>
+<li><strong><code>.parquet</code> files named <code>part-...</code>, in subfolders named <code>year=2019</code>, <code>year=2020</code> and so on</strong>: the register is in fastreg’s layout (fastreg’s own conversion writes it, and so does the arrow code further down this page). Note the path of the folder that holds the register folders (the folder where you see <code>bef/</code>): you need it in step 3.</li>
+<li><strong><code>.parquet</code>, but no <code>year=</code> subfolders</strong>: the registers are in parquet, but not in fastreg’s layout, so <code>read_register()</code> cannot find them by name. Note the path of the folder that holds the register folders, do steps 2 and 3, then go to <a href="#when-read-register-fails">When <code>read_register()</code> cannot find the register</a> instead of step 4.</li>
 <li><strong><code>.sas7bdat</code>, and no parquet copy in either folder</strong>: that register is not converted. SAS files under <code>rawdata/</code> alone do not tell you that: they are the originals, and a converted copy can be under <code>workdata/</code>. Look at a few more registers, because a project can have some converted and others not. Ask in the project before you convert anything, so that two people do not convert the same registers. Then do step 2, follow <a href="#convert-sas-to-parquet">Convert SAS files to Parquet</a> and come back to step 3.</li>
 </ul>
 <p>If you cannot find the registers at all, ask the person who set the project up, or your data manager.</p>
@@ -729,14 +729,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td>0.14.2 or older</td>
 <td>CRAN (the Comprehensive R Archive Network, where R packages are published): <code>install.packages("fastreg")</code> gives 0.14.1 (December 2026)</td>
-<td><code>"tbl_duckdb_connection"</code>: arrow opens the parquet, DuckDB runs the query</td>
+<td><code>"tbl_duckdb_connection"</code>: arrow opens the parquet, DuckDB (a database engine that runs inside R) runs the query</td>
 <td>No</td>
 <td>No: <a href="#when-read-register-fails">use the full path</a></td>
 </tr>
 <tr class="even">
 <td>0.14.3 to 0.15.1</td>
 <td><a href="https://github.com/dp-next/fastreg">GitHub</a></td>
-<td><code>"prudent_duckplyr_df"</code>: a duckplyr table, which also says <code>"data.frame"</code> although nothing is fetched yet</td>
+<td><code>"prudent_duckplyr_df"</code>: a duckplyr table (duckplyr is a DuckDB-backed version of dplyr), which also says <code>"data.frame"</code> although nothing is fetched yet</td>
 <td>Yes: <a href="./log-in-dst.html#update-duckplyr">Log in to DST</a></td>
 <td>No: <a href="#when-read-register-fails">use the full path</a></td>
 </tr>
@@ -822,12 +822,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>The <code>options()</code> call has not been run in this session, and your working directory is outside the project folder</td>
 <td>Run the <code>options()</code> call from <a href="#fastreg-paths">step 3</a>, then the test again</td>
 </tr>
+<tr class="odd">
+<td><code>There seems to be multiple Parquet datasets with the same name but in different locations</code></td>
+<td>Two folders under your paths hold a register with that name, for example an old and a new conversion</td>
+<td>The message lists both paths. Set the two paths in step 3 so that only one copy is below them (fastreg searches both), or read the one you want with <code>read_parquet_dataset()</code> and its full path</td>
+</tr>
 </tbody>
 </table>
 </section>
 <section id="lower-case-names" class="level3">
 <h3 class="anchored" data-anchor-id="lower-case-names">Column names in lower case</h3>
-<p>The code in this guide assumes Parquet files whose column names are in lower case: <code>pnr</code>, <code>koen</code>, <code>foed_dag</code>, not <code>PNR</code>, <code>KOEN</code>, <code>FOED_DAG</code>. R treats <code>pnr</code> and <code>PNR</code> as two different names, so code written for one stops on the other, for example with “Column <code>pnr</code> not found”. Look at the names in the five rows the test printed:</p>
+<p>The code in this guide assumes Parquet files whose column names are in lower case: <code>pnr</code>, <code>koen</code>, <code>foed_dag</code>, not <code>PNR</code>, <code>KOEN</code>, <code>FOED_DAG</code>. R treats <code>pnr</code> and <code>PNR</code> as two different names, so code written for one usually stops on the other, for example with “Column <code>pnr</code> doesn’t exist” from <code>select()</code> or “object ‘pnr’ not found” from <code>filter()</code>. Look at the names in the five rows the test printed:</p>
 <ul>
 <li><strong>Converted with fastreg’s <code>convert()</code></strong>: the names are already lower case. <code>convert()</code> lower-cases every column name when it writes the files (<a href="https://dp-next.github.io/fastreg/articles/fastreg.html">fastreg: Get started</a>).</li>
 <li><strong>Converted another way</strong>: lower-case the names before you write the Parquet files, while the data is still an ordinary data frame in R, as the <a href="#convert-a-whole-file">haven and arrow example</a> below does with <code>rename_with(tolower)</code>.</li>
@@ -864,13 +869,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>The setup is done. Go on to <a href="./extraction-step-by-step.html">Read a register: open, filter, select, collect</a>.</p>
+<p>If the test read worked, the setup is done. Go on to <a href="./extraction-step-by-step.html">Read a register: open, filter, select, collect</a>.</p>
 <p>The rest of the page is for special cases: <a href="#convert-sas-to-parquet">converting SAS files to parquet</a> (once per project, and usually one person does it for everyone), <a href="#when-read-register-fails">registers that <code>read_register()</code> cannot find by name</a>, and <a href="#duckdb-views">heavy whole-population joins that must stay inside DuckDB</a>.</p>
 </section>
 <section id="convert-sas-to-parquet" class="level2">
 <h2 class="anchored" data-anchor-id="convert-sas-to-parquet">Convert SAS files to Parquet</h2>
 <p>Do <a href="#check-file-types">step 1</a> first. SAS files under <code>rawdata/</code> are the originals and do not show that nothing is converted: a parquet copy can be under <code>workdata/</code>. Ask in the project before you convert anything.</p>
-<p>Most projects on DST receive registers as SAS files (<code>.sas7bdat</code>). A SAS file has to be read in whole before you can use any of it, so to read a register lazily (only the rows and columns you ask for), it must be converted to parquet <strong>once</strong>. After that you use it exactly like any other register. If your project’s registers are already converted, skip this section. When you have converted them, go on with <a href="#fastreg-paths">step 3</a>.</p>
+<p>Most projects on DST receive registers as SAS files (<code>.sas7bdat</code>). R cannot filter a SAS file’s rows while it reads it (unless SAS itself does it, see the tip under <a href="#convert-a-whole-file">Convert a whole file</a>), so to read a register lazily (only the rows and columns you ask for), it must be converted to parquet <strong>once</strong>. After that you use it exactly like any other register. If your project’s registers are already converted, skip this section. When you have converted them, go on with <a href="#fastreg-paths">step 3</a>.</p>
 <section id="choose-a-converter" class="level3">
 <h3 class="anchored" data-anchor-id="choose-a-converter">Choose a way to convert</h3>
 <p>Any tool that writes parquet will do. What matters for the rest of this guide is how the result is laid out:</p>
@@ -910,19 +915,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p><strong>Why this guide uses fastreg.</strong> For the conversion itself. It reads the SAS file in chunks, so a large register never has to fit in the server’s shared RAM. It takes the year from the file name, so the yearly files DST delivers become one register with a <code>year</code> column. And its pipeline converts all of a project’s registers in one run, which can be run again when a register is updated. That you can then read a register by name is a convenience on top.</p>
+<p><strong>Why this guide uses fastreg.</strong> Mainly for the conversion. It reads the SAS file in chunks, so a large register never has to fit in the server’s shared RAM. It takes the year from the file name, so the yearly files DST delivers become one register with a <code>year</code> column. And its pipeline converts all of a project’s registers in one run, which can be run again when a register is updated. That you can then read a register by name is a convenience on top.</p>
 <p>Two things count against it. It is a young package that changes quickly: several notes on this page are about differences between its versions. And it is written at Steno Diabetes Center Aarhus, the same research centre as this guide, so we know it better than the alternatives. If your project already converts another way, that may serve you just as well: what matters is the layout above.</p>
 </section>
 <section id="recommended-convert-with-fastreg" class="level3">
 <h3 class="anchored" data-anchor-id="recommended-convert-with-fastreg">Convert with fastreg</h3>
-<p>The <a href="https://dp-next.github.io/fastreg/"><code>fastreg</code></a> package (dp-next, on the Comprehensive R Archive Network, where R packages are published, CRAN) converts SAS registers to Parquet, one folder per year, and lets you read them back by <strong>name</strong>.</p>
+<p>The <a href="https://dp-next.github.io/fastreg/"><code>fastreg</code></a> package (on CRAN) converts SAS registers to Parquet, one folder per year, and lets you read them back by <strong>name</strong>.</p>
 <div class="callout callout-style-simple callout-important">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Use fastreg’s own guide for the conversion code.</strong> The exact commands are documented - and kept up to date by the maintainers - in fastreg’s <a href="https://dp-next.github.io/fastreg/articles/fastreg.html">Getting started vignette</a>. We link to the relevant section below instead of reproducing code that could drift out of date. You install it once with <code>install.packages("fastreg")</code> and point it at your raw-data and output folders as shown there.</p>
+<p><strong>Use fastreg’s own guide for the conversion code.</strong> The exact commands are documented - and kept up to date by the maintainers - in fastreg’s <a href="https://dp-next.github.io/fastreg/articles/fastreg.html">Getting started vignette</a>. We link to the relevant section below instead of reproducing code that could drift out of date. Point it at your raw-data and output folders as shown there.</p>
 </div>
 </div>
 </div>
@@ -932,7 +937,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="convert-many-files-at-once" class="level4">
 <h4 class="anchored" data-anchor-id="convert-many-files-at-once">Convert many files at once</h4>
-<p>To convert a <strong>whole workspace</strong>, the fastreg team recommends its <strong><code>targets</code> pipeline</strong>: <code>use_template()</code> copies a ready-to-run pipeline that converts all your registers in parallel - reproducibly, and re-runnable when a register is updated. See <a href="https://dp-next.github.io/fastreg/articles/fastreg.html#converting-multiple-registers-in-parallel">Converting multiple registers in parallel</a>.</p>
+<p>To convert a <strong>whole workspace</strong>, the fastreg team recommends its <strong><code>targets</code> pipeline</strong> (targets is an R package that runs the steps of a pipeline and skips those that are already up to date): <code>use_template()</code> copies a ready-to-run pipeline that converts all your registers in parallel - reproducibly, and re-runnable when a register is updated. See <a href="https://dp-next.github.io/fastreg/articles/fastreg.html#converting-multiple-registers-in-parallel">Converting multiple registers in parallel</a>.</p>
 </section>
 </section>
 <section id="convert-a-whole-file" class="level3">
@@ -944,7 +949,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;%, rename_with(), mutate()</span></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate) <span class="co"># year()</span></span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>sas_file <span class="ot">&lt;-</span> <span class="st">"E:/rawdata/[projectnumber]/rawdata/my_register.sas7bdat"</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>sas_file <span class="ot">&lt;-</span> <span class="st">"E:/rawdata/[projectnumber]/Grunddata/[register-folder]/my_register.sas7bdat"</span> <span class="co"># EDIT: the file's path in File Explorer, with / not backslashes</span></span>
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>out_dir <span class="ot">&lt;-</span> <span class="st">"E:/workdata/[projectnumber]/[your-parquet-folder]/my_register/"</span></span>
 <span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Read the whole SAS file into R - the whole register is now in RAM.</span></span>
@@ -1040,7 +1045,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>All three hand you a lazy <strong>DuckDB table</strong>, and everything after the first line works as after <code>read_register()</code>, with one exception: <strong>a register that does not sit in <code>year=YYYY</code> folders has no usable <code>year</code>.</strong> Filter on the register’s own date column instead, as in the code below. What <code>year</code> looks like then depends on the layout and the fastreg version:</p>
+<p>All three hand you a <strong>DuckDB table</strong>, and everything after the first line works as after <code>read_register()</code>. On fastreg 0.14.2 or older, though, <code>read_parquet_file()</code> has already read the whole file into memory (<a href="#convert-a-whole-file">single file</a>). There is one exception: <strong>a register that does not sit in <code>year=YYYY</code> folders has no usable <code>year</code>.</strong> Filter on the register’s own date column instead, as in the code below. What <code>year</code> looks like then depends on the layout and the fastreg version:</p>
 <ul>
 <li><strong>In a <code>year=__HIVE_DEFAULT_PARTITION__</code> folder</strong> (from <code>convert()</code>), on any fastreg version, and <strong>in a folder with no <code>year=</code> subfolders on fastreg 0.14.2 or older</strong>: the column is there, but every value is <code>NA</code>, so <code>filter(year == 2019)</code> returns no rows without an error.</li>
 <li><strong>In a folder with no <code>year=</code> subfolders on fastreg 0.14.3 or newer</strong>: there is no <code>year</code> column, so <code>filter(year == 2019)</code> stops with an error.</li>
@@ -1070,7 +1075,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. If it is a single file rather than a folder, use read_parquet_file()</span></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>table <span class="ot">&lt;-</span> <span class="fu">read_parquet_file</span>(</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>my_table <span class="ot">&lt;-</span> <span class="fu">read_parquet_file</span>(</span>
 <span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>  <span class="st">"E:/workdata/[projectnumber]/[your-parquet-folder]/my_table.parquet"</span></span>
 <span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
@@ -1122,10 +1127,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. When finished</span></span>
 <span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a><span class="fu">dbDisconnect</span>(con, <span class="at">shutdown =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Edit <code>parquet_dir</code> to your own project. If a register sits in one flat folder with no year subfolders, change <code>/**/*.parquet</code> to <code>/*.parquet</code> in <code>open_register()</code> and leave out <code>hive_partitioning</code>.</p>
+<p>Edit <code>parquet_dir</code> to your own project. The same <code>open_register()</code> also reads a register stored as one flat folder of parquet files, because <code>**</code> also matches no subfolder at all. That register then has no <code>year</code> column, so filter on a date column.</p>
 <p><strong>Why this, and not <code>read_register()</code>, for these steps:</strong></p>
 <ul>
-<li><strong>Nothing is computed in R behind your back.</strong> From fastreg 0.14.3, <code>read_register()</code> hands you a <code>duckplyr</code> table. duckplyr uses the same DuckDB engine, but when it cannot translate a step it falls back to computing that step in R’s memory instead, with no warning. fastreg opens registers as “thrifty”, so for a large table that fallback stops with a materialization error rather than running in the database; for a smaller one the data quietly ends up in RAM. A <code>tbl()</code> on a plain DBI connection uses <code>dbplyr</code>, which only ever sends SQL to DuckDB, and <code>show_query()</code> shows you exactly what it sent.</li>
+<li><strong>Nothing is computed in R behind your back.</strong> From fastreg 0.14.3, <code>read_register()</code> hands you a <code>duckplyr</code> table. duckplyr uses the same DuckDB engine, but when it cannot translate a step it falls back to computing that step in R’s memory instead, with no warning. fastreg opens registers as “thrifty” (duckplyr’s setting that only brings a result into R by itself when it is small), so for a large table that fallback stops with a materialization error rather than running in the database; for a smaller one the data quietly ends up in RAM. A <code>tbl()</code> on a plain DBI connection uses <code>dbplyr</code>, which only ever sends SQL to DuckDB, and <code>show_query()</code> shows you exactly what it sent.</li>
 <li><strong>Both registers on one connection.</strong> A join runs inside the database only when both sides live on the same connection. Two tables opened separately either fail with an error asking for <code>copy = TRUE</code>, or have to be collected into R first, which is exactly what a whole-population step cannot afford.</li>
 <li><strong>Exact quantiles.</strong> DuckDB computes <code>quantile()</code> exactly, interpolating the same way as R’s default. Arrow datasets queried directly give <em>approximate</em> quantiles (up to about 1% off in testing, with a warning), which is not good enough for cutpoints.</li>
 <li><strong>It can spill to disk.</strong> With <code>memory_limit</code> and <code>temp_directory</code> set, DuckDB writes intermediate results to disk instead of running out of RAM.</li>

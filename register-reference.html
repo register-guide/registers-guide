@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Variable names for common Danish registers at Statistics Denmark (DST): BEF, DOD, DODSAARS, VNDS, LPR2, LPR3, SKS procedures, MFR, LMDB, UDDA, UDDF, FAIK, IND, AKM and the DRG registers.">
 
 <title>Overview of Danish registers at DST – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -658,8 +658,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#sks-procedures" id="toc-sks-procedures" class="nav-link" data-scroll-target="#sks-procedures">5. LPR - SKS procedure codes</a>
   <ul class="collapse">
   <li><a href="#lpr-sksopr" id="toc-lpr-sksopr" class="nav-link" data-scroll-target="#lpr-sksopr">lpr_sksopr - LPR2 SKS procedures (1996 to 31 March 2019)</a></li>
+  <li><a href="#lpr-sksube" id="toc-lpr-sksube" class="nav-link" data-scroll-target="#lpr-sksube">lpr_sksube - SKS examinations and treatments (1999 to 31 March 2019)</a></li>
   <li><a href="#lpr3-procedures" id="toc-lpr3-procedures" class="nav-link" data-scroll-target="#lpr3-procedures">lpr_a_procregistrering - LPR3 SKS procedures (2019 and onwards)</a></li>
-  <li><a href="#lpr-sksube" id="toc-lpr-sksube" class="nav-link" data-scroll-target="#lpr-sksube">lpr_sksube - SKS examinations and treatments (ZZ codes)</a></li>
   <li><a href="#combination-across-the-full-period" id="toc-combination-across-the-full-period" class="nav-link" data-scroll-target="#combination-across-the-full-period">SKS procedures from LPR2 and LPR3 in one table</a></li>
   </ul></li>
   <li><a href="#lmdb" id="toc-lmdb" class="nav-link" data-scroll-target="#lmdb">6. LMDB - Prescription Register</a></li>
@@ -711,7 +711,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 9, 2026</p>
     </div>
   </div>
   
@@ -1059,7 +1059,7 @@ Where this comes from, and why it can still be wrong
 <p>Key columns, the ones you use in the code, are marked in bold. Names are shown in lower case. A column name that is a link has a note under its table with what its codes are and what is worth knowing before you use it. Click the name to open a card with that one column: its label, its code system and its note.</p>
 <details>
 <summary>
-How to read the code examples: <code>read_register()</code> vs <code>open_dataset()</code>
+How to read the code examples: <code>read_register()</code> or <code>read_parquet_dataset()</code>
 </summary>
 <p>The code on this page opens registers with <code>read_register("registername")</code> (fastreg, by name - recommended). That requires fastreg set up with the path to your registers (<a href="./parquet-and-fastreg.html#fastreg-paths">Point fastreg at your registers</a>). If they are still SAS (a statistics program) files, convert them first (<a href="./parquet-and-fastreg.html#convert-sas-to-parquet">Convert SAS files to Parquet</a>).</p>
 <p>If your registers are not stored the way fastreg expects, use <code>read_parquet_dataset("path/to/register/")</code> (also from fastreg) instead and replace the path with your project’s parquet folder. Everything else in the examples works the same either way.</p>
@@ -1620,6 +1620,24 @@ All other columns (3)
 <li><code>pnr</code> joins to <strong>BEF</strong> (many-to-one).</li>
 </ul>
 <p>The extract for a cohort, what to do if DOD is only delivered as SAS, and the check of how far your own DOD reaches are on <a href="./death-and-emigration.html#date-of-death">Death and emigration</a>.</p>
+<details>
+<summary>
+Do you ever need both DOD and DODSAARS?
+</summary>
+<p>Only if your own DOD delivery does not reach back far enough for your study period. Then stack DOD and <a href="#dodsaars">DODSAARS</a> (described below), renaming so the date columns match, and note that the two registers overlap for 1970-2001 - so without the <code>distinct()</code> every early death is counted twice:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)   <span class="co"># %&gt;%, select(), collect(), bind_rows(), mutate(), distinct()</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>deaths <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(                          <span class="co"># bind_rows() needs tables in R, hence collect()</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># column names in lower case (parquet-and-fastreg.qmd#lower-case-names)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_register</span>(<span class="st">"dod"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(pnr, <span class="at">death_date =</span> doddato) <span class="sc">%&gt;%</span> <span class="fu">collect</span>(),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_register</span>(<span class="st">"dodsaars"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(pnr, <span class="at">death_date =</span> d_dodsdto) <span class="sc">%&gt;%</span> <span class="fu">collect</span>()</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">death_date =</span> <span class="fu">as.Date</span>(death_date)) <span class="sc">%&gt;%</span> <span class="co"># one date type for both</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)              <span class="co"># keeps the DOD row, since it comes first</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </section>
 <section id="dodsaars" class="level3">
 <h3 class="anchored" data-anchor-id="dodsaars">DODSAARS - Cause of Death Register (ends 2001)</h3>
@@ -2655,24 +2673,6 @@ Value sets for the coded columns (1)
 <ul>
 <li><strong><code>icd10</code>:</strong> <a href="https://icd.who.int/browse10/">WHO ICD-10 browser</a>.</li>
 </ul>
-</details>
-<details>
-<summary>
-Do you ever need both DOD and DODSAARS?
-</summary>
-<p>Only if your own DOD delivery does not reach back far enough for your study period. Then stack them, renaming so the date columns match, and note that the two registers overlap for 1970-2001 - so without the <code>distinct()</code> every early death is counted twice:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)   <span class="co"># %&gt;%, select(), collect(), bind_rows(), mutate(), distinct()</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>deaths <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(                          <span class="co"># bind_rows() needs tables in R, hence collect()</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># column names in lower case (parquet-and-fastreg.qmd#lower-case-names)</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_register</span>(<span class="st">"dod"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(pnr, <span class="at">death_date =</span> doddato) <span class="sc">%&gt;%</span> <span class="fu">collect</span>(),</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">read_register</span>(<span class="st">"dodsaars"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(pnr, <span class="at">death_date =</span> d_dodsdto) <span class="sc">%&gt;%</span> <span class="fu">collect</span>()</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">death_date =</span> <span class="fu">as.Date</span>(death_date)) <span class="sc">%&gt;%</span> <span class="co"># one date type for both</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)              <span class="co"># keeps the DOD row, since it comes first</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </section>
 </section>
@@ -5294,7 +5294,7 @@ Value sets for the coded columns (2)
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Before you join these two tables: <code>lpr_a_kontakt</code>/<code>lpr_a_diagnose</code> are not pure LPR3.</strong> They also hold LPR1 (the oldest format of the National Patient Register), LPR2 and MiniPAS (records from private hospitals) rows, tagged by <code>lprindberetningssystem</code>, going back to around 2017. Filter both tables on <code>lprindberetningssystem == "LPR3"</code> first, or you will double-count contacts already in <code>lpr_adm</code>. See <a href="./understand-lpr.html#lpr-a-format">Understand LPR</a> for why, and <a href="./extract-from-lpr.html#lpr3-filter-caveat">Extract from LPR</a> for open problems with that filter.</p>
+<p><strong>Before you join these two tables: <code>lpr_a_kontakt</code>/<code>lpr_a_diagnose</code> are not pure LPR3.</strong> They also hold LPR1 (the oldest format of the National Patient Register), LPR2 and MiniPas (records from private hospitals) rows, tagged by <code>lprindberetningssystem</code>, going back to around 2017. Filter both tables on <code>lprindberetningssystem == "LPR3"</code> first, or you will double-count contacts already in <code>lpr_adm</code>. See <a href="./understand-lpr.html#lpr-a-format">Understand LPR</a> for why, and <a href="./extract-from-lpr.html#lpr3-filter-caveat">Extract from LPR</a> for open problems with that filter.</p>
 </div>
 </div>
 </div>
@@ -6074,6 +6074,162 @@ Value sets for the coded columns (2)
 </ul>
 </details>
 </section>
+<section id="lpr-sksube" class="level3">
+<h3 class="anchored" data-anchor-id="lpr-sksube">lpr_sksube - SKS examinations and treatments (1999 to 31 March 2019)</h3>
+<p>Examination and treatment codes before 2019, shaped like <code>lpr_sksopr</code> and joined the same way, via <code>recnum</code>. Check that your delivery has <code>c_opr</code> (<a href="./procedures.html#checks">Procedures and operations</a>).</p>
+<!-- Generated from schema/registers/lpr_sksube.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
+<p><strong>Source:</strong> <a href="https://www.dst.dk/extranet/ForskningVariabellister/LPR_SKSUBE%20-%20Landspatientregistret%20-%20unders%C3%B8gelser%20og%20behandlinger.html">LPR_SKSUBE in DST’s variable list</a></p>
+<p><strong>More in this guide:</strong> <a href="./register-reference.html#combination-across-the-full-period">SKS procedures from LPR2 and LPR3 in one table</a>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Type</th>
+<th>Role</th>
+<th>Label</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong><a href="#var-lpr_sksube-recnum"><code>recnum</code></a></strong></td>
+<td>character</td>
+<td>join key</td>
+<td>Contact identifier</td>
+</tr>
+<tr class="even">
+<td><a href="#var-lpr_sksube-c_opr"><code>c_opr</code></a></td>
+<td>character</td>
+<td>code</td>
+<td>Procedure code</td>
+</tr>
+<tr class="odd">
+<td><a href="#var-lpr_sksube-d_odto"><code>d_odto</code></a></td>
+<td>date</td>
+<td>date</td>
+<td>Procedure date</td>
+</tr>
+<tr class="even">
+<td><a href="#var-lpr_sksube-year"><code>year</code></a></td>
+<td>integer</td>
+<td>date</td>
+<td>Register year</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Worth knowing about the columns above:</strong></p>
+<ul>
+<li><span id="var-lpr_sksube-recnum"></span><strong><code>recnum</code>:</strong> Sundhedsdatastyrelsen states that recnum is unique only within one update of the register. A contact can get a new recnum when the register is updated, and a recnum can be reused for a different contact. Join tables only within the same delivery, and never store recnum as a lasting id for a contact.</li>
+<li><span id="var-lpr_sksube-c_opr"></span><strong><code>c_opr</code>:</strong> <span class="col-codes">Codes: <a href="#cs-lpr_sksube-sks">SKS procedure codes</a>.</span> Check that you actually have this column. DST documents it for every year 1999-2019, but a delivery can arrive with only recnum, d_odto and year, which leaves no way to tell one procedure from another. Without it the table is unusable, and no filtering recovers it. Every SKS code that is neither a diagnosis (D) nor an operation (K): examinations, non-surgical treatments and administrative codes. Look up the code text valid on d_odto.</li>
+<li><span id="var-lpr_sksube-d_odto"></span><strong><code>d_odto</code>:</strong> The date the procedure started.</li>
+<li><span id="var-lpr_sksube-year"></span><strong><code>year</code>:</strong> Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register’s own date column. See: <a href="./dst-pitfalls.html#year-is-not-a-date">Pitfall: year is a folder name, not a date</a>.</li>
+</ul>
+<details>
+<summary>
+All other columns (8)
+</summary>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Type</th>
+<th>Role</th>
+<th>Label</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="#var-lpr_sksube-c_oprart"><code>c_oprart</code></a></td>
+<td>character</td>
+<td>code</td>
+<td>Procedure type</td>
+</tr>
+<tr class="even">
+<td><a href="#var-lpr_sksube-c_osgh"><code>c_osgh</code></a></td>
+<td>character</td>
+<td>code</td>
+<td>Hospital performing the procedure</td>
+</tr>
+<tr class="odd">
+<td><a href="#var-lpr_sksube-c_tilopr"><code>c_tilopr</code></a></td>
+<td>character</td>
+<td>code</td>
+<td>Supplementary code</td>
+</tr>
+<tr class="even">
+<td><a href="#var-lpr_sksube-c_oafd"><code>c_oafd</code></a></td>
+<td>character</td>
+<td>code</td>
+<td>Department performing the procedure</td>
+</tr>
+<tr class="odd">
+<td><code>leverancedato</code></td>
+<td>date</td>
+<td>date</td>
+<td>Delivery date</td>
+</tr>
+<tr class="even">
+<td><code>version</code></td>
+<td>character</td>
+<td>code</td>
+<td>Version</td>
+</tr>
+<tr class="odd">
+<td><a href="#var-lpr_sksube-v_ominut"><code>v_ominut</code></a></td>
+<td>numeric</td>
+<td>value</td>
+<td>Procedure start, minute</td>
+</tr>
+<tr class="even">
+<td><a href="#var-lpr_sksube-v_otime"><code>v_otime</code></a></td>
+<td>numeric</td>
+<td>value</td>
+<td>Procedure start, hour</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><span id="var-lpr_sksube-c_oprart"></span><strong><code>c_oprart</code>:</strong> Not the same column as c_oprart in lpr_sksopr. Here it is only an indicator: ‘+’ when the procedure has an add-on code in c_tilopr, blank otherwise. The V/P/D values of the oprart code system do not occur.</li>
+<li><span id="var-lpr_sksube-c_osgh"></span><strong><code>c_osgh</code>:</strong> Hospital code from the SHAK classification. Names change over time, so look up the name valid on d_odto.</li>
+<li><span id="var-lpr_sksube-c_tilopr"></span><strong><code>c_tilopr</code>:</strong> <span class="col-codes">Codes: <a href="#cs-lpr_sksube-sks">SKS procedure codes</a>.</span> Add-on code to the procedure in c_opr (marked by c_oprart ‘+’). Almost any SKS code can be used as an add-on.</li>
+<li><span id="var-lpr_sksube-c_oafd"></span><strong><code>c_oafd</code>:</strong> Not unique on its own: combine it with c_osgh to get the 7-character hospital-department code (SHAK). Department names change over time, so look up the name valid on d_odto.</li>
+<li><span id="var-lpr_sksube-v_ominut"></span><strong><code>v_ominut</code>:</strong> Minute (0-59) of the start time, from 1999. Combine with v_otime; before 1999 only the date exists.</li>
+<li><span id="var-lpr_sksube-v_otime"></span><strong><code>v_otime</code>:</strong> Hour (0-23) of the start time, from 1999.</li>
+</ul>
+</details>
+<p><em>No published source gives a data type for 8 of these 12 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
+<p><strong>Join key:</strong> <code>recnum</code>.</p>
+<p><strong>Joins to other registers:</strong></p>
+<ul>
+<li><code>recnum</code> joins to <strong>LPR_ADM</strong> (many-to-one).</li>
+</ul>
+<details>
+<summary>
+Value sets for the coded columns (1)
+</summary>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Code system</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>sks</code></td>
+<td>Not listed here - see <a href="https://medinfo.dk/sks/brows.php">SKS browser (medinfo.dk)</a></td>
+</tr>
+</tbody>
+</table>
+<p>What these code systems are:</p>
+<ul>
+<li><span id="cs-lpr_sksube-sks"></span><strong><code>sks</code>, SKS procedure codes:</strong> Sundhedsvaesenets Klassifikations System. The procedure branch of the same classification that supplies diagnosis codes, used in LPR_SKSOPR and LPR_SKSUBE. Surgical procedures sit under K, examinations and other non-surgical procedures under the remaining letters. The codes are hierarchical, so a prefix match selects a whole branch. That also makes it easy to select more than you meant: check how many characters your intended group actually needs before filtering with starts_with().</li>
+</ul>
+<p>Where these values come from:</p>
+<ul>
+<li><strong><code>sks</code>:</strong> <a href="https://medinfo.dk/sks/brows.php">SKS browser (medinfo.dk)</a>.</li>
+</ul>
+</details>
+</section>
 <section id="lpr3-procedures" class="level3">
 <h3 class="anchored" data-anchor-id="lpr3-procedures">lpr_a_procregistrering - LPR3 SKS procedures (2019 and onwards)</h3>
 <p>The LPR3 procedure table. It joins to contacts on <code>dw_ek_kontakt</code>, like the diagnosis table. Column names are from <a href="https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_PROCREGISTRERING%20-%20Landspatientregisteret%20%28LPR3%29%20-%20Oplysninger%20om%20procedureregistreringer.html">DST’s variable list →</a>. A few rows have no contact, flagged in <code>flag_proc_uden_kont</code>.</p>
@@ -6282,162 +6438,6 @@ Value sets for the coded columns (2)
 <ul>
 <li><strong><code>sks</code>:</strong> <a href="https://medinfo.dk/sks/brows.php">SKS browser (medinfo.dk)</a>.</li>
 <li><strong><code>lprindberetningssystem</code>:</strong> <a href="https://registerguide.org/dst-pitfalls.html#lpr-a-not-pure-lpr3">No DST/Sundhedsdatastyrelsen kodeark for this column exists; the value set below is reconstructed from what was seen on one project delivery and is described on this guide’s pitfalls page, not taken from a published code list.</a>.</li>
-</ul>
-</details>
-</section>
-<section id="lpr-sksube" class="level3">
-<h3 class="anchored" data-anchor-id="lpr-sksube">lpr_sksube - SKS examinations and treatments (ZZ codes)</h3>
-<p>Examination and treatment codes (ZZ codes) before 2019, shaped like <code>lpr_sksopr</code> and joined the same way, via <code>recnum</code>. Check that your delivery has <code>c_opr</code> (<a href="./procedures.html#checks">Procedures and operations</a>).</p>
-<!-- Generated from schema/registers/lpr_sksube.yaml by tools/build-schema-tables.R. Do not edit by hand. -->
-<p><strong>Source:</strong> <a href="https://www.dst.dk/extranet/ForskningVariabellister/LPR_SKSUBE%20-%20Landspatientregistret%20-%20unders%C3%B8gelser%20og%20behandlinger.html">LPR_SKSUBE in DST’s variable list</a></p>
-<p><strong>More in this guide:</strong> <a href="./register-reference.html#combination-across-the-full-period">SKS procedures from LPR2 and LPR3 in one table</a>.</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Column</th>
-<th>Type</th>
-<th>Role</th>
-<th>Label</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong><a href="#var-lpr_sksube-recnum"><code>recnum</code></a></strong></td>
-<td>character</td>
-<td>join key</td>
-<td>Contact identifier</td>
-</tr>
-<tr class="even">
-<td><a href="#var-lpr_sksube-c_opr"><code>c_opr</code></a></td>
-<td>character</td>
-<td>code</td>
-<td>Procedure code</td>
-</tr>
-<tr class="odd">
-<td><a href="#var-lpr_sksube-d_odto"><code>d_odto</code></a></td>
-<td>date</td>
-<td>date</td>
-<td>Procedure date</td>
-</tr>
-<tr class="even">
-<td><a href="#var-lpr_sksube-year"><code>year</code></a></td>
-<td>integer</td>
-<td>date</td>
-<td>Register year</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Worth knowing about the columns above:</strong></p>
-<ul>
-<li><span id="var-lpr_sksube-recnum"></span><strong><code>recnum</code>:</strong> Sundhedsdatastyrelsen states that recnum is unique only within one update of the register. A contact can get a new recnum when the register is updated, and a recnum can be reused for a different contact. Join tables only within the same delivery, and never store recnum as a lasting id for a contact.</li>
-<li><span id="var-lpr_sksube-c_opr"></span><strong><code>c_opr</code>:</strong> <span class="col-codes">Codes: <a href="#cs-lpr_sksube-sks">SKS procedure codes</a>.</span> Check that you actually have this column. DST documents it for every year 1999-2019, but a delivery can arrive with only recnum, d_odto and year, which leaves no way to tell one procedure from another. Without it the table is unusable, and no filtering recovers it. Every SKS code that is neither a diagnosis (D) nor an operation (K): examinations, non-surgical treatments and administrative codes. Look up the code text valid on d_odto.</li>
-<li><span id="var-lpr_sksube-d_odto"></span><strong><code>d_odto</code>:</strong> The date the procedure started.</li>
-<li><span id="var-lpr_sksube-year"></span><strong><code>year</code>:</strong> Not a DST variable. It is the partition the yearly deliveries were written into, so filtering on it stops the other years being read at all. Use it to limit how much is read, not to decide when something happened: for that, use the register’s own date column. See: <a href="./dst-pitfalls.html#year-is-not-a-date">Pitfall: year is a folder name, not a date</a>.</li>
-</ul>
-<details>
-<summary>
-All other columns (8)
-</summary>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Column</th>
-<th>Type</th>
-<th>Role</th>
-<th>Label</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><a href="#var-lpr_sksube-c_oprart"><code>c_oprart</code></a></td>
-<td>character</td>
-<td>code</td>
-<td>Procedure type</td>
-</tr>
-<tr class="even">
-<td><a href="#var-lpr_sksube-c_osgh"><code>c_osgh</code></a></td>
-<td>character</td>
-<td>code</td>
-<td>Hospital performing the procedure</td>
-</tr>
-<tr class="odd">
-<td><a href="#var-lpr_sksube-c_tilopr"><code>c_tilopr</code></a></td>
-<td>character</td>
-<td>code</td>
-<td>Supplementary code</td>
-</tr>
-<tr class="even">
-<td><a href="#var-lpr_sksube-c_oafd"><code>c_oafd</code></a></td>
-<td>character</td>
-<td>code</td>
-<td>Department performing the procedure</td>
-</tr>
-<tr class="odd">
-<td><code>leverancedato</code></td>
-<td>date</td>
-<td>date</td>
-<td>Delivery date</td>
-</tr>
-<tr class="even">
-<td><code>version</code></td>
-<td>character</td>
-<td>code</td>
-<td>Version</td>
-</tr>
-<tr class="odd">
-<td><a href="#var-lpr_sksube-v_ominut"><code>v_ominut</code></a></td>
-<td>numeric</td>
-<td>value</td>
-<td>Procedure start, minute</td>
-</tr>
-<tr class="even">
-<td><a href="#var-lpr_sksube-v_otime"><code>v_otime</code></a></td>
-<td>numeric</td>
-<td>value</td>
-<td>Procedure start, hour</td>
-</tr>
-</tbody>
-</table>
-<ul>
-<li><span id="var-lpr_sksube-c_oprart"></span><strong><code>c_oprart</code>:</strong> Not the same column as c_oprart in lpr_sksopr. Here it is only an indicator: ‘+’ when the procedure has an add-on code in c_tilopr, blank otherwise. The V/P/D values of the oprart code system do not occur.</li>
-<li><span id="var-lpr_sksube-c_osgh"></span><strong><code>c_osgh</code>:</strong> Hospital code from the SHAK classification. Names change over time, so look up the name valid on d_odto.</li>
-<li><span id="var-lpr_sksube-c_tilopr"></span><strong><code>c_tilopr</code>:</strong> <span class="col-codes">Codes: <a href="#cs-lpr_sksube-sks">SKS procedure codes</a>.</span> Add-on code to the procedure in c_opr (marked by c_oprart ‘+’). Almost any SKS code can be used as an add-on.</li>
-<li><span id="var-lpr_sksube-c_oafd"></span><strong><code>c_oafd</code>:</strong> Not unique on its own: combine it with c_osgh to get the 7-character hospital-department code (SHAK). Department names change over time, so look up the name valid on d_odto.</li>
-<li><span id="var-lpr_sksube-v_ominut"></span><strong><code>v_ominut</code>:</strong> Minute (0-59) of the start time, from 1999. Combine with v_otime; before 1999 only the date exists.</li>
-<li><span id="var-lpr_sksube-v_otime"></span><strong><code>v_otime</code>:</strong> Hour (0-23) of the start time, from 1999.</li>
-</ul>
-</details>
-<p><em>No published source gives a data type for 8 of these 12 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
-<p><strong>Join key:</strong> <code>recnum</code>.</p>
-<p><strong>Joins to other registers:</strong></p>
-<ul>
-<li><code>recnum</code> joins to <strong>LPR_ADM</strong> (many-to-one).</li>
-</ul>
-<details>
-<summary>
-Value sets for the coded columns (1)
-</summary>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Code system</th>
-<th>Values</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>sks</code></td>
-<td>Not listed here - see <a href="https://medinfo.dk/sks/brows.php">SKS browser (medinfo.dk)</a></td>
-</tr>
-</tbody>
-</table>
-<p>What these code systems are:</p>
-<ul>
-<li><span id="cs-lpr_sksube-sks"></span><strong><code>sks</code>, SKS procedure codes:</strong> Sundhedsvaesenets Klassifikations System. The procedure branch of the same classification that supplies diagnosis codes, used in LPR_SKSOPR and LPR_SKSUBE. Surgical procedures sit under K, examinations and other non-surgical procedures under the remaining letters. The codes are hierarchical, so a prefix match selects a whole branch. That also makes it easy to select more than you meant: check how many characters your intended group actually needs before filtering with starts_with().</li>
-</ul>
-<p>Where these values come from:</p>
-<ul>
-<li><strong><code>sks</code>:</strong> <a href="https://medinfo.dk/sks/brows.php">SKS browser (medinfo.dk)</a>.</li>
 </ul>
 </details>
 </section>
