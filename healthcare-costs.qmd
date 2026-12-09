@@ -14,8 +14,8 @@ put a price on hospital contacts.
 
 **In short:** for hospital costs from 2019, take the course prices
 (`totalpris_drgsghf`) in `DRG_SGHFORLOB`, each activity year from the file of
-the same tariff year, bring them to one price year and sum them over each
-person's cost window ([the recipe](#cost-per-person)). Hospital costs before
+the same tariff year, bring them to one price year, discount them and sum them
+over each person's cost window ([the recipe](#cost-per-person)). Hospital costs before
 2019 are in other registers ([LPR2 DRG costs](#drg-lpr2-dates)), and
 psychiatry, general practice and medication are priced in other ways ([where
 costs come from](#sources)).
@@ -100,7 +100,7 @@ years can change. Compare with `colnames()` in your own data.
 - **Prescription medication:** in the prescription register,
   [LMDB](register-reference.qmd#lmdb) (Lægemiddeldatabasen): `eksp`
   (Ekspeditionspris, the price of the dispensing), `ptp` (Patientbetaling, the
-  patient's payment) and `tska` (Amtskommunalt tilskud, the regional subsidy)
+  patient's payment) and `tska` (Amtskommunalt tilskud, the county, now regional, subsidy)
   ([DST's variable
   list](https://www.dst.dk/extranet/ForskningVariabellister/LMDB%20-%20L%C3%A6gemiddeldatabasen.html)).
 - **Medication given in hospital:** [Hospital medication](hospital-medication.qmd)
@@ -129,10 +129,12 @@ month of `udtidspunkt_drgsghf`. If January and February are far below the
 later months, costs for those months are missing, and a follow-up that covers
 them comes out too low (the sources are in the fold-out below).
 
-**The price units differ.** In `DRGSOMA_HEL` and `DRGSOMA_AMB`, `v_pris` and,
-for inpatients, `v_totpris` (the DRG tariff plus the value of the long-stay days) are given
-in 1,000 kr. ("Angivet i 1.000 kr.", given in 1,000 kr.) ([SDS, DRG-grouped
-LPR](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=12)). SDS's
+**The price units may differ.** SDS documents `v_pris` and, for inpatients,
+`v_totpris` (the DRG tariff plus the value of the long-stay days), the price
+columns of `DRGSOMA_HEL` and `DRGSOMA_AMB`, as given in 1,000 kr. ("Angivet i
+1.000 kr.", given in 1,000 kr.) in its own DRG-grouped LPR ([SDS, DRG-grouped
+LPR](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=12)); check
+the size of the values in your delivery. SDS's
 documentation of the LPR3 data gives no unit for its price columns ([SDS,
 tariff system
 2025](https://www.digitalsundheddanmark.dk/assets-dsd/media/01ag3yns/drg-grupperet-lpr3-data-takstsystem-2025-dokumentation.pdf),
@@ -340,7 +342,9 @@ be lost. If a comparison person who later becomes exposed is censored at
 column is in `full_cohort.rds`, not in `analysis.rds`).
 
 A course that was under way on the index date, such as the admission in which
-the index diagnosis was made, ends after the index date and so counts in full.
+the index diagnosis was made, usually ends after the index date and then counts
+in full. A course that ends on the index date itself is left out, since the
+window starts the day after.
 If your exposed group is defined by a hospital diagnosis, that course alone can
 make a large part of the difference in costs. Set `COUNT_INDEX_COURSE <- FALSE`
 to keep only courses that started after the index date. Decide this before you
@@ -365,7 +369,7 @@ death      <- readRDS("path/to/extract_death.rds")      # pnr + death_date
 emigration <- readRDS("path/to/extract_emigration.rds") # pnr + index_date + emigration_date
 
 HORIZON_YEARS <- 5                       # the horizon of your estimand (Analysing costs)
-study_end     <- as.Date("2022-12-31")   # the last date your data cover
+study_end     <- as.Date("2022-12-31")   # the same study_end as on Join extracts
 COUNT_INDEX_COURSE <- TRUE               # FALSE: leave out the course under way at index
 
 # The end of the cost window. Not censor_date, which also stops at the outcome
@@ -427,7 +431,8 @@ cohort %>%
 Check before you go on: count the courses per `tariff_year` (each activity
 year should come from one file only), and look at `price_index` for every
 `tariff_year` you have, since a year missing from it gives a missing cost.
-Then see which specialties the courses you kept come from, to find out
+Then count the contacts in the courses you kept by specialty (the count is of
+contacts, not courses), to find out
 whether psychiatric units are among them ([Psychiatry in the LPR3 DRG
 registers](#psychiatry)):
 
