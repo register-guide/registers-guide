@@ -9,7 +9,7 @@ description: "The Danish Hospital Medication Register (SMR) from the Danish Heal
 Use this page if your study needs medication given in hospital, which is not in
 the prescription register LMDB (see [Medication (ATC)](medication.qmd#coverage)).
 Cancer drugs and biologics given at a hospital are typical examples. The
-Hospital Medication Register (SMR) is not a DST (Statistics Denmark) register.
+Hospital Medication Register (Sygehusmedicinregisteret, SMR) is not a DST (Statistics Denmark) register.
 It is held by the Danish Health Data Authority (Sundhedsdatastyrelsen, SDS),
 its data quality has not yet been evaluated in published studies, and some
 clinical specialties are missing ([Rosenkrantz et al.
@@ -17,14 +17,14 @@ clinical specialties are missing ([Rosenkrantz et al.
 Hospital Medication Register, DHMR). This page says what to check before you
 rely on it.
 
-::: {.callout-note title="In short"}
-- SMR starts on 15 May 2018 and covers public hospitals only.
-- No region is complete in every area, and the declaration marks Hovedstaden
-  and Sjælland as not complete in all of them.
-- Cancer drugs are largely missing for Nordjylland and Syddanmark, and in
-  Midtjylland they start between 2019 and 2023 depending on the department.
-- Rows from before and after a region's move to reporting guide 2.0 differ.
-- [Count your drugs per region and month](#check) before you rely on them.
+::: {.callout-tip}
+**In short:** SMR starts on 15 May 2018 and covers public hospitals only. No
+region is complete in every area, and the declaration marks Hovedstaden and
+Sjælland as not complete in all of them. Cancer drugs are largely missing for
+Nordjylland and Syddanmark, and in Midtjylland they start between 2019 and 2023
+depending on the department. Rows from before and after a region's move to
+reporting guide 2.0 differ. [Count your drugs per region and month](#check)
+before you rely on them.
 :::
 
 Looking for prescriptions dispensed at community pharmacies, the ones in LMDB?
@@ -32,7 +32,7 @@ That is on [Medication (ATC)](medication.qmd).
 
 ## What SMR holds {#what-smr-holds}
 
-The Hospital Medication Register (Sygehusmedicinregisteret, SMR) holds
+SMR holds
 medication given or dispensed at public hospitals and hospital outpatient
 clinics, reported by the five regions. The regions started reporting on 15 May
 2018, so there is nothing before that date ([data declaration, June
@@ -65,7 +65,7 @@ overview (Table 1) marks Hovedstaden and Sjælland as not complete in every row.
 Dispensed medicine, for example, is in the data from July 2022 for Hovedstaden
 and Sjælland, from February 2023 for Syddanmark and from March 2022 for
 Nordjylland, and only partly for Midtjylland (Table 4). For Nordjylland,
-section 4.1.13 instead says that dispensed medicine was first recorded from
+section 4.1.13 (on `c_adm_type`) instead says that dispensed medicine was first recorded from
 April 2025, so check the dates in your own delivery. In an earlier status, from
 the end of 2022, SDS still listed cancer drugs and biologics as not reported
 from Nordjylland and Syddanmark, and could calculate a cost for only about 60%
@@ -90,7 +90,7 @@ The June 2026 declaration describes cancer drugs region by region:
   gives no start date for the biologics, and at the end of 2022 SDS still
   listed them as missing for Syddanmark (SDS's end-2022 memo), so count them per month
   before you rely on earlier years.
-- **Hovedstaden and Sjælland:** Rigshospitalet and Roskilde Hospital do not
+- In **Hovedstaden and Sjælland**, Rigshospitalet and Roskilde Hospital do not
   report medicines dispensed for cytostatic treatment at home, and the
   declaration gives no date for when they will.
 
@@ -191,7 +191,7 @@ library(ggplot2) # ggplot, geom_col, facet_wrap
 smr <- read_register("smr") # your SMR table's name; SMR comes from SDS, not DST
 
 smr_counts <- smr %>%
-  # monoclonal antibodies: L01XC until 2022 (two combinations L01XY until 2024), L01F now
+  # monoclonal antibodies: L01XC before 2022 (two combinations L01XY before 2024), L01F now
   filter(grepl("^L01XC|^L01XY0[23]|^L01F", c_atc)) %>%
   select(k_region_id, d_adm, v_adm_dosis, c_slettet) %>% # no c_slettet in your delivery: drop it here
   collect() %>%
