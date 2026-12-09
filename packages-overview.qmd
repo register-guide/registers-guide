@@ -308,16 +308,11 @@ Fictitious register tables for practising and testing code locally *without*
 DST access. Not used on the server. Install with
 `remotes::install_github("sara-schwartz/fiktive")`.
 
-What it generates is the "Available registers" table in the package README,
-not the whole registers-guide schema. That table
-currently covers population (`bef`, quarterly), labour classification (`akm`),
-cancer, deaths and cause of death (`dod`, `dodsaars`, `dodsaasg`,
-`dodsaarsager`), family income (`faik`), laboratory results (`lab_dm_forsker`,
-`labka`), prescriptions (`lmdb`), LPR2 somatic contacts and their child tables,
-LPR3 contacts, diagnoses, and procedures, psychiatric LPR (`t_psyk_*`), live
-births (`mfr`), primary-care settlements (`sysi`, `sssy`), education (`udda`),
-and migrations (`vnds`, `vnds_hist`, `vnds_ind`, `vnds_ud`), plus the bundled
-cohort tables `dch` and `dchng`. A child table has to be in the same
+What it can generate is the "Available registers" table in the [package
+README](https://github.com/sara-schwartz/fiktive#available-registers): the main
+DST health and social registers, not the whole registers-guide schema, plus the
+bundled cohort tables `dch` and `dchng` (Diet, Cancer and Health). A child
+table has to be in the same
 `generate_registers()` call as its parent. See [Practice run on synthetic
 data](first-extraction.qmd).
 
