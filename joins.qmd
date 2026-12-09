@@ -267,8 +267,9 @@ only *after* index when they are extracted, and both are joined on `pnr` +
 `index_date`, so they cannot give `time_days <= 0`. A death date on or before
 the index date can, and so can an index date after `study_end`. Such a person
 was never at risk, and zero or negative time breaks the analysis (a Poisson
-model fails on `log(0)`; a Cox model runs without a warning and gives a wrong
-answer), so the `filter()` above drops them.
+model with `offset(log(time))` stops with an error on `log(0)`;
+`survival::coxph()` runs without a warning, tested with R 4.5 and survival
+3.8, and gives a wrong answer), so the `filter()` above drops them.
 Count how many, and look at a death on or before index: it points to a problem
 in the cohort or the death register.
 
