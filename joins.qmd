@@ -209,8 +209,11 @@ date, the date a comparison person becomes exposed themselves (crossover) and
 end of study period. `event_date`, `death_date` and `emigration_date` were
 attached [above](#death-emigration). Three things in the code below:
 
-- **Study end** is the last date your data cover. If you matched a comparison
-  cohort, use the same end date as in the matching.
+- **Study end** is a date you choose, no later than the last date that DOD,
+  VNDS (the migration register) and your outcome register all cover ([check
+  how far they reach](death-and-emigration.qmd#checks)): after that date a
+  missing death date no longer means alive. If you matched a comparison cohort, use the same
+  end date as in the matching (`STUDY_END` on Comparison cohort).
 - **The earliest date per row** comes from `pmin()`, the vectorised version of
   `min()`. With `na.rm = TRUE` a missing date (no death date = alive) is
   skipped instead of making the end of follow-up `NA`.
@@ -220,7 +223,7 @@ attached [above](#death-emigration). Three things in the code below:
 
 ```r
 # Calculate follow-up time, end of follow-up and event variable ----------------
-study_end <- as.Date("2022-12-31") # replace with your study end ("yyyy-mm-dd", R's date format)
+study_end <- as.Date("2022-12-31") # your study end ("yyyy-mm-dd"); if you matched, STUDY_END from Comparison cohort
 
 cohort <- cohort %>%
   mutate(
