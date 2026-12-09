@@ -244,10 +244,12 @@ lab %>%
 ```
 
 ::: {.callout-warning}
-**Do not compare a numeric result across laboratories, or across time, without
-`unit`.** The same `analysiscode` can mean a different scale when the
-equipment or the sample material differs, including inside one laboratory over
-time. Keep `unit` in the extract.
+**Do not compare a numeric result across laboratories without `unit`.**
+Different equipment, sample material and clinical practice can mean that
+results for the same `analysiscode` must be read differently, and `unit` has no
+fixed set of values ([documentation, version
+4](https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf), pages 3
+and 8). Keep `unit` in the extract and count it per code.
 :::
 
 ## See also
