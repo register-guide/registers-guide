@@ -131,8 +131,13 @@ dataset:
    assembled.** The join types, joins on several keys and `bind_rows()` are in
    the [Function guide](function-guide.qmd#join-assemble-tables).
 
-The order is deliberate: **reshape first, then join**. You cannot join
-predictably until each extract has one row per person.
+Two kinds of join happen, in this order. For a value measured relative to the
+index date, the extraction itself first joins the cohort's `pnr` and
+`index_date` onto the register's rows (one row per diagnosis, per prescription
+...), keeps the window you need and reduces to one row per key: "the first
+event after index" cannot be found before the index date is on the rows. Only
+then is the finished extract joined onto the cohort with `left_join()`, and
+then the join cannot add rows.
 
 One **optional add-on page** you only take if your project needs it:
 
