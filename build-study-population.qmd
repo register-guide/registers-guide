@@ -332,9 +332,9 @@ The index date is not a property of the person:
 
 ## Step 2 - Identify the exposed (or cases) {.step-heading}
 
-You scan the register that defines your exposure. You do not have a
-`cohort_pnrs` list yet, so you query the entire register and filter on the
-exposure criterion. The exposure can be defined in several ways:
+You scan the register that defines your exposure. You do not yet have a list
+of your cohort's `pnr`s to restrict the query to, so you query the entire
+register and filter on the exposure criterion. The exposure can be defined in several ways:
 
   | Type                             | Example                         | Register                                                   |
   | -------------------------------- | ------------------------------- | ---------------------------------------------------------- |
@@ -422,11 +422,6 @@ exposed <- exposure_events %>%
 nrow(exposed)                                              # number of unique operated individuals
 ```
 
-Note that `exposed` holds only the operated individuals. The full cohort
-(exposed + comparison group) is built on [Comparison
-cohort](comparison-cohort.qmd) and saved as `cohort` - and it is `cohort`, not
-`exposed`, that the later pages use as `cohort_pnrs`.
-
 </details>
 
 <details>
@@ -434,8 +429,9 @@ cohort](comparison-cohort.qmd) and saved as `cohort` - and it is `cohort`, not
 
 ```r
 # Step 2B: identify the exposed via ICD diagnosis ------------------------------
-# Same LPR pattern as in Extract from LPR - but without semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE),
-# as the cohort does not yet exist. You query the full population to identify the exposed.
+# Same LPR pattern as in Extract from LPR, but without the semi_join() on the
+# cohort's pnr's, as the cohort does not yet exist. You query the full
+# population to identify the exposed.
 lpr_diag <- read_register("lpr_diag")
 lpr_adm  <- read_register("lpr_adm")
 
