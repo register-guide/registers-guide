@@ -1,6 +1,6 @@
 ---
 title: "DST pitfalls"
-subtitle: "14 mistakes with Statistics Denmark (DST) registers that give a wrong result without a clear error message"
+subtitle: "14 mistakes with Statistics Denmark (DST) registers that are easy to make and hard to notice"
 date: last-modified
 pagetitle: "Pitfalls with Statistics Denmark (DST) data"
 description: "Common errors with Danish registers at Statistics Denmark (DST): DODSAARS ends in 2001, BEF is a status snapshot, date formats and immortal time bias."
@@ -485,8 +485,7 @@ two uses look identical in the code.
 
 It is only a year at all if the register arrived as one file per year. Some
 registers arrive as a single file covering everything, and then every row
-carries the same `year` whatever its date. In the delivery this guide was
-written from, `dodsaars` spans 1970 to 2001 and says 2024 on every row, and
+carries the same `year` whatever its date. In one delivery, `dodsaars` spans 1970 to 2001 and says 2024 on every row, and
 `lpr_a_kontakt` is one file holding every contact that ended in 2017 or later,
 so counting by `year` puts LPR1 (the oldest format of the National Patient Register), LPR2, MiniPAS (records from private hospitals)
 and LPR3 contacts in the same single year.
