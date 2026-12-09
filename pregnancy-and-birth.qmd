@@ -291,18 +291,22 @@ SDS defines `paritet` as the number of completed pregnancies including
 stillbirths at the end of the current delivery, so 1 is a first birth
 ([SDS, documentation
 1997-2018](https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx)).
-The 2019 documentation uses the same wording, with -1 for not stated. It counts
+The 2019 documentation defines it as the number of completed pregnancies for
+the mother including the current one, with -1 for not stated, and does not
+mention stillbirths. It counts
 deliveries, not children, so a twin delivery adds one. The variable is not
 gravidity: miscarriages and induced abortions are not part of it.
 
-The midwife records the number of previous live births on the notification form
-for the register. A comparison with the parity calculated in DST's fertility
-database found that more than 99.5% of women with parity one, who had given
-birth from 1978, were classified as such by both ([Knudsen
-1993](https://pubmed.ncbi.nlm.nih.gov/8212355/), abstract in English). That is
-the evidence for first births only. It does not cover higher parity.
+In the years Knudsen (1993) studied, the midwife recorded the woman's number of
+previous live births on the notification form, not completed pregnancies
+including stillbirths as SDS defines `paritet` today. A comparison with the
+parity calculated in DST's fertility database found that more than 99.5% of
+women with parity one, who had given birth from 1978, were classified as such
+by both ([Knudsen 1993](https://pubmed.ncbi.nlm.nih.gov/8212355/), abstract in
+English). That is the evidence for first births under the old form only. It
+does not cover higher parity or the current definition.
 
-Parity is missing for 1 to 3% of births in the years Bliddal et al. tabulate
+Parity is missing for 1 to 3% of deliveries in the years Bliddal et al. tabulate
 ([Bliddal et al. 2018](https://doi.org/10.1007/s10654-018-0356-1), Table 5).
 
 From 2019, SDS takes parity from the birth report. If it is missing, or lower
@@ -349,7 +353,10 @@ In the 2019 table `dw_ek_foedsel` is the key of the birth event, shared by the
 children of one delivery ([the Nyfoedte
 section](register-reference.qmd#mfr-nyfoedte)). In the 1997-2018 table SDS
 describes `foedselsloebenummer` only as the birth serial number, so check with
-`count()` whether twins share a value before you rely on it.
+`count()` whether twins share a value before you rely on it. In the 2019
+table, `filter(foedsel == 1)` keeps one row per delivery: SDS sets `foedsel`
+to 1 for the first-born child of each birth and 0 for the others ([SDS,
+documentation from 2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx)).
 
 ```r
 library(dplyr) # count, filter, arrange, group_by, mutate, ungroup, select, na_if
@@ -405,7 +412,11 @@ delivery before the index date sets the value at the start of follow-up.
 Parity before a woman's first delivery is 0, not unknown. So write
 `tdc(day, value, init = 0)` in that page's `tmerge()` call: without `init = 0`,
 the follow-up before her first delivery gets parity `NA`, and `coxph()` drops
-it.
+it. This assumes that all her earlier deliveries are in your table. For a
+woman who gave birth before the table starts, or abroad, 0 is too low. A
+recorded `paritet` above 1 at her first delivery in the table can point to
+earlier births ([What the MFR variable means](#parity-definition)). For births
+abroad, see [Women who gave birth abroad](#parity-immigrants).
 
 ```r
 library(dplyr) # transmute
@@ -431,7 +442,12 @@ stillbirth and low Apgar score in later births than migrant women whose first
 birth was in Norway, so the group is not a random subset ([Vik et al.
 2020](https://doi.org/10.1186/s12913-020-05415-y)). The sources on this page do
 not say whether the recorded `paritet` counts births abroad, so do not assume
-that it does.
+that it does. For 1997-2018, `mfr` also has `tidligerefoedsler_i_danmark`, the
+number of previous births in Denmark. SDS's documentation swaps its
+description with that of `tidligerekejsersnit_i_danmark` (previous caesarean
+sections in Denmark) ([SDS, documentation 1997-2018](https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx)), so check which
+column is which before you use it: previous caesareans cannot outnumber
+previous births.
 
 Options, depending on your question:
 
