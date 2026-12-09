@@ -529,17 +529,24 @@ twins were present ([Sauzet & Peacock
 
 The sketch needs `delivery_id`, which the [parity code](#parity-derive) above
 gives each delivery. In the 2019 table `dw_ek_foedsel` can be used instead.
+`exposure` and `parity_cat` stand for your own variables. For other ways to
+take clusters into account, see [Robust (clustered) standard
+errors](regression.qmd#clustered-standard-errors) in Regression.
 
 ```r {.fragment}
 library(dplyr)   # mutate, arrange
 library(geepack) # geeglm()
 
-# births: one row per child, with delivery_id from the parity code above
+# births: one row per child, with ga_weeks from the preterm code and
+# delivery_id from the parity code above
 births <- births %>%
-  mutate(delivery_id = factor(delivery_id)) %>% # a character id is read as ONE cluster, without an error
-  arrange(delivery_id)                          # geeglm wants the rows of a cluster next to each other
+  mutate(
+    preterm     = as.integer(ga_weeks < 37), # 1 = born before 37 completed weeks, NA if unknown
+    delivery_id = factor(delivery_id)        # geepack 1.3.13 reads a character id as ONE cluster, with only warnings
+  ) %>%
+  arrange(delivery_id)                       # geeglm wants the rows of a cluster next to each other
 
-fit <- geeglm(preterm ~ exposure + parity_cat,  # preterm 0/1, your exposure and covariates
+fit <- geeglm(preterm ~ exposure + parity_cat,  # your exposure and covariates
               id = delivery_id,                 # children of the same delivery form a cluster
               family = binomial,
               corstr = "exchangeable",          # the same correlation between any two children of a delivery
