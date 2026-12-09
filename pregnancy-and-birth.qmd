@@ -43,7 +43,7 @@ The variable list documents only the 1996 version, so check which birth years
 your delivery holds. The table below shows
 the other two eras ([Bliddal et al.
 2018](https://doi.org/10.1007/s10654-018-0356-1);
-[Danish Health Data Authority (Sundhedsdatastyrelsen, SDS), register page](https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/)).
+[SDS, register page](https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/)).
 
 | Variable                | 1997-2018 (`mfr`)                    | 2019 onwards (`mfr_nyfoedte`)       |
 | ----------------------- | ------------------------------------ | ----------------------------------- |
@@ -98,7 +98,8 @@ preterm groups (see [Births before 1978](#early-years)). The fertility datasets 
 ```r
 library(dplyr) # mutate, across, na_if
 
-# births_2019 = your mfr_nyfoedte table, collected. Add the other -1 fields you use
+# births_2019 = your mfr_nyfoedte table: read_register("mfr_nyfoedte") %>% collect()
+# Add the other -1 fields you use
 births_2019 <- births_2019 %>%
   mutate(across(c(vaegt_barn, paritet), ~ na_if(.x, -1))) # -1 = not stated
 ```
@@ -107,16 +108,17 @@ births_2019 <- births_2019 %>%
 
 ### Missing values and cleaning {#ga-quality}
 
-Gestational age is missing for 8% of deliveries in 1997 and for 1 to 2% from
-2001 ([Bliddal et al. 2018](https://doi.org/10.1007/s10654-018-0356-1), Table
-5). Bliddal et al. write that SDS does not clean the register after entry, so
+Gestational age is missing for 8% of deliveries in 1997 and for 1 to 2% in the later
+years Bliddal et al. tabulate (2001-2016) ([Bliddal et al.
+2018](https://doi.org/10.1007/s10654-018-0356-1), Table 5). Bliddal et al. write that SDS does not clean the register after entry, so
 unrealistic gestational ages and birth weights stay in the data. From 2019 SDS
 sets birth weights outside 100-9998 g, and some other measurements outside a
 set range, to -1 ("not stated"). Its documentation gives no such range for
 gestational age ([SDS, documentation from
 2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx),
-sheet "Kolonner"). Look at the distribution before you categorise, and decide
-on a rule for implausible values that you can describe in the methods.
+sheet "Kolonner"). Look at the distribution of completed
+weeks (the last line of the preterm code below), and decide on a rule for
+implausible values that you can describe in the methods.
 
 ### Preterm categories {#preterm}
 
@@ -188,7 +190,7 @@ against 70.0% expected from the distribution observed in 1978, so too many
 children were coded as term. Gestational age in completed weeks (`svlengde`)
 is used from 1978, but from 1978 to 1981 it is missing for 13 to 30% of
 children ([á Rogvi et al. 2011](https://doi.org/10.1371/journal.pone.0016668),
-Table 1 and Results). The same
+Tables 1 and 3). The same
 paper found that small for gestational age (SGA) in the early years was classified with 49% false
 positives, mainly because of these intervals. A cut-off of 3 standard
 deviations below the mean brought the false positives down to 9%, at the cost
@@ -229,7 +231,7 @@ reclassified from SGA to normal growth by the international chart still had a
 higher perinatal mortality than other normally grown infants (odds ratio 2.7)
 ([Hocquette et al. 2021](https://doi.org/10.1016/j.lanepe.2021.100167)). The
 authors conclude that an international chart can classify growth-restricted
-infants as normally grown. The paper includes births from 33 weeks.
+infants as normally grown.
 
 **Customised references.** These adjust the expected weight for maternal
 height, weight, parity and ethnic group ([Gardosi et al.
