@@ -538,19 +538,22 @@ Now you can inspect each intermediate step (`raw_data`, `clean_data`,
 
 ## 11. Mind your RAM in the shared environment {#mind-your-ram}
 
-On Forskermaskinen (the shared environment) all users share the same RAM. R
-loads data directly into RAM, so a single large extraction can slow the server
-for everyone. That is why DST **automatically kills processes** (RStudio
-sessions, jobs, etc.) when memory is close to full - and if your session is
-killed, you lose all unsaved work. DST does not state in its [RAM
+On Forskermaskinen, the servers of DST's shared research environment, all
+users share the same RAM (working memory). R loads data directly into RAM, so a
+single large extraction can slow the server for everyone. That is why DST
+**automatically closes processes** (RStudio sessions, jobs, etc.) when memory is
+close to full, and if your session is closed, you can lose unsaved work. DST
+does not state in its [RAM
 guide](https://www.dst.dk/Site/Dst/SingleFiles/GetArchiveFile.aspx?fi=4500415120635&fo=0&ext=forskning)
-(PDF, Danish) at what level this happens, so do not plan around a fixed limit.
+(PDF in Danish, with code examples in R, Python and Stata) at what level this
+happens, so do not plan around a fixed limit.
 
-**Slow code, or a session that was closed?** Most of it is fixed in the first
-two places on this list, so check them in this order:
+**Slow code, or a session that was closed?** Check these in this order:
 
-1. **Are the registers in parquet, and read lazily?** A SAS file is read into
-   RAM in whole; parquet is read only as far as you ask
+1. **Are the registers in parquet, and read lazily?** A SAS file can be cut by
+   column and by its first rows (`read_sas(col_select =, n_max =)`), but not
+   filtered on values, so to keep only your cohort you first read every row
+   into RAM; parquet is read only as far as you ask
    ([Lazy or full loading](file-formats.qmd#lazy-vs-full)). Only SAS files on
    your project? [Convert them to
    parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet).
@@ -568,8 +571,11 @@ two places on this list, so check them in this order:
 
 ::: {.callout-important}
 **Save often, and write to disk along the way.** Save your code continuously,
-and write intermediate results to disk with `saveRDS()` (cf. sections 2 and 10),
-so you do not lose hours of work if your process is killed.
+and write intermediate results to disk, so you do not lose hours of work if
+your process is closed. `readRDS()` brings a whole `.rds` file back into RAM,
+so for a large extract consider Parquet, which the next script can open lazily
+and filter first ([Step 4 - Save and
+reload](first-extraction.qmd#step-4---save-and-reload)).
 :::
 
 Concrete habits that keep RAM use down:
@@ -589,7 +595,8 @@ Concrete habits that keep RAM use down:
   (`Session → Restart R`) - this also clears out old objects.
 
 - **Keep an eye on usage.** Two views, and you want both. The **Task Manager**
-  shortcut on the server's desktop → the **Users** tab → your project ident →
+  shortcut on the server's desktop → the **Users** tab → your project ident
+  (the user you log in to the server with, see [Log in to DST](log-in-dst.qmd)) →
   **Memory** tells you what the *machine* is doing. To see what *your R session*
   is holding, see below.
 
@@ -706,12 +713,6 @@ What is actually installed on the shared machine is listed in [DST's hardware
 and software
 overview](https://www.dst.dk/ext/14541147055/0/forskning/Hardware-og-software-paa-Danmarks-Statistiks-forskermaskiner-(pdf)--)
 (PDF, Danish).
-
-::: {.callout-tip}
-DST's official advice, with code examples in R, Python and STATA, is collected
-in [DST guide: Reducing RAM use in the shared environment (PDF,
-Danish)](https://www.dst.dk/Site/Dst/SingleFiles/GetArchiveFile.aspx?fi=4500415120635&fo=0&ext=forskning).
-:::
 
 ## See also
 
