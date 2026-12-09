@@ -1,9 +1,9 @@
 ---
 title: "Inspect and understand your data"
-subtitle: "Commands to check what an extract contains: columns and types, values, missing values, dates and register coverage"
+subtitle: "Commands to check what an extract contains: size, columns and types, values, missing values and dates"
 date: last-modified
 pagetitle: "Inspect your register data in R"
-description: "R commands to inspect a register extract: column types, glimpse, table and summary, missing values, dates, and whether each register covers your follow-up."
+description: "R commands to inspect a register extract you have collected: size, column types, glimpse, table and summary, missing values and dates."
 ---
 
 Use this page every time you have pulled data into R and before you build
@@ -19,7 +19,7 @@ Looking for how to handle missing values before you fit a model? That is on
 [Missing data](missing-data.qmd).
 
 ::: {.callout-note}
-**`$` - access one column in a table** `data$koen` means: "the column `koen` in
+**`$`: access one column in a table.** `data$koen` means: "the column `koen` in
 the table `data`". Replace `data` with your own dataset name and `koen` with
 your own column name. You will see `$` everywhere in R code.
 :::
@@ -27,7 +27,9 @@ your own column name. You will see `$` everywhere in R code.
 ## The example data {#example-data}
 
 All examples on the page use `bef_data`: one year of BEF (the population
-register) fetched into R, with columns such as `koen`, `alder` and `foed_dag`.
+register) fetched into R, with columns such as `pnr` (the person identifier),
+`koen` (sex), `alder` (age on the snapshot date), `foed_dag` (date of birth) and
+`civst` (marital status).
 To follow along, make it from your own project's BEF. Reading a register by
 name is set up on [Set up register reading](parquet-and-fastreg.qmd).
 
@@ -46,8 +48,10 @@ bef_data <- bef %>% filter(year == 2015) %>% collect() # one year, fetched into 
 Without access to DST (Statistics Denmark) you can make them from synthetic data on your own
 computer: the [preparation
 block](first-extraction.qmd#preparation-install-fiktive-and-generate-synthetic-data)
-on Practice run on synthetic data writes a synthetic BEF, and
-`open_dataset("synth_data/bef/")` takes the place of `read_register("bef")`.
+on Practice run on synthetic data writes a synthetic BEF. Then run the block
+above with `arrow::open_dataset("synth_data/bef/")` in place of
+`read_register("bef")`. That page calls its own lazy object `bef_data`; on this
+page `bef_data` is the collected data.
 
 ## The shape: size, columns and types {#the-shape}
 
@@ -57,40 +61,6 @@ nrow(bef_data) # number of rows only
 ncol(bef_data) # number of columns only
 names(bef_data) # column names as a vector
 ```
-
-**One row per person?** Compare the number of rows with the number of
-different people. If they differ, the table has several rows per person, and
-every join and count on it must take that into account:
-
-```r
-nrow(bef_data) # rows
-n_distinct(bef_data$pnr) # different people: fewer than the rows = several rows per person
-bef_data %>% count(referencetid) # BEF: one count per snapshot in the year
-```
-
-In BEF the usual reason is the quarterly snapshots. Which one to use on a given
-date is in [DST pitfalls 5](dst-pitfalls.qmd#bef-row-at-date).
-
-Those four work on data that is already in R. On a **lazy** object - one you have
-opened but not yet `collect()`ed, called `bef` in the examples below - checking
-the column names is fiddlier than it looks, and both of the obvious ways can
-mislead you:
-
-- `names()` on a lazy DuckDB connection made with `to_duckdb()` returns the
-  *connection's* parts (`src`, `lazy_query`), not the table's columns.
-- `colnames()` works on the DuckDB objects `read_register()` gives you, but on a
-  lazy **Arrow** query that has been through `rename_with()` it can return
-  `NULL` without any error, so columns that exist look missing. (Seen with
-  arrow 23.0.1; other arrow versions may behave differently.)
-
-The reliable version fetches the structure with zero rows:
-
-```r
-names(collect(head(bef, 0))) # column names of a lazy object, nothing read
-```
-
-`arrow::schema(bef)` also works on an Arrow connection and gives you the types
-as well - see [`arrow::schema()`](function-guide.qmd#arrow-schema).
 
 <details>
 <summary>Example with simple data</summary>
@@ -107,6 +77,50 @@ names(df)
 ```
 
 </details>
+
+**One row per person?** Compare the number of rows with the number of
+different people. If they differ, the table has several rows per person, and
+every join and count on it must take that into account:
+
+```r
+nrow(bef_data) # rows
+n_distinct(bef_data$pnr) # different people: fewer than the rows = several rows per person
+bef_data %>% count(referencetid) # BEF: one count per snapshot in the year
+```
+
+In BEF the usual reason is the quarterly snapshots. Which one to use on a given
+date is in [DST pitfalls 5](dst-pitfalls.qmd#bef-row-at-date).
+
+`dim()`, `nrow()`, `ncol()` and `names()` work on data that is already in R. On
+a **lazy** object (one you have opened but not yet `collect()`ed, like `bef` at
+the top of the page), checking the column names is fiddlier than it looks,
+because the obvious ways depend on how the object was opened:
+
+- `names()` on what `read_register()` returns in fastreg 0.14.2 or older (a
+  DuckDB connection made with `to_duckdb()`) gives the *connection's* parts
+  (`src`, `lazy_query`), not the table's columns
+  ([versions](parquet-and-fastreg.qmd#fastreg-versions)).
+- `colnames()` works on what `read_register()` returns. On a lazy **Arrow**
+  query (from `open_dataset()`) that has been through `rename_with()` it can
+  return `NULL` without any error, so columns that exist look missing. (Seen
+  with arrow 23.0.1 outside DST; not yet confirmed on the server.)
+
+The version that works on all of them fetches the structure with zero rows:
+
+```r
+names(collect(head(bef, 0))) # column names of a lazy object, nothing read
+```
+
+To count the rows without fetching them, let the query do the counting:
+
+```r
+bef %>% filter(year == 2015) %>% count() %>% collect() # rows in 2015; only the count comes back
+```
+
+For the column types as well, use `glimpse()` (next block), which also works on
+the lazy `bef`. `arrow::schema()` also gives them, but only on an object you opened with `arrow::open_dataset()`
+([`arrow::schema()`](function-guide.qmd#arrow-schema)): on what
+`read_register()` returns it stops with an error.
 
 **What type is each column?**
 
@@ -129,7 +143,7 @@ register](extraction-step-by-step.qmd#check-do-you-have-data-or-just-a-connectio
 ```r
 head(bef_data) # the first 6 rows - do the columns and types look right?
 head(bef_data, 10) # the first 10 rows
-tail(bef_data) # the last 6 rows - useful for detecting incomplete datasets
+tail(bef_data) # the last 6 rows
 ```
 
 ## The values: what is actually in each column {#the-values}
@@ -150,36 +164,24 @@ object?](r-intro.qmd#what-is-an-object)) so you can reuse it.
 from a lazy Arrow/DuckDB connection. Check with `class(bef)`: if it does not say
 `"data.frame"`/`"tbl_df"`, or it still says `"prudent_duckplyr_df"`, you are missing a `collect()`.
 
-You do **not** rewrite `read_register()`/`open_dataset()` to pull the data in -
-keep working with the object you already made. Reuse the name and store the
-result, usually under the same name, so `bef` is overwritten and is now real
-data. On a real register, always reduce it with `filter()`/`select()`
-first:
+You do **not** read the register again to pull the data in: keep working with
+the lazy `bef` from the top of the page, reduce it with `filter()`/`select()`,
+and store the result under a new name, so `bef` stays the lazy connection:
 
 ```r
-library(fastreg) # read_register()
-library(dplyr) # %>%, filter(), select(), collect()
+# reduce first, then fetch (never collect() a whole register):
+bef_2015 <- bef %>% filter(year == 2015) %>% select(pnr, koen, alder) %>% collect()
 
-bef <- read_register("bef") # lazy connection - just a name so far
-
-# reduce first, then fetch - overwrites bef (never collect() a whole register):
-bef <- bef %>% filter(year == 2015) %>% select(pnr, koen, alder) %>% collect()
-
-# now bef$koen, table(bef$koen), summary(bef) etc. all work
+# now bef_2015$koen, table(bef_2015$koen), summary(bef_2015) etc. all work
 ```
 
-(If you want to keep the lazy connection, give the fetched data a new name
-instead: `bef_2015 <- bef %>% filter(year == 2015) %>% collect()`.)
+The examples below use `bef_data`, the data collected at the top of the page.
 
-`glimpse()`, `head()` and dplyr verbs (`count()`, `filter()`,
-`select()`) do work fine on the lazy connection, though (for column names, use
-the zero-row trick above). So peek lazily,
-`filter()`/`select()` it down, and `collect()` a small slice before you dig into
-the values.
+`glimpse()`, `head()` and dplyr verbs (`count()`, `filter()`, `select()`) work
+on the lazy connection, though (for column names, use the zero-row trick
+above). So peek lazily, `filter()`/`select()` it down, and `collect()` a small
+slice before you dig into the values.
 :::
-
-As noted at the top of the page, `$` is R's way of saying "this column in this
-table": `data$koen` is the column `koen` in the table `data`.
 
 ```r
 unique(bef_data$koen) # which unique values exist in the koen column?
@@ -187,6 +189,9 @@ table(bef_data$koen) # frequency table: how many rows have each value?
 table(bef_data$koen, bef_data$civst) # cross-table: distribution of sex across marital status
 table(bef_data$koen, useNA = "ifany") # count NAs too - otherwise they are hidden (see warning below)
 ```
+
+To see what a code such as `G` in `civst` means, look the column up in [Find a
+variable](find-a-variable.qmd).
 
 ::: {#table-hides-na .callout-warning}
 **`table()` hides NA by default.** Without `useNA = "ifany"`, `table()` only
@@ -221,6 +226,24 @@ table(df$sex, df$age_group)
 
 ## Summarise data
 
+```r
+summary(bef_data) # numbers and dates: min, quartiles, mean, max; text columns only show their length - use table() for those
+summary(bef_data$foed_dag) # summary of one column
+```
+
+For continuous variables:
+
+```r
+min(bef_data$alder, na.rm = TRUE) # smallest value (na.rm removes NAs - rm = remove)
+max(bef_data$alder, na.rm = TRUE) # largest value
+mean(bef_data$alder, na.rm = TRUE) # mean
+median(bef_data$alder, na.rm = TRUE) # median
+sd(bef_data$alder, na.rm = TRUE) # standard deviation
+IQR(bef_data$alder, na.rm = TRUE) # interquartile range (Q3 - Q1)
+```
+
+## Check missing values
+
 ::: {.callout-note}
 **What is NA?** `NA` (*Not Available*) is R's term for a missing or unknown
 value. A cell can have `NA` because the information was not recorded, not
@@ -250,24 +273,6 @@ so you detect unexpected gaps before they propagate silently through the
 analysis.
 
 ```r
-summary(bef_data) # min, max, median, mean and quartiles for all columns
-summary(bef_data$foed_dag) # summary of one column
-```
-
-For continuous variables:
-
-```r
-min(bef_data$alder, na.rm = TRUE) # smallest value (na.rm removes NAs - rm = remove)
-max(bef_data$alder, na.rm = TRUE) # largest value
-mean(bef_data$alder, na.rm = TRUE) # mean
-median(bef_data$alder, na.rm = TRUE) # median
-sd(bef_data$alder, na.rm = TRUE) # standard deviation
-IQR(bef_data$alder, na.rm = TRUE) # interquartile range (Q3 - Q1)
-```
-
-## Check missing values
-
-```r
 sum(is.na(bef_data$koen)) # number of NAs in the koen column - replace with your own column name
 colSums(is.na(bef_data)) # number of NAs per column - gives an overview of the entire dataset
 ```
@@ -284,10 +289,10 @@ Here `foed_dag` is missing for 3 - everything else is complete. A column with
 
 ::: {.callout-warning}
 **`colSums(is.na())` counts only *true* `NA`.** In register data, "missing" is
-often stored as an **empty or blank string** (whitespace) or a sentinel code -
-not as `NA`. A column can therefore show `0` NAs and *still* be full of empty
-values: e.g. a fixed-width key field filled with blanks (a 13-character field
-that *looks* empty but is 13 spaces, not `NA`). So also check for blank values -
+often stored as an **empty or blank string** (whitespace) or a sentinel code
+(a value that stands for "unknown") - not as `NA`. A column can therefore show
+`0` NAs and *still* be full of empty values: e.g. a key field filled with
+spaces, which *looks* empty but is not `NA`. So also check for blank values -
 e.g. `sum(trimws(bef_data$pnr) == "", na.rm = TRUE)` - and look at
 `nchar()`/`unique()` on a slice. This matters most for **join keys**: a
 blank-but-not-`NA` key causes silent join errors (rows that look filled but
@@ -348,15 +353,17 @@ barplot(table(bef_data$koen))                   # bar chart
 
 ## Next steps
 
-You can now inspect a dataset. Next steps are to know *which* registers contain
-what:
+You can now inspect a dataset. Next, check your delivery as a whole, then look
+up what the registers hold:
 
 - [Check what your project received](delivery-check.qmd): six checks to run
   once on your own delivery before you build a cohort
 - [Registers and variables](register-reference.qmd#overview): the overview
   table of what each register holds
+- [Find a variable](find-a-variable.qmd): what each column holds and what its
+  codes mean
 - [Functions: overview](function-guide.qmd): `filter()`, `select()`, `mutate()`,
   `left_join()` and more
 - [`dataReporter`](packages-overview.qmd#datareporter-automatic-data-quality-report):
   automatically generates an HTML report of all columns (distribution,
-  missingness, outliers). Confirmed on DST.
+  missingness, outliers)
