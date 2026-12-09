@@ -81,11 +81,16 @@ The pattern is always the same: group by `pnr` (the pseudonymised person ID), so
 top, take the first row per group.
 
 ```r
+library(fastreg) # read_register
+library(dplyr) # semi_join, select, collect, group_by, arrange, slice, ungroup
+
 # BEF: keep only the newest snapshot per person
-# bef is a table in R here (fetched with collect()): slice() does not run on a lazy register
-bef_one_per_person <- bef %>%
+bef_one_per_person <- read_register("bef") %>%
+  semi_join(tibble(pnr = unique(cohort$pnr)), by = "pnr", copy = TRUE) %>% # only the cohort's pnr
+  select(pnr, referencetid, kom) %>% # kom (municipality) as the example column
+  collect() %>% # into R first: slice() does not run on a lazy register
   group_by(pnr) %>% # group: all rows with the same pnr are treated together
-  arrange(desc(referencetid)) %>% # sort within group: newest snapshot first (desc = descending)
+  arrange(desc(referencetid)) %>% # sorts the whole table, newest snapshot first (desc = descending); slice(1) below still works per person
   slice(1) %>% # take only the first row per group - i.e. the newest snapshot
   ungroup() # IMPORTANT: release grouping when done
 ```
