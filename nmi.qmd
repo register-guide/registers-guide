@@ -40,7 +40,7 @@ a result:
   common diagnoses the article lists for its development cohort, Table 1).
 - Some items are mortality proxies, not diseases in their own right (e.g.
   laxatives, iron).
-- Some weights are negative (e.g. statins -3, angiotensin II receptor blockers (ARBs) -2), which
+- Two weights are negative (statins -3, angiotensin II receptor blockers (ARBs) -2), which
   only makes sense in a mortality model, not in a measure of disease burden.
 
 **If your goal is comorbidity burden, define comorbidity directly instead.** See
@@ -448,7 +448,7 @@ rx <- rx_raw %>%
   group_by(pnr, index_date) %>%
   summarise(across(starts_with("rx_"), ~ as.integer(any(.))), .groups = "drop")
 
-# 2.3 Combine and score (weights from Table 2) ---------------------------------
+# 2.3 Combine and score (weights from Table 2 in Kristensen et al. 2022) -------
 nmi_data <- cohort %>%   # reload your cohort here if needed (the name may be something other than "cohort")
   left_join(dx, by = c("pnr", "index_date")) %>%   # attach the diagnosis flags to every cohort member
   left_join(rx, by = c("pnr", "index_date")) %>%   # and the drug flags
@@ -471,7 +471,7 @@ nmi_data <- cohort %>%   # reload your cohort here if needed (the name may be so
       8 * rx_A06A + 5 * rx_A07DA +
       4 * rx_A10A +
       2 * rx_B01AC + 5 * rx_B03A + 4 * rx_C01AA + 5 * rx_C03C_C03EB + 3 * rx_C03DA +
-      (-2) * rx_C09C_C09D + (-3) * rx_C10AA +   # negative weights: protective in the mortality model (lower the score)
+      (-2) * rx_C09C_C09D + (-3) * rx_C10AA +   # the two negative weights lower the score; the authors warn they are not protective effects
       2 * rx_H02AB + 1 * rx_J01C + 2 * rx_N02A + 2 * rx_N02BE +
       1 * rx_N05BA_N05CF + 7 * rx_N05AA_N05AX + 3 * rx_N06A + 11 * rx_N06D +
       7 * rx_N07BC + 3 * rx_R03AC02_R03AC05 + 5 * rx_R03BB04_R03BB07
