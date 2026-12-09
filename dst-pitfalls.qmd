@@ -32,7 +32,7 @@ population](build-study-population.qmd#save-cohort)).
   | a large extraction slows the server or your process is closed | [2. RAM (the server's working memory) is shared](#ram-is-shared---clean-up-after-large-extractions) |
   | a join stops with "Column `pnr` not found"                    | [3. Column names must be in lower case](#tolower)                                                   |
   | a date filter keeps no rows, or every row                     | [4. Date columns are not always in Date format](#4-date-columns-are-not-always-in-date-format)      |
-  | a filter on a local list of values stops with a "Binder Error" or keeps every row | [8. `!!` (bang-bang) forgotten](#bang-bang)                                     |
+  | a filter on a local list of values stops with an error or keeps every row | [8. `!!` (bang-bang) forgotten](#bang-bang)                                             |
   | a filter on `year` returns everything or nothing              | [11. `year` is a folder name, not a date](#year-is-not-a-date)                                      |
   | the distribution from `table()` looks complete                | [`table()` hides missing values (`NA`) by default](inspect-data.qmd#table-hides-na)                 |
   | a filter returns zero rows and no error                       | [No error, but zero rows](troubleshooting.qmd#zero-rows)                                            |
