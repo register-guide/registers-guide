@@ -324,11 +324,14 @@ LPR3 (the patient register from 2019) has two diagnosis types, and the table hol
 diagnosis) and B (bidiagnose, secondary diagnosis). G (grundmorbus, underlying
 condition) is an LPR2 (the patient register up to 2019) type and is not reported in LPR3. The six LPR2 types and
 their years are in [Understand LPR (the National Patient Register)](understand-lpr.qmd#diagtype). So you still
-choose the types yourself with a filter on `diag_kode_type`:
+choose the types yourself with a filter on `diag_kode_type`. It is a text
+column, so the filter is a `semi_join()`: `%in%` directly on a text column
+stops on fastreg 0.14.2 and older ([Read a
+register](extraction-step-by-step.qmd#in-text-column)).
 
 ```r {.fragment}
 lpr_a_diagnose %>%
-  filter(diag_kode_type %in% c("A", "B")) %>% # state the types you want; do not assume the table is A only
+  semi_join(tibble(diag_kode_type = c("A", "B")), by = "diag_kode_type", copy = TRUE) %>% # state the types you want; do not assume the table is A only
   ...
 ```
 
@@ -375,11 +378,15 @@ bef %>% filter(year %in% !!year)
 
 ::: {.callout-note}
 This guide puts `!!` in front of every local R object used inside `filter()`,
-`mutate()` etc. on a lazy Arrow or DuckDB table, typically code or year lists
-(`%in% !!codes`, `>= !!min_date`). To filter on `pnr` against the whole cohort,
-use `semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE)` instead: it
-takes a local table directly and needs no `!!`. The full explanation is in
-[Functions: overview](function-guide.qmd#bang-bang-two-exclamation-marks).
+`mutate()` etc. on a lazy Arrow or DuckDB table, typically year lists and dates
+(`year %in% !!my_years`, `>= !!min_date`). A list of values for a text column
+(codes, `pnr`) goes in a `semi_join()` instead, for example
+`semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE)`: it takes a
+local table directly and needs no `!!`, and `%in%` directly on a text column
+stops on fastreg 0.14.2 and older ([Read a
+register](extraction-step-by-step.qmd#in-text-column)). The full explanation
+of `!!` is in [Functions:
+overview](function-guide.qmd#bang-bang-two-exclamation-marks).
 :::
 
 ## 9. `nmi_count` is not `nmi` {#nmi-count}
