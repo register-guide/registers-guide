@@ -318,7 +318,9 @@ or a small file someone hands you outside DST.
 
 Parquet is a particularly efficient file format for large datasets - it is far
 faster to read than CSV. Used when you want to save an R dataset as a parquet
-file, e.g. for use with `open_dataset()` or `read_register()` in another script.
+file, e.g. to open it again with `open_dataset()` in another script.
+`read_register()` does not find a single file saved this way: it only reads
+folders in fastreg's `year=` layout.
 
 ### `file.path(folder, "filename.rds")`
 
@@ -326,9 +328,9 @@ file, e.g. for use with `open_dataset()` or `read_register()` in another script.
 path.
 
 **Analogy:** Think of it as writing an address:
-`file.path("C:/data", "results.rds")` gives `"C:/data/results.rds"`. It is safer
-than just pasting strings together with `paste0()`, because it handles slashes
-correctly on all operating systems.
+`file.path("C:/data", "results.rds")` gives `"C:/data/results.rds"`. It puts
+the `/` between the parts, so you do not have to type it yourself as you would
+with `paste0()`.
 
 ### `file.exists("path")`
 
@@ -379,7 +381,7 @@ rename(surgery_date = index_date) # index_date is renamed to surgery_date
 
 ### `names(df)`
 
-**What it does:** shows all column names in a data frame.
+**What it does:** shows all column names of a data frame in R.
 
 Useful when you are not sure what a table contains.
 
@@ -387,8 +389,9 @@ Useful when you are not sure what a table contains.
 names(full_cohort) # prints all column names
 ```
 
-On a **lazy** connection `names()` is not always reliable - see
-`arrow::schema()` below.
+On a table from `read_register()`, `names()` gives `"src" "lazy_query"`
+instead of the column names (fastreg 0.14.1): use `colnames()` there, and
+`arrow::schema()` (below) on a table from `open_dataset()`.
 
 ### `arrow::schema(lazy_table)` <small>- `arrow`</small> {#arrow-schema}
 
@@ -414,8 +417,8 @@ For the DuckDB-backed objects that `read_register()` (fastreg) returns, use
 **Do not trust `colnames()` on a lazy Arrow query after `rename_with()`.** It
 can return an empty vector silently, so a column that exists is reported as
 missing. The operations themselves are fine - it is only the name check that
-fails. (Seen on arrow 23.0.1 outside DST; not yet confirmed on the server.) Use `names(collect(head(tbl, 0)))`, which fetches the structure with zero
-rows.
+fails (tested with arrow 23.0.1 on synthetic data, not on DST). Use
+`names(collect(head(tbl, 0)))`, which fetches the structure with zero rows.
 :::
 
 ## Columns: select, add, transform {#columns-select-add-transform}
@@ -522,6 +525,10 @@ function needs.
 df %>% mutate(event = 1L) # keeps ALL columns + the new 'event'
 df %>% transmute(pnr, event = 1L) # keeps ONLY 'pnr' and 'event'
 ```
+
+`transmute()` is superseded since dplyr 1.1.0: `mutate(..., .keep = "none")`
+does the same job. Code with `transmute()` still runs, and several pages in
+this guide use it.
 
 ### `case_when(condition1 ~ value1, condition2 ~ value2, TRUE ~ default)`
 
@@ -650,7 +657,7 @@ vector on the right side. Returns `TRUE` or `FALSE` for each element.
 `%in%` is optional: it is just one of `filter()`'s comparison signs (alongside
 `==`, `>`, `<`, etc.). You use it only when you want to match against a *list*
 of values rather than a single value - e.g. a code list. To match pnr against
-the cohort, use `semi_join` (see above).
+the cohort, use [`semi_join()`](#semi-join) (under Join, below).
 
 **Analogy:** Imagine a guest list for a party.
 `icd3 %in% c("G30", "F00", "F03")` is like standing at the entrance and
@@ -829,8 +836,9 @@ guidelines. SEPLINE recommends comparing against population-specific cut-points
 
 **`row_number()`** numbers the rows 1, 2, 3... within each group (after
 `group_by()`), instead of dividing them into buckets like `ntile()` does -
-useful for keeping, say, only the first 3 contacts per person:
-`filter(row_number() <= 3)`.
+useful for keeping, say, the first 3 contacts per person:
+`arrange(date_contact) %>% filter(row_number() <= 3)` within `group_by(pnr)`.
+Without `arrange()`, "first" is whatever order the rows came in.
 
 ## Join - assemble tables {#join-assemble-tables}
 
@@ -1409,6 +1417,8 @@ on all registers these packages work against.
   | `fastreg`   | `convert()`, `read_register()` - SAS → parquet, then read registers by name. `list_parquet_datasets()`, `read_parquet_dataset()`, `read_parquet_file()` when the name lookup does not work *(CRAN)* |
   | `dplyr`     | `%>%`, `filter`, `select`, `mutate`, `left_join`, `group_by`, `arrange`, etc.                                                                                                                       |
   | `tidyr`     | `pivot_wider()`, `pivot_longer()`, `replace_na()` - reshaping and filling in missing values                                                                                                         |
+  | `stringr`   | `str_detect()` - text matching (the tidyverse alternative to `grepl()`)                                                                                                                             |
+  | `readr`     | `read_csv()` - reading .csv files                                                                                                                                                                   |
   | `lubridate` | `year()`, `ymd()`, date calculations (`as.Date()` is base R)                                                                                                                                        |
   | `arrow`     | `open_dataset()`, `read_parquet()`, `write_parquet()` - parquet file handling                                                                                                                       |
   | `haven`     | `read_sas()` - reading SAS data files                                                                                                                                                               |
