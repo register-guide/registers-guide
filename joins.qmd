@@ -232,7 +232,9 @@ cohort <- cohort %>%
       event_date,
       death_date,
       emigration_date,
-      crossover_date, # comparison person becomes exposed (NA for everyone else)
+      crossover_date, # comparison person becomes exposed (NA for everyone else).
+                      # No crossover_date column (no comparison group)? Delete this
+                      # line, or the block stops with "object 'crossover_date' not found"
       study_end,
       na.rm = TRUE
     ),
@@ -255,8 +257,9 @@ their own exposure is counted as unexposed time. If your cohort has no
 `crossover_date` column (no comparison group, or one that can never become
 exposed), leave the line out. The alternative to censoring is to let the person
 **switch group** at crossover and contribute exposed time from then on. That
-needs a dataset with several rows per person, see [Time-varying
-exposure](time-varying.qmd).
+needs start/stop data with several rows per person; [Time-varying
+variables](time-varying.qmd) builds them with `tmerge()`, there for a measured
+covariate.
 
 **Zero or negative follow-up.** The outcome and emigration dates are taken
 only *after* index when they are extracted, and both are joined on `pnr` +
@@ -318,7 +321,7 @@ cohort <- cohort %>%
     status_code = case_when(
       !is.na(event_date) & event_date <= censor_date ~ 1, # outcome first (also on a tie with death)
       !is.na(death_date) & death_date <= censor_date ~ 2, # death first (competing risk)
-      TRUE ~ 0 # otherwise censored (emigration/study end)
+      TRUE ~ 0 # otherwise censored (emigration, crossover or study end)
     )
   )
 ```
