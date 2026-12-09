@@ -304,7 +304,8 @@ ones "i det nye DRG" (in the new DRG), in `DRG_KONTAKTER` and `DRG_SGHFORLOB`
 DRGPSYK_HEL](https://www.dst.dk/extranet/ForskningVariabellister/Registerhistorik/DRGPSYK_HEL.html),
 15 January 2024). The two statements do not agree. Before you assume that psychiatric contacts
 are present or absent, tabulate `speciale` in `DRG_KONTAKTER`: the specialty
-of the unit responsible for the contact ([DST's variable
+of the unit responsible for the contact, or for a contact SDS constructs from
+a procedure, of the unit that performed it ([DST's variable
 list](https://www.dst.dk/extranet/ForskningVariabellister/DRG_KONTAKTER%20-%20Landspatientregistret%20%28LPR3%29%20takster%20%E2%80%93%20DRG%20kontakter.html)).
 `DRG_SGHFORLOB` has no specialty column. A course's contacts are the rows of
 `DRG_KONTAKTER` whose `drgsghforlob_id` is the course's `id` ("Reference til
@@ -328,13 +329,6 @@ year (see [above](#drg-tariff-year)). It keeps the courses that ended in
 each person's cost window, brings the prices to one price year and sums them
 per person and index date ([the join key](data-manipulation.qmd#join-key)). A course counts in the year it ended, as `aktivitetsaar` does.
 
-A course that was under way on the index date, such as the admission in which
-the index diagnosis was made, ends after the index date and so counts in full.
-If your exposed group is defined by a hospital diagnosis, that course alone can
-make a large part of the difference in costs. Set `COUNT_INDEX_COURSE <- FALSE`
-to keep only courses that started after the index date. Decide this before you
-look at the results, and say in your methods which you did.
-
 The cost window runs from the index date to the end of your horizon, death,
 emigration or the end of your data, whichever comes first. Death ends the
 costs; emigration and the end of the data censor them ([Censored
@@ -344,9 +338,16 @@ be lost. If a comparison person who later becomes exposed is censored at
 `crossover_date` on Join extracts, stop their cost window there too (the
 column is in `full_cohort.rds`, not in `analysis.rds`).
 
+A course that was under way on the index date, such as the admission in which
+the index diagnosis was made, ends after the index date and so counts in full.
+If your exposed group is defined by a hospital diagnosis, that course alone can
+make a large part of the difference in costs. Set `COUNT_INDEX_COURSE <- FALSE`
+to keep only courses that started after the index date. Decide this before you
+look at the results, and say in your methods which you did.
+
 This is somatic hospital care only: add the other sources the same way, with
 their gaps in mind ([where costs come from](#sources)). For 2002 to 2017,
-the same filter on follow-up needs the dates of `DRGSOMA_HEL` and
+the same filter on the cost window needs the dates of `DRGSOMA_HEL` and
 `DRGSOMA_AMB`, which a delivery may lack ([LPR2 DRG costs](#drg-lpr2-dates)). The recipe also
 discounts each course by the number of whole years between the index date and
 the end of the course, so the first year is not discounted
@@ -392,7 +393,7 @@ courses <- read_register("drg_sghforlob") %>%
          course_end   = as.Date(course_end))
 
 # Costs are counted relative to each index date, so the key is pnr + index_date:
-# a pnr in the cohort twice gets each follow-up period summed on its own.
+# a pnr in the cohort twice gets each cost window summed on its own.
 courses_kept <- courses %>%
   inner_join(cohort %>% select(pnr, index_date, cost_end), by = "pnr",
              relationship = "many-to-many") %>%      # every course meets every index date of that pnr
