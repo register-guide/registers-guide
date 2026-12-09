@@ -87,8 +87,8 @@ Check yours with `packageVersion("fastreg")` and find its row:
 
   | Version | Where it comes from | `read_register()` gives you (`class()` starts with) | Reinstall duckplyr and duckdb every session? | Finds a register with no year in its name? |
   | ------- | ------------------- | --------------------------------------------------- | -------------------------------------------- | ------------------------------------------ |
-  | 0.14.2 or older | CRAN (the Comprehensive R Archive Network, where R packages are published): `install.packages("fastreg")` gives 0.14.1 (December 2026) | `"tbl_duckdb_connection"`: arrow opens the parquet, DuckDB runs the query | No | No: [use the full path](#when-read-register-fails) |
-  | 0.14.3 to 0.15.1 | [GitHub](https://github.com/dp-next/fastreg) | `"prudent_duckplyr_df"`: a duckplyr table, which also says `"data.frame"` although nothing is fetched yet | Yes: [Log in to DST](log-in-dst.qmd#update-duckplyr) | No: [use the full path](#when-read-register-fails) |
+  | 0.14.2 or older | CRAN (the Comprehensive R Archive Network, where R packages are published): `install.packages("fastreg")` gives 0.14.1 (December 2026) | `"tbl_duckdb_connection"`: arrow opens the parquet, DuckDB (a database engine that runs inside R) runs the query | No | No: [use the full path](#when-read-register-fails) |
+  | 0.14.3 to 0.15.1 | [GitHub](https://github.com/dp-next/fastreg) | `"prudent_duckplyr_df"`: a duckplyr table (duckplyr is a DuckDB-backed version of dplyr), which also says `"data.frame"` although nothing is fetched yet | Yes: [Log in to DST](log-in-dst.qmd#update-duckplyr) | No: [use the full path](#when-read-register-fails) |
   | 0.15.2 or newer | [GitHub](https://github.com/dp-next/fastreg) | as 0.14.3 | Yes | Yes |
 
 Both kinds of table are lazy: nothing is in R until `collect()`. The code in
@@ -301,7 +301,8 @@ call.
 #### Convert many files at once
 
 To convert a **whole workspace**, the fastreg team recommends its **`targets`
-pipeline**: `use_template()` copies a ready-to-run pipeline that converts all
+pipeline** (targets is an R package that runs the steps of a pipeline and skips
+those that are already up to date): `use_template()` copies a ready-to-run pipeline that converts all
 your registers in parallel - reproducibly, and re-runnable when a register is
 updated. See [Converting multiple registers in
 parallel](https://dp-next.github.io/fastreg/articles/fastreg.html#converting-multiple-registers-in-parallel).
@@ -554,7 +555,8 @@ date column.
   `read_register()` hands you a `duckplyr` table. duckplyr uses the same DuckDB
   engine, but when it cannot translate a step it falls back to computing that
   step in R's memory instead, with no warning. fastreg opens registers as
-  "thrifty", so for a large table
+  "thrifty" (duckplyr's setting that only brings a result into R by itself
+  when it is small), so for a large table
   that fallback stops with a materialization error rather than running in the
   database; for a smaller one the data quietly ends up in RAM. A `tbl()` on a plain DBI connection
   uses `dbplyr`, which only ever sends SQL to DuckDB, and `show_query()`
