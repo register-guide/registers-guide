@@ -491,7 +491,8 @@ outcome <- all_dx %>%
   # 2. Attach each person's index_date. inner_join also DROPS anyone who is not
   #    in the cohort, so this filters and adds a column in one step.
   #    Use cohort_clean here once you have excluded prevalent cases (Build your study population).
-  inner_join(cohort %>% select(pnr, index_date), by = "pnr") %>%
+  inner_join(cohort %>% select(pnr, index_date), by = "pnr",
+             relationship = "many-to-many") %>% # a pnr can have several diagnoses AND several index dates
 
   # 3. Keep only contacts AFTER index. This is what makes it an outcome rather
   #    than pre-existing disease. Use <= instead for a baseline covariate
@@ -840,7 +841,8 @@ CODES_REGEX <- "^D(S720|S721|S722)" # hip fracture (example study): starts with 
 
 hip_fracture <- all_dx %>%
   filter(grepl(CODES_REGEX, c_diag)) %>%
-  inner_join(cohort %>% select(pnr, index_date), by = "pnr") %>%
+  inner_join(cohort %>% select(pnr, index_date), by = "pnr",
+             relationship = "many-to-many") %>% # a pnr can have several diagnoses AND several index dates
   filter(date_contact > index_date) %>%
   group_by(pnr, index_date) %>% arrange(date_contact) %>% slice(1) %>% ungroup() %>%
   select(pnr, index_date, event_date = date_contact)
@@ -879,7 +881,8 @@ library(tidyr) # replace_na
 
 # 1. Build your flags (one expression per variable)
 diagnosis_flags <- all_dx %>%
-  inner_join(cohort %>% distinct(pnr, index_date), by = "pnr") %>% # attach index_date (every index date the person has)
+  inner_join(cohort %>% distinct(pnr, index_date), by = "pnr",
+             relationship = "many-to-many") %>% # attach index_date (every index date the person has); a pnr can have several diagnoses AND several index dates
   filter(date_contact <= index_date) %>% # on or before index only (baseline covariate)
   mutate(
     dx_diabetes = icd3 %in% c("E10", "E11"),
