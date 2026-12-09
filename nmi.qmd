@@ -112,6 +112,13 @@ compare a sample against the Stata version before you publish.
   does the same (types A and B). If you add more types, report it.
 - **Prescriptions (ATC):** a 6-month lookback before index, from LMDB. Only
   that window, not the whole register.
+- **Index dates:** both windows must lie inside the registers. LPR has
+  outpatient, emergency and psychiatric contacts only from 1995 ([Understand
+  LPR](understand-lpr.qmd#lpr-is-split-into-two-periods)), and LMDB starts in
+  1995 ([What LMDB covers](medication.qmd#coverage)). An index date before
+  about 2000 therefore gets an incomplete window and a score that is too low,
+  with no error. The article estimated the weights on index dates in 2013 with
+  follow-up to 2018, so on LPR2 data; it did not test the score on LPR3.
 :::
 
 *Diagnoses* - You can use the two approaches from [Extract from
