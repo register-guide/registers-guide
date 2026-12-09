@@ -603,7 +603,7 @@ Concrete habits that keep RAM use down:
 ::: {.callout-note collapse="true" title="Still a large table after `collect()`? Consider `data.table`"}
 **Loading less comes first.** Filter rows and select columns while the register
 is still lazy, so DuckDB does the heavy work and only the result reaches R's
-memory. Most slow or memory-hungry scripts are fixed there, not by switching
+memory. Many slow or memory-hungry scripts are fixed there, not by switching
 package.
 
 Sometimes the table is still large after `collect()`: every prescription for a
@@ -617,7 +617,10 @@ look, for two reasons:
   existing table, where `mutate()` hands you a modified copy. On a table of
   several GB that saves both time and RAM.
 
-The syntax is `table[rows, what to do, by = group]`:
+The syntax is `table[rows, what to do, by = group]`. The example starts from a
+table `prescriptions` that is already collected into R: one row per dispensing
+from LMDB (the prescription register), with `pnr` and `eksd`, the dispensing
+date (how to extract it is on [Medication (ATC)](medication.qmd)):
 
 ```r
 library(data.table)
@@ -635,7 +638,7 @@ per_person <- prescriptions[
 # dplyr: prescriptions <- prescriptions %>% mutate(purchase_year = year(eksd))
 prescriptions[, purchase_year := year(eksd)] # note: no `<-`, the table itself changes
 
-per_person <- as_tibble(per_person) # back to a tibble, if you prefer
+per_person <- tibble::as_tibble(per_person) # back to a tibble, if you prefer
 ```
 
 You do not have to choose one package for the whole project. A `data.table` is
