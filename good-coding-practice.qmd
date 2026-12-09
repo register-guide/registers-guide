@@ -43,8 +43,9 @@ The script numbers tell anyone who sees the folder the order to run them in. Use
 subfolders as the project grows - e.g. `R/`, `output/`, `datasets/`.
 
 **A predictable order *within* each script.** Whatever the script does, the same
-frame recurs: a header, load packages, import data - then the actual work - and
-finally save the result. Only the middle part changes from script to script:
+frame recurs: a header, packages, register paths (only if the script reads
+registers), data in, then the actual work, and finally save the result. Only
+the work changes from script to script:
 
 ```r {.fragment}
 # Project:   Bariatric surgery and hip fracture (example study, illustration only)
@@ -53,13 +54,14 @@ finally save the result. Only the middle part changes from script to script:
 # Purpose:   Main analysis - Cox model for hip fracture
 
 # 1. Load packages -------------------------------------------------------------
-library(tidyverse)
+library(dplyr)
 library(survival)
-library(tableone) # CreateTableOne()
+library(gtsummary) # tbl_summary() for Table 1
 
 # 2. Point fastreg at the registers --------------------------------------------
 # Once per script, right after the library() calls - not before each read.
-# Only needed in scripts that read registers. See Set up register reading.
+# Only in scripts that read registers: this one only reads an .rds file and
+# could leave it out. See Set up register reading.
 library(fastreg)
 options(
   fastreg.project_workdata_dir = "E:/workdata/[projectnumber]/[your-parquet-folder]/",
@@ -78,10 +80,10 @@ cox_table <- broom::tidy(cox_model, exponentiate = TRUE, conf.int = TRUE) # HR w
 write.csv(cox_table, "output/cox_hr.csv", row.names = FALSE) # the table is what you export (see Export)
 ```
 
-The same steps - header, packages, paths, data, save - recur in *every* script;
-only the actual work changes. The `options()` call belongs here, once, next to
+The same frame - header, packages, register paths, data in, save - recurs in
+*every* script; only the actual work changes. The `options()` call belongs here, once, next to
 the `library()` calls: it is what lets `read_register("bef")` find a register by
-name, and it is the step people most often discover by getting an error. See
+name, and forgetting it is an easy first error. See
 [Point fastreg at your registers](parquet-and-fastreg.qmd#fastreg-paths). The header at the top tells you in five
 seconds what the script does, who wrote it and what it needs. More on good
 section headings and comments in section 5.
@@ -125,6 +127,12 @@ covariates <- readRDS("path/to/covariates.rds")
 When you think you are done: restart R (**Session → Restart R**) and run the
 whole script from line 1 again. Does it run clean? Then it is reproducible.
 
+At the end of the final analysis script, run `sessionInfo()` and save its output
+with your results. It records the R version and the package versions your
+numbers came from, and DST's [hardware and software
+overview](https://www.dst.dk/ext/14541147055/0/forskning/Hardware-og-software-paa-Danmarks-Statistiks-forskermaskiner-(pdf)--)
+(PDF in Danish, November 2024) lists more than one R version on the servers.
+
 ## 3. Use meaningful object names
 
 The name should describe what the object *contains*.
@@ -152,8 +160,8 @@ with underscores) and stick to it:
 ```r {.fragment}
 # Good - snake_case
 body_mass_index
-participant_age
-sweetener_intake
+age_at_index
+hip_fracture_date
 ```
 
 ```r {.fragment}
@@ -206,8 +214,7 @@ as a section heading. A 600-line extraction script stops needing to be scrolled.
 
 **Where to find it.** In RStudio the outline is a panel on the right-hand side of
 the editor. The same list also sits in the dropdown at the **bottom left** of the
-editor pane, the one that normally reads `(Top Level)`: it is clickable, and a
-lot of people have looked past it for years.
+editor pane, the one that normally reads `(Top Level)`: it is clickable.
 
 Each entry in the outline is a comment line ending in dashes, and the small
 triangles in the left margin of the editor fold a section away. The dropdown at
@@ -235,8 +242,9 @@ That trailing run is the entire mechanism. A comment without it never appears in
 the outline.
 
 A space before the run is **not** required, it is just easier to read. That has a
-consequence worth knowing, and it is the subject of the warning below.
+consequence worth knowing, and it is the subject of the tip below.
 
+::: {.callout-note collapse="true" title="What the outline gives you, and how to get the most out of it"}
 **What you get out of it, in order of usefulness:**
 
 - **Jumping:** click an entry and the cursor goes there. This is the main point.
@@ -244,8 +252,7 @@ consequence worth knowing, and it is the subject of the warning below.
   collapse everything except the part you are working on and see the shape of the
   whole script on one screen.
 - **Orientation:** the panel is a map. A colleague opening your script for the
-  first time sees what is in it before reading a single line, which is exactly
-  how register code is usually read.
+  first time sees what is in it before reading a single line.
 
 **Getting the most out of it:**
 
@@ -259,7 +266,7 @@ consequence worth knowing, and it is the subject of the warning below.
 - **Keep a contents list in the script header** mirroring the section numbers.
   The outline only works inside an editor; a contents list also works in a diff,
   in a code review and on paper.
-
+:::
 
 ::: {.callout-tip}
 **Check that it works.** Press `Ctrl+Shift+O` in a file you have just marked up.
@@ -273,9 +280,10 @@ text in front of the dashes. Delete them and put the dashes on the heading line
 instead. You will meet this in scripts you inherit from colleagues.
 
 The outline is also a check on the script itself. For a simple script it should
-read as the four steps from [section 1](#script-structure):
-header, packages, data, save. If it does not, the script does not follow the
-structure.
+read as the numbered sections of the example in [section 1](#script-structure):
+packages, register paths (if the script reads registers), data in, the work,
+save. The header is plain comments, so it is not in the outline. If the outline
+does not read like that, the script does not follow the structure.
 :::
 
 ## 6. Avoid hard-coded "magic numbers"
@@ -338,15 +346,15 @@ and it is fixed everywhere.
 
 ```r
 # Bad - the same call repeated, easy to make a mistake in one of them
-table1_a <- CreateTableOne(
-  vars = baseline_vars,
-  strata = "operated",
-  data = data_a
+table1_a <- gtsummary::tbl_summary(
+  data_a,
+  by = operated,
+  include = all_of(baseline_vars)
 )
-table1_b <- CreateTableOne(
-  vars = baseline_vars,
-  strata = "operated",
-  data = data_b
+table1_b <- gtsummary::tbl_summary(
+  data_b,
+  by = operated,
+  include = all_of(baseline_vars)
 )
 # ... repeated 10 times ...
 ```
@@ -354,10 +362,10 @@ table1_b <- CreateTableOne(
 ```r
 # Better - write the function once
 create_table1 <- function(data, exposure) {
-  CreateTableOne(
-    vars = baseline_vars,
-    strata = exposure,
-    data = data
+  gtsummary::tbl_summary(
+    data,
+    by = all_of(exposure), # exposure is a column name as text, e.g. "operated"
+    include = all_of(baseline_vars)
   )
 }
 
@@ -411,7 +419,10 @@ The fix is one shared file that both scripts read. Three steps:
 
 **1. Put the definitions in their own file**, e.g. `00_functions.R`. The `00_`
 prefix places it first, before the numbered scripts (see [section
-2](#run-top-to-bottom)).
+1](#script-structure)). If you have more than one shared file, for example
+`00_population.R` from [Build your study
+population](build-study-population.qmd#person-table), give each its own `00_`
+name and source each one at the top of the scripts that need it.
 
 ```r
 # 00_functions.R ---------------------------------------------------------------
@@ -420,7 +431,9 @@ prefix places it first, before the numbered scripts (see [section
 # This file must contain only definitions and lazy queries - nothing that loads data.
 
 # Constants the functions depend on - they have to live here too, see below
-hip_fracture_codes <- c("S720", "S721", "S722") # hip fracture (ICD-10 S72.0-S72.2)
+# Hip fracture: S72.0-S72.2 in ICD-10 (International Classification of
+# Diseases, 10th revision)
+hip_fracture_codes <- c("S720", "S721", "S722")
 n_controls_per_case <- 5L
 
 get_prior_hip_fracture_pnrs <- function(pnr_vector, before_date) {
@@ -472,11 +485,14 @@ lazy `read_register()` that only defines a query is fine: it reads nothing until
 population](build-study-population.qmd#person-table) works.
 :::
 
-**The path is relative to your working directory.** `source("00_functions.R")`
-looks in the folder R is currently standing in. Open your work through the
-`.Rproj` file and that folder is fixed to the project folder, so the short path
-always works - see [Log in to DST](log-in-dst.qmd). If `getwd()` shows
-something else, you opened R without the project.
+**The path is relative to your working directory, not to the script.**
+`source("00_functions.R")` looks in the folder R is currently standing in. Open
+your work through the `.Rproj` file and that folder is the project folder (see
+[Create your R project](log-in-dst.qmd#create-your-r-project)). So the short
+path works when `00_functions.R` sits in the project folder itself. If you keep
+it in `R/` with your other scripts, write `source("R/00_functions.R")`. If
+`getwd()` shows something other than your project folder, you opened R without
+the project.
 
 ## 9. Fail early - check your data before the analysis
 
@@ -528,23 +544,29 @@ analysis_data <- clean_data %>%
 ```
 
 Now you can inspect each intermediate step (`raw_data`, `clean_data`,
-`analysis_data`) separately - invaluable when something looks wrong.
+`analysis_data`) separately, which helps when something looks wrong. The join
+here is on `pnr`, which assumes `covariates` has one row per person. If a person can
+have several index dates (after matching, for example), join on `pnr` and
+`index_date` ([The join key](data-manipulation.qmd#join-key)).
 
 ## 11. Mind your RAM in the shared environment {#mind-your-ram}
 
-On Forskermaskinen (the shared environment) all users share the same RAM. R
-loads data directly into RAM, so a single large extraction can slow the server
-for everyone. That is why DST **automatically kills processes** (RStudio
-sessions, jobs, etc.) when memory is close to full - and if your session is
-killed, you lose all unsaved work. DST does not state in its [RAM
+On Forskermaskinen, the servers of DST's shared research environment, all
+users share the same RAM (working memory). R loads data directly into RAM, so a
+single large extraction can slow the server for everyone. That is why DST
+**automatically closes processes** (RStudio sessions, jobs, etc.) when memory is
+close to full, and if your session is closed, you can lose unsaved work. DST
+does not state in its [RAM
 guide](https://www.dst.dk/Site/Dst/SingleFiles/GetArchiveFile.aspx?fi=4500415120635&fo=0&ext=forskning)
-(PDF, Danish) at what level this happens, so do not plan around a fixed limit.
+(PDF in Danish, with code examples in R, Python and Stata) at what level this
+happens, so do not plan around a fixed limit.
 
-**Slow code, or a session that was closed?** Most of it is fixed in the first
-two places on this list, so check them in this order:
+**Slow code, or a session that was closed?** Check these in this order:
 
-1. **Are the registers in parquet, and read lazily?** A SAS file is read into
-   RAM in whole; parquet is read only as far as you ask
+1. **Are the registers in parquet, and read lazily?** A SAS file can be cut by
+   column and by its first rows (`read_sas(col_select =, n_max =)`), but not
+   filtered on values, so to keep only your cohort you normally read every row
+   into RAM first; parquet is read only as far as you ask
    ([Lazy or full loading](file-formats.qmd#lazy-vs-full)). Only SAS files on
    your project? [Convert them to
    parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet).
@@ -562,8 +584,11 @@ two places on this list, so check them in this order:
 
 ::: {.callout-important}
 **Save often, and write to disk along the way.** Save your code continuously,
-and write intermediate results to disk with `saveRDS()` (cf. sections 2 and 10),
-so you do not lose hours of work if your process is killed.
+and write intermediate results to disk, so you do not lose hours of work if
+your process is closed. `readRDS()` brings a whole `.rds` file back into RAM,
+so for a large extract consider Parquet, which the next script can open lazily
+and filter first ([Step 4 - Save and
+reload](first-extraction.qmd#step-4---save-and-reload)).
 :::
 
 Concrete habits that keep RAM use down:
@@ -583,14 +608,15 @@ Concrete habits that keep RAM use down:
   (`Session → Restart R`) - this also clears out old objects.
 
 - **Keep an eye on usage.** Two views, and you want both. The **Task Manager**
-  shortcut on the server's desktop → the **Users** tab → your project ident →
+  shortcut on the server's desktop → the **Users** tab → your project ident
+  (the user you log in to the server with, see [Log in to DST](log-in-dst.qmd)) →
   **Memory** tells you what the *machine* is doing. To see what *your R session*
   is holding, see below.
 
 ::: {.callout-note collapse="true" title="Still a large table after `collect()`? Consider `data.table`"}
 **Loading less comes first.** Filter rows and select columns while the register
 is still lazy, so DuckDB does the heavy work and only the result reaches R's
-memory. Most slow or memory-hungry scripts are fixed there, not by switching
+memory. Many slow or memory-hungry scripts are fixed there, not by switching
 package.
 
 Sometimes the table is still large after `collect()`: every prescription for a
@@ -604,7 +630,10 @@ look, for two reasons:
   existing table, where `mutate()` hands you a modified copy. On a table of
   several GB that saves both time and RAM.
 
-The syntax is `table[rows, what to do, by = group]`:
+The syntax is `table[rows, what to do, by = group]`. The example starts from a
+table `prescriptions` that is already collected into R: one row per dispensing
+from LMDB (the prescription register), with `pnr` and `eksd`, the dispensing
+date (how to extract it is on [Medication (ATC)](medication.qmd)):
 
 ```r
 library(data.table)
@@ -622,7 +651,7 @@ per_person <- prescriptions[
 # dplyr: prescriptions <- prescriptions %>% mutate(purchase_year = year(eksd))
 prescriptions[, purchase_year := year(eksd)] # note: no `<-`, the table itself changes
 
-per_person <- as_tibble(per_person) # back to a tibble, if you prefer
+per_person <- tibble::as_tibble(per_person) # back to a tibble, if you prefer
 ```
 
 You do not have to choose one package for the whole project. A `data.table` is
@@ -630,7 +659,7 @@ still a data frame, so `filter()`, `left_join()` and the rest keep working on
 it. Rewrite only the step that is slow, and leave the rest of the script as it
 is. `data.table` is on DST, so `library(data.table)` is all you need. It is also
 the package `heaven` is built on (see [`heaven` in the package
-overview](packages-overview.qmd)). An introduction is in [Data
+overview](packages-overview.qmd#heaven---danish-register-data-toolkit)). An introduction is in [Data
 Table](https://www.epirhandbook.com/en/new_pages/data_table.html) in *The
 Epidemiologist R Handbook*.
 :::
@@ -701,18 +730,13 @@ and software
 overview](https://www.dst.dk/ext/14541147055/0/forskning/Hardware-og-software-paa-Danmarks-Statistiks-forskermaskiner-(pdf)--)
 (PDF, Danish).
 
-::: {.callout-tip}
-DST's official advice, with code examples in R, Python and STATA, is collected
-in [DST guide: Reducing RAM use in the shared environment (PDF,
-Danish)](https://www.dst.dk/Site/Dst/SingleFiles/GetArchiveFile.aspx?fi=4500415120635&fo=0&ext=forskning).
-:::
-
 ## See also
 
 - [Your project folder and its file types](file-formats.qmd): which file types
   are lazy
 - [Assemble and prepare the dataset](data-manipulation.qmd): joins and pivots
-- [Functions: overview](function-guide.qmd): functions in depth
+- [Functions: overview](function-guide.qmd): what the functions used in this
+  guide do, including [how joins work](function-guide.qmd#join-assemble-tables)
 - [Read a register: open, filter, select, collect](extraction-step-by-step.qmd):
   the fundamental pattern
 - Inspiration for formatting code: Stack Overflow's [formatting
