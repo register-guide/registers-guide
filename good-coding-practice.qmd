@@ -431,7 +431,9 @@ name and source each one at the top of the scripts that need it.
 # This file must contain only definitions and lazy queries - nothing that loads data.
 
 # Constants the functions depend on - they have to live here too, see below
-hip_fracture_codes <- c("S720", "S721", "S722") # hip fracture: S72.0-S72.2 in ICD-10 (International Classification of Diseases, 10th revision)
+# Hip fracture: S72.0-S72.2 in ICD-10 (International Classification of
+# Diseases, 10th revision)
+hip_fracture_codes <- c("S720", "S721", "S722")
 n_controls_per_case <- 5L
 
 get_prior_hip_fracture_pnrs <- function(pnr_vector, before_date) {
@@ -542,8 +544,8 @@ analysis_data <- clean_data %>%
 ```
 
 Now you can inspect each intermediate step (`raw_data`, `clean_data`,
-`analysis_data`) separately, which helps when something looks wrong. Here
-`covariates` has one row per person, so the join is on `pnr`. If a person can
+`analysis_data`) separately, which helps when something looks wrong. The join
+here is on `pnr`, which assumes `covariates` has one row per person. If a person can
 have several index dates (after matching, for example), join on `pnr` and
 `index_date` ([The join key](data-manipulation.qmd#join-key)).
 
@@ -563,8 +565,8 @@ happens, so do not plan around a fixed limit.
 
 1. **Are the registers in parquet, and read lazily?** A SAS file can be cut by
    column and by its first rows (`read_sas(col_select =, n_max =)`), but not
-   filtered on values, so to keep only your cohort you first read every row
-   into RAM; parquet is read only as far as you ask
+   filtered on values, so to keep only your cohort you normally read every row
+   into RAM first; parquet is read only as far as you ask
    ([Lazy or full loading](file-formats.qmd#lazy-vs-full)). Only SAS files on
    your project? [Convert them to
    parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet).
