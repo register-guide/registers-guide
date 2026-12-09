@@ -381,8 +381,8 @@ library(dplyr) # filter, select, collect
 my_codes <- c("A10", "C09", "N02", "M01")
 
 lmdb %>%
-  mutate(atc3 = substr(atc, 1, 3)) %>%                              # the first 3 characters
-  semi_join(tibble(atc3 = my_codes), by = "atc3", copy = TRUE) %>% # keep those on your list
+  mutate(atc_start = substr(atc, 1, 3)) %>% # the first 3 characters, in a new column: LMDB's own atc3 is level 3
+  semi_join(tibble(atc_start = my_codes), by = "atc_start", copy = TRUE) %>% # keep those on your list
   select(pnr, atc, eksd) %>%
   collect()
 ```
