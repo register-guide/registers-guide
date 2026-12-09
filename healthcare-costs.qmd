@@ -344,8 +344,15 @@ was closed because the psychiatric tariffs are now included with the somatic
 ones "i det nye DRG" (in the new DRG), in `DRG_KONTAKTER` and `DRG_SGHFORLOB`
 ([DST, register history for
 DRGPSYK_HEL](https://www.dst.dk/extranet/ForskningVariabellister/Registerhistorik/DRGPSYK_HEL.html),
-15 January 2024). The two statements do not agree. Tabulate `speciale` (the department's
-specialty) in your own delivery before you assume that psychiatric contacts are present or absent.
+15 January 2024). The two statements do not agree. Before you assume that psychiatric contacts
+are present or absent, tabulate `speciale` in `DRG_KONTAKTER`: the specialty
+of the unit responsible for the contact ([DST's variable
+list](https://www.dst.dk/extranet/ForskningVariabellister/DRG_KONTAKTER%20-%20Landspatientregistret%20%28LPR3%29%20takster%20%E2%80%93%20DRG%20kontakter.html)).
+`DRG_SGHFORLOB` has no specialty column. A course's contacts are the rows of
+`DRG_KONTAKTER` whose `drgsghforlob_id` is the course's `id` ("Reference til
+DRG-sygehusforløbstabel ID", reference to the ID of the hospital-course
+table, same list). The check for the courses you keep is under the
+[recipe](#cost-per-person).
 
 If they are absent, one way to put a price on psychiatric hospital care from
 2019 is SDS's national rates for psychiatric patients: 4,174 kr. per bed day and
@@ -420,7 +427,7 @@ courses <- read_register("drg_sghforlob") %>%
   # from the file with the same tariff year; 2019 and 2020 come from the 2021 file
   filter(year == aktivitetsaar | (aktivitetsaar %in% c(2019, 2020) & year == 2021)) %>%
   semi_join(cohort %>% select(pnr), by = "pnr", copy = TRUE) %>%
-  select(pnr, tariff_year = year, course_start = indtidspunkt_drgsghf,
+  select(pnr, tariff_year = year, course_id = id, course_start = indtidspunkt_drgsghf,
          course_end = udtidspunkt_drgsghf, cost = totalpris_drgsghf) %>%
   collect() %>%
   mutate(course_start = as.Date(course_start),      # datetime -> date, now in R
@@ -428,11 +435,13 @@ courses <- read_register("drg_sghforlob") %>%
 
 # Costs are counted relative to each index date, so the key is pnr + index_date:
 # a pnr in the cohort twice gets each follow-up period summed on its own.
-hospital_cost <- courses %>%
+courses_kept <- courses %>%
   inner_join(cohort %>% select(pnr, index_date, cost_end), by = "pnr",
              relationship = "many-to-many") %>%      # every course meets every index date of that pnr
   filter(course_end > index_date, course_end <= cost_end) %>%   # ended in the cost window
-  filter(COUNT_INDEX_COURSE | course_start > index_date) %>%    # see the text above
+  filter(COUNT_INDEX_COURSE | course_start > index_date)        # see the text above
+
+hospital_cost <- courses_kept %>%
   left_join(price_index, by = c("tariff_year" = "year")) %>%
   mutate(cost = cost * base_index / index,          # from tariff-year prices to PRICE_YEAR prices
          year_since_index = floor(as.numeric(course_end - index_date) / 365.25), # 0 in the first year
@@ -457,6 +466,26 @@ cohort %>%
 Check before you go on: count the courses per `tariff_year` (each activity
 year should come from one file only), and look at `price_index` for every
 `tariff_year` you have, since a year missing from it gives a missing cost.
+Then see which specialties the courses you kept come from, to find out
+whether psychiatric units are among them ([Psychiatry in the LPR3 DRG
+registers](#psychiatry)):
+
+```{.r .dst-only}
+# DRG_SGHFORLOB has no specialty column, so look it up on the courses'
+# contacts in DRG_KONTAKTER, within the same yearly file (year)
+read_register("drg_kontakter") %>%
+  select(year, drgsghforlob_id, speciale) %>%
+  semi_join(courses_kept %>% distinct(year = tariff_year, drgsghforlob_id = course_id),
+            by = c("year", "drgsghforlob_id"), copy = TRUE) %>%
+  count(speciale) %>%
+  arrange(desc(n)) %>%
+  collect()
+```
+
+The block is marked as DST-only because the synthetic registers the guide's
+code is tested on do not hold `drg_kontakter` in the layout `read_register()`
+reads.
+
 How to analyse the result is on [Analysing costs](analysing-costs.qmd).
 
 ## See also
