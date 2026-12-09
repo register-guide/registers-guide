@@ -579,11 +579,16 @@ the dose your patients were prescribed ([WHO Collaborating Centre for Drug
 Statistics
 Methodology](https://atcddd.fhi.no/ddd/definition_and_general_considera/)). So
 `apk * volume` gives DDDs dispensed only for rows where `voltypecode` is a DDD
-type, and is a crude duration only if your patients take one DDD a day. The
-dosage field `doso` is
-essentially empty (recorded for about 0.06% of prescriptions in the
-validation by Harbi & Pottegård), so dose must be derived from the package
-columns.
+type, and is a crude duration only if your patients take one DDD a day. Check
+the type of `volume` first: if it arrives as text, use `apk *
+as.numeric(volume)`.
+
+The dosage code `doso` exists from 1 April 2004. Harbi & Pottegård found it
+recorded on 0.06% of the prescriptions in their sample from February 2019 and
+2020 ([Harbi & Pottegård 2024](https://doi.org/10.1097/EDE.0000000000001666),
+p. 2), while Sundhedsdatastyrelsen's documentation gives about 57% filled in
+2012 (variable `doso`). Count the filled `doso` values in your own extract
+before you use it; otherwise derive dose from the package columns.
 
 Ready-made tools are in [`heaven`](packages-overview.qmd): `medicinMacro()`
 estimates prescription lengths and average doses from LMDB, and
