@@ -189,8 +189,10 @@ your own extract (below) rather than matching a fixed list
 4](https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf),
 pages 3 and 8). `as.numeric()` turns every one of them into `NA`. R prints only
 "NAs introduced by coercion", which is easy to miss in a long script, and on a
-DuckDB table before `collect()` there is no warning at all. Either way, exactly
-the samples where something was found are dropped. The
+DuckDB table before `collect()` there is no warning at all. Either way, every
+result written as a word is dropped, the negative ones (`NEG`, `IKKE PÅVIST`)
+as well as the positive ones, so a test reported in words disappears from a
+numeric analysis. The
 same would happen to any result written with a sign, such as `<5`. On `laboratorieproevesvar` the column is called `samplevalue`; the code above renames it to `value`.
 
 A result below or above a limit can also be a plain number in `value`, with
