@@ -166,6 +166,41 @@ imputation model. `imp$loggedEvents` lists anything it dropped. `factor()`
 sorts the levels alphabetically, so the first level (here "High" income) becomes
 the reference in the model; give `levels =` if you want another.
 
+### With a Cox model {#cox-model}
+
+If your analysis is a [Cox model](time-to-event.qmd), the outcome in the
+imputation model is the event indicator plus the Nelson-Aalen estimate of the
+cumulative hazard at each person's follow-up time, not the raw follow-up time
+([White & Royston 2009](https://doi.org/10.1002/sim.3618)).
+`mice::nelsonaalen()` computes it:
+
+```r
+library(mice) # nelsonaalen(), make.predictorMatrix(), mice(), pool()
+library(dplyr) # select(), mutate(), na_if()
+library(survival) # coxph(), Surv()
+
+df$cumhaz <- nelsonaalen(df, time_days, outcome) # cumulative hazard at each person's follow-up time
+df_imp <- df %>%
+  # matched cohort: add match_id here and set pred[, "match_id"] <- 0 below, so
+  # the matched set is in the data for strata(match_id) but predicts nothing
+  select(outcome, cumhaz, time_days, exposure, age, sex, education_cat, income_cat) %>%
+  mutate(
+    sex = factor(sex), # factor: mice picks the imputation method from the column type
+    across(c(education_cat, income_cat),
+           ~ factor(na_if(.x, "Missing"))) # "Missing" back to NA, so mice imputes it
+  )
+pred <- make.predictorMatrix(df_imp) # who predicts whom in the imputation model
+pred[, "time_days"] <- 0 # time_days is kept for the Cox model below, but not used to impute
+imp <- mice(df_imp, m = 20, predictorMatrix = pred, seed = 123)
+imp$loggedEvents # NULL = no variable was dropped from the imputation model
+
+# The same model as your main analysis (Time to event), with the imputed
+# covariates in it; add + strata(match_id) for a matched cohort
+fit <- with(imp, coxph(Surv(time_days, outcome) ~ exposure + age + sex +
+                         education_cat + income_cat))
+pool(fit) %>% summary(conf.int = TRUE, exponentiate = TRUE) # pooled hazard ratios
+```
+
 ### How does it find the values?
 
 For each variable with missing values, `mice` builds a regression model that
@@ -211,30 +246,8 @@ assumption cannot be tested in the data, only judged on substantive grounds.
   imputation model. It sounds backwards, but it is necessary: leave the outcome
   out and you pull the covariate-outcome association artificially toward null.
   Including the outcome adds no extra assumption, it simply respects the
-  association you will later estimate. If the analysis is a Cox model, the
-  "outcome" in the imputation model is the event indicator plus the
-  Nelson-Aalen estimate of the cumulative hazard, not the raw follow-up time
-  ([White & Royston 2009](https://doi.org/10.1002/sim.3618)).
-  `mice::nelsonaalen()` computes it:
-
-  ```r
-  library(survival) # coxph(), Surv()
-  df$cumhaz <- nelsonaalen(df, time_days, outcome) # cumulative hazard at each person's follow-up time
-  df_imp <- df %>%
-    select(outcome, cumhaz, time_days, exposure, age, sex, education_cat, income_cat) %>%
-    mutate(
-      sex = factor(sex), # mice drops character columns from the imputation model
-      across(c(education_cat, income_cat),
-             ~ factor(na_if(.x, "Missing"))) # "Missing" back to NA, so mice imputes it
-    )
-  pred <- make.predictorMatrix(df_imp) # who predicts whom in the imputation model
-  pred[, "time_days"] <- 0 # time_days is kept for the Cox model below, but not used to impute
-  imp <- mice(df_imp, m = 20, predictorMatrix = pred, seed = 123)
-  imp$loggedEvents # NULL = no variable was dropped from the imputation model
-  fit <- with(imp, coxph(Surv(time_days, outcome) ~ exposure + age + sex +
-                           education_cat + income_cat)) # the imputed covariates must be IN the model
-  pool(fit) %>% summary(conf.int = TRUE, exponentiate = TRUE) # pooled hazard ratios
-  ```
+  association you will later estimate. For a Cox model, see [With a Cox
+  model](#cox-model) below.
 - **Missing exposure:** here it is more uncertain. In principle exposure can be
   imputed like any other variable, but it is more fragile, and whether it is
   defensible at all depends heavily on the situation and on how well the
