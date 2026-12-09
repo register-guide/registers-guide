@@ -13,15 +13,16 @@ person and for the parents, and Statistics Denmark (DST) derives groups from
 that. This page says how DST defines the groups and what to check before you use
 them.
 
-SEPLINE (the national guideline on socioeconomic position in register research), the national guideline behind the [socioeconomic
-variables](socioeconomic-variables.qmd#sepline-in-brief), says the same: country
-of origin and immigration status are an attempt to approximate ethnic minority
-status, not ethnicity itself ([Hjorth et al.
-2025](https://doi.org/10.2147/CLEP.S520772), section on ethnicity).
+SEPLINE, the Danish national guideline on socioeconomic position in register
+research ([Hjorth et al. 2025](https://doi.org/10.2147/CLEP.S520772), and the
+basis of the [socioeconomic variables](socioeconomic-variables.qmd#sepline-in-brief)
+page), says the same in its section on ethnicity: country of origin and
+immigration status approximate ethnic minority status, not ethnicity itself.
 
-**Before this page:** `cohort`, with `pnr` and `index_date` ([Comparison
-cohort](comparison-cohort.qmd)); `row_id`, one id per cohort row
-([Socioeconomic variables](socioeconomic-variables.qmd#row-id)).
+**Before this page:** `cohort`, one row per person and index date, with `pnr`
+and `index_date` ([Comparison cohort](comparison-cohort.qmd)); BEF readable
+with fastreg's `read_register()` ([Set up register reading](parquet-and-fastreg.qmd)),
+with [column names in lower case](parquet-and-fastreg.qmd#lower-case-names).
 
 ## Where the variables are {#variables}
 
@@ -30,9 +31,10 @@ cohort](comparison-cohort.qmd)); `row_id`, one id per cohort row
 | Person of Danish origin, immigrant or descendant | BEF (the population register) | `ie_type` | 1985 |
 | Country of origin | BEF | `opr_land` | 1985 |
 | Date, direction and country of each migration | VNDS | `haend_dato`, `indud_kode`, `indud_land` | 1973 |
-| First and latest immigration | BEF | `foerste_indvandring`, `seneste_indvandring` | 2004 |
+| Immigration date | BEF | `van_vtil` | 1985 to 2003 (not in 1996) |
+| First and latest immigration (from 2004, after `van_vtil` ends) | BEF | `foerste_indvandring`, `seneste_indvandring` | 2004 |
 | Months of residence in Denmark | BEF | `opholdmd_dk` | 1985 |
-| Ground of residence, for example refugee | OPHG (opholdsgrundlag, ground of residence) | `kategori`, `grundlag`, `forklar` | 1997 |
+| Ground of residence, for example refugee | OPHG (opholdsgrundlag, ground of residence) | `kategori`, `grundlag`, `forklar`, `imputeret` | 1997 |
 
 BEF is the population register and VNDS the migration register. DST closed
 VNDS in February 2026 and split it into `VNDS_ind`, `VNDS_ud` and `VNDS_hist`;
@@ -60,8 +62,8 @@ its documentation of
 The codes and labels are in DST's classification [Herkomst,
 v1:1980](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/herkomst),
 valid from 1 January 1980 and still valid, where unknown is 9. DST's own page
-for IE_TYPE has also shown a value set where unknown is 0, and at other times
-says the variable has no value set. Run `count(ie_type)` on your own delivery to
+for IE_TYPE changes: on 5 December 2026 it listed a value set where unknown is
+0, and on 9 December 2026 it said the variable has no value set. Run `count(ie_type)` on your own delivery to
 see which codes it holds, and treat any code other than 1, 2 and 3 as unknown.
 
 When no parent is known, DST uses the person's own information: if there is no
@@ -70,8 +72,8 @@ counted as an immigrant (our translation). A person with no known parent who is 
 foreign citizen is a descendant, and a person with no known parent who was born
 in Denmark is of Danish origin. Read literally, the last two clauses overlap:
 a person born in Denmark with no known parent who is a foreign citizen fits
-both, and DST does not say which wins. Such persons are few, but if your study
-is about origin, look at how `ie_type` codes them in your delivery.
+both, and DST does not say which wins. If your study is about origin, look at
+how `ie_type` codes them in your delivery.
 
 ## Country of origin (`opr_land`) {#opr-land}
 
@@ -84,9 +86,12 @@ OPR_LAND](https://www.dst.dk/da/Statistik/dokumentation/Times/cpr-oplysninger/op
   For an immigrant it is the country of birth, for a descendant the country of
   citizenship.
 - If only one parent is known, it is that parent's country of birth, or the
-  parent's country of citizenship if the parent was born in Denmark.
+  parent's country of citizenship if the parent was born in Denmark (our
+  reading: DST does not say whose citizenship).
 - If both parents are known, it is the mother's country of birth, or her country
-  of citizenship if she was born in Denmark.
+  of citizenship if she was born in Denmark (our reading: DST says "moderens fødeland,
+  henholdsvis statsborgerskabsland", the mother's country of birth or of
+  citizenship respectively).
 
 So a descendant's country of origin follows the parents, not the place where the
 descendant was born. DST's definition does not tell you whether one of the
@@ -101,9 +106,10 @@ Some codes are not current countries. DST lists former states such as the Soviet
 Union, which appear when a person is still recorded in CPR with that country,
 and areas such as Palestine (5157), Gaza (5223), the West Bank (5393) and East
 Jerusalem (5437). A number of codes were retired and folded into others, for
-example East Germany (5184) into Germany (5180) on 3 October 1990. Group through DST's
-classification below rather than by hand, and check with `anti_join()` that
-every code in your data gets a group.
+example East Germany (5184) into Germany (5180) on 3 October 1990. Group the
+codes with [DST's classification](#groupings), not by hand: [Add a country
+group](#add-group) shows how, and how to find codes the classification does
+not have.
 
 ## Western and non-Western, and other country groupings {#groupings}
 
@@ -118,18 +124,24 @@ valid from 1 January 2021. It has three groupings.
 | EU/EØS-lande (EU/EEA, the European Union and the European Economic Area, and countries outside it) | EU/EEA, outside the EU/EEA |
 | World regions (the default hierarchy) | Europe, Africa, America, Asia, Oceania, stateless and unknown, with subgroups such as EU-27 without the United Kingdom |
 
-DST's classification lists the Western countries and gives no definition. They
-are the EU countries, the United Kingdom, Andorra, Iceland, Liechtenstein,
-Monaco, Norway, San Marino, Switzerland, the Vatican, Canada, the USA, Australia
-and New Zealand. Denmark, the Faroe Islands and Greenland form a group of their
-own. The United Kingdom is Western and not in the EU/EEA group, so the two
-groupings are not the same. In the EU/EEA grouping, Denmark, the Faroe Islands
+DST's classification only lists the Western countries. [DST's 2019
+column](https://www.dst.dk/da/presse/rigsstat-klumme/2019/2019-07-11-derfor-inddeler-vi-verden-i-vestlige-og-ikke-vestlige-lande)
+describes them as the EU and associated countries plus the four
+Anglo-Saxon countries (our translation). In the list they are the EU countries,
+the United Kingdom, Andorra, Iceland, Liechtenstein, Monaco, Norway, San Marino,
+Switzerland, the Vatican, Canada, the USA, Australia and New Zealand, plus
+unspecified North America and some retired codes such as East Germany.
+Denmark, the Faroe Islands and Greenland form a group of their own. The United
+Kingdom is Western and not in the EU/EEA group, so the two groupings are not
+the same. Iceland is not in DST's EU/EEA group either: code 5106 (Iceland) is
+outside it, and only code 5105 ("Island, ligeret dansk") is inside. In the EU/EEA grouping, Denmark, the Faroe Islands
 and Greenland sit inside the EU/EEA group, so set people of Danish origin apart
 with `ie_type` first if you compare EU/EEA with the rest.
 
 DST has used the Western and non-Western grouping since 2002. In 2019 DST
 concluded that it is still usable for statistics (our translation) and kept
-it. One reason is that it is written into current legislation. DST describes the
+it. One reason DST gave was that the grouping was written into legislation at
+the time. DST describes the
 aim as groups that differ as much as possible from each other and are fairly
 uniform within, not groups by culture, and notes that Japan is non-Western. At
 the same time DST added the EU/EEA grouping, and 93.4 percent of Western
@@ -143,16 +155,25 @@ grouping, define it in the methods.
 
 ## Migration type and arrival {#migration}
 
-Which register holds the migration events, and how to use them to decide residence
-on an index date, are covered in
+VNDS (the migration register) has one row per move: the date (`haend_dato`),
+whether it was an immigration or an emigration (`indud_kode`) and the country
+moved from or to (`indud_land`). How to use these events to decide residence
+on an index date is covered in
 [Build your study population, Step 1](build-study-population.qmd#step-1) and in
 the [VNDS section of Registers and variables](register-reference.qmd#vnds).
 
 For the reason for migration, the registers say little. The ground of residence
-in OPHG is registered from 1997 and can be used to identify refugees. Before
+in OPHG is registered from 1997 and can be used to identify refugees. DST
+imputes the ground of residence when it cannot link the permit to CPR ([Hjorth
+et al. 2025](https://doi.org/10.2147/CLEP.S520772)), and OPHG has a column
+`imputeret`, "Imputeret opholdstilladelse" (imputed residence permit) in
+[DST's variable list for
+OPHG](https://www.dst.dk/extranet/ForskningVariabellister/OPHG%20-%20Opholdsgrundlag.html):
+check its values in your delivery before you count refugees. Before
 1997 there is a register at DST with mainly imputed values, which SEPLINE does
 not recommend for small study populations. Some studies approximate refugee
-status by country of origin and arrival in 1986 to 1992 ([Hjorth et al.
+status by coding people from the largest refugee-sending countries between
+1986 and 1992 ([Hjorth et al.
 2025](https://doi.org/10.2147/CLEP.S520772), section on ethnicity). Length of
 stay can be calculated from the migration events or taken from
 `opholdmd_dk` in BEF from 1985.
@@ -169,13 +190,15 @@ stay can be calculated from the migration events or taken from
   the whole calendar year. DST's page for IE_TYPE describes the population as
   people with permanent residence in Denmark on 1 January of the year (our
   translation). Newly registered residents and people without a
-  Danish CPR number, such as asylum seekers, are missing. After 2008 the
+  Danish CPR number, such as asylum seekers, are missing. From 2008 the
   information is quarterly. SEPLINE suggests using a nearby year if the index
   year is missing ([Hjorth et al.
   2025](https://doi.org/10.2147/CLEP.S520772)).
-- **Event tables from the second quarter of 2019.** In DST's event tables, such
-  as births, deaths and migrations, `ie_type` and `opr_land` are formed on the
-  event date and not at the end of the quarter.
+- **Event tables from the second quarter of 2019.** In DST's event tables
+  (`doede_kvartal`, `foedte_kvartal`, `indvandre_kvartal`, `bef_indvandre_aar`
+  and others, listed on DST's IE_TYPE page), `ie_type` and `opr_land` are formed
+  on the event date and not at the end of the quarter. BEF itself is not one of
+  them. Check whether your delivery has any of these tables.
 - **No history before arrival.** Births, diagnoses and education abroad are not
   in the Danish registers. For education, see how [missing education is
   handled](socioeconomic-variables.qmd#imputed-education). A sensitivity analysis
@@ -191,27 +214,36 @@ stay can be calculated from the migration events or taken from
 ## Count the groups in your cohort {#count}
 
 Check by eye on your own data before you build on it. The sketch reads the BEF
-status at the end of the year before index, the same baseline year as the
-[socioeconomic recipes](socioeconomic-variables.qmd), so the status is fixed
-before follow-up starts. The status on that date is the snapshot with the
-latest `referencetid` on or before it, the guide's rule for any BEF status on a
-date ([DST pitfalls 5](dst-pitfalls.qmd#bef-row-at-date)). It keeps unknown as its own category, as on the
-[socioeconomic variables page](socioeconomic-variables.qmd#missing), and keeps
-people with no BEF row in that period apart from DST's own unknown.
+status on the index date: the snapshot with the latest `referencetid` on or
+before it, the guide's rule for any BEF status on a date ([Which BEF row
+applies on a date](dst-pitfalls.qmd#bef-row-at-date)). It does not use the year
+before index, as the [socioeconomic recipes](socioeconomic-variables.qmd#row-id)
+do: origin is not measured over a year, and the year before would leave out
+everyone who came to Denmark, or was born, during the index year.
+
+Someone who arrived shortly before index may still have no snapshot: BEF
+counts the population on fixed dates, once a year before 2008 and every quarter
+from 2008 ([DST's variable list for
+BEF](https://www.dst.dk/extranet/ForskningVariabellister/BEF%20-%20Befolkningen.html)).
+For them the sketch takes the first snapshot within a year (366 days) after index, as
+SEPLINE suggests a nearby year when the index year is missing ([Hjorth et al.
+2025](https://doi.org/10.2147/CLEP.S520772)). Origin can change (see
+[Limitations](#limitations)), so the sketch counts how many statuses it took
+after index, and you report that number. It keeps unknown as its own category, as on
+the [socioeconomic variables page](socioeconomic-variables.qmd#missing), and
+keeps people with no BEF row in that window apart from DST's own unknown.
 
 ```r
-library(dplyr) # select, collect, inner_join, filter, group_by, slice_max, left_join, mutate, count
-library(lubridate) # year, make_date
+library(dplyr) # select, semi_join, distinct, collect, inner_join, mutate, filter, group_by, slice_min, ungroup, left_join, case_when, count
 library(fastreg) # read_register
 
-# BEF, lazily
-# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
+# BEF, lazily (column names in lower case, see Before this page)
 bef <- read_register("bef")
 
-# One row per cohort row: the BEF status on 31 December of the year before index
-# (the baseline year, as in the socioeconomic recipes) = the snapshot with the
-# latest referencetid on or before that date. Sort on referencetid, not year:
-# from 2008 one year holds four quarterly snapshots.
+# One row per pnr and index date: the snapshot nearest the index date, on or
+# before it if there is one, otherwise the first in the year after it.
+# Origin is measured at index, so the key is pnr + index_date
+# (data-manipulation.qmd#join-key).
 origin <- bef %>%
   select(pnr, referencetid, ie_type, opr_land) %>%
   # only the cohort's pnr, filtered in the database: BEF for the whole
@@ -219,35 +251,81 @@ origin <- bef %>%
   semi_join(distinct(cohort, pnr), by = "pnr", copy = TRUE) %>%
   collect() %>%
   inner_join(
-    cohort %>%
-      mutate(baseline_date = make_date(year(index_date) - 1, 12, 31)) %>% # end of the year before index
-      select(row_id, pnr, baseline_date),
+    distinct(cohort, pnr, index_date),
     by = "pnr",
-    relationship = "many-to-many" # a pnr can have several snapshots AND several cohort rows
+    relationship = "many-to-many" # a pnr can have several snapshots AND several index dates
   ) %>%
-  filter(referencetid <= baseline_date) %>%
-  group_by(row_id) %>%
-  slice_max(referencetid, n = 1, with_ties = FALSE) %>% # the latest snapshot per cohort row
-  ungroup()
+  mutate(days_from_index = as.numeric(referencetid - index_date)) %>% # negative = before index
+  filter(days_from_index <= 366) %>% # nothing later than a year after index
+  group_by(pnr, index_date) %>%
+  # keep the snapshots on or before index; if there are none, keep the ones
+  # after it (all within the year)
+  filter(days_from_index <= 0 | all(days_from_index > 0)) %>%
+  slice_min(abs(days_from_index), n = 1, with_ties = FALSE) %>% # the nearest of those kept
+  ungroup() %>%
+  mutate(origin_after_index = days_from_index > 0) %>%
+  select(pnr, index_date, ie_type, opr_land, origin_after_index)
 
+n_rows <- nrow(cohort)
 cohort <- cohort %>%
-  left_join(select(origin, row_id, ie_type, opr_land), by = "row_id") %>%
+  left_join(origin, by = c("pnr", "index_date")) %>%
   mutate(
     origin_group = case_when(
-      !row_id %in% origin$row_id ~ "Not in BEF", # no snapshot up to the baseline date
+      is.na(origin_after_index) ~ "Not in BEF", # no snapshot up to a year after index
       ie_type == 1 ~ "Danish origin",
       ie_type == 2 ~ "Immigrant",
       ie_type == 3 ~ "Descendant",
-      TRUE ~ "Missing" # DST's own unknown code, or no value
+      TRUE ~ "Missing" # DST's own unknown code (9 or 0), or no value
     )
   )
 
-stopifnot(nrow(cohort) == n_distinct(cohort$row_id)) # nobody lost or duplicated
+stopifnot(nrow(cohort) == n_rows) # nobody lost or duplicated
 count(cohort, origin_group)
+count(cohort, origin_after_index) # TRUE = status taken after index; report how many
 ```
 
-To split into Western and non-Western, join `opr_land` to DST's country
-classification above. Do not type the list of countries by hand.
+### Add a country group {#add-group}
+
+To split by Western and non-Western, or by EU/EEA, use DST's own file rather
+than typing the countries. On DST's [Lande i personstatistik](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/lande-psd)
+page, under *Varianter*, download the grouping you need as CSV, and bring the
+file into your project the way you bring in other files. The file lists each
+group (`NIVEAU` 1) followed by its countries (`NIVEAU` 2), with the code in
+`KODE` and the name in `TITEL`.
+
+```{.r .dst-only}
+library(dplyr) # rename_with, arrange, mutate, if_else, filter, transmute, left_join, anti_join, count
+library(readr) # read_csv2, cols
+library(tidyr) # fill
+
+# DST's CSV is semicolon-separated; read every column as text so the codes stay as written
+country_groups <- read_csv2("path/to/lande_psd_vestlige.csv",
+                            col_types = cols(.default = "c")) %>%
+  rename_with(tolower) %>%
+  arrange(as.numeric(sekvens)) %>%                                # DST's order: a group, then its countries
+  mutate(country_group = if_else(niveau == "1", titel, NA_character_)) %>%
+  fill(country_group) %>%                                         # copy each group's name down to its countries
+  filter(niveau == "2") %>%                                       # keep the country rows
+  transmute(opr_land = as.numeric(kode), country_group)           # opr_land is a number in BEF
+
+cohort <- cohort %>%
+  left_join(country_groups, by = "opr_land")
+
+# Codes in your data that the file does not have, for example retired ones
+cohort %>%
+  filter(!is.na(opr_land)) %>%
+  anti_join(country_groups, by = "opr_land") %>%
+  count(opr_land)
+
+count(cohort, country_group)
+```
+
+Give any code the file does not have a group by hand, once, and say so in your
+methods. Look at where the unknown codes land too: in the Western grouping,
+stateless (5103) and unknown abroad (5102, 5999) are non-Western, and in the
+EU/EEA grouping the unknown codes it lists are outside the EU/EEA, apart from
+unspecified Faroe Islands (5901). Set them
+apart if that matters for your question.
 
 ## See also
 
