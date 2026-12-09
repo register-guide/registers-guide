@@ -2,17 +2,19 @@
 title: "Practice run on synthetic data"
 subtitle: "Run one complete extraction yourself on synthetic data: population, contacts, variables, saved file"
 date: last-modified
-pagetitle: "Your first register extraction in R"
+pagetitle: "Practise a register extraction in R on synthetic data"
 description: "A first register extraction in R on synthetic DST data from the fiktive package: define a population from BEF, extract LPR contacts, build variables, save."
 ---
 
 On this page you run one complete extraction yourself, on synthetic register
 data on your own computer: pick a small population from [BEF](register-reference.qmd#bef) (the population register), pull their
-hospital contacts from `lpr_adm`, add two variables and save the result. Do it
+hospital contacts from [`lpr_adm`](register-reference.qmd#lpr-adm), add two variables and save the result. Do it
 after [Read a register: open, filter, select,
 collect](extraction-step-by-step.qmd), which explains the pattern you use here;
 this page is the practice, not the explanation. When you are done you have a
-script with the four steps that most extractions in a real project repeat.
+script with the four steps that most extractions in a real project repeat. Put
+all the code below the install block in one script and run it from the top:
+each block uses objects made by the blocks before it.
 
 ::: {.callout-important}
 **These examples cannot be run on the DST (Statistics Denmark) server.** The synthetic data
@@ -32,11 +34,9 @@ your project's registers.
 The data is synthetic, from
 [`fiktive`](https://github.com/sara-schwartz/fiktive) (MIT licence, Sara
 Schwartz): fictitious persons with the structure and column names of DST
-registers. `load_registers_schema()`, `generate_background_population()`, and
-`generate_registers()` return tibbles. You save those with `write_parquet()`,
-and you practise `open_dataset()` on the files. (These local examples use
-`open_dataset()`; fastreg's `read_register()` is for a configured DST project,
-not ad-hoc local folders.)
+registers. `generate_registers()` returns a list with one tibble per register
+(`tables$bef`, `tables$lpr_adm`). You save those with `write_parquet()`, and
+you practise `open_dataset()` on the files.
 
 The example extracts from [`lpr_adm`](register-reference.qmd#lpr-adm), the LPR2
 table of somatic hospital *contacts* (dates only, no diagnosis join). `lpr_adm`
@@ -59,7 +59,8 @@ library(fiktive) # synthetic DST register data
 library(dplyr) # filter, select, mutate, collect
 library(arrow) # open_dataset, write_parquet
 
-# Generate synthetic data and save as parquet (done only once).
+# Generate synthetic data and save as parquet (once; later runs can skip this
+# part and start at Step 1, after the library() lines).
 # One generate_registers() call: every table shares this population, window, and seed.
 # The window covers 2015 (the BEF year used in Step 1). It runs to 2020, but
 # lpr_adm contacts stop in early 2019, when LPR2 ended.
@@ -80,8 +81,12 @@ write_parquet(tables$bef, "synth_data/bef/bef.parquet") # save as parquet
 write_parquet(tables$lpr_adm, "synth_data/lpr_adm/lpr_adm.parquet")
 ```
 
-BEF is quarterly from 2008, and `year` is an integer, so 2015 holds several rows
-per person. With `n = 60` that year has 240 rows but 60 people, enough for the sample below.
+fiktive may print warnings that some columns are filled with NA (for example
+`opr_land`). That is expected: this page does not use those columns.
+
+BEF is delivered quarterly from 2008, so the year 2015 holds up to four
+snapshots per person. With `n = 60` it has 240 rows but 60 people, enough for
+the sample below.
 
 ::: {.callout-tip}
 **The path is relative to your working directory.** `"synth_data/bef/"` is
@@ -90,8 +95,14 @@ save elsewhere, use a full path: `"C:/Users/yourname/projects/synth_data/bef/"`.
 :::
 
 You can now practise the pattern you use on the DST server: open, filter,
-select, collect. On DST you open the registers with `read_register()` instead
-of `open_dataset()`; the rest of the code is the same.
+select, collect. On DST you open the registers with fastreg's `read_register()`
+instead of `open_dataset()`. It gives a DuckDB-backed table rather than an
+Arrow one (a `tbl_duckdb_connection` or a duckplyr table, depending on the
+fastreg version, see [Which fastreg version you
+have](parquet-and-fastreg.qmd#fastreg-versions)); the dplyr code on this page
+runs the same on it. The code expects lower-case column names, as fiktive
+writes them; for your own registers see [Column names in lower
+case](parquet-and-fastreg.qmd#lower-case-names).
 
 ## Step 1 - Define your study population
 
@@ -99,19 +110,19 @@ Every extraction starts with a list of `pnr` (the pseudonymised person ID) value
 practice this comes from your cohort script. Here we build a small practice
 cohort directly from the BEF register.
 
-```r {filename="step1_cohort.R"}
+```r
 # Open BEF - lazy connection, no data in R yet
-# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
-bef_data <- open_dataset("synth_data/bef/")
+# fiktive writes lower-case column names (pnr, koen), as the guide's code expects
+bef <- open_dataset("synth_data/bef/")
 
-# 30 people from one snapshot year:
-# quarterly BEF has several rows per person in 2015
+# 30 people from the year 2015:
+# quarterly BEF has up to four rows (snapshots) per person in a year
 set.seed(2026) # the same draw every run (with the fixed order below)
-cohort_pnrs <- bef_data %>%
-  filter(year == 2015) %>% # take one snapshot year
+cohort_pnrs <- bef %>%
+  filter(year == 2015) %>% # rows from the year 2015
   distinct(pnr) %>% # one row per person
   collect() %>% # HERE data is fetched into R
-  arrange(pnr) %>% # a fixed order: an Arrow query does not promise a row order, and the seed fixes positions
+  arrange(pnr) %>% # sort first: Arrow returns rows in no fixed order, and set.seed() only repeats the draw on the same order
   slice_sample(n = 30) %>%
   pull(pnr)
 
@@ -123,8 +134,9 @@ appear more than once, so `distinct(pnr)` comes first - that way you sample 30
 people, not 30 rows. `set.seed()` and `arrange(pnr)` together give the same 30
 people every time you run the script.
 
-In a real project, `cohort_pnrs` is a vector you built in a previous script and
-reload with `readRDS("path/to/full_cohort.rds") %>% pull(pnr)`.
+In a real project you take the `pnr` values from your cohort file, made on
+[Build your study population](build-study-population.qmd#save-cohort):
+`readRDS("path/to/full_cohort.rds") %>% pull(pnr)`.
 
 The signs in `filter()`: `,`/`&` = AND, `\|` = OR, `!` = NOT, plus `==`, `!=`,
 `>`, `>=`, `%in%`. Examples and the parentheses pitfall are in [Combining
@@ -134,20 +146,24 @@ conditions in `filter()`](function-guide.qmd#filter-conditions).
 <summary>Recode BEF variables - what do koen, civst and reg mean?</summary>
 
 The BEF register stores `koen`, `civst` and `reg` as codes - not as text.
-This recoding translates them into analysis-ready variables:
+This recoding turns the codes into readable text:
 
 ```r
-# Continuing from Step 1 - bef_data is already opened with open_dataset()
+# Continuing from Step 1 - bef is already opened with open_dataset()
 
-bef_clean <- bef_data %>%
+bef_clean <- bef %>%
   filter(year == 2015, alder >= 18) %>%
   select(pnr, year, foed_dag, koen, civst, reg) %>%
   collect() %>%                          # fetch into R before mutate
   mutate(
     foed_dato    = as.Date(foed_dag),    # date format
 
-    # koen is numeric: 1 = male, 2 = female
-    koen_text    = if_else(koen == 1, "Male", "Female"),
+    # koen is numeric: 1 = male, 2 = female, 9 = not stated (becomes NA)
+    koen_text    = case_when(
+      koen == 1 ~ "Male",
+      koen == 2 ~ "Female",
+      TRUE      ~ NA_character_
+    ),
 
     # civst: marital status
     civil_status = case_when(
@@ -167,18 +183,15 @@ bef_clean <- bef_data %>%
       as.integer(reg) == 84 ~ "Region Hovedstaden",
       as.integer(reg) == 85 ~ "Region Sjælland",
       TRUE                  ~ NA_character_
-    ),
-
-    # partnered: married or in a registered partnership
-    partnered    = civst %in% c("G", "P")
+    )
   )
 
 head(bef_clean)
 ```
 
-The code lists above are an excerpt, adapted from Anders Aasted Isaksen's
-dplyr practice vignette (MIT licence, Steno Diabetes Center Aarhus). The full
-vignette covers more variables and patterns.
+`bef_clean` still has one row per quarterly snapshot, so a person can appear up
+to four times. To keep one row per person, pick one snapshot: see [Which row
+applies on a date](dst-pitfalls.qmd#bef-row-at-date).
 
 </details>
 
@@ -188,7 +201,7 @@ Now extract hospital contacts from `lpr_adm` for the cohort, with the pattern
 from [Read a register](extraction-step-by-step.qmd): open, filter, select
 columns, collect.
 
-```r {filename="step2_extraction.R"}
+```r
 # Open lpr_adm - lazy connection
 lpr_adm <- open_dataset("synth_data/lpr_adm/")
 
@@ -221,6 +234,18 @@ without waiting. For example
 `collect()`: the other way round fetches everything first.
 :::
 
+Right after an extraction, check that you got what you expected:
+
+```r
+length(unique(contacts$pnr)) # how many unique individuals? (at most 30 here)
+colSums(is.na(contacts)) # missing values per column
+class(contacts$d_inddto) # is the date column Date? (not character)
+```
+
+This is a quick sanity check. The full toolkit for exploring data - `summary()`,
+`table()`, cross-tables and NA handling - is covered in [Inspect and understand
+your data](inspect-data.qmd).
+
 ## Step 3 - Build analysis variables
 
 Add variables with `mutate()` *after* `collect()` - now you are in R and can use
@@ -239,15 +264,15 @@ contacts <- contacts %>%
 Save with `saveRDS()` so the next script can reload it without re-running all
 the extractions.
 
-```r {filename="step4_save.R"}
-saveRDS(contacts, "path/to/extract_contacts.rds") # save to disk - change path to your own folder
+```r
+saveRDS(contacts, "synth_data/extract_contacts.rds") # on DST: your project's datasets/ folder
 
 # Reload in the next script:
-contacts <- readRDS("path/to/extract_contacts.rds")
+contacts <- readRDS("synth_data/extract_contacts.rds")
 ```
 
-If you do not write a full path, the file is saved in your working directory.
-Run `getwd()` to see which folder that is.
+The path is relative, like the ones in the preparation block: the file goes
+into `synth_data/` under your working directory (`getwd()`).
 
 For a large extract, save it as Parquet instead. `readRDS()` always reads the
 whole file into memory, while a Parquet file can be opened without reading it
@@ -255,10 +280,10 @@ and filtered first, the same way as the registers:
 
 ```r
 # save the extract as Parquet
-arrow::write_parquet(contacts, "path/to/extract_contacts.parquet")
+arrow::write_parquet(contacts, "synth_data/extract_contacts.parquet")
 
 # reload it lazily, then filter() and collect() as with a register
-contacts_lazy <- arrow::open_dataset("path/to/extract_contacts.parquet")
+contacts_lazy <- arrow::open_dataset("synth_data/extract_contacts.parquet")
 ```
 
 ::: {.callout-warning}
@@ -268,45 +293,35 @@ DST](log-in-dst.qmd)). Only aggregated results leave, through output control:
 see [Output control and export](export.qmd).
 :::
 
-## Inspect the result
-
-Right after an extraction you should check that you got what you expected:
-
-```r
-head(contacts) # the first six rows - does it look right?
-nrow(contacts) # number of rows - as expected?
-length(unique(contacts$pnr)) # how many unique individuals?
-colSums(is.na(contacts)) # missing values per column
-class(contacts$d_inddto) # is the date column Date? (not character)
-```
+## Count N at each exclusion
 
 If your extraction includes exclusion steps - e.g. "remove persons with an early
-diagnosis" - it is good practice to count N for each step. Replace `raw` and
-`clean` with your own variable names:
+diagnosis" - count N before and after each step. N is people, not rows:
+`contacts` has several rows per person, so count distinct `pnr` with
+`n_distinct()`. Here the example exclusion removes persons with a contact
+before 2016; replace `raw` and `clean` with your own objects:
 
-```r {.fragment}
-# Template - replace raw and clean with your own variable names:
-cat("Raw extraction:        ", nrow(raw), "\n") # all rows before exclusion
-cat("After exclusions:      ", nrow(clean), "\n") # after each step
-cat("Excluded in total:     ", nrow(raw) - nrow(clean), "\n") # difference
+```r
+raw <- contacts
+early <- raw %>% filter(year < 2016) %>% distinct(pnr) # persons with a contact before 2016
+clean <- raw %>% anti_join(early, by = "pnr") # drop all rows of those persons
+
+cat("Persons before exclusion:", n_distinct(raw$pnr), "\n")
+cat("Persons after exclusion: ", n_distinct(clean$pnr), "\n")
+cat("Persons excluded:        ", n_distinct(raw$pnr) - n_distinct(clean$pnr), "\n")
 ```
 
-These lines cannot be run with the synthetic practice data - they are a template
-for use when working with your own data and an exclusion sequence. The pattern
-is repeated for each exclusion step and forms the basis for a **STROBE (Strengthening the Reporting of Observational Studies in Epidemiology) flow
-diagram** (a standardised diagram showing how many were excluded at each step
-and why; STROBE is the reporting standard for observational studies, CONSORT is
-for randomised trials). The same attrition counting is used in [Build your
-study population](build-study-population.qmd).
-
-This is a quick sanity check. The full toolkit for exploring data - `summary()`,
-`table()`, cross-tables and NA handling - is covered in [Inspect and understand
-your data](inspect-data.qmd).
+Repeat the pattern for each exclusion step. The counts are the basis for a
+**STROBE (Strengthening the Reporting of Observational Studies in Epidemiology)
+flow diagram** (a standardised diagram showing how many were excluded at each
+step and why; STROBE is the reporting standard for observational studies). The
+same attrition counting is used in [Build your study
+population](build-study-population.qmd).
 
 ## Next steps
 
-You have now made a complete extraction and saved it. Back on DST, the same
-work is done on your project's own registers:
+You have now made a complete extraction and saved it. On DST, the same work is
+done on your project's own registers:
 
 - [Check what your project received](delivery-check.qmd): six checks to run
   once on your project's own registers, if you have not done them yet
@@ -319,7 +334,8 @@ work is done on your project's own registers:
 
 ## Source and adaptation
 
-Step 1 (cohort construction from BEF) is adapted from Anders Aasted Isaksen's
-dplyr practice vignette (MIT licence, Steno Diabetes Center Aarhus). The
-synthetic tables come from `fiktive`. Steps 2-4 and the checklist are written
-for this guide.
+The BEF recode (`koen`, `civst`, `reg`) is adapted from Anders Aasted Isaksen's
+[dplyr practice
+vignette](https://github.com/steno-aarhus/fakeregs/blob/main/vignettes/common_tasks_dplyr.qmd)
+in the fakeregs package (MIT licence, Steno Diabetes Center Aarhus). The
+synthetic tables come from `fiktive`. The rest is written for this guide.
