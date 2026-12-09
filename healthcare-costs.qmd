@@ -62,18 +62,27 @@ years can change. Compare with `colnames()` in your own data.
   register from 2019). Keep somatic and
   psychiatric costs apart.
 - **Primary sector** (general practice, specialists etc.): fees in
-  `sysi`/`sssy` ([Registers and
-  variables](register-reference.qmd#sysi-sssy)). These are the fees tied to a
-  service. General practitioners are also paid a basic fee and a practice fee
-  per listed patient, and these are not in `sssy` ("basishonoraret ikke angivet i SSSY", [DST,
-  Lægebesøg, statistical
-  processing](https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/laegebesoeg/statistisk-behandling)).
-  DST spreads them over the patients in a separate aggregated fee,
-  `BRUHONAGG` in `SSHO` (2005 onwards, [DST,
+  `sysi` (1990-2005) and `sssy` (2005 on), the Health Insurance Register
+  ([Registers and variables](register-reference.qmd#sysi-sssy); how to read
+  it: [Primary care](primary-care.qmd)). These are the fees tied to a
+  service. The fee column, `bruhon`, is in øre for 1990 to 2004 and in whole
+  kroner from 2005, and it leaves out what the patient pays ([DST,
   BRUHON](https://www.dst.dk/da/Statistik/dokumentation/Times/sygesikringsstatistik/bruhon)).
-  From 2018 the chronic-care fee (kronikerhonorar) is missing as well: it is
-  paid manually, "hvorfor det ikke kan ses i sygesikringsregistret", and the
-  services it covers are not registered ([DST, Lægebesøg,
+  Both tables hold 2005, so take that year from one of them. General
+  practitioners are also paid a basic fee and a practice fee per listed
+  patient, and these are not in `sssy` ("basishonoraret ikke angivet i SSSY",
+  the basic fee is not given in SSSY, [DST, Lægebesøg, statistical
+  processing](https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/laegebesoeg/statistisk-behandling)).
+  From 2005 DST spreads them over the persons who received services from a
+  general practitioner, in proportion to each person's fees, in a separate
+  aggregated fee, `bruhonagg` in the register `ssho` (Sygesikring, honorarer
+  2-cifret, fees at the two-digit level) ([DST,
+  BRUHON](https://www.dst.dk/da/Statistik/dokumentation/Times/sygesikringsstatistik/bruhon)).
+  A listed patient who never saw the doctor gets none of it. From 2018 a
+  differentiated basic fee and the chronic-care fee (kronikerhonorar) are paid
+  manually, "hvorfor det ikke kan ses i sygesikringsregistret" (which is why
+  they cannot be seen in the Health Insurance Register), and the services the
+  chronic-care fee covers are not registered ([DST, Lægebesøg,
   comparability](https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/laegebesoeg/sammenlignelighed)).
   General practice costs from `sssy` are therefore too low, and from 2018
   most for patients with chronic disease. If your exposed group has more
