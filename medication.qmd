@@ -257,11 +257,12 @@ days, so those are one query and pain is a second. Onset is the dispensing
 that meets the rule. The package is on GitHub only and in development; it
 computes no score and is not a comorbidity index.
 
-On 26 September 2026 the 15 ATC conditions then in the bundled list (14 on the
-2-within-365 rule, plus pain) gave the same users as the package's
-one-condition function, `mb_flag_users()`, on the real LMDB at DST (Statistics
-Denmark). Conditions have been added to the list since. The DST check covers those
-15, not automatically a condition added later.
+On 26 September 2026 a prototype script of this batched design ran on the
+real LMDB at DST (Statistics Denmark), for the 15 ATC conditions then in the
+bundled list (14 on the 2-within-365 rule, plus pain). On the first 3,000
+matching people per condition, its onsets matched those of an earlier
+one-condition script. The package functions themselves have not yet run on
+DST, and conditions have been added to the list since.
 
 Do not use `mb_extract_diagnosis_batch()` from this page. It has not been run
 on DST.
