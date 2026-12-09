@@ -874,7 +874,8 @@ population <- bef %>%
 ref_years <- tibble(ref_year = unique(cohort$year_baseline))
 
 # Reduce(union_all, ...) does the stacking. Do not write union_all(a, b, c):
-# union_all() takes two tables and silently ignores a third.
+# union_all() takes two tables (checked with dbplyr 2.5.2: a third table
+# goes to its `copy` argument and is silently left out).
 cutpoints <- Reduce(union_all, list(
   population %>% mutate(ref_year = year),
   population %>% mutate(ref_year = year + 1L),
@@ -884,8 +885,6 @@ cutpoints <- Reduce(union_all, list(
   group_by(ref_year, pnr, koen, foed_dag) %>%
   summarise(mean_income = mean(famaekvivadisp_13, na.rm = TRUE), .groups = "drop") %>% # each person's 3-year mean
   # year() runs inside DuckDB here: dbplyr turns it into SQL (EXTRACT(year ...)).
-  # That holds for this plain DuckDB connection, not necessarily for a
-  # duckplyr table such as read_register() from newer fastreg versions.
   mutate(age_group = floor((ref_year - year(foed_dag)) / 5) * 5) %>% # 5-year bands: 0, 5, 10, ...
   group_by(koen, age_group, ref_year) %>%
   summarise(
