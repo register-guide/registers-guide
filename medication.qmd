@@ -486,10 +486,14 @@ Two columns separate them:
   (Lægemiddelstyrelsen) sends out every 14 days ([Sundhedsdatastyrelsen, note
   on the antibiotic
   statistics](https://cdn.sundhedsdatastyrelsen.dk/sundhedsdatastyrelsen/Media/638950737327641167/Antibiotikastatistik,%20forklaring%20til%20l%C3%A6getype%20og%20indikation%20statistikken.pdf),
-  PDF, Danish). The code is recorded only when the
-  prescriber picks an indication from the drop-down menu in the electronic
-  prescription. If the doctor types the indication as free text instead, it is
-  not transferred to the register and `indo` is left blank. So it can in
+  PDF, Danish). The code is recorded when the prescriber picks an indication
+  from the drop-down menu in the electronic prescription ([Harbi & Pottegård
+  2024](https://doi.org/10.1097/EDE.0000000000001666), p. 1). If the doctor
+  types the indication as free text instead, it is not transferred to the
+  register and `indo` is left blank. The column exists from 1 April 2004 (on
+  some prescribing systems from 1 April 2005), so it is blank for every earlier
+  dispensing ([Sundhedsdatastyrelsen's documentation of the register](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=14),
+  variable `indo`). So it can in
   principle separate the same substance across indications, but it is often
   empty. Use `vnr` as the primary product key and `indo` as a supporting
   signal, not a clean filter.
@@ -523,9 +527,11 @@ found a recorded indication code on 82% of prescriptions (about 88% corrected)
 and almost 100% correct when present. Their data are from 2019 and 2020; the
 authors expect more missing codes before 1 October 2017, when electronic
 prescribing became mandatory. Missingness varies by drug class (about 8% missing
-for systemic anti-infectives versus 28% for blood-related agents). 5.6-36% of codes are nonspecific (e.g. "for the
-heart" for beta-blockers); whether a nonspecific code is usable depends on your
-question. The code texts are in DST's format library on the research machine
+for systemic anti-infectives versus 28% for blood-related agents). Among the recorded codes, the share that was
+nonspecific ranged from 5.6% (SSRIs, selective serotonin reuptake inhibitors)
+to 36% (phenoxymethylpenicillin) in the drugs they looked at, and was 13% for
+beta-blockers, mostly "for the heart"; whether a nonspecific code is usable
+depends on your question. The code texts are in DST's format library on the research machine
 (`indo_tekster`, see DST's [notes on
 LMDB](https://www.dst.dk/extranet/ForskningVariabellister/Bemaerkning/LMDB%20-%20L%C3%A6gemiddeldatabasen.html)).
 A validly recorded code does not mean the
