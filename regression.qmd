@@ -332,7 +332,7 @@ or IPTW (inverse probability of treatment weighting) gives one - see [IP weighti
 
 ## Robust (clustered) standard errors {#clustered-standard-errors}
 
-When the same person appears several times in the dataset - e.g. if the comparison cohort is matched **with replacement**, or a comparison person later becomes exposed (crossover, see [Comparison cohort](comparison-cohort.qmd)) - the rows are not independent. If you ignore this, the confidence intervals come out too narrow. The fix is **clustered (robust) standard errors**: a way of computing the uncertainty that accounts for rows from the same person being linked. If each person appears only once, you do not need this.
+When the same person appears several times in the dataset - e.g. if the comparison cohort is matched **with replacement**, or a comparison person later becomes exposed (crossover, see [Comparison cohort](comparison-cohort.qmd)) - the rows are not independent. If you ignore this, the confidence intervals can come out too narrow. The fix is **clustered (robust) standard errors**: a way of computing the uncertainty that accounts for rows from the same person being linked. If each person appears only once, you do not need this for repeated persons (other clusters, such as hospitals or siblings, are in the fold-out below).
 
 ```r
 library(sandwich)                        # vcovCL(): "sandwich" estimator of the variance
@@ -340,11 +340,15 @@ library(lmtest)                          # coeftest(): test the coefficients wit
 
 model <- glm(outcome ~ exposure + age + sex, data = df, family = binomial)
 
-coeftest(model,                          # show the coefficients ...
-         vcov = vcovCL(model, cluster = ~ pnr))  # ... with SEs clustered on person id
+vc <- vcovCL(model, cluster = ~ pnr)     # covariance matrix clustered on person id
+
+coeftest(model, vcov = vc)               # coefficients with clustered standard errors (log-odds scale)
+
+exp(cbind(OR = coef(model), coefci(model, vcov. = vc))) # exp() turns log-odds into OR with 95% CI
 ```
 
 - `vcovCL(model, cluster = ~ pnr)` is the cluster-robust covariance matrix (clustered on `pnr`). "Sandwich" only refers to the shape of the formula - the point is that it does not assume independent rows.
+- `coeftest()` shows log-odds, like the model itself; the last line gives the odds ratios. `broom::tidy()` on a `coeftest` result ignores `exponentiate = TRUE` (it says so in a message, broom 1.0.12), so exponentiate yourself as above.
 - For a Cox model you do it with the `cluster` argument in `coxph()` instead (see [Time-to-event](time-to-event.qmd)).
 
 <details>
@@ -353,7 +357,7 @@ coeftest(model,                          # show the coefficients ...
 A **cluster** is a group of **rows** that belong together and are therefore more alike than two random rows - a group of *rows*, not necessarily of people. It can be **several rows from the same person** (e.g. repeated measurements over time), all patients at the **same hospital**, or **siblings** in the same family. So a person is a cluster only if they appear in several rows; if you have exactly one row per person, there is no person cluster. Rows in the same cluster are correlated because they share something, and that breaks the assumption of independent rows. You have two choices:
 
 - **Cluster-robust standard errors** (the section above): keep your model, but correct the confidence intervals so they account for the correlation. The effect estimate is **unchanged**; you still get **one overall effect**.
-- **Mixed model (random effects):** let each cluster have **its own baseline level** in the model (a *random intercept*) - e.g. each hospital gets its own baseline risk, instead of the model pretending all hospitals are the same. (To "model the cluster" means exactly that: building the groups' differences into the model instead of ignoring them.) "Mixed" = it mixes **fixed effects** (the usual coefficients, the same for everyone, e.g. the exposure effect) with **random effects** (the variation between clusters).
+- **Mixed model (random effects):** let each cluster have **its own baseline level** in the model (a *random intercept*) - e.g. each hospital gets its own baseline risk, instead of the model pretending all hospitals are the same. (To "model the cluster" means exactly that: building the groups' differences into the model instead of ignoring them.) "Mixed" = it mixes **fixed effects** (the usual coefficients, the same for everyone, e.g. the exposure effect) with **random effects** (the variation between clusters). In a logistic mixed model the exposure OR applies *within* a cluster (subject-specific), whereas the OR from the ordinary model with robust standard errors is averaged over the clusters (population-averaged), so the two numbers answer different questions ([Zeger, Liang & Albert 1988](https://doi.org/10.2307/2531734)).
 
 Choose a **mixed model** when the clustering structure is itself of interest, when you have **repeated measurements** or **many small clusters**, or when you want to separate variation *within* and *between* clusters. In R: [`lme4`](https://CRAN.R-project.org/package=lme4) (`glmer()`/`lmer()`), and [`coxme`](https://CRAN.R-project.org/package=coxme) for a Cox model. A thorough treatment is beyond this page.
 
