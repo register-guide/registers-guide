@@ -24,7 +24,7 @@ and their column names are in lower case ([why, and how to
 check](parquet-and-fastreg.qmd#lower-case-names)). The examples open a register
 by name with the R package fastreg, as in `read_register("bef")`. If your
 registers are not stored the way fastreg expects, you open each one by its full
-path with `read_parquet_dataset()` instead, and filter on a date column where
+path with `read_parquet_dataset()` (also from fastreg) instead, and filter on a date column where
 the examples filter on `year`. [Set up register reading](parquet-and-fastreg.qmd)
 shows which way fits your project, and [what
 changes](parquet-and-fastreg.qmd#when-read-register-fails) when you open a
