@@ -253,6 +253,7 @@ not have to re-run script 1:
 ```r
 saveRDS(cohort, "path/to/full_cohort.rds") # save an R object to disk
 cohort <- readRDS("path/to/full_cohort.rds") # read it back in the next script
+# cohort: any data frame you made in this script
 ```
 
 <details>
@@ -286,7 +287,7 @@ The three formats you work with day to day:
 
 ```r {.dst-only}
 library(haven)
-df <- read_sas("E:/rawdata/[projectnumber]/lpr_adm2018.sas7bdat")
+df <- read_sas("E:/rawdata/[projectnumber]/Grunddata/[your-file].sas7bdat")
 ```
 
 Loading a large SAS file is slow and takes the whole file into RAM, which is why projects convert their registers to parquet. Only use SAS for format tables and files without a parquet version.
@@ -297,8 +298,12 @@ Loading a large SAS file is slow and takes the whole file into RAM, which is why
 library(readr)
 write_csv(my_table, "output/table1.csv")
 ```
+# my_table: a finished, aggregated table
 
-Never save raw register data as CSV, only aggregated results. See [Output control and export](export.qmd) for the rules.
+Use CSV for the aggregated tables you export. For register data inside the
+project, use parquet or RDS: a CSV stores no column types, so `read_csv()` has
+to guess them again when you read it back. See [Output control and
+export](export.qmd) for the export rules.
 
 </details>
 
