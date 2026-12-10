@@ -122,13 +122,17 @@ guidance says the rate will be adjusted in the catalogue when the Ministry's
 assumptions about the real interest rate change for good.
 
 In the Ministry's worked example the value in year 0 is not discounted. For
-horizons under 35 years each later year is divided by 1.035 once more:
+horizons under 35 years each later year is divided by 1.035 once more. The
+[recipe on Healthcare costs](healthcare-costs.qmd#cost-per-person) already
+does this for each hospital course. For a cost source you add yourself, the
+step is:
 
 ```r
 library(dplyr) # mutate
 
-# costs_by_year: one row per person and year of follow-up
-# year_since_start: 0 for the first year of follow-up, 1 for the next, ...
+# costs_by_year: one row per person and year of follow-up, with cost_real
+# year_since_start: whole years from the index date to the cost,
+#   floor(as.numeric(cost_date - index_date) / 365.25): 0 in the first year, 1 in the next, ...
 costs_by_year <- costs_by_year %>%
   mutate(cost_discounted = cost_real / 1.035^year_since_start) # cost_real: cost in one price year
 # then sum cost_discounted per person to get the cost over the horizon
