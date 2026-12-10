@@ -118,7 +118,8 @@ codes <- c("I21", "I50", "J44")
 
 # lpr_diag has no pnr - pnr and contact date live in lpr_adm (join key recnum).
 # get_lpr_diagnoses() from Extract from LPR does that join and keeps ONLY your
-# cohort and your codes. ICD-8 codes (LPR before 1994) need icd8_codes as well.
+# cohort and your codes. ICD-8 codes (LPR before 1994) need icd8_codes as well;
+# their rows have icd3 = NA, so flag them on c_diag with your ICD-8 list.
 diagnoses_before_index <- get_lpr_diagnoses(unique(cohort$pnr), icd_codes = codes) %>%
   inner_join(keys, by = "pnr",
              relationship = "many-to-many") %>% # a pnr can have several diagnoses AND several index dates
@@ -127,9 +128,9 @@ diagnoses_before_index <- get_lpr_diagnoses(unique(cohort$pnr), icd_codes = code
 # One 0/1 flag per condition: any() = at least one diagnosis in that person's window
 comorbidity <- diagnoses_before_index %>%
   mutate(
-    dx_mi            = icd3 == "I21",
-    dx_heart_failure = icd3 == "I50",
-    dx_copd          = icd3 == "J44"
+    dx_mi            = icd3 %in% "I21", # %in%, not ==: icd3 = NA gives FALSE, not NA
+    dx_heart_failure = icd3 %in% "I50",
+    dx_copd          = icd3 %in% "J44"
   ) %>%
   group_by(pnr, index_date) %>%
   summarise(across(starts_with("dx_"), ~ as.integer(any(.))), .groups = "drop")
