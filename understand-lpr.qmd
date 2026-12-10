@@ -394,11 +394,15 @@ same year.
 ::: {.callout-note collapse="true" title="Is 1994 itself ICD-8 or ICD-10? Only if your study includes 1994"}
 [Schmidt et al.
 2015](https://doi.org/10.2147/CLEP.S91125) say ICD-8 was used until the end of
-1993, and this guide follows that. Sundhedsdatastyrelsen's LPR documentation
-agrees in one sentence ("before 1994"), but another sentence says contacts
-discharged after 31 December 1994 were reported in ICD-10, which would leave
-1994 in doubt. If your study includes 1994, check the contacts discharged that
-year for codes that do not start with D:
+1993, and this guide follows that. So does Sundhedsdatastyrelsen: no code in
+its [ICD-8
+list](https://filer.sundhedsdata.dk/sks/data/skscomplete/SGDklass_ICD8.txt) is
+valid after 31 December 1993, and its LPR documentation names 1 January 1994 as
+the switch in its section on comparability over time. But the same
+documentation's descriptions of the diagnosis columns say that contacts
+discharged after 31 December 1994 were reported in ICD-10, and one of them puts
+the switch in 1995, which would leave 1994 in doubt. If your study includes 1994, check the contacts discharged
+that year for codes that do not start with D:
 
 ```r
 library(dplyr) # filter, select, inner_join, mutate, count
