@@ -156,7 +156,7 @@ brief](#concepts-in-brief) at the bottom.
 <td>Regression</td>
 <td>Unpaired</td>
 <td>Binary regression for relative risk</td>
-<td>Parametric</td><td>Modified Poisson regression</td><td>Independent; robust (sandwich) standard errors</td><td><code>m &lt;- glm(y ~ x, family = poisson)</code>; <code>exp(lmtest::coefci(m, vcov. = sandwich::sandwich))</code> (relative risk for <code>x</code> with its 95% CI)</td>
+<td>Parametric</td><td>Modified Poisson regression</td><td>Independent; robust (sandwich) standard errors</td><td><code>m &lt;- glm(y ~ x, family = poisson)</code>; <code>exp(cbind(RR = coef(m), lmtest::coefci(m, vcov. = sandwich::sandwich)))</code> (relative risk for <code>x</code> with its 95% CI)</td>
 </tr>
 <tr>
 <td>Regression</td>
