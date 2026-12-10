@@ -401,7 +401,9 @@ CODES_REGEX <- paste0("^D(", paste(codes, collapse = "|"), ")")
 
 **F-codes (dementia, depression)?** Extend `CODES_REGEX`, e.g.
 `"^DE1[0-4]|^DF0[0-3]|^DG30"`, and do not skip step 3: contacts at psychiatric
-departments before 2019 are only in the psychiatric registers.
+departments before 2019 are only in the psychiatric registers. Those start in
+1995, so psychiatric-department diagnoses before 1995 are in none of the four
+steps ([older psychiatric data](register-reference.qmd#psyk-before-1995)).
 
 <details>
 <summary>A shorter version you may meet, and three ways it goes wrong on DST data</summary>
