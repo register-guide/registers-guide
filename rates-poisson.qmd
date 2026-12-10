@@ -78,21 +78,23 @@ Register papers often report the crude incidence rate per exposure group
 alongside Table 1: the number of events divided by the total follow-up time
 (person-years), scaled to per 1000 person-years.
 
+The exact 95% confidence interval comes from `poisson.test()` (base R), run
+once per group:
+
 ```r
 df %>%
   group_by(exposure) %>% # one line per exposure group
   summarise(
     events = sum(outcome), # number of outcomes in the group
-    person_years = sum(followup_years), # total follow-up time (person-years)
-    rate_per_1000 = sum(outcome) / sum(followup_years) * 1000 # crude rate per 1000 person-years
-  )
-```
-
-For a 95% confidence interval around one group's rate, put that group's events
-and person-years into `poisson.test()` (base R, exact Poisson interval):
-
-```r
-poisson.test(x = 37, T = 4210)$conf.int * 1000 # 37 events, 4210 person-years -> CI per 1000 person-years
+    person_years = sum(followup_years) # total follow-up time (person-years)
+  ) %>%
+  rowwise() %>% # poisson.test() below runs once per group
+  mutate(
+    rate_per_1000 = events / person_years * 1000, # crude rate per 1000 person-years
+    ci_low = poisson.test(events, person_years)$conf.int[1] * 1000, # exact 95% CI, lower limit
+    ci_high = poisson.test(events, person_years)$conf.int[2] * 1000 # exact 95% CI, upper limit
+  ) %>%
+  ungroup()
 ```
 
 This is a descriptive rate with no adjustment. The number of events is a cell
