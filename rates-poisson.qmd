@@ -239,13 +239,15 @@ To split on calendar period as well, or on several time scales at once, use
 also computes rates and SIRs/SMRs. See [Read more](#read-more).
 
 ::: {.callout-note}
-**SMR (standardised mortality ratio) and SIR.** If you want to compare your
+**Standardised mortality and incidence ratios (SMR, SIR).** If you want to compare your
 cohort's rate with a **reference population** (e.g. the rates for all of Denmark
-from Statistics Denmark), you use **indirect standardisation**: the standardised
-mortality/incidence ratio (SMR/SIR) is observed events divided by expected
-events. The expected number is the cohort's person-years in each stratum (e.g.
+from Statistics Denmark), you use **indirect standardisation**: the SMR or SIR
+is observed events divided by expected events. The expected number is the cohort's person-years in each stratum (e.g.
 sex, age band, calendar period) times the reference rate in that stratum, summed
-over strata. `popEpi::sir()` does this and gives confidence intervals; the
+over strata. `popEpi::sir()` does this and gives confidence intervals. It takes
+the cohort **aggregated** by stratum (events and person-years per sex, age band
+and period), so split the follow-up first (the split above, or
+`popEpi::lexpand()`, which splits and can aggregate in one step). The
 variables you adjust for must have the same names in the cohort and the
 reference data. `Epi` has no SMR function. Without `popEpi`, put observed and
 expected per stratum in a data frame `d` and fit
