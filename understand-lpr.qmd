@@ -22,14 +22,16 @@ diagnosis codes and diagnosis types work, and the breaks in 1994, 1995 and 2019
 that change what a count means. When you are done you know which tables your
 study period needs and which filters to apply.
 
-Looking for the R code that extracts diagnoses from LPR2 and LPR3? That is on
+Looking for the recipes that extract diagnoses from LPR2 and LPR3? They are on
 [Extract from LPR](extract-from-lpr.qmd).
 
 ::: {.callout-tip}
 **In short:** LPR changed format in 2019: use LPR2 (up to March 2019) and LPR3
-(after) and combine them. All ICD (International Classification of Diseases) codes carry a `D` prefix you usually strip,
-and you choose diagnosis types (A/B for outcomes; G for baseline comorbidity
-exists only in 1995-2003). LPR2 contacts that never closed are only in separate
+(after) and combine them. LPR3 is in the `lpr_a_*` files, which also hold
+older rows ([why](#lpr-a-format)). ICD-10 (International Classification of
+Diseases, 10th revision) codes in LPR carry a `D` prefix you usually strip (the
+ICD-8 codes before 1994 do not), and you choose diagnosis types (A/B for
+outcomes; G for baseline comorbidity exists only in 1995-2003). LPR2 contacts that never closed are only in separate
 open-contact tables ([why](#lpr2-open-contacts)).
 :::
 
