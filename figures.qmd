@@ -290,9 +290,10 @@ person's value too, and some figure types draw individuals without you asking:
   each has at least 5.
 - **Box plots:** by default `geom_boxplot()` draws every point beyond the
   whiskers individually, so each one is a single person's value, and the whisker
-  ends are observed values too. Leave the outliers out
-  (`geom_boxplot(outlier.shape = NA)`) and treat the whisker ends like a minimum
-  and maximum ([Min, max, median and
+  ends are observed values too. Leave the outliers out with
+  `geom_boxplot(outliers = FALSE)` (not `outlier.shape = NA`, which only hides
+  the points and keeps the axis stretched to the extreme value) and treat the
+  whisker ends like a minimum and maximum ([Min, max, median and
   percentiles](export.qmd#min-max-median)).
 - **Density curves:** drawn from individual values, so a long tail can show an
   extreme person.
