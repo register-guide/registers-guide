@@ -10,7 +10,13 @@ Use this page the first time you log in to the research server at Statistics
 Denmark (DST), and come back to it for the log-off routine. It takes you from the
 browser login to an RStudio project in your own folder. It assumes you already
 have access: a personal ident, a project number, and the FortiToken app that
-gives you the one-time code. When you are done you can run R code on the server
+gives you the one-time code. Access is arranged through your project at an
+authorised institution; applying for it is outside this guide. If you have the
+ident but not the token yet, DST's quick start for new researchers ("Kvik Start
+for nye forskere") and its FortiToken guides are on [DST's page about the
+research
+machines](https://www.dst.dk/da/TilSalg/data-til-forskning/analyseplatform/forskermaskinen).
+When you are done you can run R code on the server
 and you know the rules that apply while you do.
 
 DST's own connection guides (PDF, in Danish, with screenshots) for Windows, Mac
@@ -28,6 +34,9 @@ install it.
 On Windows you install nothing: the login page downloads an `.rdp` file, and you
 open it.
 
+On Linux, DST's guide uses Remmina (preinstalled on Ubuntu), and you enter
+`dstfse` as the domain instead of writing it in front of the user name.
+
 ### Step 2 - Log in
 
 1. Go to [remote.dst.dk](https://remote.dst.dk) in your browser.
@@ -38,9 +47,15 @@ open it.
    access to. For R, choose **Python/R**. If you choose **FSE Windows** instead,
    you land on a selection desktop and click through to Python/R from there.
 5. Log in to the server with your project ident, which is your ident followed by
-   the project number: `dstfse\abcd123456` (or `abcd123456@dstfse.local`), and
+   the project number: `dstfse\abcd712345` (or `abcd712345@dstfse.local`), and
    the password for that project user. Do not tick "remember my credentials":
    DST's guide warns that it gives problems when you change password.
+6. The first time you connect, expect a few security prompts: a warning that
+   the connection or certificate cannot be verified, and on a Mac a request
+   for your Mac's own user name and password. DST's connection guide for your
+   system shows each one and what to click. On Windows, if the login box shows
+   the wrong user, choose "More choices", then "Use a different account". If
+   the browser offers to save your remote.dst.dk password, say no.
 
 ### If you cannot log in {#login-fails}
 
@@ -68,18 +83,22 @@ Recommended structure within your folder:
 
 ```
 [your-name]/
-  [your-project-name]/
-    R/              ← all your scripts (.R files)
-    datasets/       ← intermediate results (.rds files, local to DST only)
-    output/         ← tables and figures ready for repatriation
+└── [your-project-name]/ # one RStudio project per study
+    ├── R/               # your analysis scripts (01_, 02_, …)
+    ├── datasets/        # your own intermediate results (.rds)
+    └── output/          # tables, figures and logs
 ```
+
+Everything here stays on DST. Only results that pass DST's output control
+leave the server ([Output control and export](export.qmd)).
 
 ### Step 4 - Mac keyboard: switch to Unicode mode at every connection {#mac-keyboard}
 
 On a Mac, special characters such as `` ` ``, `$`, `\`, `@`, `{` and `}` do not
 come out right in the remote session by default. Switch the keyboard to Unicode
 mode with Ctrl + Cmd + U inside the remote window (or in the menu bar:
-Connections, then Keyboard Mode).
+Connections, then Keyboard Mode). The shortcuts below are for a Danish Mac
+keyboard.
 
   | Character | Mac shortcut in Unicode mode |
   | --------- | ---------------------------- |
@@ -121,8 +140,8 @@ Two settings to change once, under **Tools → Global Options**:
 - **Optional, for a faster start:** under Packages, uncheck "Enable packages
   pane". You use `library()` and `install.packages()` in the code anyway.
 
-::: {#update-duckplyr .callout-important}
-**Using duckplyr? Reinstall it at the start of every session**
+::: {#update-duckplyr .callout-important collapse="true"}
+## Using duckplyr (fastreg 0.14.3 or newer)? Reinstall it at the start of every session
 
 `duckplyr` is the package behind `read_parquet_duckdb()` and behind
 `read_register()` from fastreg 0.14.3 ([which version you
@@ -179,6 +198,10 @@ Log off in this order:
    it. Skip this step if you went straight to the Python/R desktop.
 3. **Log out of [remote.dst.dk](https://remote.dst.dk) in your browser** with
    the Logout button at the top of the page.
+
+DST restarts all servers early every Monday morning, which logs everyone off.
+Save your work before you leave on a Friday, and start long jobs early in the
+week so they can finish.
 
 ## Next steps
 
