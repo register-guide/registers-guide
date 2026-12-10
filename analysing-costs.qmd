@@ -12,22 +12,20 @@ estimate, how to describe costs, which models fit them, how to handle censoring
 and uncertainty, and how to bring costs to one price year.
 
 **Before this page:** `path/to/cost_analysis.rds` ([Healthcare
-costs](healthcare-costs.qmd#cost-per-person)), one row per person with
+costs](healthcare-costs.qmd#cost-per-person)), one row per person in the
+cohort (a `pnr` repeats if the person is in the cohort more than once, such as
+a comparison person matched more than once) with `pnr`,
 `cost` (summed DKK, Danish kroner, over follow-up), `followup_years`,
-`exposure` (0/1), `age` and `sex`.
+`exposure` (0/1), `age`, `sex` and, if you matched, `match_id`.
 
 You start from that analysis dataset: the summed cost over follow-up,
 follow-up time, exposure and covariates.
-[Healthcare costs](healthcare-costs.qmd#cost-per-person) shows how to build
-the cost column from the registers. Each year's costs are brought to one price
-year and discounted before they are summed per person ([Prices](#price-year),
-[Discounting](#discounting)), so read those two sections before you build it.
-The other columns come from [Assemble and prepare the
-dataset](data-manipulation.qmd). You end with mean costs per group and an excess
-cost with a confidence interval.
-
-Looking for where costs per person come from in the registers? That is on
-[Healthcare costs](healthcare-costs.qmd).
+[Healthcare costs](healthcare-costs.qmd#cost-per-person) builds the cost
+column from the registers: it brings each cost to one price year and discounts
+it before the sum. How to choose the price index and the discount rate is
+under [Prices](#price-year) and [Discounting](#discounting) below. The other
+columns come from [Join extracts and define follow-up](joins.qmd). You end
+with mean costs per group and an excess cost with a confidence interval.
 
 ::: {.callout-warning title="Structural guidance, not verified code"}
 The code on this page shows the shape of each step. It has **not been run on
