@@ -562,13 +562,13 @@ format first.
 <summary>Try it yourself: runnable example on synthetic data (local R, not DST)</summary>
 
 ::: {.callout-important}
-This example requires **RStudio installed locally on your computer** - not the DST server.
+This example runs in **R on your own computer** (RStudio is optional), not on the DST server.
 The synthetic data package (`fiktive`) is not available on DST.
 Download R: [cran.r-project.org](https://cran.r-project.org/) · Download RStudio: [posit.co/download/rstudio-desktop](https://posit.co/download/rstudio-desktop/)
 It uses `open_dataset()` on local `synth_data/` folders; fastreg's `read_register()` is for a configured DST project, not ad-hoc local folders.
 :::
 
-The example extracts CVD (cardiovascular disease) diagnoses (ischaemic heart disease, ICD-10 I20–I25) from LPR2 and LPR3 combined - the same steps as above, runnable locally on synthetic data. It follows the [one-outcome route](#one-outcome): specific codes are filtered out *before* `collect()`.
+The example extracts ischaemic heart disease (ICD-10 I20–I25), one kind of CVD (cardiovascular disease), from LPR2 and LPR3 combined: the LPR2 somatic and LPR3 steps from above (no open contacts or psychiatry), runnable locally on synthetic data. It follows the [one-outcome route](#one-outcome): specific codes are filtered out *before* `collect()`.
 
 The synthetic LPR data is generated with [`fiktive`](https://github.com/sara-schwartz/fiktive), installed as in [Practice run on synthetic data](first-extraction.qmd#preparation-install-fiktive-and-generate-synthetic-data). That page saves `bef` and `lpr_adm` only. Run the block below for the diagnosis tables. It uses the same `n`, window, and seed, so `lpr_adm` matches.
 
@@ -611,7 +611,7 @@ If you have already run the preparation block on [Practice run on synthetic data
 On this fixture `senere_afkraeftet` is never `"Ja"`, so the retracted-diagnosis filter below removes nothing. Keep it: that is the filter you use on real LPR3.
 
 ```r
-# Extract CVD diagnoses (same four steps as above) -----------------------------
+# Extract CVD diagnoses (step 1 and step 2 above) ------------------------------
 # The ICD codes we are looking for - change these to your own outcome
 CVD_CODES <- c("I20", "I21", "I22", "I23", "I24", "I25")   # ischaemic heart disease
 
@@ -632,8 +632,10 @@ lpr2_cvd <- lpr_adm %>%
   mutate(icd3 = substr(c_diag, 2, 4))                        # save cleaned code as new column
 
 # LPR3 (February/March 2019 and onwards) ---------------------------------------
-lpr3_k <- open_dataset("synth_data/lpr_a_kontakt/")  # LPR3 contact table - synthetic
-lpr3_d <- open_dataset("synth_data/lpr_a_diagnose/") # LPR3 diagnosis table - synthetic
+lpr3_k <- open_dataset("synth_data/lpr_a_kontakt/") %>%  # LPR3 contact table - synthetic
+  filter(lprindberetningssystem == "LPR3")                # keep only LPR3-system rows, as in step 2
+lpr3_d <- open_dataset("synth_data/lpr_a_diagnose/") %>% # LPR3 diagnosis table - synthetic
+  filter(lprindberetningssystem == "LPR3")
 
 lpr3_cvd <- lpr3_k %>%
   select(pnr, dw_ek_kontakt, date_contact = kont_starttidspunkt) %>%   # dw_ek_kontakt is join key to lpr_a_diagnose
@@ -658,7 +660,7 @@ nrow(all_cvd)                                               # check: number of d
 length(unique(all_cvd$pnr))                                 # check: number of unique individuals
 table(all_cvd$icd3)                                         # distribution across codes
 
-saveRDS(all_cvd, "path/to/extract_cvd.rds")                # save - change path to your own folder
+saveRDS(all_cvd, "synth_data/extract_cvd.rds")            # on DST: your project's datasets/ folder
 ```
 
 </details>
@@ -868,6 +870,8 @@ many different outcomes, pull everything once (omit `icd_codes`), save with
 `saveRDS()`, free memory with `rm()` + `gc()` ([Read a
 register](extraction-step-by-step.qmd)), then filter locally with `readRDS() %>%
 filter(icd3 %in% ...)`, so you do not scan the registers again for each outcome.
+`icd3` covers ICD-10 only: ICD-8 rows have `icd3 = NA`, so match them on
+`c_diag`.
 :::
 
 ## From event log to one row per person {#one-row-per-person}
@@ -878,8 +882,6 @@ turn it into one row per person:
 
 **A) One outcome with a date** (e.g. time-to-event): filter to the codes, and
 take each person's first contact, the `slice(1)` pattern above.
-`icd3` covers ICD-10 only: ICD-8 rows have `icd3 = NA`, so match them on
-`c_diag`.
 
 **B) Many binary variables at once** (e.g. comorbidity flags): build the flags,
 collapse with `any()`, and merge onto the cohort. `any()` returns `TRUE` if the
