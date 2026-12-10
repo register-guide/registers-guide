@@ -79,7 +79,10 @@ into RAM ([versions](parquet-and-fastreg.qmd#fastreg-versions)).
 **A full load of a large SAS file can cost you your session, and slows everyone
 else.** On DST all users share the server's RAM, and DST automatically closes
 processes (RStudio sessions, jobs) when RAM is close to full, so an oversized
-`read_sas()` can lose you your unsaved work. If you use a SAS file repeatedly,
+`read_sas()` can lose you your unsaved work. If you must read a SAS file that
+is not converted yet, read only what you need: DST's own example is
+`read_sas("BEF202512.sas7bdat", col_select = c(PNR, ALDER, CIVST), n_max = 10000)`,
+three columns of the first 10,000 rows. If you use a SAS file repeatedly,
 convert it to parquet once: see [Convert SAS to
 parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet) for the procedure and
 [Mind your RAM in the shared
