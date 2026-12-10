@@ -621,9 +621,11 @@ The filter thus assumes that a diagnosis with an empty flag was not retracted.
 The move to LPR3's contact-based model also changed how outpatient diagnoses
 are registered, and this can distort diagnosis counts across the transition.
 
-In LPR2, a course of outpatient visits was typically summarised with a
-single (action) diagnosis for the whole course. In LPR3, each contact
-can carry its own diagnoses. So a patient with 10 outpatient visits for
+In LPR2, all the visits in an outpatient course were reported as one
+contact with one action diagnosis. In LPR3, each visit is a contact of its own,
+with its own action diagnosis ([data quality report on the
+transition](https://www.digitalsundheddanmark.dk/assets-dsd/media/2m4bw30t/datakvalitetsrapport-om-lpr-2019-_-overgangen-fra-lpr2-til-lpr3.pdf),
+section 5.3.5). So a patient with 10 outpatient visits for
 depression that produced one diagnosis row in LPR2 can produce ten rows
 in LPR3: the same illness, many more registrations.
 
@@ -631,8 +633,9 @@ in LPR3: the same illness, many more registrations.
 **Count-based analyses are clearly affected.** Number of contacts or
 diagnoses per person per year, healthcare utilisation or recurrence measures,
 episode counts, or anything comparing volume before and after 2019: the same
-clinical course can turn into many more registrations, and the apparent
-"spike" is a registration artifact, not a real change in disease incidence.
+clinical course can turn into many more registrations, so a rise across 2019
+can be a registration artifact rather than a real change in disease
+incidence.
 
 **For first- or last-diagnosis dates, part of the answer is documented.** In
 principle, fragmentation alone should not change a "first diagnosis of X" date -
