@@ -211,11 +211,16 @@ subfolders, as a single combined dataset. So you pick years by filtering on the
 year column in the data:
 
 ```r
-bef %>% filter(year == 2015)
+library(fastreg) # read_register()
+library(dplyr)   # filter(), %>%
+
+bef <- read_register("bef") # the whole folder, all years, opened lazily
+bef %>% filter(year == 2015) # only the year=2015 folder is read
 ```
 
-That column exists because of how the register was partitioned at conversion, not
-because DST supplies it, so its name can differ between projects. Check it in
+That column exists because of how the register was partitioned at conversion,
+not because DST supplies it. fastreg always calls it `year`; a project that
+converted its registers another way may have used another name, so check it in
 your own files.
 
 ::: {.callout-warning}
