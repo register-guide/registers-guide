@@ -6,8 +6,9 @@ pagetitle: "Find a variable in the Danish registers"
 description: "Search columns across Danish registers such as BEF, LPR and LMDB by name or meaning: R type, register, join key, years covered and value sets for coded columns."
 ---
 
-Use this page when you know what you need but not where it is: which register
-has the variable, what it is called there, its R type and the codes it takes.
+Use this page when you know what you need but not where it is in the Danish
+registers: which register has the variable, what it is called there, its R type
+and the codes it takes.
 You need it while you plan which registers to order and when you write code
 against an unfamiliar register.
 
@@ -16,10 +17,11 @@ against an unfamiliar register.
      the reader came for. The results are in a second block further down. -->
 <div id="varfind" role="search">
   <label for="vf-q" class="vf-label">Search for a column</label>
-  <p id="vf-hint" class="vf-hint">By column name or by what it means. A few words or a question
-    work too, in Danish or English. To find a register, type its name, such as lmdb, or what it
+  <p id="vf-hint" class="vf-hint">By column name or by what it means, in Danish or English; one
+    or two words work best. To find a register, type its name, such as lmdb, or what it
     holds; to see all its columns, pick it in the Register list below. The list of all registers
-    under the search box says what each one holds.</p>
+    under the search box says what each one holds. Questions about method, such as how to define
+    a disease, belong in <a href="search.html">Search by meaning</a>.</p>
   <div class="vf-box">
     <i class="bi bi-search" aria-hidden="true"></i>
     <input id="vf-q" type="search" autocomplete="off" spellcheck="false"
@@ -41,7 +43,7 @@ against an unfamiliar register.
     <label><strong>Register:</strong>
       <select id="vf-reg"><option value="">All registers</option></select></label>
     <select id="vf-role" aria-label="Role"><option value="">Any role</option></select>
-    <label><input type="checkbox" id="vf-key"> Only columns the guide uses</label>
+    <label><input type="checkbox" id="vf-key"> Only often-used columns</label>
     <label><input type="checkbox" id="vf-inf"> Only unverified types</label>
     <label><input type="checkbox" id="vf-part"> Only columns that start or stop mid-register</label>
   </div>
@@ -66,6 +68,10 @@ feedback box on this page. A mistake spotted once is a morning nobody else loses
 :::
 
 ::: {.callout-note collapse="true" title="What a result shows you"}
+**Names** are shown in lower case, as the guide's code reads them ([Column
+names in lower case](parquet-and-fastreg.qmd#lower-case-names)). Your delivery
+may spell them in capitals.
+
 **Type** is the R type you get after loading. Where it says *unverified*, no
 source for the type of that column is recorded here, so the one shown is our own
 assumption: DST publishes data types for none of its registers, and only
@@ -79,22 +85,31 @@ what your project was delivered. It is shown only when a column covers a
 different period from its register, which is the case worth noticing: a column
 that stops in 2003 is a silent hole in a series that runs to 2024.
 
-**Same name, several registers** is the reason this page exists. `koen` in BEF (the population register)
-is a number, `c_sex` in LPR2 (the patient register up to 2019) changed coding in 2005, `borger_koen` in LPR3 is
-text with an unknown value set. Three answers to one question, and the register
-pages show them one at a time.
+**One thing, several registers** is the reason this page exists. Search "køn"
+or "sex" and you get `koen` in BEF (the population register; codes 1, 2 and 9),
+`c_sex` in LPR2 (the patient register up to 2019; 1 and 2 until 2004, M and K
+from 2005) and `borger_koen` in LPR3 (no published value set) in one list.
+Three answers to one question, and the register pages show them one at a time.
 
 **The value set** is folded under each coded column: what `U` means in `civst`,
 what `3` meant in `c_pattype` before 2014. Working that out is normally the slow
 part, and where the codes are too many to list, the fold-out links to the
 classification instead.
 
+**Role** sorts the columns: a join key (the column you join the register on,
+such as `pnr` or `recnum`) or another identifier (such as `mor_id`), a code
+(look it up in the value set), a value (an amount, a count or other content
+that is not a code), a date, or derived (worked out from another column, such
+as the text of a code). **Only often-used columns** keeps the handful per
+register that most studies reach for.
+
 **Under the register name** you get how to join it, what period it covers, and a
-warning if it is closed. A column in `dodsaars` is fine for causes of death and
+warning if it is closed, that is, no longer updated: use it for the years it
+covers. A column in `dodsaars` is fine for causes of death and
 wrong for censoring, and the search says so before you use it.
 
-**Replaced by** marks a column with a successor, like `van_vtil`. Using it alone
-leaves a silent hole in the middle of a series.
+**Replaced by** marks a column with a successor, like `socio02` in AKM, replaced
+by `socio13`. Using it alone leaves a silent hole in the middle of a series.
 :::
 
 ::: {#vf-start}
@@ -112,8 +127,8 @@ forbrug` points to LMDB (the prescription register), that register is shown
 above the columns.
 
 Registers and variables goes the other way, from a register to its columns.
-Both pages are generated from the same schema, so they show the same
-information.
+Both pages are generated from the same schema, so where both show a column they
+agree; detail tables such as the MFR satellites are only listed here.
 :::
 
 ```{=html}
