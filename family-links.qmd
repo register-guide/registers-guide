@@ -12,7 +12,8 @@ there to siblings or to a parent's characteristics. It is the first step of a
 that needs the mother's or father's education, income or diagnoses.
 
 **Before this page:** `cohort` and `cohort_pnrs`, your cohort and its `pnr` (the pseudonymised person ID)
-values ([Comparison cohort](comparison-cohort.qmd#what-now)).
+values ([Comparison cohort](comparison-cohort.qmd#what-now)). `cohort` needs
+`pnr` and `foed_dag`, which `full_cohort.rds` has.
 
 ## What the link is {#what-the-link-is}
 
@@ -186,11 +187,16 @@ A child with no link in BEF to either parent is not in `parents` at all, so
 join `parents` back onto your cohort and count the children without one:
 
 ```r
-library(dplyr) # left_join, count
+library(dplyr)     # distinct, left_join, count
+library(lubridate) # year()
 
-# cohort: one row per child in your cohort, with pnr and birth_year
+# cohort (full_cohort.rds) can repeat a pnr across matched sets: one row per
+# child here, so each child is counted once
 cohort_parents <- cohort %>%
-  left_join(parents, by = "pnr") # children with no parent in BEF get NA for both
+  distinct(pnr, foed_dag) %>%
+  mutate(birth_year = year(foed_dag)) %>%
+  # foed_dag is in both tables, so keep the cohort's; no parent in BEF -> NA for both
+  left_join(parents %>% select(-foed_dag), by = "pnr")
 
 count(cohort_parents, birth_year, no_parent = is.na(mor_id) & is.na(far_id))
 ```
@@ -301,8 +307,8 @@ group is 1991, not 1973: DST's grouping for `far_foed_adop` puts children born
 before 1991 in 30 to 39 ([DST,
 FAR_FOED_ADOP](https://www.dst.dk/da/Statistik/dokumentation/Times/fertilitetsdatabasen/far-foed-adop)).
 Code 33's own label still says "born before 1973", so check how your delivery
-codes fathers of children born before 1991, with `count(ftbarn, foedaar < 1991,
-far_foed_adop)`. If it follows the grouping text, codes 21 to 23 mark a
+codes fathers of children born before 1991 (the `count()` in the code
+below). If it follows the grouping text, codes 21 to 23 mark a
 presumed biological father only for children born from 1991. In the code below
 the father of an earlier child is then "unknown" even when nothing suggests an
 adoption, so excluding children with an "unknown" father would drop most
@@ -347,7 +353,7 @@ relation is biological. Code 0 means there is no parent in that slot.
 # Step 2: adoption markers for the cohort (FTBARN) ------------------------------
 ftbarn <- read_register("ftbarn") %>%
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%
-  select(pnr, foedaar, mor1, far1, mor_foed_adop, far_foed_adop) %>% # foedaar: for the before-1991 check
+  select(pnr, foedaar, mor1, far1, mor_foed_adop, far_foed_adop) %>%
   collect()
 
 # DST's groups for the codes in mor_foed_adop and far_foed_adop
@@ -362,6 +368,9 @@ foed_adop_group <- function(code) {
                                   # for fathers, probably most children born before 1991
   )
 }
+# How does your delivery code the fathers of children born before 1991?
+count(ftbarn, born_before_1991 = foedaar < 1991, far_foed_adop)
+
 
 ftbarn <- ftbarn %>%
   mutate(
