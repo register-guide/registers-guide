@@ -1,22 +1,26 @@
 ---
 title: "Extract variables"
-subtitle: "Extract outcomes and covariates for the people in your cohort"
+subtitle: "Extract exposures, outcomes and covariates for the people in your cohort"
 date: last-modified
 pagetitle: "Extract variables from Danish registers"
-description: "Extract outcomes and covariates from Danish registers, filtered to your cohort before collect(), and which register to use for each type of variable."
+description: "Extract exposures, outcomes and covariates from Danish registers, filtered to your cohort before collect(), and which register to use for each type of variable."
 ---
 
 This page is the way in to the variable pages (outcomes, socioeconomic
-variables, comorbidity, medication and so on). You have built
-your cohort in [Build your study population](build-study-population.qmd): a
-table with `pnr` (the pseudonymised person ID) and `index_date` per person. Here you extract the outcomes and
-covariates for those people, one register at a time, and save each extraction
-as its own `.rds` file. The table below sends you to the page for each type of
+variables, comorbidity, medication and so on). You have built your cohort: a
+table with `pnr` (the pseudonymised person ID) and `index_date`. With a
+comparison group a `pnr` can be on several rows, each with its own index date,
+so an extract measured relative to the index date is later joined on `pnr` and
+`index_date` together ([The join key](data-manipulation.qmd#join-key)). Here
+you extract the exposure (if it did not define the cohort), the outcomes and
+the covariates for those people, one register at a time, and save each
+extraction as its own `.rds` file. The table below sends you to the page for each type of
 variable. In [Assemble and prepare the dataset](data-manipulation.qmd) you link
 the files into one analysis dataset.
 
 Gather everything you need from one register in one extraction: all the BEF (the population register)
-columns in one, all the LPR (the National Patient Register) diagnoses in one, and so on.
+columns in one, all the LPR (the National Patient Register) diagnoses in one
+([Several outcomes at once](extract-from-lpr.qmd#several-outcomes)), and so on.
 
 ## Filter to your cohort before `collect()` {#filter-before-collect}
 
@@ -25,14 +29,22 @@ cohort while it is still lazy (in Arrow or DuckDB), so the whole population is
 never pulled into R. Why this matters for speed and memory is explained in
 [Read a register: open, filter, select, collect](extraction-step-by-step.qmd).
 
+**Before this page:** `path/to/full_cohort.rds`, your cohort
+([Comparison cohort](comparison-cohort.qmd), [Case-control](case-control.qmd),
+or [Build your study population](build-study-population.qmd#save-cohort) if you
+have no comparison group), and fastreg
+[pointed at your registers](parquet-and-fastreg.qmd#fastreg-paths).
+
 ```r {.fragment}
 library(fastreg) # read_register()
 library(dplyr)   # %>%, semi_join(), select(), collect()
 
 cohort <- readRDS("path/to/full_cohort.rds")
-cohort_pnrs <- unique(cohort$pnr) # vector with ALL pnr (exposed + comparator cohort)
+cohort_pnrs <- unique(cohort$pnr) # every pnr in the cohort, once each
 
-# column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
+# column names in lower case (parquet-and-fastreg.qmd#lower-case-names). The
+# person column must be called pnr: where it is not, rename it before the
+# semi_join (k_cprnr in the Cancer Register, cprnummer or patient_cpr in LAB)
 register <- read_register("registername") %>% # not in fastreg's layout: read_parquet_dataset("path/to/register/")
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>% # keep only the cohort's rows - runs in the database (lazy), see Read a register
   select(pnr, ...) %>% # select only the columns you need
