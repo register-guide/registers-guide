@@ -11,11 +11,12 @@ covariate. It helps you decide between adjusting for individual conditions and
 adjusting for one combined measure, and whether to define a condition from
 hospital diagnoses, dispensed prescriptions or both. It then shows the
 extraction of diagnoses before index. For the prescription half of a condition
-it builds on [Medication (ATC)](medication.qmd), and you end with one 0/1 flag
-per condition per person, saved as `.rds`.
+it builds on [Medication (ATC)](medication.qmd). You end with one 0/1 flag
+per condition per person and index date (`extract_comorbidity.rds`), or a
+Charlson score (`extract_charlson.rds`).
 
 **Before this page:** `path/to/full_cohort.rds`, your cohort with `pnr` (the pseudonymised person ID) and
-`index_date` ([Comparison cohort](comparison-cohort.qmd), [Case-control](case-control.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group);
+`index_date`, the date each person's follow-up starts ([Comparison cohort](comparison-cohort.qmd), [Case-control](case-control.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group);
 `get_lpr_diagnoses()` ([Extract from
 LPR](extract-from-lpr.qmd#reusable-function)).
 
@@ -45,9 +46,10 @@ approaches:
 **The Nordic Multimorbidity Index (NMI) was developed to predict mortality; use
 it with care as a measure of comorbidity burden.** Its authors describe it as a
 multimorbidity measure that can be used as a confounder summary score, but its
-predictors and weights were chosen to predict 5-year mortality. This guide
-therefore uses it for mortality risk and not as the combined measure in approach
-2. See [NMI](nmi.qmd) for the reasons.
+predictors were picked for how much they added to a 5-year mortality model. So
+it includes drug fills such as laxatives and iron preparations, and a negative
+weight for statins (-3). This guide therefore uses it for mortality risk and not
+as the combined measure in approach 2. See [NMI](nmi.qmd) for the reasons.
 :::
 
 With either approach, your own outcome must not be part of what you adjust for.
@@ -61,17 +63,18 @@ Whether a condition is defined from hospital diagnoses, from dispensed
 prescriptions, or from both is a design decision you make per condition, and
 it changes who counts as having it.
 
-Some conditions are captured well by LPR (the National Patient Register) on
-its own: the ones that reliably bring people to hospital, such as myocardial
-infarction or hip fracture. Others are mostly treated outside hospital.
-Hypertension is an example: people managed entirely in general practice never
-appear in [LPR](understand-lpr.qmd) with an `I10` diagnosis, but they do collect
-antihypertensives and so appear in [LMDB](medication.qmd), the prescription
-register.
+Some conditions are captured well by LPR on its own: the ones that reliably
+bring people to hospital, such as myocardial infarction or hip fracture. Others
+are mostly treated outside hospital. Hypertension is an example: people managed
+in general practice appear in [LPR](understand-lpr.qmd) with an `I10` diagnosis
+only if a hospital codes it during some other contact, and many never do. They
+do collect antihypertensives and so appear in [LMDB](medication.qmd), the
+prescription register.
 
 Both single-source definitions fail, in opposite directions:
 
-- **Diagnoses only** miss everyone treated outside hospital: they look healthy.
+- **Diagnoses only** miss people who are treated outside hospital and never
+  have the condition coded on a hospital contact: they look healthy.
 - **Prescriptions only** catch everyone on the drug, including those taking it
   for something else. Antihypertensives are also prescribed for heart failure and
   angina, so a definition of hypertension from ATC (Anatomical Therapeutic
@@ -104,29 +107,59 @@ registers](parquet-and-fastreg.qmd#fastreg-paths).
 
 ```r
 library(fastreg) # read_register(), used inside get_lpr_diagnoses()
-library(dplyr) # %>%, inner_join(), filter()
+library(dplyr) # %>%, inner_join(), filter(), summarise()
+library(tidyr) # replace_na()
 
 cohort <- readRDS("path/to/full_cohort.rds") # pnr + index_date
+keys <- cohort %>% distinct(pnr, index_date) # one row per person and index date
+
+# Your conditions' ICD-10 codes, without the D prefix (examples: use your own list)
+codes <- c("I21", "I50", "J44")
 
 # lpr_diag has no pnr - pnr and contact date live in lpr_adm (join key recnum).
-# get_lpr_diagnoses() from Extract from LPR does that join and keeps ONLY your cohort.
-diagnoses_before_index <- get_lpr_diagnoses(unique(cohort$pnr)) %>%
-  inner_join(cohort %>% select(pnr, index_date), by = "pnr",
+# get_lpr_diagnoses() from Extract from LPR does that join and keeps ONLY your
+# cohort and your codes. ICD-8 codes (LPR before 1994) need icd8_codes as well.
+diagnoses_before_index <- get_lpr_diagnoses(unique(cohort$pnr), icd_codes = codes) %>%
+  inner_join(keys, by = "pnr",
              relationship = "many-to-many") %>% # a pnr can have several diagnoses AND several index dates
   filter(date_contact <= index_date) # on or before index = baseline
+
+# One 0/1 flag per condition: any() = at least one diagnosis in that person's window
+comorbidity <- diagnoses_before_index %>%
+  mutate(
+    dx_mi            = icd3 == "I21",
+    dx_heart_failure = icd3 == "I50",
+    dx_copd          = icd3 == "J44"
+  ) %>%
+  group_by(pnr, index_date) %>%
+  summarise(across(starts_with("dx_"), ~ as.integer(any(.))), .groups = "drop")
+
+# Everyone in the cohort; no diagnosis in the window = 0, not missing
+comorbidity <- keys %>%
+  left_join(comorbidity, by = c("pnr", "index_date")) %>%
+  mutate(across(starts_with("dx_"), ~ replace_na(., 0L)))
+
+saveRDS(comorbidity, "path/to/extract_comorbidity.rds")
 ```
 
-Turning that event log into one 0/1 flag per condition per person is the `any()`
-pattern in [Extract from LPR - from event log to one row per
-person](extract-from-lpr.qmd#one-row-per-person). For a condition that also has
-a prescription half, flag users as on
+The flag step is the `any()` pattern explained in [Extract from LPR - from
+event log to one row per person](extract-from-lpr.qmd#one-row-per-person). For a
+condition that also has a prescription half, flag users as on
 [Medication](medication.qmd#defining-users), place the fills before the index
 date as in [Medication - place the dispensings around the index
-date](medication.qmd#index-date), and combine the two per person.
-Save the result as `.rds` and link it in [Assemble and prepare the
-dataset](data-manipulation.qmd).
+date](medication.qmd#index-date), and combine the two per person and index
+date. Attach the file to the cohort as in [Join extracts and define follow-up -
+attach covariates measured at index](joins.qmd#attach-covariates).
 
 ## Charlson Comorbidity Index from LPR {#charlson}
+
+The Charlson Comorbidity Index adds up weights of 1, 2, 3 or 6 for 19
+conditions. It was developed to predict 1-year mortality among 604 medical
+patients, and its conditions were "selected and weighted according to their
+potential influence on mortality" ([Thygesen et al.
+2011](https://doi.org/10.1186/1471-2288-11-83), Background). So its weights
+also come from a mortality model, but every item is a disease and every weight
+is positive. Say in your methods which code list you used.
 
 Two packages on DST (Statistics Denmark) compute the Charlson Comorbidity Index from LPR diagnoses:
 `heaven::charlsonIndex()` and `EpiForsk::charlson_score()` (see [Algorithms &
@@ -137,16 +170,20 @@ list: the function matches the codes to Charlson categories itself. Which
 diagnosis types to include is your choice; the example keeps types A, B and G
 (see [Understand LPR](understand-lpr.qmd) for what each type means). Keep the
 D-prefix: EpiForsk expects codes in the form `DG30`, and a code without it
-(`G30`) is not matched.
+(`G30`) is not matched (EpiForsk 0.2.2 on CRAN, the Comprehensive R Archive
+Network where R packages are published, and 0.2.3 on GitHub).
 
 `charlson_score()` returns three scores, and they are not interchangeable. Use
 `CCI_Christiensen` (the package's spelling of [Christensen et al.
-2011](https://doi.org/10.2147/CLEP.S20247), which covers ICD-8 and ICD-10). Do not use `CCI_Quan`: in EpiForsk's code its cancer
+2011](https://doi.org/10.2147/CLEP.S20247): the ICD-8 and ICD-10 list in its
+Appendix Table A). Its ICD-10 codes are the ones validated in LPR by [Thygesen
+et al. 2011](https://doi.org/10.1186/1471-2288-11-83) (positive predictive value
+98% for first-listed diagnoses, Table 2). Do not use `CCI_Quan`: in EpiForsk's code its cancer
 group leaves out C00-C19 (for example oesophagus, stomach and colon) and
 C60-C69 (for example prostate, kidney and bladder), which Quan's own list
 includes. The package source shows this in
-[`R/aso_charlson_score.R`](https://github.com/ssi-dk/EpiForsk/blob/main/R/aso_charlson_score.R),
-version 0.2.3. `CCI_Quan` and `CCI_Christiensen` use Charlson's original
+[`R/aso_charlson_score.R`](https://github.com/ssi-dk/EpiForsk/blob/7be87437ac348302528c20d547d102aa2b4c3330/R/aso_charlson_score.R)
+(0.2.3 on GitHub; the same in 0.2.2 on CRAN). `CCI_Quan` and `CCI_Christiensen` use Charlson's original
 weights, as tabulated in Christensen et al. 2011 (Appendix Table A).
 `CCI_Charlson_Deyo` uses the weights of [Sundararajan et al.
 2004](https://doi.org/10.1016/j.jclinepi.2004.03.012) (Table 1), which give
@@ -158,7 +195,7 @@ each.
 The lookback reads LPR2 (somatic and psychiatric) and LPR3 (the patient register from 2019), because LPR2 ends
 in March 2019 and an index date after that would otherwise miss most
 diagnoses. The LPR3 tables are filtered with `lprindberetningssystem == "LPR3"`
-as on Extract from LPR; read [the warning about that
+as on [Extract from LPR](extract-from-lpr.qmd#reusable-function); read [the warning about that
 filter](extract-from-lpr.qmd#lpr3-filter-caveat) before you use it. The
 window here runs up to, but not including, the index date; the general pattern
 above keeps the index date itself. Pick one and use it for every covariate.
@@ -167,6 +204,13 @@ The lookback leaves out LPR2's open contacts (`uaf_adm`, `uaf_diag`), which
 from slightly different data. Add them as a fourth source if you want them,
 but read [why their dates are early](understand-lpr.qmd#lpr2-diagnosis-date)
 first.
+
+LPR3's contact time is a datetime, so its windows are datetimes too:
+comparing a datetime with a date on a lazy table can silently go wrong ([DST
+pitfalls - date columns](dst-pitfalls.qmd#4-date-columns-are-not-always-in-date-format)).
+The join to the cohort runs in the database (`copy = TRUE`): Charlson needs
+every A/B/G diagnosis in the window, not a code list, and collecting them all
+before the window filter can use more memory than the R session has.
 
 ```r
 library(fastreg)  # read_register()
@@ -179,7 +223,8 @@ cohort <- readRDS("path/to/full_cohort.rds") # your cohort: pnr + index_date
 # column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
 lpr_adm   <- read_register("lpr_adm")   # LPR2 somatic contacts
 lpr_diag  <- read_register("lpr_diag")  # LPR2 somatic diagnoses
-# any_of() renames the psychiatric keys only if your delivery renamed them
+# Tables delivered from Sundhedsdatastyrelsen rather than DST can keep its
+# names (v_cpr, k_recnum, v_recnum); any_of() renames them only if they are there
 psyk_adm  <- read_register("t_psyk_adm") %>%
   rename(any_of(c(pnr = "v_cpr", recnum = "k_recnum")))            # LPR2 psychiatric contacts
 psyk_diag <- read_register("t_psyk_diag") %>%
@@ -196,12 +241,10 @@ lpr3_d    <- read_register("lpr_a_diagnose") %>%
 # from window_start up to, but not including, window_end (the index date).
 lookback_keys <- cohort %>%
   select(pnr, index_date) %>%
-  mutate(window_start = index_date - 1825,   # 5 years = 1825 days, as on the NMI page
+  mutate(window_start = index_date - 1825,   # 5 years = 1825 days
          window_end   = index_date)
 
-# LPR3's contact time is a datetime, so its windows must be datetimes too:
-# comparing a datetime with a date on a lazy table can silently go wrong
-# (DST pitfall 4).
+# LPR3's contact time is a datetime, so its windows must be datetimes too
 lookback_keys_dt <- lookback_keys %>%
   mutate(window_start = as.POSIXct(window_start, tz = "UTC"),
          window_end   = as.POSIXct(window_end, tz = "UTC"))
@@ -213,13 +256,7 @@ window_dx <- function(contacts, diagnoses, keys) {
     # Coarse filter first (cheap): narrow to the union of every window in the
     # cohort, before the join - !! injects a single computed value, not a column
     filter(date_contact >= !!min(keys$window_start)) %>%
-    # copy = TRUE sends the small keys table into the database, so the join
-    # runs there, not in R. This matters more here than almost anywhere else
-    # in the guide: Charlson needs EVERY A/B/G diagnosis in the window, not a
-    # filtered-down code list, so the unjoined, unwindowed data for a whole
-    # cohort can be large. Collecting it all into R first and only then
-    # joining to the cohort and filtering by index_date can pull tens of GB
-    # into RAM and crash the R session.
+    # copy = TRUE: join in the database, not in R
     inner_join(keys, by = "pnr", copy = TRUE) %>%
     # Precise filter (correctness): each row against its OWN window, not the global one
     filter(date_contact >= window_start, date_contact < window_end) %>%
@@ -228,7 +265,9 @@ window_dx <- function(contacts, diagnoses, keys) {
     collect()
 }
 
-types <- c("A", "B", "G")   # A/B/G: all codes of these types, no ICD filter (G is LPR2 only)
+# A/B/G: all codes of these types, no ICD filter. G (grundmorbus) was only used
+# 1995-2003, so it matters only if your lookback reaches those years.
+types <- c("A", "B", "G")
 
 lookback <- bind_rows(
   # LPR2 somatic
@@ -270,7 +309,6 @@ keys <- cohort %>%
 charlson <- lookback %>%
   inner_join(keys, by = c("pnr", "index_date")) %>%
   charlson_score(Person_ID = row_id, diagnosis_variable = c_diag) %>%
-  rename(any_of(c(row_id = "ID"))) %>%            # older EpiForsk versions call the id column ID
   select(row_id, charlson = CCI_Christiensen) %>%
   inner_join(keys, by = "row_id") %>%             # back to pnr + index_date
   select(pnr, index_date, charlson)
@@ -280,13 +318,19 @@ charlson <- lookback %>%
 cohort_charlson <- cohort %>%
   left_join(charlson, by = c("pnr", "index_date")) %>%
   mutate(charlson = coalesce(charlson, 0))
+
+saveRDS(cohort_charlson %>% distinct(pnr, index_date, charlson),
+        "path/to/extract_charlson.rds") # one row per person and index date
 ```
+
+Attach `extract_charlson.rds` like the flags, as in [Join extracts and define
+follow-up - attach covariates measured at index](joins.qmd#attach-covariates).
 
 ## `regmorbidity`: many conditions from editable code lists {#regmorbidity}
 
 [`regmorbidity`](https://github.com/sara-schwartz/regmorbidity) is an R package
 in development for deriving many conditions at once from Danish register data.
-It is on GitHub only (not on the Comprehensive R Archive Network, where R packages are published, CRAN), and parts of it have not been run on DST
+It is on GitHub only (not on CRAN), and parts of it have not been run on DST
 yet: read the package README for what has been tested before you rely on it.
 It computes no score and does not implement a published index. If you have
 code lists to contribute, [get in touch](contribute.qmd).
@@ -317,7 +361,6 @@ code lists to contribute, [get in touch](contribute.qmd).
   definition
 - [Algorithms & special packages](packages-overview.qmd): Charlson functions
   in `heaven` and `EpiForsk`
-- [NMI](nmi.qmd): a score developed to predict mortality; use with care as a
-  comorbidity measure
-- [Assemble and prepare the dataset](data-manipulation.qmd): link
-  the flags onto the cohort
+- [Join extracts and define follow-up - attach covariates measured at
+  index](joins.qmd#attach-covariates): link the flags or the score onto the
+  cohort
