@@ -162,8 +162,9 @@ intervals in particular become misleading:
   narrow band.
 - **Events are Poisson-distributed (mean = variance).** If the variance is
   larger than the mean (**overdispersion**), the standard errors become too
-  small and the confidence intervals artificially narrow. This is common in
-  register data - see the fold-out below.
+  small and the confidence intervals artificially narrow. This matters for
+  aggregated counts and recurrent events, not for the one-row-per-person model
+  above - see the fold-out below.
 - **Independent observations.** One row (or one cluster of person-time) per
   person. If the same person appears several times (e.g. matched *with
   replacement* or recurrent events), use **cluster-robust standard errors** as
