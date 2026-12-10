@@ -56,24 +56,30 @@ register <- read_register("registername") %>% # not in fastreg's layout: read_pa
   | Type                                               | Page                                                       | Source                                               |
   | -------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------- |
   | **Outcomes** (event date)                          | [Outcomes](outcomes.qmd)                               | LPR (hospital diagnoses)                             |
+  | **Hospital diagnoses** (any diagnosis: exposure, exclusion, covariate) | [Hospital diagnoses (LPR): extract them](extract-from-lpr.qmd); first read [Hospital contacts (LPR): about the register](understand-lpr.qmd) | LPR2 (up to 2019) and LPR3 (from 2019) |
   | **Death and emigration** (censoring, or death as the outcome) | [Death and emigration](death-and-emigration.qmd) | DOD (deaths), VNDS (migrations)                      |
-  | **Socioeconomics** (education, income, employment) | [Socioeconomic variables](socioeconomic-variables.qmd) | UDDA (education), FAIK (family income), AKM (labour market) |
-  | **Immigrant status and country of origin**         | [Immigrants and descendants](immigrants-and-descendants.qmd) | BEF (`ie_type`, `opr_land`), VNDS (migrations)  |
-  | **Parents' characteristics** (education, income at the child's birth) | [Family links](family-links.qmd#parent-characteristics) | BEF (`mor_id`, `far_id`), then the parent's own registers |
-  | **Cancer** (incident cancers, one row per tumour)  | [Cancer](cancer.qmd)                                   | The Cancer Register, held by the Danish Health Data Authority, not DST |
+  | **Socioeconomics** (education, income, employment) | [Education, employment, income (UDDA, AKM, FAIK)](socioeconomic-variables.qmd) | UDDA (education), FAIK (family income), AKM (labour market) |
+  | **Immigrant status and country of origin**         | [Origin: immigrants and descendants (BEF)](immigrants-and-descendants.qmd) | BEF (`ie_type`, `opr_land`), VNDS (migrations)  |
+  | **Parents' characteristics** (education, income at the child's birth) | [Family: parents and siblings (BEF, FTBARN)](family-links.qmd#parent-characteristics) | BEF (`mor_id`, `far_id`), then the parent's own registers |
+  | **Cancer** (incident cancers, one row per tumour)  | [Cancer](cancer.qmd)                                   | The Cancer Register, held by the Danish Health Data Authority, not DST (Statistics Denmark) |
   | **Comorbidity** (conditions at baseline, Charlson) | [Comorbidity](comorbidity.qmd)                         | LPR diagnoses, LMDB (the prescription register) prescriptions, or both           |
+  | **Mortality-risk score** (one score at baseline)  | [Mortality-risk score (NMI)](nmi.qmd)                  | LPR diagnoses and LMDB prescriptions                 |
+  | **Diabetes and its type** (ready-made classifier) | [Diabetes: a ready-made classifier (OSDC)](osdc.qmd)   | BEF, LPR, LMDB, sysi/sssy and LAB                    |
   | **Procedures** (operations, examinations, treatments) | [Procedures and operations](procedures.qmd)       | LPR (`lpr_sksopr`, `lpr_sksube`, `lpr_a_procregistrering`) |
-  | **Medication** (ATC exposure)                      | [Medication (ATC)](medication.qmd)                     | LMDB (prescriptions)                                 |
-  | **Medication given in hospital**                   | [Hospital medication (SMR)](hospital-medication.qmd)   | SMR, held by the Danish Health Data Authority, not DST (Statistics Denmark) |
+  | **Medication** (by ATC code, the Anatomical Therapeutic Chemical classification) | [Prescriptions (LMDB)](medication.qmd)          | LMDB (prescriptions)                                 |
+  | **Medication given in hospital**                   | [Medicine given in hospital (SMR)](hospital-medication.qmd) | SMR, held by the Danish Health Data Authority, not DST |
   | **Primary care contacts** (general practice, practising specialists) | [Primary care](primary-care.qmd) | sysi/sssy (the Health Insurance Register) |
-  | **Healthcare costs**                               | [Healthcare costs](healthcare-costs.qmd)               | DRG_KONTAKTER and DRG_SGHFORLOB (DRG-priced hospital contacts), sysi/sssy (primary sector fees), LMDB |
-  | **Laboratory results** (one row per result)        | [Laboratory results](laboratory-results.qmd)           | LAB (Laboratoriedatabasen), table `laboratorieproevesvar` |
-  | **Pregnancy and birth** (gestational age, SGA, parity, twins) | [Pregnancy and birth variables](pregnancy-and-birth.qmd) | MFR (Medical Birth Register), FTBARN and FTFORAEL (DST's fertility data) |
+  | **Healthcare costs**                               | [Healthcare costs](healthcare-costs.qmd)               | DRG_KONTAKTER and DRG_SGHFORLOB (hospital contacts priced by DRG, Diagnosis Related Groups), sysi/sssy (fees in general practice and with practising specialists), LMDB |
+  | **Laboratory results** (one row per result)        | [Laboratory results](laboratory-results.qmd)           | LAB (Laboratoriedatabasen), held by the Danish Health Data Authority, not DST; table `laboratorieproevesvar` (earlier projects: `lab_dm_forsker`) |
+  | **Pregnancy and birth** (gestational age, small for gestational age (SGA), parity, twins) | [Pregnancy and birth variables](pregnancy-and-birth.qmd) | MFR (Medical Birth Register), FTBARN and FTFORAEL (DST's fertility data) |
   | **Demographics** (age, sex)                        | read from BEF when you [define the source population](build-study-population.qmd#step-1), which also computes age on the index date (`age_at_index`); sex as text is made when you [save the cohort file](build-study-population.qmd#save-cohort) | BEF (population)                                     |
 
 Most pages follow the same pattern: open the register, filter to the cohort,
 select or derive the variable, `collect()`, save as `.rds`. Most
 studies start with [Outcomes](outcomes.qmd).
+
+Not on the list? Look the variable up in [Find a variable](find-a-variable.qmd)
+or [Registers and variables](register-reference.qmd#overview).
 
 ## See also
 
