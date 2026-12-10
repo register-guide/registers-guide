@@ -220,7 +220,7 @@ library(survival) # survSplit()
 df_split <- df %>%
   mutate(age_exit = age + followup_years) %>% # age at the end of follow-up
   survSplit(Surv(age, age_exit, outcome) ~ ., data = .,
-            cut = seq(40, 95, by = 5)) %>% # band limits: cover the ages in your cohort
+            cut = seq(20, 75, by = 5)) %>% # band limits: cover your cohort's ages; the last band is open (75 = 75 and over)
   mutate(followup_years = age_exit - age, # person-years in this band; age is now the age at the band's start
          age_band = factor(5 * floor(age / 5))) # the band by its lower limit: 60 = 60-64
 
@@ -233,6 +233,11 @@ glm(outcome ~ exposure + sex + age_band + offset(log(followup_years)),
     data = df_split, family = poisson) %>%
   tbl_regression(exponentiate = TRUE)
 ```
+
+Check the events per band first (`count(df_split, age_band, outcome)`). A band
+with no events has no finite IRR, and `tbl_regression()` then stops with
+"Unable to tidy" when it computes the confidence interval. Merge sparse bands,
+often the youngest or the oldest, before you fit.
 
 To split on calendar period as well, or on several time scales at once, use
 `Epi::splitLexis()` or `popEpi::splitMulti()` (both on Lexis objects); `popEpi`
