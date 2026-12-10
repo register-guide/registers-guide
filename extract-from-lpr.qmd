@@ -143,12 +143,12 @@ it must be in parquet: reading it from SAS (a statistics program) pulls the whol
 Convert first if nobody has: [Convert SAS files to
 Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet).
 
-The code filters to your cohort with `semi_join(tibble(pnr = ...))` rather than
-`filter(pnr %in% ...)`, because it pushes down into Arrow/DuckDB better and needs
-no `!!` - see [`semi_join()`](function-guide.qmd#semi-join). It keeps the
-diagnosis types the same way, `semi_join(tibble(c_diagtype = c("A", "B")))`,
-because `%in%` directly on a text column stops on fastreg 0.14.1 ([Read a
-register](extraction-step-by-step.qmd#in-text-column)). The codes themselves are matched with
+The code filters with `semi_join(tibble(...), copy = TRUE)` rather than
+`filter(... %in% ...)`, both for your cohort's `pnr` and for the diagnosis
+types, because `pnr` and `c_diagtype` are both text columns, and `%in%`
+directly on a text column stops on fastreg 0.14.1 ([Read a
+register](extraction-step-by-step.qmd#in-text-column)). See
+[`semi_join()`](function-guide.qmd#semi-join). The codes themselves are matched with
 `grepl()` and a regular expression, which works with every version and matches
 three- and four-character codes alike.
 
