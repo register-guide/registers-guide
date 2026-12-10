@@ -401,35 +401,42 @@ Resample the unit that the rows depend on:
   variation than redoing the matching in each bootstrap sample, in simulations
   ([Austin & Small 2014](https://doi.org/10.1002/sim.6276)).
 
-::: {.callout-note collapse="true" title="Code: bootstrap the excess cost by person"}
+The code draws persons. For a matched cohort, set `unit <- "match_id"` to
+draw whole matched sets.
+
 ```r
 library(dplyr) # inner_join, filter
 
-# Start values for part 2 from the whole cohort. Without them, the gamma model
-# can fail to converge in a few bootstrap samples, and one failure stops the
-# whole replicate().
+# Start values for part 2 from the whole cohort, so the gamma model converges
+# in more of the bootstrap samples
 start_part2 <- coef(glm(cost ~ exposure + age + sex,
                         data = filter(df, cost > 0), family = Gamma(link = "log")))
 
+unit <- "pnr"                                            # matched cohort: "match_id"
+
 set.seed(2026)
-ids <- sort(unique(df$pnr))                              # sorted: the seed fixes positions; matched sets: use match_id here and in by = below
+# sort first: set.seed() fixes which positions are drawn, so the same order
+# gives the same draws on every run
+ids <- sort(unique(df[[unit]]))
 
 boot <- replicate(1000, {
-  draw <- data.frame(pnr = sample(ids, replace = TRUE))  # draw persons, not rows
-  d_b <- inner_join(draw, df, by = "pnr",
-                    relationship = "many-to-many")       # all rows of each drawn person, once per draw
-  excess_cost(d_b, start = start_part2)                  # the function from the two-part model above
+  draw <- setNames(data.frame(sample(ids, replace = TRUE)), unit) # draw persons (or sets), not rows
+  d_b <- inner_join(draw, df, by = unit,
+                    relationship = "many-to-many")       # all rows of each drawn unit, once per draw
+  tryCatch(excess_cost(d_b, start = start_part2),        # the function from the two-part model above
+           error = function(e) NA)                       # a model that fails gives NA, not a stopped run
 })
 
-quantile(boot, c(0.025, 0.975))                          # percentile 95% interval
+sum(is.na(boot))                                         # how many replicates failed
+quantile(boot, c(0.025, 0.975), na.rm = TRUE)            # percentile 95% interval
 ```
 
-Each replicate refits both models on the whole cohort, so time a few
-replicates before you start a thousand. The percentile interval is the
-simplest. Barber and Thompson preferred the bootstrap-t and the bias-corrected
-and accelerated (BCa) intervals ([Barber & Thompson
+Report how many replicates failed. If more than a few did, look at the model
+before you trust the interval. Each replicate refits both models on the whole
+cohort, so time a few replicates before you start a thousand. The percentile
+interval is the simplest. Barber and Thompson preferred the bootstrap-t and the
+bias-corrected and accelerated (BCa) intervals ([Barber & Thompson
 2000](https://doi.org/10.1002/1097-0258%2820001215%2919:23%3C3219::AID-SIM623%3E3.0.CO;2-P)).
-:::
 
 ## Productivity costs {#productivity}
 
