@@ -7,21 +7,25 @@ description: "Publication figures with ggplot2 from register data: bar charts, p
 ---
 
 Use this page when your analysis is done and you want figures for the paper:
-bar charts of counts, proportions with confidence intervals, and forest plots of
-model estimates, built with [`ggplot2`](https://ggplot2.tidyverse.org/) and
-saved to a file. On DST (Statistics Denmark) a figure is judged as if it were the table behind it, so
-you aggregate first and plot the aggregated numbers: a scatterplot with one
-point per person cannot leave. The rules are on [Output control and
-export](export.qmd#figures-and-curves).
+bar charts of counts, proportions with confidence intervals (CI), and forest
+plots of model estimates, built with [`ggplot2`](https://ggplot2.tidyverse.org/)
+and saved to a file. On DST (Statistics Denmark) a figure is judged as if it were
+the table behind it, so you aggregate first and plot the aggregated numbers. A
+scatterplot with one point per person shows individual values: this guide's
+advice is not to export one (DST's guidance warns about outliers in scatterplots
+and suggests plotting averages of, for example, 5 observations instead). The rules are
+on [Output control and export](export.qmd#figures-and-curves). Kaplan-Meier and
+cumulative incidence curves are on [Time-to-event](time-to-event.qmd).
 
 **Before this page:** `path/to/analysis.rds` ([Join extracts and define
-follow-up](joins.qmd)). The forest plot fits Cox models as on
-[Time-to-event](time-to-event.qmd).
+follow-up](joins.qmd)), with `exposure` and `outcome` coded 0/1. The forest plot
+fits Cox models as on [Time-to-event](time-to-event.qmd).
 
 *Paths and variable names in the examples are generic - replace them with your own.*
-`ggplot2` must be installed in your R environment on DST.
+`ggplot2` and `broom` must be installed in your R environment on DST
+(`survival` comes with R).
 
-## Bar chart of counts {#example}
+## Bar chart of counts {#bar-chart}
 
 Build the figure from your dataset. Here we count the number of people per group
 and draw a bar chart.
@@ -34,7 +38,8 @@ df <- readRDS("path/to/analysis.rds")  # analysis-ready dataset
 
 # Aggregate FIRST - the figure must show numbers, not individuals
 counts <- df %>%
-  count(exposure, outcome = factor(outcome)) # number of people per combination; factor() so 0/1 become two colours
+  count(exposure = factor(exposure, levels = c(1, 0), labels = c("Exposed", "Unexposed")),  # 1/0 -> named groups on the x-axis
+        outcome  = factor(outcome,  levels = c(1, 0), labels = c("Outcome", "No outcome"))) # 1/0 -> named colours in the legend
 
 p <- ggplot(counts, aes(x = exposure, y = n, fill = outcome)) +  # map columns to axes/colour
   geom_col(position = "dodge") +       # bars from the counted numbers, side by side per group
@@ -72,13 +77,15 @@ the whole code again. (This requires that you have run the first code block, so
 `p` exists in your session.)
 
 ```r
-p +                                                       # the figure from before
+p <- p +                                                  # the figure from before, saved back into p
   labs(                                                   # new text (overrides what p already has):
     title = "Number of people per group",                 #   new title
     x = "Group", y = "Count", fill = "Outcome") +         #   x-axis, y-axis, legend
   scale_fill_manual(values = c("#4C72B0", "#DD8452")) +   # pick the bar colours yourself
   theme_minimal(base_size = 14) +                         # clean theme, slightly larger text
   theme(legend.position = "bottom")                       # move the legend to the bottom
+
+p                                                         # print the customised figure
 ```
 
 Each line is one layer. The order mostly does not matter, with one exception:
@@ -87,15 +94,15 @@ your own `theme(...)` after it, or the legend goes back to the right. A few
 typical moves:
 
 - **Colour by a variable** goes inside `aes()` (e.g. `fill = outcome` as in the
-  example at the top of the page - made a factor there, since a numeric 0/1
-  would get a continuous colour scale); you then control the colours with
+  example at the top of the page - made a labelled factor there, since a numeric
+  0/1 would get a continuous colour scale); you then control the colours with
   `scale_fill_manual(values = ...)` or a ready-made palette
   (`scale_fill_brewer()`). If you instead want **one fixed colour** for all
   bars, write `fill = "steelblue"` inside `geom_col()`, i.e. *outside* `aes()`.
 - **Axes:** `scale_y_continuous(...)` controls breaks; `coord_cartesian(ylim =
   c(0, 100))` zooms to a min/max without dropping data (`lims()` removes values
   outside the limits).
-- **Layout:** `coord_flip()` makes the bars horizontal (good for many
+- **Layout:** swap `x` and `y` in `aes()` for horizontal bars (good for many
   categories); `facet_wrap(~ variable)` makes one panel per group.
 
 Each function has many more arguments - look them up with e.g. `?labs` or
@@ -109,7 +116,7 @@ shows the uncertainty. Error bars (`geom_errorbar()`) draw the interval on top
 of each bar or point.
 
 Aggregate first again: one row per group with count, proportion and interval.
-Here we assume `outcome` is coded 0/1.
+Here we assume `exposure` and `outcome` are coded 0/1.
 
 ```r
 library(ggplot2)                       # ggplot(), geom_col(), geom_errorbar()
@@ -119,6 +126,8 @@ df <- readRDS("path/to/analysis.rds")  # analysis-ready dataset; outcome is 0/1
 
 # Aggregate to one row per group: count, proportion with outcome and a 95% CI
 props <- df %>%
+  mutate(exposure = factor(exposure, levels = c(1, 0),
+                           labels = c("Exposed", "Unexposed"))) %>% # 1/0 -> named groups on the x-axis
   group_by(exposure) %>%                           # one group per exposure level
   summarise(
     n    = n(),                                    # number of people in the group
@@ -163,12 +172,14 @@ The key parts:
   interval, by default with continuity correction, or `binom.test(x, n)$conf.int`
   for an exact (Clopper-Pearson) one.
 - **Same pattern for means:** to show a mean of a continuous variable per group
-  (e.g. age at index), replace `prop` with `mean(variable)` and `se` with
-  `sd(variable) / sqrt(n)`. The rest of the figure is the same.
+  (e.g. age at the index date, the start of follow-up), replace `prop` with
+  `mean(variable)` and `se` with `sd(variable) / sqrt(n)`, drop
+  `scale_y_continuous(labels = scales::percent)` and change the y label. The
+  rest of the figure is the same.
 
 ## Forest plot (estimates with 95% CI)
 
-A **forest plot** shows several effect estimates (hazard ratios or odds ratios)
+A **forest plot** shows several effect estimates (hazard ratios, HR, or odds ratios, OR)
 side by side with their confidence intervals and a vertical reference line at 1
 (no effect). It is a common way to show the exposure estimate across models or
 subgroups. Plot the estimates you want the reader to interpret: the coefficients
@@ -188,10 +199,13 @@ library(survival)                      # coxph(), Surv()
 
 df <- readRDS("path/to/analysis.rds")  # analysis-ready dataset
 
-# One model per row of the figure; name each the way it should read on the plot
+# One model per row of the figure; name each the way it should read on the plot.
+# cluster = pnr: with a comparison cohort matched with replacement (the default on
+# Comparison cohort) the same person can be in the data several times, so the CIs
+# must be robust, as on Time-to-event. Leave it out only if each person appears once.
 models <- list(
-  "Crude"                    = coxph(Surv(time_days, outcome) ~ exposure, data = df),
-  "Adjusted for age and sex" = coxph(Surv(time_days, outcome) ~ exposure + age + sex, data = df)
+  "Crude"                    = coxph(Surv(time_days, outcome) ~ exposure, data = df, cluster = pnr),
+  "Adjusted for age and sex" = coxph(Surv(time_days, outcome) ~ exposure + age + sex, data = df, cluster = pnr)
 )
 
 est <- bind_rows(lapply(models, tidy, conf.int = TRUE, exponentiate = TRUE), # exponentiate: log scale -> HR
@@ -208,9 +222,10 @@ ggplot(est, aes(x = estimate, y = model)) +
   theme_minimal()
 ```
 
-For odds ratios, fit `glm(..., family = binomial)` instead (see
-[Regression](regression.qmd)); `tidy()` works the same, and the intercept row
-is dropped by the `filter()`.
+For odds ratios, fit `glm(outcome ~ exposure + age + sex, data = df, family =
+binomial)` instead (see [Regression](regression.qmd)) and change the x label to
+"Odds ratio, exposed vs unexposed (95% CI)"; `tidy()` works the same, and the
+intercept row is dropped by the `filter()`.
 
 With simulated numbers the figure looks like this:
 
@@ -219,14 +234,14 @@ With simulated numbers the figure looks like this:
 The key parts:
 
 - `tidy(..., exponentiate = TRUE)` converts the coefficients from the log scale
-  to **HR/OR**; `conf.int = TRUE` gives `conf.low`/`conf.high` (95% confidence interval, CI).
+  to **HR/OR**; `conf.int = TRUE` gives `conf.low`/`conf.high` (the 95% CI).
 - The **reference line at 1** is "no effect": if the interval includes 1, the
   data are compatible with no effect at the 5% level.
-- `scale_x_log10()` puts e.g. HR (hazard ratio) 0.5 and HR 2 equally far from 1 - which is how
+- `scale_x_log10()` puts e.g. HR 0.5 and HR 2 equally far from 1 - which is how
   ratios should be read.
 - Control the **order** with `factor(model, levels = ...)`; without it ggplot
   sorts alphabetically.
-- Estimates and CIs (confidence intervals) are aggregated numbers. A model fitted in a small subgroup
+- Estimates and CIs are aggregated numbers. A model fitted in a small subgroup
   can still say something about a few people, so the subgroup's size and number
   of events are cells too.
 
@@ -236,6 +251,9 @@ The key parts:
 output control.
 
 ```r
+library(ggplot2)                        # ggsave()
+
+dir.create("output", showWarnings = FALSE) # ggsave() does not make the folder by default; nothing happens if it exists
 ggsave("output/figure1.png", plot = p, # save the figure p to a file in output/
        width = 16, height = 10, units = "cm",  # physical size
        dpi = 300)                       # resolution (300 = print quality)
@@ -244,15 +262,44 @@ ggsave("output/figure1.png", plot = p, # save the figure p to a file in output/
 - `width` / `height` + `units` (`"cm"`, `"mm"`, `"in"` or `"px"`) set the
   physical size; `dpi = 300` is a good resolution for print.
 - Choose `.png` (raster) or `.pdf` (vector, scales crisply) depending on the
-  journal's requirements.
+  journal's requirements. DST's guidance names PDF as one way to make sure the
+  file does not carry the data the figure was drawn from ([Output control and
+  export](export.qmd#figures-and-curves)).
 
 ## Check the figure before export
 
 Aggregating is not enough on its own. A bar or a point that covers very few
 individuals can still identify them, so check the group sizes behind every
-element of the figure the same way you would check the cells of a table. A
-single extreme value on an axis can show one person's value too. For
-Kaplan-Meier and cumulative incidence curves, see [Time-to-event](time-to-event.qmd).
+element of the figure the same way you would check the cells of a table. The
+aggregated data frames above already hold those numbers:
+
+```r
+library(dplyr)                        # %>%, filter()
+
+# Every bar or point needs at least 5 people behind it. For a proportion, both
+# those with and those without the outcome are cells: the bar and the group size
+# together give the count back.
+counts %>% filter(n < 5)              # bar chart: bars to merge or drop
+props  %>% filter(x < 5 | n - x < 5)  # proportion figure: groups to merge or drop
+```
+
+Both should return no rows. A single extreme value on an axis can show one
+person's value too, and some figure types draw individuals without you asking:
+
+- **Histograms:** every bin is a cell; widen the bins or merge the tails until
+  each has at least 5.
+- **Box plots:** by default `geom_boxplot()` draws every point beyond the
+  whiskers individually, so each one is a single person's value, and the whisker
+  ends are observed values too. Leave the outliers out with
+  `geom_boxplot(outliers = FALSE)` (not `outlier.shape = NA`, which only hides
+  the points and keeps the axis stretched to the extreme value) and treat the
+  whisker ends like a minimum and maximum ([Min, max, median and
+  percentiles](export.qmd#min-max-median)).
+- **Density curves:** drawn from individual values, so a long tail can show an
+  extreme person.
+
+For Kaplan-Meier and cumulative incidence curves, see
+[Time-to-event](time-to-event.qmd).
 
 DST's rule that a hidden number must not be possible to work out covers figures
 as well: a segment left out of a stacked bar can be read off from the bar's
