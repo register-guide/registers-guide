@@ -143,9 +143,11 @@ result](regression.qmd#read-the-output).
 
 ::: {.callout-note}
 Here `outcome` is 0/1 (one row per person), and the offset is the person's total
-follow-up time. That gives a valid IRR adjusted for the covariates you have at
-**baseline** (at study start/index) - not one that changes as people age. For
-that, see [Rates that vary over time](#rates-over-time) below.
+follow-up time. That gives an IRR adjusted for the covariates measured at
+**baseline** (at index; `age` is age at index). The model assumes each
+person's rate stays the same over follow-up, even though they get older. To let
+the rate follow attained age or calendar time, see [Rates that vary over
+time](#rates-over-time) below.
 :::
 
 ## Assumptions
