@@ -8,7 +8,7 @@ description: "R code to extract diagnoses from the Danish National Patient Regis
 
 This page has the code for pulling diagnoses out of LPR (the National Patient Register): for one outcome, for
 several outcomes at once, and as a reusable function, `get_lpr_diagnoses()`,
-that the later pages call. You need it whenever an outcome, an exposure or a
+that other pages call. You need it whenever an outcome, an exposure or a
 comorbidity is defined by hospital diagnoses. When you are done you have one
 table with `pnr` (the pseudonymised person ID), contact date and ICD (International Classification of Diseases) code from LPR2 and LPR3 (from 2019) combined, and you
 know how to reduce it to one row per person.
@@ -21,9 +21,11 @@ itself (open lazily, filter, `collect()`) is the one from [Read a
 register](extraction-step-by-step.qmd) and [the practice
 run](first-extraction.qmd), applied to each LPR period.
 
-[Build your study population](build-study-population.qmd) also uses this
-page: its helper function `get_lpr_diagnoses()` is defined
-[below](#reusable-function). The examples also use `inner_join()` and `bind_rows()`, explained in
+**Arrived from [Build your study population](build-study-population.qmd)?**
+You need only [`get_lpr_diagnoses()`](#reusable-function): copy it into your
+script and go back. You do not need a cohort for that.
+
+The examples also use `inner_join()` and `bind_rows()`, explained in
 [Functions: overview](function-guide.qmd#join-assemble-tables).
 
 **Before this page:** `cohort`, a data.frame with `pnr` and `index_date` per
