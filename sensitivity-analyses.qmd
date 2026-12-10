@@ -23,7 +23,7 @@ the Medical Birth Register records smoking and BMI, but only for women giving
 birth), so reviewers will ask how robust your result is. A
 **sensitivity analysis** repeats the main analysis under a different but
 plausible assumption and checks whether the conclusion holds. If it holds, the
-result stands stronger; if it collapses, you know a particular assumption is
+result is more convincing; if it collapses, you know a particular assumption is
 carrying the result, and you should be honest about that.
 
 Two principles: **pre-specify** your sensitivity analyses in the analysis plan
@@ -115,8 +115,8 @@ coxph(Surv(time_nco, nco_event) ~ exposure + age + sex, data = df)
 
 ### Active comparator (new user)
 
-**Idea:** instead of comparing drug users with **non-users** (who are wildly
-different - they do not even have the indication), compare them with **new users
+**Idea:** instead of comparing drug users with **non-users** (who differ
+systematically: they do not even have the indication), compare them with **new users
 of an alternative drug for the same condition**. Both groups then share the
 indication, so *confounding by indication* is reduced. "New user" means
 both start treatment at index, so you do not mix newly started and long-term
@@ -125,7 +125,7 @@ users (*prevalent-user bias*).
 **Example.** You study whether glucagon-like peptide-1 (GLP-1) receptor agonists
 (glucose-lowering drugs for type 2 diabetes) affect the risk of an outcome. If you
 compare against **non-users**, you are really comparing people with and without
-treatment-requiring diabetes - two wildly different groups, where the disease
+treatment-requiring diabetes - two very different groups, where the disease
 itself confounds the picture. If you instead compare against new users of
 dipeptidyl peptidase-4 (DPP-4) inhibitors (another class of glucose-lowering drugs for the same condition), the
 groups are far more alike on indication and disease severity, and the estimate
