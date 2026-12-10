@@ -57,8 +57,8 @@ documentation, and they can be out of date or simply wrong. Codes change
 meaning, columns are retired, and what is documented is the register, not what
 your project ordered.
 
-For more than half of the columns no published source gives a data type, so the
-type shown is our assumption and is marked *unverified* on the result.
+For most columns no source for the data type is recorded here, so the type
+shown is our assumption and is marked *unverified* on the result.
 
 Found something wrong? [Open an
 issue](https://github.com/register-guide/registers-guide/issues) or use the
@@ -67,9 +67,10 @@ feedback box on this page. A mistake spotted once is a morning nobody else loses
 
 ::: {.callout-note collapse="true" title="What a result shows you"}
 **Type** is the R type you get after loading. Where it says *unverified*, no
-published source gives a type for that column, so the one shown is our own
+source for the type of that column is recorded here, so the one shown is our own
 assumption: DST publishes data types for none of its registers, and only
-Sundhedsdatastyrelsen does, for the health registers. Confirm with `sapply(class)` before relying on
+Sundhedsdatastyrelsen does, for the health registers. Confirm with
+`sapply(df, class)` on your own data before relying on
 it, especially for code columns, which lose their leading zeros if they arrive
 as numbers.
 
@@ -399,6 +400,14 @@ information.
     unknown: "no source recorded"
   };
 
+  // A type counts as verified only when the schema names where it comes from
+  // (type_source). DST publishes no types (schema/README.md, "Types"), so a
+  // type on a DST register without a type_source is a reading of the column
+  // name, even when the schema has not set type_inferred.
+  function typeUnverified(v) {
+    return v.type_inferred || !v.type_source;
+  }
+
   function sourceLine(v) {
     var bits = [];
     var lab = SRC_LABEL[v.src_type] || v.src_type;
@@ -409,7 +418,9 @@ information.
     }
     if (v.type_inferred) {
       bits.push("<strong>type not published anywhere</strong> - check it in your own data");
-    } else if (v.type_source) {
+    } else if (!v.type_source) {
+      bits.push("<strong>no source recorded for the type</strong> - check it in your own data");
+    } else {
       var m = v.type_source.match(/^(https?:\/\/\S+?)(?:,\s*(.*))?$/);
       bits.push(m
         ? 'type from <a href="' + esc(m[1]) + '">' +
@@ -582,7 +593,7 @@ information.
       if (reg.value && v.register !== reg.value) return false;
       if (role.value && v.role !== role.value) return false;
       if (onlyKey.checked && !v.key) return false;
-      if (onlyInf.checked && !v.type_inferred) return false;
+      if (onlyInf.checked && !typeUnverified(v)) return false;
       if (onlyPart.checked && !v.coverage) return false;
       return true;
     });
@@ -771,7 +782,7 @@ information.
     function hitCard(v) {
       var tags = [];
       tags.push('<span class="vf-tag">' + esc(v.type) +
-                (v.type_inferred ? ", unverified" : "") + "</span>");
+                (typeUnverified(v) ? ", unverified" : "") + "</span>");
       tags.push('<span class="vf-tag">' + esc((v.role || "").replace(/_/g, " ")) + "</span>");
       if (v.coverage) tags.push('<span class="vf-tag vf-warn" title="This column covers a ' +
           'different period from the rest of the register">' + esc(v.coverage) + "</span>");
