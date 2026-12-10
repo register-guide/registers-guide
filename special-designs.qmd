@@ -103,10 +103,12 @@ pedigrees and sibling pairs (`kinship2` on CRAN; `famnet`, experimental, on
 GitHub) are in [Algorithms & special packages](packages-overview.qmd).
 
 ::: {.callout-warning}
-**A sibling design only removes shared confounding.** Confounding by factors
-that siblings share less than they share the exposure gets stronger, not
-weaker, than in the full cohort (differences in upbringing over time, for
-example): adjust for such factors where you can. Random error in measuring the
+**A sibling design only removes shared confounding.** If siblings differ more
+in a confounder than in the exposure, the sibling estimate is more biased by
+that confounder than the ordinary estimate, not less ([Frisell et al.
+2012](https://doi.org/10.1097/EDE.0b013e31825fa230)). Adjust for the
+confounders that differ between siblings and that you can measure, such as
+birth order and the mother's age at the birth. Random error in measuring the
 exposure pulls the estimate towards no effect, more so the more siblings share
 the exposure. One sibling's exposure can also affect the other. With a binary
 exposure and outcome, only pairs that differ in both contribute, so confidence
@@ -123,6 +125,11 @@ analysis.
 - [Frisell 2021](https://doi.org/10.1093/aje/kwaa183), "Invited Commentary:
   Sibling-Comparison Designs, Are They Worth the Effort?", *Am J Epidemiol*:
   what sibling designs can and cannot do.
+- [Frisell et al. 2012](https://doi.org/10.1097/EDE.0b013e31825fa230),
+  "Sibling comparison designs: bias from non-shared confounders and
+  measurement error", *Epidemiology* 23:713-20: why confounding by what
+  siblings do not share gets stronger, and measurement error pulls towards no
+  effect.
 - [Mittleman & Mostofsky 2014](https://doi.org/10.1093/ije/dyu081),
   "Exchangeability in the case-crossover design", *Int J Epidemiol*
   43:1645-55: the case-crossover design and its biases.
