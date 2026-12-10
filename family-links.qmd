@@ -60,6 +60,12 @@ delivery holds, but count the missing links in your own data.
   | 1960            | 98.7%            | 95.7%            |
   | 1970            | 99.9%            | 99.2%            |
 
+**In short:** for persons born in Denmark, CPR has complete information on the
+mother from birth year 1960 and on the father from birth year 1970, where
+"complete" means that over 99% of the links are accurate ([Pedersen et al.
+2006](https://content.ugeskriftet.dk/sites/default/files/scientific_article_files/2018-10/dmb3816.pdf),
+p. 441 and 443).
+
 The same paper says the links for persons born in Denmark in 1969 or later are
 "considered to be 100% correct", and those for 1960-1968 "almost correct",
 because the links for 1969-1978 were checked against the parish registers
@@ -80,13 +86,18 @@ links it deems valid. It is not a description of `mor_id` and `far_id`
 in BEF.
 :::
 
-For people **born abroad** the links are much rarer, because parent and child are
-not linked at immigration, and a parent needs a Danish CPR number to be linked at
-all ([Pedersen et al. 2006](https://content.ugeskriftet.dk/sites/default/files/scientific_article_files/2018-10/dmb3816.pdf); [DST, *Relatives*, accuracy and
-reliability](https://www.dst.dk/en/Statistik/dokumentation/documentationofstatistics/relatives/accuracy-and-reliability)). In
-Pedersen et al., 29.8% of those born abroad in 1980 and 94.2% of those born in
-1990 have a mother link. Expect a missing `mor_id` and `far_id` for most
-immigrants, and report the share.
+For people **born abroad** the link depends on age at immigration. A parent
+needs a Danish CPR number to be linked at all. Among people born abroad who
+came to Denmark after CPR started, 97.5% of those who immigrated aged 0-4 had a
+mother link, but only 0.6% of those who immigrated aged 20 or older: young
+children who came with their mother got the link, older persons who came
+without her did not ([Pedersen et al.
+2006](https://content.ugeskriftet.dk/sites/default/files/scientific_article_files/2018-10/dmb3816.pdf),
+p. 445). DST adds that parent and child are often not linked at immigration,
+which is only partly corrected over time ([DST, *Relatives*, accuracy and
+reliability](https://www.dst.dk/en/Statistik/dokumentation/documentationofstatistics/relatives/accuracy-and-reliability)).
+Expect a missing `mor_id` and `far_id` for most people who immigrated as
+adults, and report the share.
 
 For **newborns**, the second parent can be missing for up to half a year after
 the birth, because it takes that long to register. DST names this as most
