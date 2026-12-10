@@ -14,23 +14,26 @@ have been delivered. It does not cover how to apply for data, and it does not
 teach statistical methods: the analysis pages show which R tools fit a register
 study and point to courses and books for the theory.
 
-One assumption runs through almost all the code: your project's registers are
-stored as parquet files. The examples open a register by name with the R
-package fastreg, as in `read_register("bef")`. If your registers are not stored
-the way fastreg expects, open the same register by its full path with
-`read_parquet_dataset("path/to/bef/")` (also from fastreg): `read_register()`
-calls the same function once it has found the folder, so the rest of the code
-works as written. The `year` column comes from folders named `year=2020`,
-`year=2021`, ...: if your register is not split into such folders, filter on a
-date column instead. fastreg may still show a `year` column there, but it is
-empty, and `filter(year == 2020)` then returns no rows without an error
-([details](parquet-and-fastreg.qmd#when-read-register-fails)). [Set up register reading](parquet-and-fastreg.qmd) shows
-which of the two fits your project.
+New to DST or to this guide? Start with the [seven steps](#start-here).
+Already working on DST? [Go to what you need](#the-rest).
 
-Reading SAS files today? Three pages change your daily work: [Your project
-folder and its file types](file-formats.qmd), [Set up register
-reading](parquet-and-fastreg.qmd), and [Read a
-register](extraction-step-by-step.qmd).
+Two assumptions run through almost all the code: your project's registers are
+stored as [parquet](parquet-and-fastreg.qmd#what-is-parquet) files (a file
+format R can read a few columns and rows from without loading the whole file),
+and their column names are in lower case ([why, and how to
+check](parquet-and-fastreg.qmd#lower-case-names)). The examples open a register
+by name with the R package fastreg, as in `read_register("bef")`. If your
+registers are not stored the way fastreg expects, you open each one by its full
+path with `read_parquet_dataset()` instead, and filter on a date column where
+the examples filter on `year`. [Set up register reading](parquet-and-fastreg.qmd)
+shows which way fits your project, and [what
+changes](parquet-and-fastreg.qmd#when-read-register-fails) when you open a
+register by its path.
+
+Does your project only have SAS files? [Convert them to
+parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet) first. Used to working
+in SAS? [Your project folder and its file types](file-formats.qmd) and [Read a
+register](extraction-step-by-step.qmd) show what changes in your daily work.
 
 ## Already working on DST? Go to what you need {#the-rest}
 
@@ -41,16 +44,22 @@ The menu is grouped by what you are trying to do:
   delivery), [which register a variable is in](find-a-variable.qmd) and [what
   a code means](formatting-tables.qmd).
 - **Build your study:** define the [study population and index
-  date](build-study-population.qmd), then choose a comparison group or the
-  design that fits your question.
+  date](build-study-population.qmd), then choose a [comparison
+  group](comparison-cohort.qmd), a [case-control design](case-control.qmd) or
+  [another design](special-designs.qmd) that fits your question.
 - **Data by subject:** [pick the variables your study
   needs](extract-variables.qmd), then one page per kind of data, such as
-  hospital diagnoses, prescriptions, education and income, laboratory results,
-  births and costs. The menu names both the subject and the register.
+  [hospital diagnoses](extract-from-lpr.qmd),
+  [prescriptions](medication.qmd), [education and
+  income](socioeconomic-variables.qmd), [laboratory
+  results](laboratory-results.qmd), [births](pregnancy-and-birth.qmd) and
+  [costs](healthcare-costs.qmd). Most menu entries name both the subject and
+  the register.
 - **Assemble the dataset:** [join the extracts into one dataset with
   follow-up time](joins.qmd).
-- **Analyse and export:** [choose a method](choosing-analysis.qmd), make tables
-  and figures, fit models, and get the results out through DST's output
+- **Analyse and export:** [choose a method](choosing-analysis.qmd), make
+  [tables](descriptive-tables.qmd) and [figures](figures.qmd), [fit
+  models](regression.qmd), and get the results out through DST's output
   control. Read [Output control and export](export.qmd) before you build
   tables.
 - **While you code:** look up [a function](function-guide.qmd), [organise your
@@ -80,7 +89,7 @@ You do not need experience with registers. Do these seven steps in order:
 
 Know DST, but new on a project? Do [Set up register
 reading](parquet-and-fastreg.qmd) and [Check what your project
-received](delivery-check.qmd) again. No
+received](delivery-check.qmd) for each new project. No
 access to DST yet? The [practice run on synthetic data](first-extraction.qmd)
 does a complete extraction on your own computer.
 
