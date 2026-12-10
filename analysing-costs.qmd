@@ -305,7 +305,8 @@ coef(park)[2]                                        # the slope: an estimate of
 
 Manning and Mullahy start from the residuals of a first GLM. If the residuals
 on the log scale are heavy-tailed (a coefficient of kurtosis above 3), they
-suggest linear regression on log cost instead. If not, the Park test picks the
+suggest linear regression on log cost instead (the next fold-out explains why
+the way back to DKK then needs care). If not, the Park test picks the
 family. In their simulations the test was less informative when the data were
 heavy-tailed. When the family is picked this way, they recommend robust or
 bootstrapped standard errors, because the estimated variance function may
