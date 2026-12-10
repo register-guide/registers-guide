@@ -110,10 +110,12 @@ several diagnoses. You join the two on the contact key (`recnum` in LPR2,
 `dw_ek_kontakt` in LPR3) to get `pnr`, date and diagnosis in one table. The
 recipes in [Extract from LPR](extract-from-lpr.qmd) are built on that join.
 
-Operations and procedures work the same way: `lpr_sksopr` (LPR2) has the SKS
-(the Danish health care classification system) code and `recnum`, but not
-`pnr` or date, so it is joined to `lpr_adm` when you want to find who had an
-operation and when.
+Operations and procedures work the same way for the person: `lpr_sksopr`
+(LPR2) has the SKS (the Danish health care classification system) code, the
+operation date `d_odto` and `recnum`, but not `pnr`, so it is joined to
+`lpr_adm` on `recnum` to find who had the operation. LPR3's procedures are in
+`lpr_a_procregistrering`. The recipe for both is on
+[Procedures](procedures.qmd).
 
 ### An LPR2 diagnosis has no date of its own {#lpr2-diagnosis-date}
 
