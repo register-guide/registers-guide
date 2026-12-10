@@ -44,10 +44,11 @@ seeing whether the conclusion moves:
 <tr><th>What you vary</th><th>Why</th><th>Example</th></tr>
 </thead>
 <tbody>
-<tr><td>Exposure definition</td><td>Are you capturing real use or just one incidental purchase?</td><td>Require <strong>2 filled prescriptions</strong> instead of 1</td></tr>
-<tr><td>Outcome definition</td><td>Strict vs. broad capture of the outcome</td><td>Only <strong>primary diagnosis</strong> vs. also secondary diagnoses</td></tr>
+<tr><td>Exposure definition</td><td>Are you capturing real use or just one incidental purchase?</td><td>Require <strong>2 filled prescriptions</strong> instead of 1 (see <a href="medication.qmd#defining-users">Medication</a>)</td></tr>
+<tr><td>Outcome definition</td><td>Strict vs. broad capture of the outcome</td><td>Only <strong>primary diagnosis</strong> vs. also secondary diagnoses (see <a href="outcomes.qmd#what-counts">Outcomes</a>)</td></tr>
 <tr><td>Adjustment set</td><td>Does a single uncertain covariate carry the result?</td><td>Minimal vs. full adjustment; with/without a variable you are unsure is a confounder or a mediator</td></tr>
-<tr><td>Restriction / lag time</td><td>Reduce reverse causation and protopathic bias (early symptoms of a not yet diagnosed outcome lead to the exposure)</td><td>Start follow-up <strong>6-12 months</strong> after index, so both the early events and the person-time before the lag are left out</td></tr>
+<tr><td>Restriction / lag time</td><td>Reduce reverse causation and protopathic bias (early symptoms of a not yet diagnosed outcome lead to the exposure)</td><td>Start follow-up <strong>6-12 months</strong> after index, so both the early events and the person-time before the lag are left out (follow-up starts in <a href="joins.qmd#follow-up-time">Join extracts and define follow-up</a>)</td></tr>
+<tr><td>Lookback / washout</td><td>Does the covariate or new-user definition depend on how far back you look?</td><td>Comorbidity lookback of <strong>5 vs. 10 years</strong> (see <a href="comorbidity.qmd">Comorbidity</a>); a longer washout before the first prescription (see <a href="medication.qmd#roles">Medication</a>)</td></tr>
 <tr><td>Missing data</td><td>Does the estimate hold without the imputation assumptions?</td><td><strong>Complete-case</strong> vs. <strong>multiple imputation</strong> (see <a href="missing-data.qmd">Missing data</a>)</td></tr>
 <tr><td>Censoring / follow-up</td><td>Is dropout informative?</td><td>Alternative censoring rule, or <strong>IPCW</strong> (weighting against selective dropout, see <a href="weighting-iptw.qmd">inverse probability (IP) weighting</a>)</td></tr>
 </tbody>
