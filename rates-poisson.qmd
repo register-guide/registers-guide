@@ -203,14 +203,38 @@ register study the person *ages* along the way, and the calendar year changes -
 and the rate of e.g. cancer or death changes strongly with both. If you want the
 rate to vary with **attained age** or **calendar period**, the follow-up time
 must be **split into intervals**: one row per person per interval, so each row
-sits in one age band and one calendar year. You then count up events and
-person-time and fit the same Poisson model with age and period bands as
-covariates. The split rows from one person do not need cluster-robust standard
-errors: under the Poisson model the pieces "may therefore be treated as if they
-come from separate individuals" ([Plummer & Carstensen 2011](https://doi.org/10.18637/jss.v038.i05)).
+sits in one age band and one calendar year. You then fit the same Poisson
+model on the split rows, with the bands as covariates. (You may also sum events
+and person-time per band first; with only categorical covariates the estimates
+are the same.) The split rows from one person do not need cluster-robust
+standard errors: under the Poisson model the pieces "may therefore be treated
+as if they come from separate individuals" ([Plummer & Carstensen
+2011](https://doi.org/10.18637/jss.v038.i05), section 3, p. 7).
 
-This is a standard move in register epidemiology, but it needs a bit more
-machinery than this page covers. Use `survival::survSplit()`, or
+The example splits on attained age with `survival::survSplit()`:
+
+```r
+library(survival) # survSplit()
+
+# One row per person per 5-year band of attained age
+df_split <- df %>%
+  mutate(age_exit = age + followup_years) %>% # age at the end of follow-up
+  survSplit(Surv(age, age_exit, outcome) ~ ., data = .,
+            cut = seq(40, 95, by = 5)) %>% # band limits: cover the ages in your cohort
+  mutate(followup_years = age_exit - age, # person-years in this band; age is now the age at the band's start
+         age_band = factor(5 * floor(age / 5))) # the band by its lower limit: 60 = 60-64
+
+# Check: the split must not change the number of events or the person-years
+c(sum(df$outcome), sum(df_split$outcome))
+c(sum(df$followup_years), sum(df_split$followup_years))
+
+# The same model as above, but the baseline rate may now differ between age bands
+glm(outcome ~ exposure + sex + age_band + offset(log(followup_years)),
+    data = df_split, family = poisson) %>%
+  tbl_regression(exponentiate = TRUE)
+```
+
+To split on calendar period as well, or on several time scales at once, use
 `Epi::splitLexis()` or `popEpi::splitMulti()` (both on Lexis objects); `popEpi`
 also computes rates and SIRs/SMRs. See [Read more](#read-more).
 
