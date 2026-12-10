@@ -43,8 +43,10 @@ E:/workdata/[projectnumber]/
             └── output/          # tables, figures and logs
 ```
 
-The paths in the code examples follow this structure. Check your own folder
-names with File Explorer. Two things are worth knowing:
+`bef` is the population register (BEF) and `lpr_*` the National Patient
+Register (LPR); [Registers and variables](register-reference.qmd#overview)
+lists the registers. The paths in the code examples follow this structure.
+Check your own folder names with File Explorer. Two things are worth knowing:
 
 - **`rawdata/` is read-only:** you cannot edit or write to the raw register data
   DST delivers. You work in `workspaces/`, where each project member typically
@@ -63,8 +65,8 @@ practice](good-coding-practice.qmd).
 Every file type below loads one of two ways.
 
 **Full loading** (`readRDS`, `read_sas`, `read_csv`, `read_xlsx`) reads the
-entire file into RAM straight away. Fine for your own intermediate results;
-it would crash your session on a whole register.
+entire file into RAM (the server's working memory) straight away. Fine for your
+own intermediate results; it can crash your session on a whole register.
 
 **Lazy loading** (`read_register()`, `read_parquet_dataset()`,
 `open_dataset()`, `read_parquet_duckdb()`, all on parquet) opens a *connection*
@@ -95,11 +97,11 @@ Danish)](https://www.dst.dk/Site/Dst/SingleFiles/GetArchiveFile.aspx?fi=45004151
 
   | File type                   | Package                          | Function                                                                           | Loading                                     |
   | --------------------------- | -------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------- |
-  | `.parquet` / parquet folder | `fastreg`, `arrow` or `duckplyr` | `read_register("name")`, `read_parquet_dataset("path/")`, `open_dataset("path/")` or `read_parquet_duckdb("path/")` | **Lazy** - nothing in RAM until `collect()` |
-  | `.rds`                      | base R                           | `readRDS("path/to/file.rds")`                                                      | **Full** - entire file into RAM             |
-  | `.sas7bdat`                 | `haven`                          | `read_sas("path/to/file.sas7bdat")`                                                | **Full** - entire file into RAM             |
-  | `.csv`                      | `readr`                          | `read_csv("path/to/file.csv")`                                                     | **Full** - entire file into RAM             |
-  | `.xlsx`                     | `readxl`                         | `read_xlsx("path/to/file.xlsx")`                                                   | **Full** - entire file into RAM             |
+  | `.parquet` / parquet folder | `fastreg`, `arrow` or `duckplyr` | `read_register("name")`, `read_parquet_dataset("path/")`, `open_dataset("path/")` or `read_parquet_duckdb("path/")` | **Lazy:** nothing in RAM until `collect()`   |
+  | `.rds`                      | base R                           | `readRDS("path/to/file.rds")`                                                      | **Full:** entire file into RAM               |
+  | `.sas7bdat`                 | `haven`                          | `read_sas("path/to/file.sas7bdat")`                                                | **Full:** entire file into RAM               |
+  | `.csv`                      | `readr`                          | `read_csv("path/to/file.csv")`                                                     | **Full:** entire file into RAM               |
+  | `.xlsx`                     | `readxl`                         | `read_xlsx("path/to/file.xlsx")`                                                   | **Full:** entire file into RAM               |
 
 ### Ways to open parquet {#three-ways-to-open-parquet}
 
@@ -111,9 +113,9 @@ examples in this guide use.
   lives (see [Point fastreg at your
   registers](parquet-and-fastreg.qmd#fastreg-paths); every `read_register()`
   example in this guide assumes that call has been made). It hands you a
-  DuckDB-backed table, so more dplyr functions work without an extra
-  `to_duckdb()` step. It requires the registers to be stored one folder per
-  year, the layout fastreg writes ([Choose a way to
+  table run by DuckDB (a database engine that runs inside R), so more dplyr
+  functions work without an extra `to_duckdb()` step. It requires the
+  registers to be stored one folder per year, the layout fastreg writes ([Choose a way to
   convert](parquet-and-fastreg.qmd#choose-a-converter)). What it returns
   depends on the fastreg version ([versions](parquet-and-fastreg.qmd#fastreg-versions)).
 - **`read_parquet_dataset("path/to/folder/")` (fastreg):** the same table as
@@ -251,9 +253,9 @@ an intermediate result in one script and reload it in the next, so script 2 does
 not have to re-run script 1:
 
 ```r
+# cohort: any data frame you made in this script
 saveRDS(cohort, "path/to/full_cohort.rds") # save an R object to disk
 cohort <- readRDS("path/to/full_cohort.rds") # read it back in the next script
-# cohort: any data frame you made in this script
 ```
 
 <details>
@@ -281,9 +283,9 @@ The three formats you work with day to day:
 |---|---|
 | **Parquet** | The large registers (BEF, LPR, LMDB …). You load them lazily and filter before fetching data. |
 | **RDS** | Your own intermediate results - datasets you save from one script and reload in the next. |
-| **SAS** | Format tables and raw register data not yet converted to parquet. |
+| **SAS** | DST's [format tables](formatting-tables.qmd) and raw register data not yet converted to parquet. |
 
-**SAS** - for format tables and unconverted register data:
+**SAS:** for format tables and unconverted register data:
 
 ```r {.dst-only}
 library(haven)
@@ -292,13 +294,13 @@ df <- read_sas("E:/rawdata/[projectnumber]/Grunddata/[your-file].sas7bdat")
 
 Loading a large SAS file is slow and takes the whole file into RAM, which is why projects convert their registers to parquet. Only use SAS for format tables and files without a parquet version.
 
-**CSV** - for exporting finished tables (e.g. at repatriation):
+**CSV:** for exporting finished tables (e.g. at repatriation):
 
 ```r
 library(readr)
+# my_table: a finished, aggregated table
 write_csv(my_table, "output/table1.csv")
 ```
-# my_table: a finished, aggregated table
 
 Use CSV for the aggregated tables you export. For register data inside the
 project, use parquet or RDS: a CSV stores no column types, so `read_csv()` has
