@@ -61,7 +61,9 @@ studies of e.g. cancer or mortality), or if your data are already **counted up**
 You need two things per person: the **number of events** (`outcome`,
 here 0 or 1) and the **person-time** (`followup_years`, follow-up time in
 years). Both are built in [Calculate follow-up time, censoring date and event
-variable](joins.qmd#follow-up-time).
+variable](joins.qmd#follow-up-time). The model also uses `exposure` (the
+exposure group), `age` (age at index, in years) and `sex`, all kept in the same
+dataset.
 
 ```r
 library(dplyr) # %>% (pipe)
