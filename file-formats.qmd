@@ -169,7 +169,8 @@ bef <- read_parquet_duckdb(
 the years where a column does not exist.
 
 Without it, what happens depends on the direction of the change, and only one
-direction warns you:
+direction warns you (tested with duckdb 1.5.2 and arrow 23.0.1.2, December
+2026):
 
 - **A column disappears in a later year:** `read_parquet_duckdb()` stops with
   "schema mismatch in glob".
@@ -179,7 +180,7 @@ direction warns you:
   the first file, so a new column is left out and a dropped one is `NA`-filled.
   Add `unify_schemas = TRUE` to get every column.
 
-A column that changes type behaves the same way. From integer to text stops
+A column that changes type is no safer. From integer to text stops
 every reader except DuckDB with `union_by_name = TRUE`. From integer to decimal
 is worse: without the option, `read_parquet_duckdb()` reads the later years as
 integers and rounds 3.5 to 4 without an error. arrow stops with "truncated
