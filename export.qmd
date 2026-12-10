@@ -10,9 +10,10 @@ This page is about taking your results home from Statistics Denmark (DST),
 which DST calls *hjemtagelse* (repatriation). It is the last step of a project,
 but its rules decide how you build the tables and figures you plan to export,
 so read it before you start on them ([Analysis](analysis.qmd)), and use the
-checklist at the bottom before you upload. The data on the research
-machine are microdata: they stay there, and results leave only through DST's
-repatriation tool, after you have checked them against DST's rules. That check
+[checklist](#checklist-before-uploading) before you upload. The data on the
+research machine are microdata: they stay there, and results leave only through
+DST's repatriation tool (unless your project has a special agreement with DST),
+after you have checked them against DST's rules. That check
 is what the other pages of this guide call *output control* (*outputkontrol*).
 
 ::: {.callout-important}
@@ -21,11 +22,13 @@ change: read them before you export.**
 
 - [DST: Rules for repatriation of analysis results (in
   Danish)](https://www.dst.dk/da/TilSalg/data-til-forskning/regler-og-datasikkerhed/regler-for-hjemtagelse-af-analyseresultater)
+- [DST: Rules on transfer of analysis results (DST's own English
+  version)](https://www.dst.dk/en/TilSalg/data-til-forskning/regler-og-datasikkerhed/regler-for-hjemtagelse-af-analyseresultater)
 - [DST: guidance on the data security rules, with worked examples (PDF, in
   Danish, April
   2024)](https://www.dst.dk/ext/158751994932/0/forskning/Vejledning-i-datasikkerhedsreglerne-under-Mikrodataordningerne-herunder-for-hjemsendelse-af-analyseresultater-og-sanktioner-ved-databru--pdf)
 
-The Danish quotes on this page are from those two sources.
+The Danish quotes on this page are from the Danish rules page and the PDF.
 :::
 
 ## What may leave DST?
@@ -60,13 +63,14 @@ What never leaves:
   microdata](https://www.dst.dk/da/TilSalg/data-til-forskning/regler-og-datasikkerhed/regler-for-arbejdet-med-mikrodata).
 
 Only the file types on DST's list may be repatriated (see the checklist below,
-and DST's page on [permitted file
-types](https://www.dst.dk/da/TilSalg/data-til-forskning/regler-og-datasikkerhed/regler-for-hjemtagelse-af-analyseresultater)).
+and the section "tilladte filtyper" (permitted file types) on DST's rules page
+linked above).
 R's own formats (`.rds`, `.RData`), Parquet and JSON are not on it, and renaming
 a file to get past the check is not allowed. A saved model object is also not
 an analysis result: a fitted `glm` object holds the data it was fitted on, row
-by row, and a `coxph` object holds each person's follow-up time, event and
-linear predictor. Export the coefficient table as `.csv` or `.xlsx` instead.
+by row, and a `coxph` object holds each person's linear predictor and, by
+default, their follow-up time and event (checked in R 4.5 with survival 3.8).
+Export the coefficient table as `.csv` or `.xlsx` instead.
 
 ## Which cell size applies to you
 
@@ -131,10 +135,14 @@ A reader can still see that the four hidden numbers add up to 165 and 18 across,
 and to what is left of each column. But that fits every split from 0 to 18
 exposed people aged 90+, so the 1 cannot be found.
 
+DST's guidance (PDF above, page 10) says this directly: if you hide one cell and
+the total is shown, you must hide at least two, and merging categories is best.
+
 The numbers you hide to protect a small one must not be small themselves. If you
 hid a 1 and a 3 in the same column, a reader could still see from N that they
-add up to 4, and 4 people is a small cell in its own right. Hide numbers so that
-the hidden ones in each row and each column add up to at least 5. Here they do:
+add up to 4, and 4 people is a small cell in its own right. This guide's rule of
+thumb: hide numbers so that the hidden ones in each row and each column add up
+to at least 5. Here they do:
 165 and 18 across, 36 and 147 down.
 
 Usually the better answer is the one DST's rule itself points to: merge
@@ -186,7 +194,8 @@ that no one stands out. If in doubt, they must not be sent home.
 In practice: a median and quartiles of age in a group of several hundred people
 are shared by many and point to no one. A maximum income, or the range of a
 variable in a small subgroup, can point to one person. Leave min and max out
-unless you need them, and ask your data manager when you are unsure.
+unless you need them, and when you are unsure, ask a more experienced user who
+has access to the same project (see [How the upload works](#how-it-works)).
 
 ## Figures and curves {#figures-and-curves}
 
@@ -199,8 +208,10 @@ A figure is judged as if it were the table behind it:
 In English: for formats without table cells, such as figures and graphs, a good
 rule of thumb is that they would have at least 3 observations per cell if they
 were converted to tables. So every bar, point and histogram bin needs the
-minimum number of people behind it, and a plot with one mark per person
-(a scatterplot of individuals) cannot leave.
+minimum number of people behind it. DST's guidance does not ban scatterplots,
+but it warns that their outliers can identify people and suggests averages of,
+for example, 5 observations instead. This guide's advice: do not export a plot
+with one mark per person.
 
 DST's guidance (page 7) names three further things to watch:
 
@@ -212,7 +223,12 @@ DST's guidance (page 7) names three further things to watch:
   a risk table are table cells.
 - **Data stored inside the figure file:** the file must not carry the
   observations the figure was drawn from. The guidance suggests PDF as one way
-  to make sure.
+  to make sure. In R the real risk is interactive HTML output: a `plotly`
+  figure, a `DT` table or a `leaflet` map saved as `.html` (or rendered into a
+  Quarto or R Markdown HTML report) is an htmlwidget, and an htmlwidget stores
+  the data it was given inside the HTML file, not just the picture. Export
+  static figures (`ggsave()` to PDF or PNG) and build any interactive version
+  at home from the exported aggregated numbers.
 
 How to build figures that meet this is on [Figures](figures.qmd).
 
@@ -221,26 +237,34 @@ How to build figures that meet this is on [Figures](figures.qmd).
 A count of missing values is a cell like any other. If 1 to 4 people are
 missing on a variable, that count may not be repatriated. Merge it into another
 category, or hide it the way you hide any other small cell (and check that it
-cannot be worked out from the total). Agree the solution with your data manager
-if neither fits.
+cannot be worked out from the total). If neither fits, ask a more experienced
+user who has access to the same project.
 
 Make a quick overview of missing values, so you see the small cells immediately
 instead of adding figures up in your head:
 
 ```r
-colSums(is.na(df)) # number of NAs per column - spot any 1-4 at a glance
-table(df$income_cat, useNA = "always") # one column at a time; shows NA as its own category (otherwise hidden)
+df <- readRDS("path/to/analysis.rds") # the analysis dataset (Join extracts and define follow-up)
+
+colSums(is.na(df)) # number of NAs per column, over the whole dataset - spot any 1-4 at a glance
+table(df$sex, df$exposure, useNA = "always") # per group, as in the table you export; NA as its own row
+table(df$income_cat, df$exposure) # a column coded with a "Missing" category has no NA: check that row
 ```
 
-`table()` hides NA by default; `useNA = "always"` shows the NA row. See
-[Inspect your data: `table()` hides NA](inspect-data.qmd#the-values).
+The count that leaves DST is the one per group, so a whole-dataset count of 40
+can hide a 3 in one column of your table. `table()` hides NA by default;
+`useNA = "always"` shows the NA row. See [Inspect your data: `table()` hides
+NA](inspect-data.qmd#the-values). The socioeconomic recipes code missing values
+as a "Missing" category, not `NA`, so for those columns the "Missing" row is the
+cell to check.
 
 ## How the upload works {#how-it-works}
 
 You upload from the research machine. On its remote desktop there is a shortcut
 called "Hjemtag Filer" (retrieve files), which opens the repatriation tool of
 DDV App in the browser. There are three steps: upload the files, check them,
-then download them to your own computer through DDV App.
+then download them to your own computer in DDV App (Mit overblik -> Projekter ->
+your project -> Hjemtagelser).
 
 - The tool scans each file for possible microdata. The scan is a supplement:
   DST states that it "kan ikke erstatte manuel kontrol" (cannot replace a
@@ -249,15 +273,36 @@ then download them to your own computer through DDV App.
   contains. DST's control staff read it.
 - Before the files are released you confirm that they follow DST's rules.
 - Afterwards DST checks files with a risk message, files over 1 MB, files that
-  could not be scanned, and a random 10% of the rest.
+  could not be scanned, and, in addition, a random 10% of all files taken home.
 
 Give the files names that say what is in them (`table1_baseline.csv`, not
 `output.csv`): it helps the person who checks the file, and it helps you find
 it again.
 
 If you are in doubt about a file, DST's instruction is not to take it home
-until you have aggregated further or asked. General questions go to
-DDVHjemtag@dst.dk, described with made-up numbers, never with real data.
+until you have aggregated further or asked a more experienced user at your
+institution. That person must have access to the same project before you may
+show them your screen. General questions go to DDVHjemtag@dst.dk (give your
+ident and project number), described with made-up numbers, never with real data.
+
+## If something went out that should not have
+
+If you have broken DST's rules, or suspect you have, you must report it: DST
+calls this a duty to notify (*underretningspligt*). Tell both the person
+responsible for your institution's authorisation with DST
+(*autorisationsansvarlig*) and Danmarks Datavindue at DDVHjemtag@dst.dk. Give
+your ident, the project number, what went wrong, and the date and time. If files
+are involved, delete them at once from your computer, from DDV App and from any
+mailbox, and say in the email that you have done so. DST counts reporting it
+yourself as a mitigating circumstance.
+
+What happens next depends on what went out (PDF above, pages 13-15). For a
+table with too-small cells DST normally does not close access, but asks for an
+explanation. For microdata it closes access at once for you, and possibly for
+every project of the institution that owns the project. See also DST's
+[sanction
+rules](https://www.dst.dk/da/TilSalg/data-til-forskning/regler-og-datasikkerhed/sanktionsregler)
+(in Danish).
 
 ## Checklist before uploading
 
@@ -276,9 +321,11 @@ DDVHjemtag@dst.dk, described with made-up numbers, never with real data.
 - [ ] Descriptive filenames; no microdata in scripts or logs (no `pnr` values,
       no printed rows)
 - [ ] File type is on DST's approved list, with the right extension:
-      spreadsheets (xlsx, csv), text (txt), HTML, PDF, Word (docx), code (R,
-      SAS, Stata), images (png, jpg, svg, eps and others), presentations (pptx).
-      Not `.rds`, `.RData`, Parquet or JSON, and not a saved model object
+      spreadsheets (xlsx, csv), text (txt), HTML, PDF, Word (docx), LaTeX
+      (tex), logs (log), code (R, SAS, Stata), images (png, jpg, svg, eps and
+      others), presentations (pptx). Not `.rds`, `.RData`, Parquet or JSON,
+      not a saved model object, and not `.qmd`, `.Rmd` or `.md` (export the
+      code as `.R`, or the rendered report as HTML, PDF or docx)
 
 ## Next steps
 
