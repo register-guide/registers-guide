@@ -58,7 +58,7 @@ names with File Explorer. Two things are worth knowing:
 How to name the scripts in `R/` is covered in [Good coding
 practice](good-coding-practice.qmd).
 
-## Lazy or full loading: parquet is lazy, everything else is not {#lazy-vs-full}
+## Lazy or full loading {#lazy-vs-full}
 
 Every file type below loads one of two ways.
 
@@ -66,12 +66,14 @@ Every file type below loads one of two ways.
 entire file into RAM straight away. Fine for your own intermediate results;
 it would crash your session on a whole register.
 
-**Lazy loading** (parquet) opens a *connection* instead, and fetches rows only
-when you call `collect()`. That is what lets you work with registers of millions
-of rows.
+**Lazy loading** (`read_register()`, `read_parquet_dataset()`,
+`open_dataset()`, `read_parquet_duckdb()`, all on parquet) opens a *connection*
+instead, and fetches rows only when you call `collect()`. That is what lets you
+work with registers of millions of rows.
 
-How to write a query against a lazy connection is on [Read a
-register](extraction-step-by-step.qmd).
+Parquet alone does not make it lazy: arrow's `read_parquet()`, and fastreg's
+`read_parquet_file()` on fastreg 0.14.1 (the CRAN version), read the whole file
+into RAM ([versions](parquet-and-fastreg.qmd#fastreg-versions)).
 
 ::: {.callout-warning}
 **A full load of a large SAS file can cost you your session, and slows everyone
@@ -114,9 +116,11 @@ examples in this guide use.
 - **`read_parquet_dataset("path/to/folder/")` (fastreg):** the same table as
   `read_register()`, but you give the path to the folder. Use it for parquet
   that is not in fastreg's layout, such as a register without `year=`
-  subfolders or your own saved extracts (a single file:
-  `read_parquet_file("path/to/file.parquet")`). Without `year=` subfolders,
-  filter on a date column, not on `year`
+  subfolders or your own saved extracts. It needs a folder. For a single file
+  there is `read_parquet_file("path/to/file.parquet")`, but on fastreg 0.14.1
+  that one reads the whole file into RAM (see above); for a large single file,
+  `open_dataset("path/to/file.parquet")` stays lazy. Without `year=`
+  subfolders, filter on a date column, not on `year`
   ([why](parquet-and-fastreg.qmd#when-read-register-fails)).
 - **`open_dataset()` (arrow):** you write the path, e.g.
   `open_dataset("path/to/bef/")`. It works on any parquet without fastreg, but
