@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-06">
+<meta name="dcterms.date" content="2026-12-10">
 <meta name="description" content="Is your register-based estimate robust? Change one choice at a time, and probe unmeasured confounding with negative control outcomes and active comparators.">
 
 <title>Sensitivity analyses in register studies – Register Guide</title>
@@ -661,7 +661,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 10, 2026</p>
     </div>
   </div>
   
@@ -675,9 +675,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <p>Use this page once your main analysis runs and you want to know how much the estimate depends on the choices you made. It covers changing one choice at a time, and two design checks for confounding you cannot measure. You need your main model from <a href="./regression.html">Regression</a>, <a href="./time-to-event.html">Time-to-event</a> or <a href="./rates-poisson.html">Rates and rate ratios</a>; when you are done you have a set of supplementary estimates to report next to it.</p>
 <p><strong>Before this page:</strong> <code>df</code>, the analysis-ready dataset saved as <code>path/to/analysis.rds</code> (<a href="./joins.html">Join extracts and define follow-up</a>).</p>
-<p>Register data lacks important lifestyle variables (smoking, BMI, alcohol, diet), so reviewers will ask how robust your result is. A <strong>sensitivity analysis</strong> repeats the main analysis under a different but plausible assumption and checks whether the conclusion holds. If it holds, the result stands stronger; if it collapses, you know a particular assumption is carrying the result, and you should be honest about that.</p>
+<p>Most registers lack important lifestyle variables (smoking, BMI, alcohol, diet; the Medical Birth Register records smoking and BMI, but only for women giving birth), so reviewers will ask how robust your result is. A <strong>sensitivity analysis</strong> repeats the main analysis under a different but plausible assumption and checks whether the conclusion holds. If it holds, the result is more convincing; if it collapses, you know a particular assumption is carrying the result, and you should be honest about that.</p>
 <p>Two principles: <strong>pre-specify</strong> your sensitivity analyses in the analysis plan (otherwise they look like fishing for a nice number), and <strong>report them alongside</strong> the main estimate, not instead of it.</p>
-<p><em>Variable names in the examples are generic - replace them with your own.</em> You rarely need new packages here: a sensitivity analysis is usually your main model run again with one changed choice.</p>
+<p><em>The code uses the columns of <code>analysis.rds</code>; <code>time_nco</code> and <code>nco_event</code> are new, and you build them yourself.</em> You rarely need new packages here: a sensitivity analysis is usually your main model run again with one changed choice.</p>
 <section id="robustness-checks-change-one-choice-at-a-time" class="level2">
 <h2 class="anchored" data-anchor-id="robustness-checks-change-one-choice-at-a-time">Robustness checks: change one choice at a time</h2>
 <p>Most sensitivity analyses consist of changing one choice at a time and seeing whether the conclusion moves:</p>
@@ -705,7 +705,7 @@ Exposure definition
 Are you capturing real use or just one incidental purchase?
 </td>
 <td>
-Require <strong>2 filled prescriptions</strong> instead of 1
+Require <strong>2 filled prescriptions</strong> instead of 1 (see <a href="./medication.html#defining-users">Medication</a>)
 </td>
 </tr>
 <tr>
@@ -716,7 +716,7 @@ Outcome definition
 Strict vs.&nbsp;broad capture of the outcome
 </td>
 <td>
-Only <strong>primary diagnosis</strong> vs.&nbsp;also secondary diagnoses
+Only <strong>primary diagnosis</strong> vs.&nbsp;also secondary diagnoses (see <a href="./outcomes.html#what-counts">Outcomes</a>)
 </td>
 </tr>
 <tr>
@@ -738,7 +738,18 @@ Restriction / lag time
 Reduce reverse causation and protopathic bias (early symptoms of a not yet diagnosed outcome lead to the exposure)
 </td>
 <td>
-Start follow-up <strong>6-12 months</strong> after index, so both the early events and the person-time before the lag are left out
+Start follow-up <strong>6-12 months</strong> after index, so both the early events and the person-time before the lag are left out (follow-up starts in <a href="./joins.html#follow-up-time">Join extracts and define follow-up</a>)
+</td>
+</tr>
+<tr>
+<td>
+Lookback / washout
+</td>
+<td>
+Does the covariate or new-user definition depend on how far back you look?
+</td>
+<td>
+Comorbidity lookback of <strong>5 vs.&nbsp;10 years</strong> (see <a href="./comorbidity.html">Comorbidity</a>); a longer washout before the first prescription (see <a href="./medication.html#roles">Medication</a>)
 </td>
 </tr>
 <tr>
@@ -746,7 +757,7 @@ Start follow-up <strong>6-12 months</strong> after index, so both the early even
 Missing data
 </td>
 <td>
-Does the estimate hold without the imputation assumptions?
+Does the estimate depend on how missing values are handled?
 </td>
 <td>
 <strong>Complete-case</strong> vs.&nbsp;<strong>multiple imputation</strong> (see <a href="./missing-data.html">Missing data</a>)
@@ -760,21 +771,21 @@ Censoring / follow-up
 Is dropout informative?
 </td>
 <td>
-Alternative censoring rule, or <strong>IPCW</strong> (weighting against selective dropout, see <a href="./weighting-iptw.html">inverse probability (IP) weighting</a>)
+Alternative censoring rule, or <strong>inverse probability of censoring weighting (IPCW)</strong> (weighting against selective dropout, see <a href="./weighting-iptw.html">IP weighting</a>)
 </td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>The conclusion need not be <em>numerically identical</em> across the analyses - it just has to <strong>point the same way</strong>. A hazard ratio moving from 1.8 to 1.6 is robust; one shifting from 1.8 to 0.9 means the changed choice is carrying the result.</p>
+<p>The conclusion need not be <em>numerically identical</em> across the analyses, but it has to <strong>tell the same story</strong>: same direction and similar size. A hazard ratio moving from 1.8 to 1.6 is robust; one shrinking to 1.1, or flipping to 0.9, means the changed choice is carrying the result.</p>
 </section>
 <section id="probe-for-unmeasured-confounding" class="level2">
 <h2 class="anchored" data-anchor-id="probe-for-unmeasured-confounding">Probe for unmeasured confounding</h2>
-<p>The checks above vary your <strong>choices</strong>. But register data also lacks variables you do not have at all (smoking, BMI, etc.). Two design checks are widely used against that kind of unmeasured confounding: a negative control outcome can reveal it, and an active comparator can reduce it.</p>
+<p>The checks above vary your <strong>choices</strong>. But for most cohorts there are also variables you do not have at all (smoking, BMI, etc.). Two design checks are widely used against that kind of unmeasured confounding: a negative control outcome can reveal it, and an active comparator can reduce it.</p>
 <section id="negative-control-outcome" class="level3">
 <h3 class="anchored" data-anchor-id="negative-control-outcome">Negative control outcome</h3>
 <p><strong>Idea:</strong> pick an extra outcome the exposure <strong>cannot possibly cause</strong>, but which is hit by the <strong>same hidden confounders</strong> as your real outcome. Run your main model on it. If you still find an “effect”, that is a <strong>warning flag</strong>: the groups are systematically different (<em>residual confounding</em>, i.e.&nbsp;confounding left after adjustment), and your main result is probably coloured by it too. If the estimate instead sits close to 1, it supports your main analysis, but it cannot rule out confounding that affects only your real outcome.</p>
-<p><strong>Example (healthy-vaccinee bias).</strong> Studies often find that influenza-vaccinated older adults have markedly <strong>lower all-cause mortality</strong>. But if you look at mortality <strong>outside the influenza season</strong> - a negative control outcome, because the vaccine cannot protect against influenza when there is no influenza - they are <em>still</em> “protected”. That reveals the vaccinated are healthier and more resourceful to begin with (<em>healthy-vaccinee bias</em>), not that the vaccine itself lowers all-cause mortality that much. Jackson and colleagues ran this check, as described by Lipsitch et al.&nbsp;(see Read more).</p>
+<p><strong>Example (healthy-vaccinee bias).</strong> Studies often find that influenza-vaccinated older adults have markedly <strong>lower all-cause mortality</strong>. But if you look at mortality <strong>outside the influenza season</strong> - a negative control outcome, because the vaccine cannot protect against influenza when there is no influenza - they look protected there too, and most strongly <em>before</em> the season starts: a relative risk of death of 0.39 before the season and 0.56 during it (<a href="https://doi.org/10.1093/ije/dyi274">Jackson et al.&nbsp;2006</a>, abstract). That reveals the vaccinated are healthier and more resourceful to begin with (<em>healthy-vaccinee bias</em>), not that the vaccine itself lowers all-cause mortality that much. Lipsitch et al.&nbsp;describe this check (see Read more).</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(survival) <span class="co"># coxph(), Surv()</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/analysis.rds"</span>) <span class="co"># analysis-ready dataset, one row per person (per person and index date if matched with replacement)</span></span>
@@ -782,17 +793,20 @@ Alternative censoring rule, or <strong>IPCW</strong> (weighting against selectiv
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Main analysis: the effect on the REAL outcome</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">coxph</span>(<span class="fu">Surv</span>(time_days, outcome) <span class="sc">~</span> exposure <span class="sc">+</span> age <span class="sc">+</span> sex, <span class="at">data =</span> df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Then the negative control outcome, which needs two columns that <code>analysis.rds</code> does not have:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Negative control outcome: the EXACT same model, but an outcome the exposure cannot affect</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># (here e.g.: death outside the influenza season). A clear "effect" here = a confounding warning.</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># It needs its OWN follow-up: build time_nco and nco_event first, exactly like time_days and</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># outcome in Join extracts and define follow-up (joins.qmd#follow-up-time), but with the NCO date in place of event_date.</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">coxph</span>(<span class="fu">Surv</span>(time_nco, nco_event) <span class="sc">~</span> exposure <span class="sc">+</span> age <span class="sc">+</span> sex, <span class="at">data =</span> df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Negative control outcome (NCO): the EXACT same model, but an outcome the exposure cannot affect,</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># e.g. a diagnosis with no plausible link to the exposure but the same confounders.</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># A clear "effect" here = a confounding warning.</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># It needs its OWN follow-up: build time_nco and nco_event first, exactly like time_days and</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># outcome in Join extracts and define follow-up (joins.qmd#follow-up-time), but with the NCO date in place of event_date.</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># An NCO defined by calendar period, like the influenza example, needs follow-up split</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># into periods instead (rates-poisson.qmd#rates-over-time).</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">coxph</span>(<span class="fu">Surv</span>(time_nco, nco_event) <span class="sc">~</span> exposure <span class="sc">+</span> age <span class="sc">+</span> sex, <span class="at">data =</span> df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="active-comparator-new-user" class="level3">
 <h3 class="anchored" data-anchor-id="active-comparator-new-user">Active comparator (new user)</h3>
-<p><strong>Idea:</strong> instead of comparing drug users with <strong>non-users</strong> (who are wildly different - they do not even have the indication), compare them with <strong>new users of an alternative drug for the same condition</strong>. Both groups then share the indication, so <em>confounding by indication</em> is sharply reduced. “New user” means both start treatment at index, so you do not mix newly started and long-term users (<em>prevalent-user bias</em>).</p>
-<p><strong>Example.</strong> You study whether glucagon-like peptide-1 (GLP-1) receptor agonists (glucose-lowering drugs for type 2 diabetes) affect the risk of an outcome. If you compare against <strong>non-users</strong>, you are really comparing people with and without treatment-requiring diabetes - two wildly different groups, where the disease itself confounds the picture. If you instead compare against new users of dipeptidyl peptidase-4 (DPP-4) inhibitors (another class of glucose-lowering drugs for the same condition), the groups are far more alike on indication and disease severity, and the estimate is less coloured by <em>why</em> people are on treatment.</p>
-<p>Active comparator is about how you build the cohort (<a href="./build-study-population.html">Build your study population</a>). The choice between a general population and an active comparison group, and the risk-set matching, are on <a href="./comparison-cohort.html#the-design-choices">Comparison cohort</a>. The guide has no worked code for a new-user design.</p>
+<p><strong>Idea:</strong> instead of comparing drug users with <strong>non-users</strong> (who differ systematically: they do not even have the indication), compare them with <strong>new users of an alternative drug for the same condition</strong>. Both groups then share the indication, so <em>confounding by indication</em> is reduced. “New user” means both start treatment at index, so you do not mix newly started and long-term users (<em>prevalent-user bias</em>).</p>
+<p><strong>Example.</strong> You study whether glucagon-like peptide-1 (GLP-1) receptor agonists (glucose-lowering drugs for type 2 diabetes) affect the risk of an outcome. If you compare against <strong>non-users</strong>, you are really comparing people with and without treatment-requiring diabetes - two very different groups, where the disease itself confounds the picture. If you instead compare against new users of dipeptidyl peptidase-4 (DPP-4) inhibitors (another class of glucose-lowering drugs for the same condition), the groups are far more alike on indication and disease severity, and the estimate is less coloured by <em>why</em> people are on treatment.</p>
+<p>You choose an active comparator when you plan the study (<a href="./plan-your-study.html#comparator-cohort">Plan your study: who do you compare with?</a>). The choice between a general population and an active comparison group, and the risk-set matching, are on <a href="./comparison-cohort.html#the-design-choices">Comparison cohort</a>. For “new user”, require a washout before the first dispensing (<a href="./medication.html#roles">Medication</a>). The guide has no worked code for a full new-user, active-comparator cohort.</p>
 <div class="callout callout-style-simple callout-note">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -803,6 +817,7 @@ Alternative censoring rule, or <strong>IPCW</strong> (weighting against selectiv
 </div>
 </div>
 </div>
+<p><strong>Next:</strong> every supplementary estimate leaves Statistics Denmark (DST) the same way as the main one, through output control: see <a href="./export.html">Output control and export</a>.</p>
 <div class="callout callout-style-simple callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">

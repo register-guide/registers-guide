@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-10">
 <meta name="description" content="Build a Table 1 of baseline characteristics with gtsummary in R and export it to Excel, Word or CSV for output control.">
 
 <title>Descriptive tables (Table 1) – Register Guide</title>
@@ -660,7 +660,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 10, 2026</p>
     </div>
   </div>
   
@@ -673,11 +673,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>A <strong>Table 1</strong> describes your study population: age, sex and other baseline variables, usually split by exposure. It is almost always the first table in a register-based paper. This page builds one from the analysis-ready dataset with the <a href="https://www.danieldsjoberg.com/gtsummary/"><code>gtsummary</code></a> package and writes the table to a file you can take through output control.</p>
-<p><strong>Before this page:</strong> <code>path/to/analysis.rds</code> (<a href="./joins.html">Join extracts and define follow-up</a>). The example table uses <code>exposure</code>, <code>age</code>, <code>sex</code> and <code>nmi</code> (from <a href="./nmi.html">Nordic Multimorbidity Index</a>); swap in your own covariates.</p>
-<p><em>Paths and variable names in the examples are generic - replace them with your own.</em> <code>gtsummary</code> - and <code>huxtable</code>, if you want to export to Excel - must be installed in your R environment on DST (Statistics Denmark); if they are not, contact your data manager.</p>
+<p><strong>Before this page:</strong> <code>path/to/analysis.rds</code> (<a href="./joins.html">Join extracts and define follow-up</a>). The example table uses <code>exposure</code> (1 = exposed, 0 = comparison), <code>age</code> at the index date, <code>sex</code> and <code>nmi</code> (the Nordic Multimorbidity Index, a mortality-risk score, from <a href="./nmi.html">Nordic Multimorbidity Index</a>); swap in your own covariates. The dataset also has <code>education_cat</code>, <code>occupation_cat</code> and <code>income_cat</code> (<a href="./socioeconomic-variables.html">Socioeconomic variables</a>); add them to <code>include =</code> and <code>label =</code> the same way.</p>
+<p><em>Paths and variable names in the examples are generic - replace them with your own.</em> <code>gtsummary</code> must be installed in your R environment on DST (Statistics Denmark). To export to Excel you also need <code>huxtable</code> and <code>openxlsx</code>; to export to Word, <code>flextable</code>. If they are not installed, contact your data manager. The code was checked with gtsummary 2.6.1; see your version with <code>packageVersion("gtsummary")</code>.</p>
 <section id="starting-point" class="level2">
 <h2 class="anchored" data-anchor-id="starting-point">Starting point</h2>
-<p>Your analysis-ready dataset has one row per person, or one row per person and index date if your comparison group was matched with replacement.</p>
+<p>Your analysis-ready dataset has one row per person, or one row per person and index date if your comparison group was matched with replacement. <code>tbl_summary()</code> counts rows. If one person can appear more than once, the comparison and Overall columns count person-index-date rows, not people: say so in the table footnote, and report the number of distinct people too (<code>n_distinct(df$pnr[df$exposure == 0])</code>).</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;% (pipe)</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gtsummary) <span class="co"># tbl_summary() + export functions</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -687,23 +687,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="example">Build the table with <code>tbl_summary()</code></h2>
 <p><code>tbl_summary()</code> summarises the variables you point it at. With <code>by =</code> you split the table into columns by a group (e.g.&nbsp;exposure).</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>table1 <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_summary</span>(</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> exposure, <span class="co"># one column per group (omit for an overall table)</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">include =</span> <span class="fu">c</span>(age, sex, nmi), <span class="co"># variables to include</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">statistic =</span> <span class="fu">list</span>(</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>      <span class="fu">all_continuous</span>() <span class="sc">~</span> <span class="st">"{median} ({p25}, {p75})"</span>,</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>      <span class="fu">all_categorical</span>() <span class="sc">~</span> <span class="st">"{n} ({p}%)"</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">digits =</span> <span class="fu">all_continuous</span>() <span class="sc">~</span> <span class="dv">1</span>, <span class="co"># number of decimals for continuous numbers</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">label =</span> <span class="fu">list</span>(age <span class="sc">~</span> <span class="st">"Age (years)"</span>, sex <span class="sc">~</span> <span class="st">"Sex"</span>, nmi <span class="sc">~</span> <span class="st">"NMI score"</span>), <span class="co"># nice variable names</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">missing =</span> <span class="st">"ifany"</span>, <span class="co"># show an "unknown" row if values are missing</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">missing_text =</span> <span class="st">"Missing"</span> <span class="co"># the text for that row</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_overall</span>() <span class="sc">%&gt;%</span> <span class="co"># add an "Overall" column: ALL participants combined (both groups)</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bold_labels</span>() <span class="sc">%&gt;%</span> <span class="co"># bold the variable names</span></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">modify_header</span>(label <span class="sc">~</span> <span class="st">"**Variable**"</span>) <span class="co"># text in the header of the variable column (your choice)</span></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>table1 <span class="co"># print the table (display it)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">exposure =</span> <span class="fu">factor</span>(exposure, <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>),</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                           <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Exposed"</span>, <span class="st">"Unexposed"</span>))) <span class="sc">%&gt;%</span> <span class="co"># column headings instead of 1/0</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_summary</span>(</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> exposure, <span class="co"># one column per group (omit for an overall table)</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">include =</span> <span class="fu">c</span>(age, sex, nmi), <span class="co"># variables to include</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">statistic =</span> <span class="fu">list</span>(</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>      <span class="fu">all_continuous</span>() <span class="sc">~</span> <span class="st">"{median} ({p25}, {p75})"</span>,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>      <span class="fu">all_categorical</span>() <span class="sc">~</span> <span class="st">"{n} ({p}%)"</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">digits =</span> <span class="fu">all_continuous</span>() <span class="sc">~</span> <span class="dv">1</span>, <span class="co"># number of decimals for continuous numbers</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">label =</span> <span class="fu">list</span>(age <span class="sc">~</span> <span class="st">"Age (years)"</span>, sex <span class="sc">~</span> <span class="st">"Sex"</span>, nmi <span class="sc">~</span> <span class="st">"NMI score"</span>), <span class="co"># labels shown in the table instead of the column names</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">missing =</span> <span class="st">"ifany"</span>, <span class="co"># add a row counting missing values, only if there are any</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">missing_text =</span> <span class="st">"Missing"</span> <span class="co"># the text for that row</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_overall</span>() <span class="sc">%&gt;%</span> <span class="co"># add an "Overall" column: ALL participants combined (both groups)</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bold_labels</span>() <span class="sc">%&gt;%</span> <span class="co"># bold the variable names</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">modify_header</span>(label <span class="sc">~</span> <span class="st">"**Variable**"</span>) <span class="co"># text in the header of the variable column (your choice)</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>table1 <span class="co"># look at it before you export</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The “Missing” row is the number of people with no value for each variable; reporting it is part of STROBE (Strengthening the Reporting of Observational Studies in Epidemiology), the reporting guideline for observational studies (item 14b: “Indicate the number of participants with missing data for each variable of interest”, <a href="https://doi.org/10.1371/journal.pmed.0040297">Vandenbroucke et al. 2007</a>). How to handle the missing values in the analysis itself is on <a href="./missing-data.html">Missing data</a>.</p>
 <details>
 <summary>
 How <code>tbl_summary()</code> picks the statistics, and what each argument does
@@ -712,12 +715,12 @@ How <code>tbl_summary()</code> picks the statistics, and what each argument does
 <li><strong><code>tbl_summary()</code> detects the variable type itself</strong> from the column’s contents and picks a suitable statistic:
 <ul>
 <li>factor and character variables - and numeric variables with <strong>fewer than 10 unique values</strong> - become <em>categorical</em> and are shown as <code>{n} ({p}%)</code> (count and percentage);</li>
-<li>other numeric variables become <em>continuous</em> and are shown as <code>{median} ({p25}, {p75})</code> (median and quartiles, i.e.&nbsp;interquartile range, IQR);</li>
+<li>other numeric variables become <em>continuous</em> and are shown as <code>{median} ({p25}, {p75})</code> (median with the 25th and 75th percentiles, i.e.&nbsp;the quartiles that bound the interquartile range, IQR);</li>
 <li>variables coded <code>0/1</code>, <code>yes/no</code> or <code>TRUE/FALSE</code> become <em>dichotomous</em> and are shown with only the one (“yes”) row.</li>
 </ul></li>
 <li><strong><code>statistic =</code> is therefore optional.</strong> Omit the line entirely and you get exactly the default display above. It is only included to show how you <em>change</em> it - for mean instead of median, write <code>all_continuous() ~ "{mean} ({sd})"</code>.</li>
 <li>In <code>gtsummary</code> the tilde <code>~</code> means “assign”: <code>what ~ value</code>. E.g. <code>age ~ "Age (years)"</code> gives the <code>age</code> variable the label “Age (years)”, and <code>all_continuous() ~ "{mean} ({sd})"</code> sets that statistic for all continuous variables.</li>
-<li><code>all_continuous()</code> / <code>all_categorical()</code> mean “all continuous” resp. “all categorical” variables, so the rule applies to all of them at once.</li>
+<li><code>all_continuous()</code> and <code>all_categorical()</code> select all continuous and all categorical variables, so one rule covers all of them.</li>
 <li><code>digits</code> controls the number of decimals (here 1 for the continuous variables).</li>
 <li><code>add_overall()</code> adds an <strong>Overall column</strong> with all participants combined (both groups in one column), next to the per-group columns - handy for showing the total count and overall distribution. Omit it if you only want the groups.</li>
 </ul>
@@ -726,7 +729,7 @@ How <code>tbl_summary()</code> picks the statistics, and what each argument does
 <summary>
 Should you add p-values?
 </summary>
-<p>You can add a p-value column with <code>add_p()</code>. You can either run it <strong>afterwards</strong> on the finished <code>table1</code> (as here), or insert <code>add_p()</code> into the chain above right after <code>tbl_summary()</code> - the result is the same. Note that hypothesis tests in a plain baseline table are often discouraged (with large register populations they do not test what people assume). Use them deliberately.</p>
+<p>You can add a p-value column with <code>add_p()</code>. You can either run it <strong>afterwards</strong> on the finished <code>table1</code> (as here), or insert <code>add_p()</code> into the chain above right after <code>tbl_summary()</code> - the result is the same. The STROBE reporting guideline says “significance tests should be avoided in descriptive tables” (<a href="https://doi.org/10.1371/journal.pmed.0040297">Vandenbroucke et al.&nbsp;2007, item 14a</a>). It adds that p-values are not a way to choose which confounders to adjust for: even a small difference in a strong confounder can matter. And with a large register population almost every difference is “significant”. Add one only if a journal asks for it.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>table1 <span class="sc">%&gt;%</span>           <span class="co"># take the already-built table ...</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_p</span>()            <span class="co"># ... and add a column of p-values</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
@@ -740,23 +743,39 @@ Should you add p-values?
 <p>Anything leaving DST must go through output control, and the rules are on <a href="./export.html">Output control and export</a>. Before you write the file, check three things in the table:</p>
 <ul>
 <li><strong>Small cells.</strong> Every count, including the “Missing” row, must be at least 5 (DST’s minimum is 3, some registers require 5; this guide uses 5, see <a href="./export.html">Output control and export</a>).</li>
-<li><strong>Hidden numbers.</strong> If you hide a count, the Overall column and the N in the header can give it back. See <a href="./export.html#back-calculation">a hidden number must not be possible to work out</a>.</li>
+<li><strong>Hidden numbers.</strong> If you hide a count, hide the percentage next to it too: with the N in the header it gives the count back. The Overall column and the other groups can also give it back. See <a href="./export.html#back-calculation">a hidden number must not be possible to work out</a>.</li>
 <li><strong>Median and quartiles.</strong> DST allows percentiles only when they cannot point to a person. In a large group that is not a problem; in a small subgroup, report mean (SD) or leave the row out. See <a href="./export.html#min-max-median">min, max, median and percentiles</a>.</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># To Excel: as_hux_xlsx() requires the huxtable package to be INSTALLED</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># (you don't need to call library(huxtable) yourself - gtsummary uses it behind the scenes).</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>table1 <span class="sc">%&gt;%</span> <span class="fu">as_hux_xlsx</span>(<span class="at">file =</span> <span class="st">"output/table1.xlsx"</span>) <span class="co"># write the table to a .xlsx file in output/</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># To Word: requires the flextable package installed</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>table1 <span class="sc">%&gt;%</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_flex_table</span>() <span class="sc">%&gt;%</span> <span class="co"># convert to a flextable object ...</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  flextable<span class="sc">::</span><span class="fu">save_as_docx</span>(<span class="at">path =</span> <span class="st">"output/table1.docx"</span>) <span class="co"># ... and write it to a .docx file</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Works ALWAYS without extra packages (base R): turn the table into a data frame and save as CSV</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>table1 <span class="sc">%&gt;%</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">%&gt;%</span> <span class="co"># the table as a plain data frame</span></span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write.csv</span>(<span class="st">"output/table1.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>) <span class="co"># a CSV opens directly in Excel</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>If <code>huxtable</code> or <code>flextable</code> is not available on DST, use the CSV route (base R, no packages needed) or contact your data manager.</p>
+<p>The counts behind the table, so you do not have to read every cell by eye:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;%, count(), summarise()</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Every n must be at least 5</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span> <span class="fu">count</span>(exposure, sex) <span class="co"># one row per cell of the sex rows (NA = the Missing row)</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(exposure) <span class="sc">%&gt;%</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">c</span>(age, sex, nmi), <span class="sc">~</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(.x)))) <span class="co"># the Missing row of each variable, per group</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Then write the file:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gtsummary) <span class="co"># export functions</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="st">"output"</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>) <span class="co"># the folder for files you send to output control; nothing happens if it exists</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># To Excel: as_hux_xlsx() needs huxtable and openxlsx installed</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co"># (no library() call needed for them: gtsummary loads them itself).</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>table1 <span class="sc">%&gt;%</span> <span class="fu">as_hux_xlsx</span>(<span class="at">file =</span> <span class="st">"output/table1.xlsx"</span>) <span class="co"># write the table to a .xlsx file in output/</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co"># To Word: requires the flextable package installed</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>table1 <span class="sc">%&gt;%</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_flex_table</span>() <span class="sc">%&gt;%</span> <span class="co"># convert to a flextable object ...</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  flextable<span class="sc">::</span><span class="fu">save_as_docx</span>(<span class="at">path =</span> <span class="st">"output/table1.docx"</span>) <span class="co"># ... and write it to a .docx file</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Without Excel or Word packages: turn the table into a data frame and save as CSV.</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="co"># The CSV cannot show bold text, so the markdown that bold_labels() and the headers</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="co"># use (** and __) and the line break before "N =" would land in the file as text.</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>table1 <span class="sc">%&gt;%</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">modify_header</span>(label <span class="sc">~</span> <span class="st">"Variable"</span>, <span class="fu">all_stat_cols</span>() <span class="sc">~</span> <span class="st">"{level} (N = {n})"</span>) <span class="sc">%&gt;%</span> <span class="co"># plain headers: no ** and no line break</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>(<span class="at">include =</span> <span class="sc">-</span>tab_style_bold) <span class="sc">%&gt;%</span> <span class="co"># the table as a data frame, without the bold step (no __ around labels)</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write.csv</span>(<span class="st">"output/table1.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">na =</span> <span class="st">""</span>) <span class="co"># empty cells stay empty, not "NA"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>If <code>huxtable</code>, <code>openxlsx</code> or <code>flextable</code> is not available on DST, use the CSV route (no extra packages needed) or contact your data manager.</p>
 </section>
 <section id="alternative-package" class="level2">
 <h2 class="anchored" data-anchor-id="alternative-package">Alternative package</h2>

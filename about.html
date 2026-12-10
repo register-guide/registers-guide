@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-07">
+<meta name="dcterms.date" content="2026-12-10">
 <meta name="description" content="Who has contributed to the register guide, how the AI assistant Claude Code was used to write and check it, and how the code examples have been tested.">
 
 <title>About the guide and its contributors – Register Guide</title>
@@ -143,6 +143,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#people" id="toc-people" class="nav-link active" data-scroll-target="#people">People</a></li>
   <li><a href="#ai-assistance" id="toc-ai-assistance" class="nav-link" data-scroll-target="#ai-assistance">AI assistance</a></li>
   <li><a href="#how-the-code-has-been-tested" id="toc-how-the-code-has-been-tested" class="nav-link" data-scroll-target="#how-the-code-has-been-tested">How the code has been tested</a></li>
+  <li><a href="#reusing-the-guide" id="toc-reusing-the-guide" class="nav-link" data-scroll-target="#reusing-the-guide">Reusing the guide</a></li>
   <li><a href="#found-a-mistake" id="toc-found-a-mistake" class="nav-link" data-scroll-target="#found-a-mistake">Found a mistake?</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/register-guide/registers-guide/edit/main/about.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/register-guide/registers-guide/blob/main/about.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/register-guide/registers-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -169,7 +170,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 7, 2026</p>
+      <p class="date">December 10, 2026</p>
     </div>
   </div>
   
@@ -194,16 +195,20 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="ai-assistance" class="level2">
 <h2 class="anchored" data-anchor-id="ai-assistance">AI assistance</h2>
-<p>Much of the text, the code examples and the variable descriptions were drafted in collaboration with <strong>Claude Code</strong>, an AI coding assistant from Anthropic, using the Claude models available during 2026. Claude also does much of the checking: comparing variable descriptions with DST’s (Statistics Denmark’s) documentation, running code examples on synthetic data and reviewing contributions before they were merged. Claude never has access to real register data.</p>
-<p>Sara decides what goes in and is responsible for the content.</p>
+<p>Much of the text, the code examples and the variable descriptions were drafted in collaboration with <strong>Claude Code</strong>, an AI coding assistant from Anthropic, using the Claude models available during 2026. Claude also does much of the checking: comparing variable descriptions with DST’s (Statistics Denmark’s) documentation, running code examples on synthetic data and reviewing contributions before they are merged. Claude never has access to real register data.</p>
+<p>Sara Schwartz decides what goes in and is responsible for the content.</p>
 </section>
 <section id="how-the-code-has-been-tested" class="level2">
 <h2 class="anchored" data-anchor-id="how-the-code-has-been-tested">How the code has been tested</h2>
 <ul>
 <li>Many but not all of the coding examples have been run on DST. We are working on marking this on the examples.</li>
-<li>All relevant code examples are run on synthetic data from the <a href="https://github.com/sara-schwartz/fiktive"><code>fiktive</code></a> package, with <a href="https://github.com/register-guide/registers-guide/blob/main/tools/run-on-fiktive.R"><code>tools/run-on-fiktive.R</code></a>. Synthetic data shows that the code runs, not that it gives the right answer on real registers. Not run: pseudocode, single lines shown out of a pipeline, and code that needs files only DST has.</li>
+<li>All relevant code examples are run on synthetic data from the <a href="https://github.com/sara-schwartz/fiktive"><code>fiktive</code></a> package, with <a href="https://github.com/register-guide/registers-guide/blob/main/tools/run-on-fiktive.R"><code>tools/run-on-fiktive.R</code></a>. Synthetic data shows that the code runs, not that it gives the right answer on real registers. Where a page starts from something you already have (your cohort, an extract saved on another page), a small setup script builds it from the synthetic registers first; the page’s own code is not changed. Not run: pseudocode, single lines shown out of a pipeline, and code that needs files only DST has.</li>
 <li>Neither guarantees that the code works on your delivery. Column names, formats and years differ between projects, so check the code against your own data.</li>
 </ul>
+</section>
+<section id="reusing-the-guide" class="level2">
+<h2 class="anchored" data-anchor-id="reusing-the-guide">Reusing the guide</h2>
+<p>The text and code are licensed under <a href="https://github.com/register-guide/registers-guide/blob/main/LICENSE.md">Creative Commons Attribution 4.0 (CC BY 4.0)</a>: you may copy and adapt them, also in your own project code, as long as you credit the guide.</p>
 </section>
 <section id="found-a-mistake" class="level2">
 <h2 class="anchored" data-anchor-id="found-a-mistake">Found a mistake?</h2>

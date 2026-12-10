@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-10">
 <meta name="description" content="Log in to the Statistics Denmark (DST) research server via remote.dst.dk and Remote Desktop, set up your project folder and RStudio, and log off correctly.">
 
 <title>Log in to Statistics Denmark (DST) – Register Guide</title>
@@ -667,7 +667,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 10, 2026</p>
     </div>
   </div>
   
@@ -679,7 +679,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Use this page the first time you log in to the research server at Statistics Denmark (DST), and come back to it for the log-off routine. It takes you from the browser login to an RStudio project in your own folder. It assumes you already have access: a personal ident, a project number, and the FortiToken app that gives you the one-time code. When you are done you can run R code on the server and you know the rules that apply while you do.</p>
+<p>Use this page the first time you log in to the research server at Statistics Denmark (DST), and come back to it for the log-off routine. It takes you from the browser login to an RStudio project in your own folder. It assumes you already have access: a personal ident, a project number, and the FortiToken app that gives you the one-time code. Access is arranged through your project at an authorised institution; applying for it is outside this guide. If you have the ident but not the token yet, DST’s quick start for new researchers (“Kvik Start for nye forskere”) and its FortiToken guides are on <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/analyseplatform/forskermaskinen">DST’s page about the research machines</a>. When you are done you can run R code on the server and you know the rules that apply while you do.</p>
 <p>DST’s own connection guides (PDF, in Danish, with screenshots) for Windows, Mac and Linux are listed on <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/analyseplatform/forskermaskinen">DST’s page about the research machines</a>. The steps below follow them.</p>
 <section id="connect-to-the-server" class="level2">
 <h2 class="anchored" data-anchor-id="connect-to-the-server">Connect to the server</h2>
@@ -687,6 +687,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 class="anchored" data-anchor-id="step-1---install-windows-app-mac-only">Step 1 - Install Windows App (Mac only)</h3>
 <p>On a Mac, open the App Store, search for “Windows App” (from Microsoft) and install it.</p>
 <p>On Windows you install nothing: the login page downloads an <code>.rdp</code> file, and you open it.</p>
+<p>On Linux, DST’s guide uses Remmina (preinstalled on the Ubuntu version the guide shows), and you enter <code>dstfse</code> as the domain instead of writing it in front of the user name.</p>
 </section>
 <section id="step-2---log-in" class="level3">
 <h3 class="anchored" data-anchor-id="step-2---log-in">Step 2 - Log in</h3>
@@ -695,7 +696,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Enter your ident (4 letters) as username and your code for remote.dst.dk as password.</li>
 <li>Enter the 6-digit token code shown in the FortiToken Mobile app on your phone.</li>
 <li>Click the server you want to connect to. You see only the buttons you have access to. For R, choose <strong>Python/R</strong>. If you choose <strong>FSE Windows</strong> instead, you land on a selection desktop and click through to Python/R from there.</li>
-<li>Log in to the server with your project ident, which is your ident followed by the project number: <code>dstfse\abcd123456</code> (or <code>abcd123456@dstfse.local</code>), and the password for that project user. Do not tick “remember my credentials”: DST’s guide warns that it gives problems when you change password.</li>
+<li>Log in to the server with your project ident, which is your ident followed by the project number: <code>dstfse\abcd712345</code> (or <code>abcd712345@dstfse.local</code>), and the password for that project user. Do not tick “remember my credentials”: DST’s guide warns that it gives problems when you change password.</li>
+<li>The first time you connect, expect a few security prompts: a warning that the connection or certificate cannot be verified, and on a Mac a request for your Mac’s own user name and password. DST’s connection guide for your system shows each one and what to click. On Windows, if the login box shows the wrong user, choose “More choices”, then “Use a different account”. If the browser offers to save your remote.dst.dk password, say no.</li>
 </ol>
 </section>
 <section id="login-fails" class="level3">
@@ -708,14 +710,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <pre><code>E:/workdata/[projectnumber]/workspaces/[your-name]/</code></pre>
 <p>Recommended structure within your folder:</p>
 <pre><code>[your-name]/
-  [your-project-name]/
-    R/              ← all your scripts (.R files)
-    datasets/       ← intermediate results (.rds files, local to DST only)
-    output/         ← tables and figures ready for repatriation</code></pre>
+└── [your-project-name]/ # one RStudio project per study
+    ├── R/               # your analysis scripts (01_, 02_, …)
+    ├── datasets/        # your own intermediate results (.rds)
+    └── output/          # tables, figures and logs</code></pre>
+<p>Everything here stays on DST. Only results that pass DST’s output control leave the server (<a href="./export.html">Output control and export</a>).</p>
 </section>
 <section id="mac-keyboard" class="level3">
 <h3 class="anchored" data-anchor-id="mac-keyboard">Step 4 - Mac keyboard: switch to Unicode mode at every connection</h3>
-<p>On a Mac, special characters such as <code>`</code>, <code>$</code>, <code>\</code>, <code>@</code>, <code>{</code> and <code>}</code> do not come out right in the remote session by default. Switch the keyboard to Unicode mode with Ctrl + Cmd + U inside the remote window (or in the menu bar: Connections, then Keyboard Mode).</p>
+<p>On a Mac, special characters such as <code>`</code>, <code>$</code>, <code>\</code>, <code>@</code>, <code>{</code> and <code>}</code> do not come out right in the remote session by default. Switch the keyboard to Unicode mode with Ctrl + Cmd + U inside the remote window (or in the menu bar: Connections, then Keyboard Mode). The shortcuts below are for a Danish Mac keyboard.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -769,13 +772,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>Do not save the workspace:</strong> under General, set “Save workspace to .RData on exit” to Never. Otherwise RStudio asks “Save workspace image?” every time you close it; the answer is always No.</li>
 <li><strong>Optional, for a faster start:</strong> under Packages, uncheck “Enable packages pane”. You use <code>library()</code> and <code>install.packages()</code> in the code anyway.</li>
 </ul>
-<div id="update-duckplyr" class="callout callout-style-simple callout-important">
-<div class="callout-body d-flex">
+<div id="update-duckplyr" class="callout callout-style-simple callout-important callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
-<div class="callout-body-container">
-<p><strong>Using duckplyr? Reinstall it at the start of every session</strong></p>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Using duckplyr (read_parquet_duckdb(), osdc, or fastreg 0.14.3 or newer)? Reinstall it at the start of every session
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
 <p><code>duckplyr</code> is the package behind <code>read_parquet_duckdb()</code> and behind <code>read_register()</code> from fastreg 0.14.3 (<a href="./parquet-and-fastreg.html#fastreg-versions">which version you have</a>). The CRAN release of fastreg, 0.14.1, does not use it.</p>
 <p>DST has <code>duckplyr</code> pre-installed, but in an old version that is missing functionality. Install the current version from CRAN, and repeat after every log-out or server reset: the reset puts the old pre-installed version back.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"duckplyr"</span>, <span class="st">"duckdb"</span>)) <span class="co"># current CRAN versions - run before library()</span></span>
@@ -805,6 +813,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>Log off the FSE Windows desktop</strong> in the same way, if you came in through it. Skip this step if you went straight to the Python/R desktop.</li>
 <li><strong>Log out of <a href="https://remote.dst.dk">remote.dst.dk</a> in your browser</strong> with the Logout button at the top of the page.</li>
 </ol>
+<p>DST restarts all servers early every Monday morning, which logs everyone off. Save your work before you leave on a Friday, and start long jobs early in the week so they can finish.</p>
 </section>
 <section id="next-steps" class="level2">
 <h2 class="anchored" data-anchor-id="next-steps">Next steps</h2>

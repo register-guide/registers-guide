@@ -6,8 +6,8 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
-<meta name="description" content="Overview of the analysis pages for Danish register studies in R: Table 1, figures, regression, Cox, Poisson rates, IPTW/IPCW, healthcare costs and sensitivity analyses.">
+<meta name="dcterms.date" content="2026-12-10">
+<meta name="description" content="Overview of the analysis pages for Danish register studies in R: choosing a model, missing data, Table 1, figures, regression, Cox, Poisson rates, inverse probability weighting, cost analysis and sensitivity analyses.">
 
 <title>Analysis of Danish register data – Register Guide</title>
 <style>
@@ -84,7 +84,7 @@ ul.task-list li input[type="checkbox"] {
 
 
 <meta property="og:title" content="Analysis of Danish register data">
-<meta property="og:description" content="Overview of the analysis pages for Danish register studies in R: Table 1, figures, regression, Cox, Poisson rates, IPTW/IPCW, healthcare costs and sensitivity analyses.">
+<meta property="og:description" content="Overview of the analysis pages for Danish register studies in R: choosing a model, missing data, Table 1, figures, regression, Cox, Poisson rates, inverse probability weighting, cost analysis and sensitivity analyses.">
 <meta property="og:site_name" content="Register Guide">
 </head>
 
@@ -611,7 +611,7 @@ ul.task-list li input[type="checkbox"] {
 
 <div>
   <div class="description">
-    Overview of the analysis pages for Danish register studies in R: Table 1, figures, regression, Cox, Poisson rates, IPTW/IPCW, healthcare costs and sensitivity analyses.
+    Overview of the analysis pages for Danish register studies in R: choosing a model, missing data, Table 1, figures, regression, Cox, Poisson rates, inverse probability weighting, cost analysis and sensitivity analyses.
   </div>
 </div>
 
@@ -622,7 +622,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 10, 2026</p>
     </div>
   </div>
   
@@ -637,7 +637,7 @@ ul.task-list li input[type="checkbox"] {
 <p>Once you have assembled your analysis dataset (<a href="./data-manipulation.html">Assemble and prepare the dataset</a>), you are ready to analyse. This section stays <strong>register-specific and practical</strong>: when to use what, which packages, and a minimal example - it does not teach statistical theory. For depth, see the <a href="https://www.epirhandbook.com/en/">Epidemiologist R Handbook</a>, <a href="https://r4ds.hadley.nz/">R for Data Science</a> and the introductory R course hosted by the Danish Diabetes and Endocrine Academy (DDEA) (see <a href="./learning-resources.html">Learning resources</a>).</p>
 <section id="pages-in-this-section" class="level2">
 <h2 class="anchored" data-anchor-id="pages-in-this-section">Pages in this section</h2>
-<p>Pick the pages that fit your study - not every study uses all of them. A usual order is: choose the analysis, decide how to handle missing data, describe the population (Table 1), fit the main model (regression, time-to-event or rates), then the sensitivity analyses. The <a href="./figures.html">figures</a> page can be used at any point. Read the output-control box below before you start.</p>
+<p>Pick the pages that fit your study - not every study uses all of them. A usual order is: choose the analysis, decide how to handle missing data, describe the population (Table 1), fit the main model (regression, time-to-event, rates or costs, with inverse probability weighting if you weight rather than adjust in the model), then the sensitivity analyses. The <a href="./figures.html">figures</a> page can be used at any point. Read the output-control box below before you start.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -650,7 +650,7 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td><a href="./choosing-analysis.html">Choosing a statistical analysis</a></td>
 <td>you have the dataset and need to pick a test or model</td>
-<td><code>stats</code> (base R)</td>
+<td><code>stats</code> (base R), <code>survival</code>, <code>tidycmprsk</code></td>
 </tr>
 <tr class="even">
 <td><a href="./missing-data.html">Missing data</a></td>
@@ -680,11 +680,11 @@ ul.task-list li input[type="checkbox"] {
 <tr class="odd">
 <td><a href="./rates-poisson.html">Rates and rate ratios (Poisson)</a></td>
 <td>you report events per person-time</td>
-<td><code>glm</code> (Poisson), <code>MASS::glm.nb</code>, <code>Epi</code>/<code>popEpi</code></td>
+<td><code>glm</code> (Poisson), <code>MASS::glm.nb</code></td>
 </tr>
 <tr class="even">
-<td><a href="./weighting-iptw.html">IP (inverse probability) weighting (IPTW and IPCW)</a></td>
-<td>you weight instead of matching or adjusting, or correct for censoring</td>
+<td><a href="./weighting-iptw.html">Inverse probability weighting (IPTW and IPCW)</a></td>
+<td>you control confounding with weights instead of matching or adjusting in the model, or correct for censoring</td>
 <td><code>WeightIt</code>, <code>cobalt</code></td>
 </tr>
 <tr class="odd">
@@ -705,14 +705,14 @@ ul.task-list li input[type="checkbox"] {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Output control decides what you can compute, not just what you can send.</strong> Only aggregated results leave DST (Statistics Denmark), and every table cell needs at least 5 people (DST’s minimum is 3, some registers require 5; this guide uses 5). Smaller cells may not be repatriated at all. That shapes the analysis itself: how finely you may stratify a table, whether a subgroup is worth running, whether a figure can show what you want. Plan for it here rather than discovering it at the end. The rules and the threshold are on <a href="./export.html">Output control and export</a>.</p>
+<p><strong>Output control decides what you can compute, not just what you can send.</strong> Only aggregated results leave DST (Statistics Denmark), and DST checks them before they do (output control). DST’s minimum is 3 observations per table cell, and some registers require 5; this guide uses at least 5 per cell. Results with smaller cells are not allowed to leave. That shapes the analysis itself: how finely you may stratify a table, whether a subgroup is worth running, whether a figure can show what you want. Plan for it here rather than discovering it at the end. The rules and the threshold are on <a href="./export.html">Output control and export</a>.</p>
 </div>
 </div>
 </div>
 </section>
 <section id="next-step" class="level2">
 <h2 class="anchored" data-anchor-id="next-step">Next step</h2>
-<p>Start with <a href="./choosing-analysis.html">Choosing a statistical analysis</a>, or go straight to <a href="./descriptive-tables.html">Descriptive tables (Table 1)</a> if you know your model.</p>
+<p>Start with <a href="./choosing-analysis.html">Choosing a statistical analysis</a>. If you already know your model, go to <a href="./missing-data.html">Missing data</a> and then <a href="./descriptive-tables.html">Descriptive tables (Table 1)</a>.</p>
 
 
 </section>

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-07">
+<meta name="dcterms.date" content="2026-12-10">
 <meta name="description" content="A guide in R for research with Danish registers on the Statistics Denmark (DST) server, from planning and data extraction to analysis and export.">
 
 <title>Register-based research at Statistics Denmark – Register Guide</title>
@@ -624,7 +624,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 7, 2026</p>
+      <p class="date">December 10, 2026</p>
     </div>
   </div>
   
@@ -638,17 +638,18 @@ ul.task-list li input[type="checkbox"] {
 
 <p>This guide is for researchers who do register-based studies on the Statistics Denmark (DST) research servers and do the data work themselves in R.</p>
 <p>It assumes that your project already has access to DST and that your registers have been delivered. It does not cover how to apply for data, and it does not teach statistical methods: the analysis pages show which R tools fit a register study and point to courses and books for the theory.</p>
-<p>One assumption runs through almost all the code: your project’s registers are stored as parquet files. The examples open a register by name with the R package fastreg, as in <code>read_register("bef")</code>. If your registers are not stored the way fastreg expects, open the same register by its full path with <code>read_parquet_dataset("path/to/bef/")</code> (also from fastreg): <code>read_register()</code> calls the same function once it has found the folder, so the rest of the code works as written. The <code>year</code> column comes from folders named <code>year=2020</code>, <code>year=2021</code>, …: if your register is not split into such folders, filter on a date column instead. fastreg may still show a <code>year</code> column there, but it is empty, and <code>filter(year == 2020)</code> then returns no rows without an error (<a href="./parquet-and-fastreg.html#when-read-register-fails">details</a>). <a href="./parquet-and-fastreg.html">Set up register reading</a> shows which of the two fits your project.</p>
-<p>Reading SAS files today? Three pages change your daily work: <a href="./file-formats.html">Your project folder and its file types</a>, <a href="./parquet-and-fastreg.html">Set up register reading</a>, and <a href="./extraction-step-by-step.html">Read a register</a>.</p>
+<p>New to DST or to this guide? Start with the <a href="#start-here">seven steps</a>. Already working on DST? <a href="#the-rest">Go to what you need</a>.</p>
+<p>Two assumptions run through almost all the code: your project’s registers are stored as <a href="./parquet-and-fastreg.html#what-is-parquet">parquet</a> files (a file format R can read a few columns and rows from without loading the whole file), and their column names are in lower case (<a href="./parquet-and-fastreg.html#lower-case-names">why, and how to check</a>). The examples open a register by name with the R package fastreg, as in <code>read_register("bef")</code>. If your registers are not stored the way fastreg expects, you open each one by its full path with <code>read_parquet_dataset()</code> (also from fastreg) instead, and filter on a date column where the examples filter on <code>year</code>. <a href="./parquet-and-fastreg.html">Set up register reading</a> shows which way fits your project, and <a href="./parquet-and-fastreg.html#when-read-register-fails">what changes</a> when you open a register by its path.</p>
+<p>Does your project only have SAS files? <a href="./parquet-and-fastreg.html#convert-sas-to-parquet">Convert them to parquet</a> first. Used to working in SAS? <a href="./file-formats.html">Your project folder and its file types</a> and <a href="./extraction-step-by-step.html">Read a register</a> show what changes in your daily work.</p>
 <section id="the-rest" class="level2">
 <h2 class="anchored" data-anchor-id="the-rest">Already working on DST? Go to what you need</h2>
 <p>The menu is grouped by what you are trying to do:</p>
 <ul>
 <li><strong>Registers and data:</strong> <a href="./register-reference.html#overview">what the most used registers hold, and their columns</a> (check them against your delivery), <a href="./find-a-variable.html">which register a variable is in</a> and <a href="./formatting-tables.html">what a code means</a>.</li>
-<li><strong>Build your study:</strong> define the <a href="./build-study-population.html">study population and index date</a>, then choose a comparison group or the design that fits your question.</li>
-<li><strong>Data by subject:</strong> <a href="./extract-variables.html">pick the variables your study needs</a>, then one page per kind of data, such as hospital diagnoses, prescriptions, education and income, laboratory results, births and costs. The menu names both the subject and the register.</li>
+<li><strong>Build your study:</strong> define the <a href="./build-study-population.html">study population and index date</a>, then choose a <a href="./comparison-cohort.html">comparison group</a>, a <a href="./case-control.html">case-control design</a> or <a href="./special-designs.html">another design</a> that fits your question.</li>
+<li><strong>Data by subject:</strong> <a href="./extract-variables.html">pick the variables your study needs</a>, then one page per kind of data, such as <a href="./extract-from-lpr.html">hospital diagnoses</a>, <a href="./medication.html">prescriptions</a>, <a href="./socioeconomic-variables.html">education and income</a>, <a href="./laboratory-results.html">laboratory results</a>, <a href="./pregnancy-and-birth.html">births</a> and <a href="./healthcare-costs.html">costs</a>. Most menu entries name both the subject and the register.</li>
 <li><strong>Assemble the dataset:</strong> <a href="./joins.html">join the extracts into one dataset with follow-up time</a>.</li>
-<li><strong>Analyse and export:</strong> <a href="./choosing-analysis.html">choose a method</a>, make tables and figures, fit models, and get the results out through DST’s output control. Read <a href="./export.html">Output control and export</a> before you build tables.</li>
+<li><strong>Analyse and export:</strong> <a href="./choosing-analysis.html">choose a method</a>, make <a href="./descriptive-tables.html">tables</a> and <a href="./figures.html">figures</a>, <a href="./regression.html">fit models</a>, and get the results out through DST’s output control. Read <a href="./export.html">Output control and export</a> before you build tables.</li>
 <li><strong>While you code:</strong> look up <a href="./function-guide.html">a function</a>, <a href="./good-coding-practice.html">organise your scripts</a>, or find <a href="./packages-overview.html">a ready-made algorithm or package</a> and <a href="./learning-resources.html">courses and books</a>.</li>
 <li><strong>When something is wrong:</strong> <a href="./troubleshooting.html">the code stopped or gave nothing</a>, <a href="./dst-pitfalls.html">the code ran but the answer looks wrong</a>, or <a href="./good-coding-practice.html#mind-your-ram">the code is slow or the session was closed</a>.</li>
 </ul>
@@ -668,7 +669,7 @@ ul.task-list li input[type="checkbox"] {
 <li><a href="./extraction-step-by-step.html">Read a register: open, filter, select, collect</a>, then <a href="./inspect-data.html">inspect what you got back</a></li>
 <li><a href="./delivery-check.html">Check what your project received</a></li>
 </ol>
-<p>Know DST, but new on a project? Do <a href="./parquet-and-fastreg.html">Set up register reading</a> and <a href="./delivery-check.html">Check what your project received</a> again. No access to DST yet? The <a href="./first-extraction.html">practice run on synthetic data</a> does a complete extraction on your own computer.</p>
+<p>Know DST, but new on a project? Do <a href="./parquet-and-fastreg.html">Set up register reading</a> and <a href="./delivery-check.html">Check what your project received</a> for each new project. No access to DST yet? The <a href="./first-extraction.html">practice run on synthetic data</a> does a complete extraction on your own computer.</p>
 </section>
 <section id="search" class="level2">
 <h2 class="anchored" data-anchor-id="search">Three ways to search</h2>

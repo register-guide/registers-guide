@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-10">
 <meta name="description" content="Search columns across Danish registers such as BEF, LPR and LMDB by name or meaning: R type, register, join key, years covered and value sets for coded columns.">
 
 <title>Find a variable in the Danish registers – Register Guide</title>
@@ -615,7 +615,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 10, 2026</p>
     </div>
   </div>
   
@@ -627,19 +627,23 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Use this page when you know what you need but not where it is: which register has the variable, what it is called there, its R type and the codes it takes. You need it while you plan which registers to order and when you write code against an unfamiliar register.</p>
+<p>Use this page when you know what you need but not where it is in the Danish registers: which register has the variable, what it is called there, its R type and the codes it takes. You need it while you plan which registers to order and when you write code against an unfamiliar register.</p>
 <!-- The search box comes before the caveats and the help, because it is what
      the reader came for. The results are in a second block further down. -->
 <div id="varfind" role="search">
   <label for="vf-q" class="vf-label">Search for a column</label>
-  <p id="vf-hint" class="vf-hint">By column name or by what it means. A few words or a question
-    work too, in Danish or English. To find a register, type its name, such as lmdb, or what it
+  <p id="vf-hint" class="vf-hint">By column name or by what it means, in Danish or English; one
+    or two words work best. To find a register, type its name, such as lmdb, or what it
     holds; to see all its columns, pick it in the Register list below. The list of all registers
-    under the search box says what each one holds.</p>
+    under the search box says what each one holds. Questions about method, such as how to define
+    a disease, belong in <a href="search.html">Search by meaning</a>.</p>
   <div class="vf-box">
     <i class="bi bi-search" aria-hidden="true"></i>
     <input id="vf-q" type="search" autocomplete="off" spellcheck="false" aria-describedby="vf-hint">
   </div>
+  <noscript><p class="vf-hint">This search needs JavaScript. Without it, use
+  <a href="register-reference.html">Registers and variables</a>, which lists the
+  columns register by register.</p></noscript>
   <!-- The examples are buttons, not placeholder text: text inside the box
        reads as a line of the page, and the box is then overlooked. -->
   <div id="vf-examples" class="vf-examples">
@@ -656,7 +660,7 @@ ul.task-list li input[type="checkbox"] {
     <label><strong>Register:</strong>
       <select id="vf-reg"><option value="">All registers</option></select></label>
     <select id="vf-role" aria-label="Role"><option value="">Any role</option></select>
-    <label><input type="checkbox" id="vf-key"> Only columns the guide uses</label>
+    <label><input type="checkbox" id="vf-key"> Only often-used columns</label>
     <label><input type="checkbox" id="vf-inf"> Only unverified types</label>
     <label><input type="checkbox" id="vf-part"> Only columns that start or stop mid-register</label>
   </div>
@@ -792,7 +796,7 @@ ul.task-list li input[type="checkbox"] {
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The names, types and value sets here are collected from Statistics Denmark’s (DST’s) and Sundhedsdatastyrelsen’s (Danish Health Data Authority’s) published documentation, and they can be out of date or simply wrong. Codes change meaning, columns are retired, and what is documented is the register, not what your project ordered.</p>
-<p>For more than half of the columns no published source gives a data type, so the type shown is our assumption and is marked <em>unverified</em> on the result.</p>
+<p>For most columns no source for the data type is recorded here, so the type shown is our assumption and is marked <em>unverified</em> on the result.</p>
 <p>Found something wrong? <a href="https://github.com/register-guide/registers-guide/issues">Open an issue</a> or use the feedback box on this page. A mistake spotted once is a morning nobody else loses.</p>
 </div>
 </div>
@@ -809,19 +813,21 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div id="callout-3" class="callout-3-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><strong>Type</strong> is the R type you get after loading. Where it says <em>unverified</em>, no published source gives a type for that column, so the one shown is our own assumption: DST publishes data types for none of its registers, and only Sundhedsdatastyrelsen does, for the health registers. Confirm with <code>sapply(class)</code> before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</p>
+<p><strong>Names</strong> are shown in lower case, as the guide’s code reads them (<a href="./parquet-and-fastreg.html#lower-case-names">Column names in lower case</a>). Your delivery may spell them in capitals.</p>
+<p><strong>Type</strong> is the R type you get after loading. Where it says <em>unverified</em>, no source for the type of that column is recorded here, so the one shown is our own assumption: DST publishes data types for none of its registers, and only Sundhedsdatastyrelsen does, for the health registers. Confirm with <code>sapply(df, class)</code> on your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</p>
 <p><strong>Years</strong> is what DST or Sundhedsdatastyrelsen documents that they hold, not what your project was delivered. It is shown only when a column covers a different period from its register, which is the case worth noticing: a column that stops in 2003 is a silent hole in a series that runs to 2024.</p>
-<p><strong>Same name, several registers</strong> is the reason this page exists. <code>koen</code> in BEF (the population register) is a number, <code>c_sex</code> in LPR2 (the patient register up to 2019) changed coding in 2005, <code>borger_koen</code> in LPR3 is text with an unknown value set. Three answers to one question, and the register pages show them one at a time.</p>
+<p><strong>One thing, several registers</strong> is the reason this page exists. Search “køn” or “sex” and you get <code>koen</code> in BEF (the population register; codes 1, 2 and 9), <code>c_sex</code> in LPR2 (the patient register up to 2019; 1 and 2 until 2004, M and K from 2005) and <code>borger_koen</code> in LPR3 (no published value set) in one list. Three answers to one question, and the register pages show them one at a time.</p>
 <p><strong>The value set</strong> is folded under each coded column: what <code>U</code> means in <code>civst</code>, what <code>3</code> meant in <code>c_pattype</code> before 2014. Working that out is normally the slow part, and where the codes are too many to list, the fold-out links to the classification instead.</p>
-<p><strong>Under the register name</strong> you get how to join it, what period it covers, and a warning if it is closed. A column in <code>dodsaars</code> is fine for causes of death and wrong for censoring, and the search says so before you use it.</p>
-<p><strong>Replaced by</strong> marks a column with a successor, like <code>van_vtil</code>. Using it alone leaves a silent hole in the middle of a series.</p>
+<p><strong>Role</strong> sorts the columns: a join key (the column you join the register on, such as <code>pnr</code> or <code>recnum</code>) or another identifier (such as <code>mor_id</code>), a code (look it up in the value set), a value (an amount, a count or other content that is not a code), a date, or derived (worked out from another column, such as the text of a code). <strong>Only often-used columns</strong> keeps the handful per register that most studies reach for.</p>
+<p><strong>Under the register name</strong> you get how to join it, what period it covers, and a warning if it is closed, that is, no longer updated: use it for the years it covers. A column in <code>dodsaars</code> is fine for causes of death and wrong for censoring, and the search says so before you use it.</p>
+<p><strong>Replaced by</strong> marks a column with a successor, like <code>socio02</code> in AKM (the labour classification module), replaced by <code>socio13</code>. Using it alone leaves a silent hole in the middle of a series.</p>
 </div>
 </div>
 </div>
 <div id="vf-start">
 <p>Nothing is listed until you search. Type a word in the box above, or pick a register in the <strong>Register</strong> list to see every column in it. The list has every register documented in this guide, including the detail tables that have no row in the overview on <a href="./register-reference.html#overview">Registers and variables</a>. If you do not know a register’s code, open <strong>All registers, with what each holds</strong> above, or type what you are after: registers whose description has your words are listed above the columns.</p>
 <p>If you type several words, a word that no column has is left out, and the line above the results says which. When the words point to a register, as <code>medicin forbrug</code> points to LMDB (the prescription register), that register is shown above the columns.</p>
-<p>Registers and variables goes the other way, from a register to its columns. Both pages are generated from the same schema, so they show the same information.</p>
+<p>Registers and variables goes the other way, from a register to its columns. Both pages are generated from the same schema, so where both show a column they agree on names, codes and years; this page is stricter about which types count as verified. Detail tables such as the MFR (Medical Birth Register) satellite tables are only listed here.</p>
 </div>
 <p id="vf-count" class="vf-count"></p>
 <p id="vf-cross" hidden=""><a id="vf-cross-link"></a></p>
@@ -971,13 +977,17 @@ ul.task-list li input[type="checkbox"] {
 
   // A query term matches if it is in the haystack, or if a synonym of it is.
   // Prefix matching with a three-character floor handles Danish inflection.
+  // A typed word may be at most six letters longer than the synonym it starts
+  // with, unless that synonym has eight letters or more: such a stem is
+  // specific enough for any compound, so "laboratorieundersøgelser" reaches
+  // "laboratorie". (Same rule for the registers a word points to, below.)
   function expand(terms) {
     var all = terms.slice();
     Object.keys(EXPAND).forEach(function (term) {
       var hit = terms.some(function (w) {
         if (w === term) return true;
         if (term.length < 3 || w.length < 3) return false;
-        if (w.indexOf(term) === 0) return w.length - term.length <= 6;
+        if (w.indexOf(term) === 0) return term.length >= 8 || w.length - term.length <= 6;
         if (term.indexOf(w) === 0) return term.length - w.length <= 6;
         return false;
       });
@@ -1102,6 +1112,14 @@ ul.task-list li input[type="checkbox"] {
     unknown: "no source recorded"
   };
 
+  // A type counts as verified only when the schema names where it comes from
+  // (type_source). DST publishes no types (schema/README.md, "Types"), so a
+  // type on a DST register without a type_source is a reading of the column
+  // name, even when the schema has not set type_inferred.
+  function typeUnverified(v) {
+    return v.type_inferred || !v.type_source;
+  }
+
   function sourceLine(v) {
     var bits = [];
     var lab = SRC_LABEL[v.src_type] || v.src_type;
@@ -1112,7 +1130,9 @@ ul.task-list li input[type="checkbox"] {
     }
     if (v.type_inferred) {
       bits.push("<strong>type not published anywhere</strong> - check it in your own data");
-    } else if (v.type_source) {
+    } else if (!v.type_source) {
+      bits.push("<strong>no source recorded for the type</strong> - check it in your own data");
+    } else {
       var m = v.type_source.match(/^(https?:\/\/\S+?)(?:,\s*(.*))?$/);
       bits.push(m
         ? 'type from <a href="' + esc(m[1]) + '">' +
@@ -1285,7 +1305,7 @@ ul.task-list li input[type="checkbox"] {
       if (reg.value && v.register !== reg.value) return false;
       if (role.value && v.role !== role.value) return false;
       if (onlyKey.checked && !v.key) return false;
-      if (onlyInf.checked && !v.type_inferred) return false;
+      if (onlyInf.checked && !typeUnverified(v)) return false;
       if (onlyPart.checked && !v.coverage) return false;
       return true;
     });
@@ -1352,7 +1372,7 @@ ul.task-list li input[type="checkbox"] {
     var named = {};
     terms.forEach(function (w) {
       var reach = EXPAND[w] ? [w] : Object.keys(EXPAND).filter(function (s) {
-        return s.length >= 3 && w.indexOf(s) === 0 && w.length - s.length <= 6;
+        return s.length >= 3 && w.indexOf(s) === 0 && (s.length >= 8 || w.length - s.length <= 6);
       });
       reach.forEach(function (s) {
         EXPAND[s].forEach(function (x) { named[x] = true; });
@@ -1474,7 +1494,7 @@ ul.task-list li input[type="checkbox"] {
     function hitCard(v) {
       var tags = [];
       tags.push('<span class="vf-tag">' + esc(v.type) +
-                (v.type_inferred ? ", unverified" : "") + "</span>");
+                (typeUnverified(v) ? ", unverified" : "") + "</span>");
       tags.push('<span class="vf-tag">' + esc((v.role || "").replace(/_/g, " ")) + "</span>");
       if (v.coverage) tags.push('<span class="vf-tag vf-warn" title="This column covers a ' +
           'different period from the rest of the register">' + esc(v.coverage) + "</span>");

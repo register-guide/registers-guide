@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-07">
+<meta name="dcterms.date" content="2026-12-10">
 <meta name="description" content="Where to learn R for register research: the DDEA introductory course, R for Data Science, The Epidemiologist R Handbook, and statistics and causal inference.">
 
 <title>Learning resources for R and epidemiology – Register Guide</title>
@@ -598,6 +598,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#getting-started---learn-r" id="toc-getting-started---learn-r" class="nav-link active" data-scroll-target="#getting-started---learn-r">Getting started - learn R</a></li>
   <li><a href="#health-science-and-epidemiology" id="toc-health-science-and-epidemiology" class="nav-link" data-scroll-target="#health-science-and-epidemiology">Health science and epidemiology</a></li>
   <li><a href="#methods-and-statistics" id="toc-methods-and-statistics" class="nav-link" data-scroll-target="#methods-and-statistics">Methods and statistics</a></li>
+  <li><a href="#podcasts" id="toc-podcasts" class="nav-link" data-scroll-target="#podcasts">Podcasts</a></li>
   <li><a href="#the-danish-registers" id="toc-the-danish-registers" class="nav-link" data-scroll-target="#the-danish-registers">The Danish registers</a></li>
   <li><a href="#when-you-get-stuck" id="toc-when-you-get-stuck" class="nav-link" data-scroll-target="#when-you-get-stuck">When you get stuck</a></li>
   </ul>
@@ -625,7 +626,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 7, 2026</p>
+      <p class="date">December 10, 2026</p>
     </div>
   </div>
   
@@ -640,6 +641,7 @@ ul.task-list li input[type="checkbox"] {
 <p>Use this page to find material that teaches what this guide assumes or only touches on: R itself, epidemiological methods and statistics. If you only pick one, start with the <a href="https://r-cubed-intro.rostools.org/">DDEA (Danish Diabetes and Endocrine Academy) introductory course</a> if you are completely new to R, or <a href="https://www.epirhandbook.com/en/">The Epidemiologist R Handbook</a> if you know a bit of R and want to go straight to health science applications.</p>
 <section id="getting-started---learn-r" class="level2">
 <h2 class="anchored" data-anchor-id="getting-started---learn-r">Getting started - learn R</h2>
+<p>For the minimum needed to follow this guide’s code, start with <a href="./r-intro.html">R: the bare essentials</a>; the resources below go further.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -650,19 +652,15 @@ ul.task-list li input[type="checkbox"] {
 <tbody>
 <tr class="odd">
 <td><a href="https://r-cubed-intro.rostools.org/">DDEA introductory course</a></td>
-<td>A 3-day workshop on reproducible data analysis with R, RStudio, Quarto and Git, run several times by the Danish Diabetes and Endocrine Academy (DDEA). The material is free to use (CC BY 4.0). Best starting point if you are completely new.</td>
+<td>A 3-day workshop on reproducible data analysis with R, RStudio, Quarto and Git, run several times by the Danish Diabetes and Endocrine Academy (DDEA). The material is free to reuse with attribution (CC BY 4.0). Best starting point if you are completely new.</td>
 </tr>
 <tr class="even">
 <td><a href="https://r4ds.hadley.nz/">R for Data Science</a></td>
-<td>Free e-book by Hadley Wickham, Mine Çetinkaya-Rundel and Garrett Grolemund (2nd edition) - the standard reference for modern R with the tidyverse. Concept-based, read from start to finish.</td>
+<td>Free e-book by Hadley Wickham, Mine Çetinkaya-Rundel and Garrett Grolemund (2nd edition) - a widely used introduction to modern R with the tidyverse. Concept-based, read from start to finish. Chapters 21 (Databases) and 22 (Arrow) cover DuckDB and arrow, the tools fastreg uses underneath to read registers.</td>
 </tr>
 <tr class="odd">
-<td><a href="http://www.cookbook-r.com">Cookbook for R</a></td>
-<td>Task-based reference: “how do I do X?” with direct code examples. Strongest for its ggplot2 graphics recipes (legends, faceting, colours). Note: parts of the base-R and data-handling sections predate the tidyverse, so the syntax can differ from the rest of this guide.</td>
-</tr>
-<tr class="even">
-<td><a href="https://www.statmethods.net">Quick-R</a></td>
-<td>Compact reference for R syntax and statistics, good for quick lookups mid-script. The address now redirects to DataCamp, which hosts the pages.</td>
+<td><a href="http://www.cookbook-r.com">Cookbook for R</a> (Winston Chang) and <a href="https://www.statmethods.net">Quick-R</a></td>
+<td>Older quick-lookup references: “how do I do X?” with direct code examples. Cookbook for R was last updated in 2017 and is strongest for its ggplot2 recipes; Quick-R is now hosted by DataCamp. The code style often predates the tidyverse and differs from this guide.</td>
 </tr>
 </tbody>
 </table>
@@ -683,34 +681,15 @@ ul.task-list li input[type="checkbox"] {
 </tr>
 <tr class="even">
 <td><a href="https://r-coding-cafe.zheer.dk/">Zheer’s R Coding Café</a></td>
-<td>An open coding café for staff at Steno Diabetes Center Aarhus, the Department of Endocrinology at Aarhus University Hospital and three Aarhus University departments (Public Health, Clinical Medicine, Biomedicine). No sessions since May 2026; check the site for new dates.</td>
+<td>An open coding café for staff at Steno Diabetes Center Aarhus, the Department of Endocrinology at Aarhus University Hospital and three Aarhus University departments (Public Health, Clinical Medicine, Biomedicine). No sessions since May 2026 (checked December 2026); see the site for new dates.</td>
 </tr>
 <tr class="odd">
-<td><a href="https://cran.r-project.org/view=Epidemiology">CRAN (the Comprehensive R Archive Network, where R packages are published) Task View: Epidemiology</a></td>
-<td>Package list for epidemiology, much of it for infectious-disease outbreaks. For register work, look at Epi, popEpi and epiR: cohort follow-up on the Lexis diagram, incidence rates, and standardised incidence and mortality ratios (SIR/SMR).</td>
+<td><a href="https://cran.r-project.org/view=Epidemiology">CRAN Task View: Epidemiology</a></td>
+<td>Package list from CRAN (the Comprehensive R Archive Network, where R packages are published) for epidemiology, much of it for infectious-disease outbreaks. For register work, look at Epi, popEpi and epiR: cohort follow-up on the Lexis diagram, incidence rates, and standardised incidence and mortality ratios (SIR/SMR).</td>
 </tr>
 <tr class="even">
 <td><a href="https://cran.r-project.org/view=Survival">CRAN Task View: Survival Analysis</a></td>
 <td>Package list for survival analysis - Cox regression, Kaplan–Meier and competing risks.</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Podcasts:</strong></p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Resource</th>
-<th>What it is</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><a href="https://seriousepi.blubrry.net/">SERious Epi</a></td>
-<td>Podcast from the Society for Epidemiologic Research on epidemiological methods: study design, confounding, selection bias, measurement error.</td>
-</tr>
-<tr class="even">
-<td><a href="https://open.spotify.com/show/1L8TqB17Peo7jNgXuPObwi">Casual Inference</a></td>
-<td>Podcast on causal inference and statistics, in an informal conversational format.</td>
 </tr>
 </tbody>
 </table>
@@ -727,22 +706,43 @@ ul.task-list li input[type="checkbox"] {
 <tbody>
 <tr class="odd">
 <td><a href="https://learningstatisticswithr.com/">Learning Statistics with R</a></td>
-<td>Free e-book by Danielle Navarro - covers statistical theory and R implementation side by side, from basic probability to regression and ANOVA. Written for a non-mathematical audience. Relevant if you want to understand the statistics you are running, not just copy the code.</td>
+<td>Free e-book by Danielle Navarro - covers statistical theory and R implementation side by side, from basic probability to regression and ANOVA (analysis of variance). Written for a non-mathematical audience. Relevant if you want to understand the statistics you are running, not just copy the code.</td>
 </tr>
 <tr class="even">
 <td><a href="https://miguelhernan.org/whatifbook">Causal Inference: What If (Hernán &amp; Robins)</a></td>
-<td>Free PDF - the standard reference on causal inference, confounding and DAGs (directed acyclic graphs). Epidemiological methods, not R.</td>
+<td>Free PDF - a widely used textbook on causal inference, confounding and DAGs (directed acyclic graphs). The book teaches methods, not R, but R code for its examples can be downloaded from the same page.</td>
 </tr>
 <tr class="odd">
 <td><a href="https://analysis-of-mechanisms.netlify.app">Analysis of mechanisms (mediation analysis course)</a></td>
-<td>A 3-day course on modern mediation analysis for PhD students and postdocs in diabetes and endocrinology, sponsored by the DDEA. Use it when you need to decompose an effect into direct and indirect (mediated) paths. General method, not register-specific.</td>
+<td>Material from a 3-day DDEA-sponsored course on modern mediation analysis for PhD students and postdocs in diabetes and endocrinology (free online). Assumes linear and logistic regression and some R. Use it when you need to decompose an effect into direct and indirect (mediated) paths. General method, not register-specific.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="podcasts" class="level2">
+<h2 class="anchored" data-anchor-id="podcasts">Podcasts</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Resource</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://seriousepi.blubrry.net/">SERious Epi</a></td>
+<td>Podcast from the Society for Epidemiologic Research on epidemiological methods: study design, confounding, selection bias, measurement error.</td>
+</tr>
+<tr class="even">
+<td><a href="https://open.spotify.com/show/1L8TqB17Peo7jNgXuPObwi">Casual Inference</a></td>
+<td>Podcast by Lucy D’Agostino McGowan and Ellie Murray (sponsored by the American Journal of Epidemiology) on causal inference, epidemiology and statistics, in an informal conversational format.</td>
 </tr>
 </tbody>
 </table>
 </section>
 <section id="the-danish-registers" class="level2">
 <h2 class="anchored" data-anchor-id="the-danish-registers">The Danish registers</h2>
-<p>The papers that describe each register’s content, coverage and validity are listed under <a href="./register-reference.html#data-resource-profiles-and-reporting">Register descriptions to cite and reporting</a> on the Registers and variables page.</p>
+<p>The papers that describe each register’s content, coverage and validity are listed under <a href="./register-reference.html#data-resource-profiles-and-reporting">Register descriptions to cite and reporting</a> on the Registers and variables page. Manuals and guides from Danish research groups for working on the Statistics Denmark (DST) server (for example the “R on DST” manual) are listed under <a href="./packages-overview.html#where-to-get-more-help">Where to get more help</a> on Algorithms &amp; special packages.</p>
 </section>
 <section id="when-you-get-stuck" class="level2">
 <h2 class="anchored" data-anchor-id="when-you-get-stuck">When you get stuck</h2>

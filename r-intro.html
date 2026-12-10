@@ -6,8 +6,8 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-06">
-<meta name="description" content="The minimum R to start register research at Statistics Denmark (DST): RStudio panels, running a script, functions, packages, library() and keyboard shortcuts.">
+<meta name="dcterms.date" content="2026-12-10">
+<meta name="description" content="The minimum R to start register research at Statistics Denmark (DST): RStudio panes, running a script, functions, packages, library() and keyboard shortcuts.">
 
 <title>R: the bare essentials for DST register work – Register Guide</title>
 <style>
@@ -122,10 +122,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <meta property="og:title" content="R: the bare essentials for DST register work">
-<meta property="og:description" content="The minimum R to start register research at Statistics Denmark (DST): RStudio panels, running a script, functions, packages, library() and keyboard shortcuts.">
+<meta property="og:description" content="The minimum R to start register research at Statistics Denmark (DST): RStudio panes, running a script, functions, packages, library() and keyboard shortcuts.">
 <meta property="og:image" content="https://registerguide.org/images/RStudio_IDE_screenshot.png">
 <meta property="og:site_name" content="Register Guide">
-<meta property="og:image:alt" content="RStudio interface with four panels">
+<meta property="og:image:alt" content="RStudio interface with four panes">
 <meta property="og:image:height" content="1375">
 <meta property="og:image:width" content="1966">
 </head>
@@ -637,14 +637,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#download-r-and-rstudio" id="toc-download-r-and-rstudio" class="nav-link active" data-scroll-target="#download-r-and-rstudio">Download R and RStudio</a></li>
+  <li><a href="#r-and-rstudio" id="toc-r-and-rstudio" class="nav-link active" data-scroll-target="#r-and-rstudio">R and RStudio</a></li>
   <li><a href="#rstudio-for-the-first-time" id="toc-rstudio-for-the-first-time" class="nav-link" data-scroll-target="#rstudio-for-the-first-time">RStudio for the first time</a></li>
   <li><a href="#open-a-script-write-one-line-run-it" id="toc-open-a-script-write-one-line-run-it" class="nav-link" data-scroll-target="#open-a-script-write-one-line-run-it">Open a script, write one line, run it</a>
   <ul class="collapse">
   <li><a href="#what-is-an-object" id="toc-what-is-an-object" class="nav-link" data-scroll-target="#what-is-an-object">What is an object?</a></li>
   </ul></li>
   <li><a href="#what-is-a-function-a-package-what-does-library-do" id="toc-what-is-a-function-a-package-what-does-library-do" class="nav-link" data-scroll-target="#what-is-a-function-a-package-what-does-library-do">What is a function? A package? What does library() do?</a></li>
-  <li><a href="#six-functions" id="toc-six-functions" class="nav-link" data-scroll-target="#six-functions">Six functions and symbols you will meet throughout the guide</a></li>
+  <li><a href="#six-functions" id="toc-six-functions" class="nav-link" data-scroll-target="#six-functions">Five functions and the pipe you will meet throughout the guide</a></li>
+  <li><a href="#other-symbols" id="toc-other-symbols" class="nav-link" data-scroll-target="#other-symbols">Other things you will see in the code</a></li>
   <li><a href="#when-you-get-stuck" id="toc-when-you-get-stuck" class="nav-link" data-scroll-target="#when-you-get-stuck">When you get stuck</a></li>
   <li><a href="#keyboard-shortcuts-in-rstudio" id="toc-keyboard-shortcuts-in-rstudio" class="nav-link" data-scroll-target="#keyboard-shortcuts-in-rstudio">Keyboard shortcuts in RStudio</a></li>
   <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps">Next steps</a></li>
@@ -662,7 +663,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div>
   <div class="description">
-    The minimum R to start register research at Statistics Denmark (DST): RStudio panels, running a script, functions, packages, library() and keyboard shortcuts.
+    The minimum R to start register research at Statistics Denmark (DST): RStudio panes, running a script, functions, packages, library() and keyboard shortcuts.
   </div>
 </div>
 
@@ -673,7 +674,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 6, 2026</p>
+      <p class="date">December 10, 2026</p>
     </div>
   </div>
   
@@ -685,30 +686,30 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Read this page if you have never used R, before you log in to Statistics Denmark (DST). It covers the RStudio window, running a line of code, what an object, a function and a package are, and the six functions that appear in almost every extraction. It is the minimum for following the code on the pages that follow and does not replace an R course. Commands for looking at data come in <a href="./inspect-data.html">Inspect and understand your data</a>, once you have data to look at.</p>
-<section id="download-r-and-rstudio" class="level2">
-<h2 class="anchored" data-anchor-id="download-r-and-rstudio">Download R and RStudio</h2>
+<p>Read this page if you have never used R, before you log in to Statistics Denmark (DST). It covers the RStudio window, running a line of code, what an object, a function and a package are, and the five functions and the pipe that appear in almost every extraction. It is the minimum for following the code on the pages that follow and does not replace an R course. Commands for looking at data come in <a href="./inspect-data.html">Inspect and understand your data</a>, once you have data to look at.</p>
+<section id="r-and-rstudio" class="level2">
+<h2 class="anchored" data-anchor-id="r-and-rstudio">R and RStudio</h2>
 <p>Both are already installed on the DST server, so you do not have to do anything here. If you want to practise locally first, install <a href="https://cran.r-project.org/">R</a> and then <a href="https://posit.co/download/rstudio-desktop/">RStudio Desktop</a>, both free. If you want to learn R properly alongside this guide, the courses and books are in <a href="./learning-resources.html">Learning resources</a>.</p>
 </section>
 <section id="rstudio-for-the-first-time" class="level2">
 <h2 class="anchored" data-anchor-id="rstudio-for-the-first-time">RStudio for the first time</h2>
-<p>RStudio is divided into four panels:</p>
+<p>RStudio is divided into four panes:</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="images/RStudio_IDE_screenshot.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="RStudio’s four panels"><img src="images/RStudio_IDE_screenshot.png" class="img-fluid figure-img" alt="RStudio interface with four panels"></a></p>
-<figcaption>RStudio’s four panels</figcaption>
+<p><a href="images/RStudio_IDE_screenshot.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="RStudio’s four panes"><img src="images/RStudio_IDE_screenshot.png" class="img-fluid figure-img" alt="RStudio interface with four panes"></a></p>
+<figcaption>RStudio’s four panes</figcaption>
 </figure>
 </div>
-<p><em>Source: <a href="https://en.wikipedia.org/wiki/RStudio">Wikipedia / RStudio</a>, CC BY-SA 4.0</em></p>
+<p><em>Screenshot: <a href="https://commons.wikimedia.org/wiki/File:RStudio_IDE_screenshot.png">cdhowe, Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></em></p>
 <p><strong>Top left - Script editor</strong></p>
-<p>This is where you write and save your code. You can have multiple scripts open at once and switch between them using the tabs at the top of the panel. Remember to save changes regularly with Ctrl+S (Cmd+S on a Mac).</p>
+<p>This is where you write and save your code. You can have multiple scripts open at once and switch between them using the tabs at the top of the pane. Remember to save changes regularly with Ctrl+S (Cmd+S on a Mac).</p>
 <p><strong>Top right - Environment / History / Connections</strong></p>
 <ul>
-<li><strong>Environment:</strong> shows all objects you have created in the current R session - data frames, vectors, lists. Functions from packages (e.g.&nbsp;<code>filter()</code> from dplyr) are <em>not</em> shown here; only what you have created yourself. It also shows how much memory each object takes, which matters on a shared server - see <a href="./good-coding-practice.html#see-ram-in-r">Seeing your memory use from inside R</a>.</li>
+<li><strong>Environment:</strong> shows all objects you have created in the current R session - data frames, vectors, lists. Functions from packages (e.g.&nbsp;<code>filter()</code> from dplyr) are <em>not</em> shown here; only what you have created yourself. Its toolbar also shows how much memory the whole R session uses (switch the view from List to Grid to see the size of each object), which matters on a shared server - see <a href="./good-coding-practice.html#see-ram-in-r">Seeing your memory use from inside R</a>.</li>
 <li><strong>History:</strong> a log of all commands you have run in the console.</li>
 </ul>
 <p><strong>Bottom left - Console</strong></p>
-<p>Code is executed here and output and error messages are shown here. You can type commands directly in the console - but they are not saved. All work you want to keep must be in a script.</p>
+<p>Code is executed here and output and error messages are shown here. You can type commands directly in the console - but they are not saved in your script. All work you want to keep must be in a script.</p>
 <p><strong>Bottom right - Files / Plots / Packages / Help</strong></p>
 <ul>
 <li><strong>Files:</strong> a file browser for your folders and files on the server.</li>
@@ -722,7 +723,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>If a panel disappears:</strong> go to <strong>View → Panes → Show All Panes</strong> in the menu bar at the top. You can also click the icon with four squares in the menu bar.</p>
+<p><strong>If a pane disappears:</strong> go to <strong>View → Panes → Show All Panes</strong> in the menu bar at the top. You can also click the icon with four squares in the toolbar just below the menu bar.</p>
 </div>
 </div>
 </div>
@@ -738,15 +739,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="what-is-an-object" class="level3">
 <h3 class="anchored" data-anchor-id="what-is-an-object">What is an object?</h3>
 <p><code>x &lt;- 5</code> <em>creates an object</em>. The arrow <code>&lt;-</code> means “store what is on the right under the name on the left”. From now on <code>x</code> stands for the value 5 - until you overwrite it yourself. The pattern is always the same:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>name <span class="ot">&lt;-</span> something</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r no-check code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>name <span class="ot">&lt;-</span> something</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>You <em>name</em> something so you can reuse it later without writing it out again. Almost everything in R is an object: a single number, an entire table, a model. When you fetch (part of) a register with <code>collect()</code>, for example, you typically store it in an object so you can keep working with it:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>bef_data <span class="ot">&lt;-</span> bef <span class="sc">%&gt;%</span> <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2020</span>) <span class="sc">%&gt;%</span> <span class="fu">collect</span>() <span class="co"># store the fetched rows in the object bef_data</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The objects you create appear in the <strong>Environment</strong> panel in the top right of RStudio.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;%, filter(), collect()</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"bef"</span>) <span class="co"># open the population register (BEF) without loading it</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>bef_data <span class="ot">&lt;-</span> bef <span class="sc">%&gt;%</span> <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2020</span>) <span class="sc">%&gt;%</span> <span class="fu">collect</span>() <span class="co"># keep 2020, fetch the rows, store them in bef_data</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Read this block, but do not run it yet: <code>library()</code>, <code>%&gt;%</code>, <code>filter()</code> and <code>collect()</code> are explained further down this page, and <code>read_register()</code> needs the setup in <a href="./parquet-and-fastreg.html">Set up register reading</a>. BEF holds one snapshot per quarter since 2008, so one year can have up to four rows per person.</p>
+<p>The objects you create appear in the <strong>Environment</strong> pane in the top right of RStudio.</p>
 </section>
 </section>
 <section id="what-is-a-function-a-package-what-does-library-do" class="level2">
 <h2 class="anchored" data-anchor-id="what-is-a-function-a-package-what-does-library-do">What is a function? A package? What does library() do?</h2>
-<p><strong>A function</strong> is a command that performs an action. <code>filter(data, age &gt; 50)</code> is a function. <code>sum(c(1, 2, 3))</code> is a function. You recognise functions by their parentheses.</p>
+<p><strong>A function</strong> is a command that performs an action. <code>filter(data, age &gt; 50)</code> is a call to the function <code>filter()</code>. <code>sum(c(1, 2, 3))</code> is a call to <code>sum()</code>. You recognise functions by their parentheses.</p>
 <p><strong>What is inside the parentheses?</strong> The parentheses are always there - but they are not always filled. It depends on whether the function needs input to know what to do:</p>
 <ul>
 <li><code>filter(age &gt; 50)</code>: requires the condition; otherwise it does not know what to filter on</li>
@@ -754,14 +759,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><code>collect()</code>: requires nothing; it already knows what to fetch, because the pipe has sent data forward to it</li>
 </ul>
 <p>Rule of thumb: <em>in a pipe</em>, empty parentheses usually mean the function acts on <em>what has been passed forward via the pipe</em>, without needing anything extra from you. Outside a pipe, empty parentheses just mean the function needs no input, e.g.&nbsp;<code>getwd()</code>, <code>Sys.Date()</code> or <code>gc()</code>.</p>
-<p><strong>A package</strong> is a collection of functions written by others that you can load. R comes with base functions, but most of what this guide uses is in packages such as <code>dplyr</code> and <code>arrow</code>.</p>
+<p><strong>A package</strong> is a collection of functions written by others that you can load. R comes with base functions, but most of what this guide uses is in packages such as <code>dplyr</code> and <code>fastreg</code>.</p>
 <p><strong><code>library()</code></strong> loads a package so its functions are available in your session.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"dplyr"</span>) <span class="co"># install the package once (or after a server reset)</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># load the package at the start of each session</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>You will see <code>library(dplyr)</code> at the top of almost every script.</p>
 </section>
 <section id="six-functions" class="level2">
-<h2 class="anchored" data-anchor-id="six-functions">Six functions and symbols you will meet throughout the guide</h2>
+<h2 class="anchored" data-anchor-id="six-functions">Five functions and the pipe you will meet throughout the guide</h2>
 <p>You will see these in almost every extraction. You do not need to understand them in detail now, only recognise them.</p>
 <p>The symbol <code>%&gt;%</code> (the pipe) is everywhere. It passes the result from one line forward as input to the next. <code>df %&gt;% filter(age &gt; 50)</code> means: “take <code>df</code>, and pass it to <code>filter()</code>”. This makes it possible to chain steps together and read code from top to bottom.</p>
 <table class="caption-top table">
@@ -796,21 +801,65 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="even">
 <td><code>mutate()</code></td>
 <td>Create a new column or modify an existing one</td>
-<td><code>df %&gt;% mutate(age_cat = age &gt; 65)</code></td>
+<td><code>df %&gt;% mutate(over_65 = age &gt; 65)</code></td>
 </tr>
 <tr class="odd">
 <td><code>left_join()</code></td>
-<td>Link two datasets - keep all rows from the left</td>
-<td><code>cohort %&gt;% left_join(bef, by = "pnr")</code></td>
-</tr>
-<tr class="even">
-<td><code>%&gt;%</code></td>
-<td>The pipe - passes the result to the next function</td>
-<td><code>df %&gt;% filter(age &gt; 50) %&gt;% select(pnr)</code></td>
+<td>Add columns from a second table; every row on the left is kept, and repeated if it matches several rows on the right</td>
+<td><code>cohort %&gt;% left_join(education, by = "pnr")</code></td>
 </tr>
 </tbody>
 </table>
-<p>The pipe <code>%&gt;%</code> is explained in detail in <a href="./function-guide.html#the-pipe">Functions: overview</a>, and <code>collect()</code> in <a href="./extraction-step-by-step.html">Read a register: open, filter, select, collect</a>.</p>
+<p>A join can add rows as well as columns: see <a href="./function-guide.html#left-join">the catch in <code>left_join()</code></a>. The pipe <code>%&gt;%</code> is explained in detail in <a href="./function-guide.html#the-pipe">Functions: overview</a>, and <code>collect()</code> in <a href="./extraction-step-by-step.html">Read a register: open, filter, select, collect</a>.</p>
+</section>
+<section id="other-symbols" class="level2">
+<h2 class="anchored" data-anchor-id="other-symbols">Other things you will see in the code</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>You see</th>
+<th>It means</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>a data frame</td>
+<td>a table: rows are people or events, columns are variables</td>
+</tr>
+<tr class="even">
+<td><code>"bef"</code> and <code>bef</code></td>
+<td>with quotes it is text; without quotes it is a name: an object, or a column inside <code>filter()</code>, <code>select()</code> and the like</td>
+</tr>
+<tr class="odd">
+<td><code>c(1, 2, 3)</code></td>
+<td>combines several values into one (a vector)</td>
+</tr>
+<tr class="even">
+<td><code>==</code> and <code>&lt;-</code></td>
+<td><code>==</code> asks “is equal to?”; <code>&lt;-</code> stores</td>
+</tr>
+<tr class="odd">
+<td><code>NA</code></td>
+<td>a missing value</td>
+</tr>
+<tr class="even">
+<td><code>#</code></td>
+<td>starts a comment, which R skips</td>
+</tr>
+<tr class="odd">
+<td><code>df$age</code></td>
+<td>the column <code>age</code> of the data frame <code>df</code></td>
+</tr>
+<tr class="even">
+<td><code>pnr</code></td>
+<td>the person number that links the registers</td>
+</tr>
+<tr class="odd">
+<td>parquet</td>
+<td>the file format this guide assumes your registers are stored in (<a href="./file-formats.html">Your project folder and its file types</a>)</td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="when-you-get-stuck" class="level2">
 <h2 class="anchored" data-anchor-id="when-you-get-stuck">When you get stuck</h2>
@@ -906,7 +955,7 @@ More shortcuts, once you are writing longer scripts
 <tr class="even">
 <td>CMD + SHIFT + A</td>
 <td>CTRL + SHIFT + A</td>
-<td>Reformat/re-indent code</td>
+<td>Reformat the selected code</td>
 </tr>
 <tr class="odd">
 <td>Option + ←/→</td>
@@ -928,7 +977,7 @@ More shortcuts, once you are writing longer scripts
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Pipe shortcut: choose which pipe is inserted.</strong> <code>Tools → Global Options → Code → Use native pipe operator</code> controls whether CTRL/CMD+SHIFT+M inserts <code>|&gt;</code> (native, newer R) or <code>%&gt;%</code> (magrittr, the dplyr convention).</p>
+<p><strong>Pipe shortcut: choose which pipe is inserted.</strong> <code>Tools → Global Options → Code → Use native pipe operator</code> controls whether CTRL/CMD+SHIFT+M inserts <code>|&gt;</code> (native, newer R) or <code>%&gt;%</code> (magrittr, the dplyr convention). This guide always writes <code>%&gt;%</code>, so leave <strong>Use native pipe operator</strong> unticked.</p>
 </div>
 </div>
 </div>

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-10">
 <meta name="description" content="Register-based cost analysis in R: the estimand, excess cost against a comparison group, two-part and GLM models for skewed costs with zeros, censored costs, bootstrap, price indices and discounting.">
 
 <title>Analysing healthcare costs in Danish register data – Register Guide</title>
@@ -667,7 +667,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 10, 2026</p>
     </div>
   </div>
   
@@ -680,9 +680,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>Use this page when your outcome is a cost: healthcare costs, lost earnings or both, summed per person over follow-up. It covers the analysis side: what to estimate, how to describe costs, which models fit them, how to handle censoring and uncertainty, and how to bring costs to one price year.</p>
-<p><strong>Before this page:</strong> <code>path/to/cost_analysis.rds</code> (<a href="./healthcare-costs.html#cost-per-person">Healthcare costs</a>), one row per person with <code>cost</code> (summed DKK, Danish kroner, over follow-up), <code>followup_years</code>, <code>exposure</code> (0/1), <code>age</code> and <code>sex</code>.</p>
-<p>You start from that analysis dataset: the summed cost over follow-up, follow-up time, exposure and covariates. <a href="./healthcare-costs.html#cost-per-person">Healthcare costs</a> shows how to build the cost column from the registers. Each year’s costs are brought to one price year and discounted before they are summed per person (<a href="#price-year">Prices</a>, <a href="#discounting">Discounting</a>), so read those two sections before you build it. The other columns come from <a href="./data-manipulation.html">Assemble and prepare the dataset</a>. You end with mean costs per group and an excess cost with a confidence interval.</p>
-<p>Looking for where costs per person come from in the registers? That is on <a href="./healthcare-costs.html">Healthcare costs</a>.</p>
+<p><strong>Before this page:</strong> <code>path/to/cost_analysis.rds</code> (<a href="./healthcare-costs.html#cost-per-person">Healthcare costs</a>), one row per person in the cohort (a <code>pnr</code> repeats if the person is in the cohort more than once, such as a comparison person matched more than once) with <code>pnr</code>, <code>cost</code> (summed DKK, Danish kroner, over follow-up), <code>followup_years</code>, <code>exposure</code> (0/1), <code>age</code>, <code>sex</code> and, if you matched, <code>match_id</code>.</p>
+<p>You start from that analysis dataset: the summed cost over follow-up, follow-up time, exposure and covariates. <a href="./healthcare-costs.html#cost-per-person">Healthcare costs</a> builds the cost column from the registers: it brings each cost to one price year and discounts it before the sum. How to choose the price index and the discount rate is under <a href="#price-year">Prices</a> and <a href="#discounting">Discounting</a> below. The other columns come from <a href="./joins.html">Join extracts and define follow-up</a>. You end with mean costs per group and an excess cost with a confidence interval.</p>
 <div class="callout callout-style-simple callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -701,17 +700,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="estimand">Start from the estimand</h2>
 <p>Decide what number you want before you choose a model.</p>
 <ul>
-<li><strong>Mean cost per person over a fixed horizon</strong>, for example the five years after the index date. A person who dies contributes the costs up to death and nothing after.</li>
-<li><strong>Mean cost per person-year</strong>: the summed costs divided by the summed person-years at risk, in the same way as a rate (see <a href="./rates-poisson.html">Rates and rate ratios (Poisson)</a>).</li>
+<li><strong>Mean cost per person over a fixed horizon</strong>, for example the five years after the index date (the date each person’s follow-up starts). A person who dies contributes the costs up to death and nothing after.</li>
+<li><strong>Mean cost per person-year</strong>: the summed costs divided by the summed person-years at risk, in the same way as a rate (see <a href="./rates-poisson.html">Rates and rate ratios (Poisson)</a>). The models on this page are for the cost per person over a fixed horizon.</li>
 <li><strong>Total cost or excess cost.</strong> The total cost is what the exposed group costs. The excess cost (also called attributable or incremental cost) is the difference between the mean cost of the exposed and the mean cost of comparable unexposed people. Excess cost needs a comparison group.</li>
 </ul>
 <p>The comparison group is built in the same way as for any other outcome:</p>
 <ul>
 <li><strong>Matched controls</strong>: <a href="./comparison-cohort.html">Comparison cohort</a>.</li>
-<li><strong>Weighting</strong>: <a href="./weighting-iptw.html">IP (inverse probability) weighting (IPTW)</a>.</li>
+<li><strong>Weighting</strong>: <a href="./weighting-iptw.html">inverse probability of treatment weighting (IPTW)</a>.</li>
 <li><strong>Regression standardisation</strong> (the g-formula): fit a cost model, predict the cost for everyone as exposed and as unexposed, and average the two predictions. The fold-out on standardisation in <a href="./weighting-iptw.html">IP weighting</a> explains the idea, and the <a href="#two-part">two-part model</a> below shows it for costs.</li>
 </ul>
-<p><strong>Report the mean, not only the median.</strong> In a skewed distribution the median is lower than the mean, and it cannot be multiplied up to a total. Barber and Thompson write that analysis of costs “needs to focus on arithmetic mean costs, since these will reflect the total cost of treating all patients with the disease” (<a href="https://doi.org/10.1002/1097-0258%2820001215%2919:23%3C3219::AID-SIM623%3E3.0.CO;2-P">Barber &amp; Thompson 2000</a>). Mihaylova et al.&nbsp;make the same point for policy makers (<a href="https://doi.org/10.1002/hec.1653">Mihaylova et al. 2011</a>). Medians and quartiles are still useful to describe the distribution.</p>
+<p><strong>Report the mean, not only the median.</strong> In a right-skewed distribution such as costs, the median is lower than the mean, and it cannot be multiplied up to a total. Barber and Thompson write that analysis of costs “needs to focus on arithmetic mean costs, since these will reflect the total cost of treating all patients with the disease” (<a href="https://doi.org/10.1002/1097-0258%2820001215%2919:23%3C3219::AID-SIM623%3E3.0.CO;2-P">Barber &amp; Thompson 2000</a>). Mihaylova et al.&nbsp;make the same point for policy makers (<a href="https://doi.org/10.1002/hec.1653">Mihaylova et al. 2011</a>). Medians and quartiles are still useful to describe the distribution.</p>
 </section>
 <section id="price-year" class="level2">
 <h2 class="anchored" data-anchor-id="price-year">Prices: bring all costs to one price year</h2>
@@ -730,38 +729,40 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="discounting">Discounting</h2>
 <p>Discounting converts costs that fall in later years to their value in a start year. It is a separate step from the price index: first bring costs to one price year, then discount.</p>
 <p>The Danish Ministry of Finance recommends a real discount rate of 3.5% a year for years 0-35, 2.5% for years 36-70 and 1.5% after year 70 (<a href="https://fm.dk/media/27314/vejledning-i-samfundsoekonomiske-konsekvensvurderinger-juni-2023_web-a.pdf">Vejledning i samfundsøkonomiske konsekvensvurderinger, June 2023</a>, section 4.7, table 4.1). The rate in force is kept in the Ministry’s key figures catalogue, which in June 2026 gives the same rates (<a href="https://fm.dk/media/4tkj2o4w/noegletalskatalog_juni-2026.pdf">Nøgletalskatalog, June 2026</a>). Until January 2021 the rates were 4%, 3% and 2% (<a href="https://fm.dk/media/27314/vejledning-i-samfundsoekonomiske-konsekvensvurderinger-juni-2023_web-a.pdf">Vejledning 2023</a>, preface). The guidance says the rate will be adjusted in the catalogue when the Ministry’s assumptions about the real interest rate change for good.</p>
-<p>In the Ministry’s worked example the value in year 0 is not discounted. For horizons under 35 years each later year is divided by 1.035 once more:</p>
+<p>In the Ministry’s worked example the value in year 0 is not discounted. For horizons under 35 years each later year is divided by 1.035 once more. The <a href="./healthcare-costs.html#cost-per-person">recipe on Healthcare costs</a> already does this for each hospital course. For a cost source you add yourself, the step is:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># mutate</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># costs_by_year: one row per person and year of follow-up</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># year_since_start: 0 for the first year of follow-up, 1 for the next, ...</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>costs_by_year <span class="ot">&lt;-</span> costs_by_year <span class="sc">%&gt;%</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">cost_discounted =</span> cost_real <span class="sc">/</span> <span class="fl">1.035</span><span class="sc">^</span>year_since_start) <span class="co"># cost_real: cost in one price year</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># then sum cost_discounted per person to get the cost over the horizon</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># costs_by_year: one row per person and year of follow-up, with cost_real</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># year_since_start: whole years from the index date to the cost,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">#   floor(as.numeric(cost_date - index_date) / 365.25): 0 in the first year, 1 in the next, ...</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>costs_by_year <span class="ot">&lt;-</span> costs_by_year <span class="sc">%&gt;%</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">cost_discounted =</span> cost_real <span class="sc">/</span> <span class="fl">1.035</span><span class="sc">^</span>year_since_start) <span class="co"># cost_real: cost in one price year</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># then sum cost_discounted per person to get the cost over the horizon</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="describe" class="level2">
 <h2 class="anchored" data-anchor-id="describe">Describe the costs first</h2>
 <p>Look at the distribution before you fit anything. Cost data are non-negative, usually strongly skewed to the right, often have many zeros (people with no contact in the period) and can have heavy tails (<a href="https://doi.org/10.1002/hec.1653">Mihaylova et al. 2011</a>).</p>
-<p>Per group, report the number of people, person-years, the share with zero cost, the mean with its standard deviation, the median and quartiles, and the total by cost domain (hospital, primary care, medication).</p>
+<p>Per group, report the number of people, person-years, the share with zero cost, the mean with its standard deviation, the median and quartiles, and the total (per cost domain, if you summed several: hospital, primary care, medication).</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># group_by, summarise</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># df: one row per person, with cost (DKK over the horizon), followup_years,</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># exposure (0/1) and covariates. Read it once; the later code uses it too</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/cost_analysis.rds"</span>)</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(exposure) <span class="sc">%&gt;%</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>(),</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">person_years =</span> <span class="fu">sum</span>(followup_years),</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">share_zero =</span> <span class="fu">mean</span>(cost <span class="sc">==</span> <span class="dv">0</span>),     <span class="co"># share of people with no cost at all</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_cost =</span> <span class="fu">mean</span>(cost),</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_cost =</span> <span class="fu">sd</span>(cost),</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">median_cost =</span> <span class="fu">median</span>(cost),</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">q1 =</span> <span class="fu">quantile</span>(cost, <span class="fl">0.25</span>),</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">q3 =</span> <span class="fu">quantile</span>(cost, <span class="fl">0.75</span>),</span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_cost =</span> <span class="fu">sum</span>(cost)</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># df: one row per person in the cohort (a pnr can repeat), with cost (DKK over</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># the horizon), followup_years, exposure (0/1) and covariates. Read it once;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># the later code uses it too</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/cost_analysis.rds"</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>df <span class="sc">%&gt;%</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(exposure) <span class="sc">%&gt;%</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>(),</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">person_years =</span> <span class="fu">sum</span>(followup_years),</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">share_zero =</span> <span class="fu">mean</span>(cost <span class="sc">==</span> <span class="dv">0</span>),     <span class="co"># share of people with no cost at all</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_cost =</span> <span class="fu">mean</span>(cost),</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd_cost =</span> <span class="fu">sd</span>(cost),</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">median_cost =</span> <span class="fu">median</span>(cost),</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">q1 =</span> <span class="fu">quantile</span>(cost, <span class="fl">0.25</span>),</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">q3 =</span> <span class="fu">quantile</span>(cost, <span class="fl">0.75</span>),</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_cost =</span> <span class="fu">sum</span>(cost)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The very large values are part of the mean you want to estimate, so removing or capping them changes what the mean describes. A maximum is one person’s value, and a median or percentile in a small group can be too, so check them against the export rules before they leave DST (see <a href="./export.html#min-max-median">Output control and export</a>).</p>
 </section>
 <section id="models" class="level2">
@@ -779,7 +780,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The sketch fits both parts and standardises: it predicts each person’s mean cost as exposed and as unexposed, and the excess cost is the difference of the two averages. <code>exposure</code> is 0/1 here. If it is a factor, set the levels in <code>mutate()</code> instead.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># filter, mutate</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># df from "Describe the costs first" above: one row per person</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># df from "Describe the costs first" above</span></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>excess_cost <span class="ot">&lt;-</span> <span class="cf">function</span>(d, <span class="at">start =</span> <span class="cn">NULL</span>) {             <span class="co"># start: optional start values for part 2</span></span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  part1 <span class="ot">&lt;-</span> <span class="fu">glm</span>(<span class="fu">I</span>(cost <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">~</span> exposure <span class="sc">+</span> age <span class="sc">+</span> sex,     <span class="co"># part 1: Pr(any cost)</span></span>
@@ -860,7 +861,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">residuals</span>(fit, <span class="at">type =</span> <span class="st">"response"</span>)             <span class="co"># raw-scale residual: cost minus predicted mean</span></span>
 <span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>park <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(res<span class="sc">^</span><span class="dv">2</span>) <span class="sc">~</span> <span class="fu">log</span>(<span class="fu">fitted</span>(fit)))            <span class="co"># log squared residual on log predicted mean</span></span>
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(park)[<span class="dv">2</span>]                                        <span class="co"># the slope: an estimate of lambda</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Manning and Mullahy start from the residuals of a first GLM. If the residuals on the log scale are heavy-tailed (a coefficient of kurtosis above 3), they suggest linear regression on log cost instead. If not, the Park test picks the family. In their simulations the test was less informative when the data were heavy-tailed. When the family is picked this way, they recommend robust or bootstrapped standard errors, because the estimated variance function may still be wrong (<a href="https://doi.org/10.1016/S0167-6296%2801%2900086-8">Manning &amp; Mullahy 2001</a>).</p>
+<p>Manning and Mullahy start from the residuals of a first GLM. If the residuals on the log scale are heavy-tailed (a coefficient of kurtosis above 3), they suggest linear regression on log cost instead (the next fold-out explains why the way back to DKK then needs care). If not, the Park test picks the family. In their simulations the test was less informative when the data were heavy-tailed. When the family is picked this way, they recommend robust or bootstrapped standard errors, because the estimated variance function may still be wrong (<a href="https://doi.org/10.1016/S0167-6296%2801%2900086-8">Manning &amp; Mullahy 2001</a>).</p>
 </div>
 </div>
 </div>
@@ -918,48 +919,40 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>The person</strong>, when a person has several rows (one per year, or matched more than once). This is the same reason as for <a href="./regression.html#clustered-standard-errors">clustered standard errors</a>.</li>
 <li><strong>The matched set</strong>, in a matched cohort. For propensity-score matched pairs, resampling the pairs gave standard errors closer to the true sampling variation than redoing the matching in each bootstrap sample, in simulations (<a href="https://doi.org/10.1002/sim.6276">Austin &amp; Small 2014</a>).</li>
 </ul>
-<div class="callout callout-style-simple callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Code: bootstrap the excess cost by person
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-5" class="callout-5-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
+<p>The code draws persons. For a matched cohort, set <code>unit &lt;- "match_id"</code> to draw whole matched sets.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># inner_join, filter</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Start values for part 2 from the whole cohort. Without them, the gamma model</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># can fail to converge in a few bootstrap samples, and one failure stops the</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># whole replicate().</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>start_part2 <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">glm</span>(cost <span class="sc">~</span> exposure <span class="sc">+</span> age <span class="sc">+</span> sex,</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>                        <span class="at">data =</span> <span class="fu">filter</span>(df, cost <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="at">family =</span> <span class="fu">Gamma</span>(<span class="at">link =</span> <span class="st">"log"</span>)))</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>ids <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(df<span class="sc">$</span>pnr))                              <span class="co"># sorted: the seed fixes positions; matched sets: use match_id here and in by = below</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>boot <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">1000</span>, {</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  draw <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">pnr =</span> <span class="fu">sample</span>(ids, <span class="at">replace =</span> <span class="cn">TRUE</span>))  <span class="co"># draw persons, not rows</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  d_b <span class="ot">&lt;-</span> <span class="fu">inner_join</span>(draw, df, <span class="at">by =</span> <span class="st">"pnr"</span>,</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>                    <span class="at">relationship =</span> <span class="st">"many-to-many"</span>)       <span class="co"># all rows of each drawn person, once per draw</span></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">excess_cost</span>(d_b, <span class="at">start =</span> start_part2)                  <span class="co"># the function from the two-part model above</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(boot, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>))                          <span class="co"># percentile 95% interval</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Each replicate refits both models on the whole cohort, so time a few replicates before you start a thousand. The percentile interval is the simplest. Barber and Thompson preferred the bootstrap-t and the bias-corrected and accelerated (BCa) intervals (<a href="https://doi.org/10.1002/1097-0258%2820001215%2919:23%3C3219::AID-SIM623%3E3.0.CO;2-P">Barber &amp; Thompson 2000</a>).</p>
-</div>
-</div>
-</div>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Start values for part 2 from the whole cohort, so the gamma model converges</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># in more of the bootstrap samples</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>start_part2 <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">glm</span>(cost <span class="sc">~</span> exposure <span class="sc">+</span> age <span class="sc">+</span> sex,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>                        <span class="at">data =</span> <span class="fu">filter</span>(df, cost <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="at">family =</span> <span class="fu">Gamma</span>(<span class="at">link =</span> <span class="st">"log"</span>)))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>unit <span class="ot">&lt;-</span> <span class="st">"pnr"</span>                                            <span class="co"># matched cohort: "match_id"</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co"># sort first: set.seed() fixes which positions are drawn, so the same order</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="co"># gives the same draws on every run</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>ids <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(df[[unit]]))</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>boot <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">1000</span>, {</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  draw <span class="ot">&lt;-</span> <span class="fu">setNames</span>(<span class="fu">data.frame</span>(<span class="fu">sample</span>(ids, <span class="at">replace =</span> <span class="cn">TRUE</span>)), unit) <span class="co"># draw persons (or sets), not rows</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  d_b <span class="ot">&lt;-</span> <span class="fu">inner_join</span>(draw, df, <span class="at">by =</span> unit,</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>                    <span class="at">relationship =</span> <span class="st">"many-to-many"</span>)       <span class="co"># all rows of each drawn unit, once per draw</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tryCatch</span>(<span class="fu">excess_cost</span>(d_b, <span class="at">start =</span> start_part2),        <span class="co"># the function from the two-part model above</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>           <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">NA</span>)                       <span class="co"># a model that fails gives NA, not a stopped run</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(boot))                                         <span class="co"># how many replicates failed</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(boot, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>), <span class="at">na.rm =</span> <span class="cn">TRUE</span>)            <span class="co"># percentile 95% interval</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Report how many replicates failed. If more than a few did, look at the model before you trust the interval. Each replicate refits both models on the whole cohort, so time a few replicates before you start a thousand. The percentile interval is the simplest. Barber and Thompson preferred the bootstrap-t and the bias-corrected and accelerated (BCa) intervals (<a href="https://doi.org/10.1002/1097-0258%2820001215%2919:23%3C3219::AID-SIM623%3E3.0.CO;2-P">Barber &amp; Thompson 2000</a>).</p>
 </section>
 <section id="productivity" class="level2">
 <h2 class="anchored" data-anchor-id="productivity">Productivity costs</h2>
+<p>This section covers the choice of valuation method and the registers that hold the inputs. It has no recipe for a lost-earnings column.</p>
 <p>A societal cost study can add lost production to healthcare costs. Two methods value it differently. The human capital method “counts any hour not worked as an hour lost”. The friction cost method “only counts as lost those hours not worked until another employee takes over the patient’s work”, and the two can give widely different results (<a href="https://doi.org/10.1136/ard.2009.117150">van den Hout 2010</a>; the friction cost method is from <a href="https://doi.org/10.1016/0167-6296%2894%2900044-5">Koopmanschap et al.&nbsp;1995</a>).</p>
 <p>Registers at DST that carry the inputs:</p>
 <ul>
-<li><strong>IND</strong> (Indkomst), yearly from 1980, holds personal income. <code>loenmv_13</code> is wage income (“Lønindkomst i alt”), valid from 1987, and includes pay during sickness and parental leave. <code>erhvervsindk_13</code> is wage income plus fees (<code>honny</code>) plus net income from self-employment (<a href="https://www.dst.dk/extranet/ForskningVariabellister/IND%20-%20Indkomst.html">DST, IND variable list</a>; <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/personindkomster/loenmv-13">DST, LOENMV_13</a>; <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/personindkomster/erhvervsindk-13">DST, ERHVERVSINDK_13</a>).</li>
+<li><strong>IND</strong> (Indkomst), yearly from 1980, holds personal income. <code>loenmv_13</code> is wage income (“Lønindkomst i alt”), valid from 1987, and includes pay during sickness and parental leave. <code>erhvervsindk_13</code> is wage income plus fees (<code>honny</code>) plus net income from self-employment (<a href="https://www.dst.dk/extranet/ForskningVariabellister/IND%20-%20Indkomst.html">DST, IND variable list</a>; <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/personindkomster/loenmv-13">DST, LOENMV_13</a>; <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/personindkomster/erhvervsindk-13">DST, ERHVERVSINDK_13</a>). Because <code>loenmv_13</code> includes pay during sickness, a fall in wage income misses sickness absence that the employer paid for. Under the human capital method that absence is still lost production.</li>
 <li><strong>AKM</strong> (the labour classification module) gives the main labour-market status per year (see <a href="./socioeconomic-variables.html#employment">Employment - AKM</a>).</li>
 <li><strong>DREAM</strong>, a database of public benefit spells, gives the type of benefit week by week for each person who received one, such as sickness benefit or unemployment benefit (<a href="https://aku.dst.dk/ext/36881106234/0/forskning/DREAM-Manual-Version-51--pdf">DREAM vejledning, version 51</a>).</li>
 </ul>
@@ -979,6 +972,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Mean costs per group in DKK, the excess cost with its confidence interval, and the share with zero cost.</li>
 </ul>
 <p>For a guide to how cost-of-illness studies are read and judged, see <a href="https://doi.org/10.2165/11588380-000000000-00000">Larg &amp; Moss 2011</a>.</p>
+<p><strong>Next:</strong> <a href="./sensitivity-analyses.html">Sensitivity analyses</a>, and <a href="./export.html">Output control and export</a> before any table leaves DST.</p>
 <div class="callout callout-style-simple callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">

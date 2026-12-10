@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-07">
+<meta name="dcterms.date" content="2026-12-10">
 <meta name="description" content="When to use a self-controlled case series (SCCS), case-crossover or sibling design in register studies, what each assumes, and which R packages do the work.">
 
 <title>Self-controlled and sibling designs in Danish registers – Register Guide</title>
@@ -623,7 +623,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 7, 2026</p>
+      <p class="date">December 10, 2026</p>
     </div>
   </div>
   
@@ -635,10 +635,10 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Use this page when you are deciding whether a self-controlled or sibling design fits your question, instead of a <a href="./comparison-cohort.html">comparison cohort</a> or matched <a href="./case-control.html">controls</a>. Those designs find a group to compare against and then adjust for confounding. The designs here let the person themselves, or the family, be the control, so confounding by what does not change over time (genes, fixed socioeconomic status (SES), unmeasured lifestyle) is removed without you having to measure it. The page tells you when each design applies and what it assumes; it has no worked code, and the packages that do the work are linked in each section.</p>
+<p>Use this page when you are deciding whether a self-controlled or sibling design fits your question, instead of a <a href="./comparison-cohort.html">comparison cohort</a> or matched <a href="./case-control.html">controls</a>. Those designs find a group to compare against and then adjust for confounding. The designs here let the person themselves, or the family, be the control, so confounding by what does not change over time (a person’s genes, fixed socioeconomic status (SES), stable habits) is removed without you having to measure it; a sibling design removes only the part the siblings share. The page tells you when each design applies and what it assumes; it has no worked code, and the packages that do the work are linked in each section.</p>
 <section id="self-controlled-designs-sccs-and-case-crossover" class="level2">
 <h2 class="anchored" data-anchor-id="self-controlled-designs-sccs-and-case-crossover">Self-controlled designs (SCCS and case-crossover)</h2>
-<p><strong>Idea.</strong> The person is their own control: you look at whether the outcome happens more often in a short period right after a transient exposure than in the person’s other time. Because it is the same person, all confounding that does not change over time (genes, sex, fixed SES, unmeasured lifestyle) disappears, without you measuring it. Both designs use only the cases, the people who had the outcome: you need no cohort of non-cases. What changes over time within the person is not removed. In SCCS you split each person’s observation period into age groups (and seasons, if relevant) and estimate their effect alongside the exposure; in a case-crossover you choose reference windows close in time to the hazard window, and on the same weekday where weekday matters.</p>
+<p><strong>Idea.</strong> The person is their own control: you look at whether the outcome happens more often in a short period right after a transient exposure than in the person’s other time. Because it is the same person, all confounding that does not change over time (genes, sex, fixed SES, stable habits) disappears, without you measuring it. Both designs use only the cases, the people who had the outcome: you need no cohort of non-cases. What changes over time within the person is not removed. In SCCS you split each person’s observation period into age groups (and seasons, if relevant) and estimate their effect alongside the exposure; in a case-crossover you choose reference windows close in time to the hazard window, and on the same weekday where weekday matters.</p>
 <p><strong>When.</strong> Transient exposure and acute outcome. Classic: a drug or vaccine and an acute adverse event. SCCS was developed for vaccine safety (<a href="https://doi.org/10.2307/2533328">Farrington 1995</a>); the case-crossover design was introduced for transient triggers of acute events such as myocardial infarction (<a href="https://doi.org/10.1093/oxfordjournals.aje.a115853">Maclure 1991</a>).</p>
 <p><strong>Two variants:</strong></p>
 <ul>
@@ -648,14 +648,14 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>Assumptions</strong> (otherwise the estimate is biased):</p>
 <ul>
 <li>Both designs: the outcome has a well-defined onset date, and the exposure changes over time within the person (a drug taken continuously gives nothing to compare).</li>
-<li>SCCS: the event does not change the chance of later exposure (a drug or vaccine that is postponed or stopped after the event breaks this), and the event does not end the observation period. Death from unrelated causes does no harm, but if the outcome is death, or an event that often kills, the standard method can be biased. The <code>SCCS</code> package has <code>eventdepenexp()</code> for when no exposure can follow the event (death) and <code>eventdepenobs()</code> for an event that raises the risk of death. Repeated events in a person must be independent of each other; if they are not, analyse the first event only, which is valid when the outcome is rare (a risk of 10% or less over the study period).</li>
+<li>SCCS: the event does not change the chance of later exposure (a drug or vaccine that is postponed or stopped after the event breaks this), and the event does not end the observation period. Death from unrelated causes does no harm, but if the outcome is death, or an event that often kills, the standard method can be biased. The <code>SCCS</code> package has <code>eventdepenexp()</code> for when no exposure can follow the event (death) and <code>eventdepenobs()</code> for an event that raises the risk of death. Repeated events in a person must be independent of each other; if they are not, analyse the first event only, which is valid when the outcome is rare over the observation period.</li>
 <li>Case-crossover: the exposure is brief and its effect short-lived; the reference windows lie far enough from the hazard window that exposure in one does not carry over into the other; and the chance of being exposed does not drift over time (a drug that is becoming more common makes the hazard window look exposed more often). Taking the reference windows before the event, as described above, means the event cannot affect them.</li>
 </ul>
 <p><strong>R.</strong> The <a href="https://CRAN.R-project.org/package=SCCS"><code>SCCS</code> package</a> for self-controlled case series; case-crossover can be done as conditional logistic regression (<code>survival::clogit</code> with a <code>strata()</code> per person, see <a href="./regression.html#matched-case-control-conditional-logistic-regression">Regression</a>).</p>
 </section>
 <section id="sibling-designs" class="level2">
 <h2 class="anchored" data-anchor-id="sibling-designs">Sibling designs</h2>
-<p><strong>Idea.</strong> Compare siblings (or twins) within the same family. That holds what siblings share, such as genes and upbringing environment, constant, and you isolate the effect of what differs between them. Families are linked via the parents’ personal numbers (<code>mor_id</code>, <code>far_id</code>) in BEF, the population register (<a href="https://dst.dk/ext/2940168985/0/forskning/Ekstra-Nyt-fra-Forskningsservice-4-kvartal-2019--pdf">Statistics Denmark (DST), Nyt fra Forskningsservice 4/2019</a>, ‘News from Research Services’, in Danish). How to build the links, and which birth cohorts they cover, is on <a href="./family-links.html">Family links</a>.</p>
+<p><strong>Idea.</strong> Compare siblings (or twins) within the same family. That holds what siblings share constant, such as the parents’ genes and much of the upbringing environment, and you isolate the effect of what differs between them. Full siblings inherit different parts of their parents’ genes, so confounding by a person’s own genes is reduced, not removed (only identical twins share all of their genes). Families are linked via the parents’ personal numbers (<code>mor_id</code>, <code>far_id</code>) in BEF, the population register (<a href="https://dst.dk/ext/2940168985/0/forskning/Ekstra-Nyt-fra-Forskningsservice-4-kvartal-2019--pdf">Statistics Denmark (DST), Nyt fra Forskningsservice 4/2019</a>, ‘News from Research Services’, in Danish). How to build the links, and which birth cohorts they cover, is on <a href="./family-links.html">Family links</a>.</p>
 <p><strong>Analysis.</strong> Conditional logistic regression or stratified Cox on the family ID: the same strata idea as matched <a href="./case-control.html">case-control</a>, just with the family as the matched set. For full siblings, the mother’s and the father’s id together identify the family; see <a href="./family-links.html#siblings">Family links</a>.</p>
 <p><strong>R.</strong> <code>survival::clogit()</code> with a <code>strata()</code> per family (see <a href="./regression.html#matched-case-control-conditional-logistic-regression">Regression</a>), or <code>coxph()</code> with <code>strata()</code> on the family id (see <a href="./time-to-event.html#cox-regression-hazard-ratio">Time-to-event</a>). Packages for pedigrees and sibling pairs (<code>kinship2</code> on CRAN; <code>famnet</code>, experimental, on GitHub) are in <a href="./packages-overview.html">Algorithms &amp; special packages</a>.</p>
 <div class="callout callout-style-simple callout-warning">
@@ -664,7 +664,7 @@ ul.task-list li input[type="checkbox"] {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>A sibling design only removes shared confounding.</strong> Confounding by factors that siblings share less than they share the exposure gets stronger, not weaker, than in the full cohort (differences in upbringing over time, for example): adjust for such factors where you can. Random error in measuring the exposure pulls the estimate towards no effect, more so the more siblings share the exposure. One sibling’s exposure can also affect the other. With a binary exposure and outcome, only pairs that differ in both contribute, so confidence intervals are often wide. Report both the ordinary and the sibling-controlled analysis.</p>
+<p><strong>A sibling design only removes shared confounding.</strong> If siblings differ more in a confounder than in the exposure, the sibling estimate is more biased by that confounder than the ordinary estimate, not less (<a href="https://doi.org/10.1097/EDE.0b013e31825fa230">Frisell et al. 2012</a>). Adjust for the confounders that differ between siblings and that you can measure, such as birth order and the mother’s age at the birth. Random error in measuring the exposure pulls the estimate towards no effect, more so the more siblings share the exposure. One sibling’s exposure can also affect the other. With a binary exposure and outcome, only pairs that differ in both contribute, so confidence intervals are often wide. Report both the ordinary and the sibling-controlled analysis.</p>
 </div>
 </div>
 </div>
@@ -682,6 +682,7 @@ ul.task-list li input[type="checkbox"] {
 <li><a href="https://doi.org/10.1136/bmj.i4515">Petersen, Douglas &amp; Whitaker 2016</a>, “Self controlled case series methods: an alternative to standard epidemiological study designs”, <em>BMJ</em> 354:i4515: an introduction to SCCS.</li>
 <li><a href="https://CRAN.R-project.org/package=SCCS">The <code>SCCS</code> package</a>: self-controlled case series in R.</li>
 <li><a href="https://doi.org/10.1093/aje/kwaa183">Frisell 2021</a>, “Invited Commentary: Sibling-Comparison Designs, Are They Worth the Effort?”, <em>Am J Epidemiol</em>: what sibling designs can and cannot do.</li>
+<li><a href="https://doi.org/10.1097/EDE.0b013e31825fa230">Frisell et al.&nbsp;2012</a>, “Sibling comparison designs: bias from non-shared confounders and measurement error”, <em>Epidemiology</em> 23:713-20: why confounding by what siblings do not share gets stronger, and measurement error pulls towards no effect.</li>
 <li><a href="https://doi.org/10.1093/ije/dyu081">Mittleman &amp; Mostofsky 2014</a>, “Exchangeability in the case-crossover design”, <em>Int J Epidemiol</em> 43:1645-55: the case-crossover design and its biases.</li>
 </ul>
 </div>
@@ -689,7 +690,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="next-step" class="level2">
 <h2 class="anchored" data-anchor-id="next-step">Next step</h2>
-<p>For SCCS or case-crossover you need each case’s exposure periods and event dates. The guide has no worked example of either design: build exposure periods from prescriptions in <a href="./medication.html">Medication (ATC)</a> and see the <code>SCCS</code> package’s reference manual for the model.</p>
+<p>For SCCS or case-crossover you need each case’s exposure periods and event dates. The guide has no worked example of either design: build exposure periods from prescriptions in <a href="./medication.html#exposure-time">Prescriptions (LMDB)</a> and see the <a href="https://cran.r-project.org/web/packages/SCCS/SCCS.pdf"><code>SCCS</code> package’s reference manual</a> for the model.</p>
 <p>A sibling design needs each person’s link to their parents: <a href="./family-links.html">Family links</a> shows how to build it. Then extract the variables you need in <a href="./extract-variables.html">Extract variables</a>.</p>
 
 

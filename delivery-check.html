@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-10">
 <meta name="description" content="Six checks to run on your own DST register delivery before building a cohort: years covered, documented columns, join keys, one row per key, missing registers.">
 
 <title>Check your DST register delivery – Register Guide</title>
@@ -663,7 +663,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 10, 2026</p>
     </div>
   </div>
   
@@ -675,8 +675,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Statistics Denmark’s (DST’s) variable lists describe a register. Your project gets a <strong>delivery</strong>: a copy of the registers that someone ordered, converted and placed on your project’s drive. The two can differ. Columns can be missing, keys renamed or empty, years cut off, and registers left out of the parquet folder. None of this causes an error. Your code runs, and the result is quietly wrong.</p>
+<p>Statistics Denmark’s (DST’s) variable lists describe a register. Your project gets a <strong>delivery</strong>: a copy of the registers that someone ordered, converted and placed on your project’s drive. The two can differ. Columns can be missing, keys renamed or empty, years cut off, and registers left out of the parquet folder. Some of this stops your code with an error, which at least tells you something is wrong. Much of it does not: empty keys, missing years and duplicate rows let the code run, and the result is quietly wrong.</p>
 <p>Use this page when you start working with your project’s registers on DST, once you can open a register (<a href="./file-formats.html">Your project folder and its file types</a> and <a href="./extraction-step-by-step.html">Read a register</a>), and before you build a cohort: spend an hour running the six checks against your own delivery. When you are done you know which registers, columns, keys and years you can rely on, and what to ask your data manager about. Each check comes with an example of what it catches.</p>
+<p>The six checks: <a href="#check-coverage">years covered</a>, <a href="#does-each-register-have-the-columns-dst-documents">documented columns</a>, <a href="#are-the-join-keys-named-as-documented">key names</a>, <a href="#are-the-join-keys-actually-filled-in">keys filled in</a>, <a href="#is-there-one-row-per-key-as-documented">one row per key</a>, <a href="#is-every-register-in-the-parquet-folder">every register present</a>.</p>
 <div class="callout callout-style-simple callout-note">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -687,7 +688,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p>All the code reads registers with <code>read_register()</code> from fastreg. If your registers are not stored the way fastreg expects, use <code>read_parquet_dataset("path/to/&lt;register&gt;/")</code> instead; the rest is the same. To list the columns, the code fetches zero rows and reads their names (<code>head(0) %&gt;% collect() %&gt;% names()</code>), which gives the same answer on every kind of lazy table (<a href="./inspect-data.html#the-shape">Inspect your data</a>).</p>
+<p>All the code reads registers with <code>read_register()</code> from fastreg, and assumes you have pointed fastreg at your project’s registers once at the top of the script (<a href="./parquet-and-fastreg.html#fastreg-paths">Set up register reading, step 3</a>). If your registers are not stored the way fastreg expects, use <code>read_parquet_dataset("path/to/&lt;register&gt;/")</code> instead; the rest is the same. To list the columns, the code fetches zero rows and reads their names (<code>head(0) %&gt;% collect() %&gt;% names()</code>), which gives the same answer on every kind of lazy table (<a href="./inspect-data.html#the-shape">Inspect your data</a>).</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register(): opens a parquet register by name</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># summarise, count, filter, collect and the pipe</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <section id="check-coverage" class="level2">
@@ -698,8 +699,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># summarise, collect</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Yearly registers (BEF, AKM, UDDA, FAIK ...): look at the year column.</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># If count(year) gives a single value, the register came as one file and</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># year says nothing about the data: use a date column, as for event registers.</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># If first_year equals last_year, or year is missing or NA, the register did not</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># come as one folder per year and year says nothing: use a date column instead.</span></span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># column names in lower case (parquet-and-fastreg.qmd#lower-case-names)</span></span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">read_register</span>(<span class="st">"akm"</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">first_year =</span> <span class="fu">min</span>(year), <span class="at">last_year =</span> <span class="fu">max</span>(year)) <span class="sc">%&gt;%</span></span>
@@ -718,20 +719,22 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">event_year =</span> <span class="fu">as.integer</span>(<span class="fu">format</span>(eksd, <span class="st">"%Y"</span>))) <span class="sc">%&gt;%</span> <span class="co"># the year the event happened, now in R</span></span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(event_year, <span class="at">wt =</span> n) <span class="sc">%&gt;%</span> <span class="co"># add up the daily counts per year</span></span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(event_year) <span class="co"># oldest year first</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The year is taken in R, after <code>collect()</code>, because the DuckDB backend that newer fastreg versions use cannot translate <code>year()</code> and stops with an error on a large register.</p>
+<p>The year is taken in R, after <code>collect()</code>, because from fastreg 0.14.3 <code>read_register()</code> gives a duckplyr table that cannot translate <code>year()</code>, and stops with an error on a large register (<a href="./parquet-and-fastreg.html#fastreg-versions">versions</a>).</p>
 <p>It also helps to know when the parquet copy was made. If the folder has not changed in a long time, newer years are probably missing:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">file.info</span>(<span class="st">"path/to/parquet-registers/bef/"</span>)<span class="sc">$</span>mtime <span class="co"># replace with your project's path</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>registers <span class="ot">&lt;-</span> <span class="fu">list_parquet_datasets</span>() <span class="co"># every register fastreg can see, with its full path</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">register =</span> <span class="fu">basename</span>(registers), <span class="at">changed =</span> <span class="fu">file.info</span>(registers)<span class="sc">$</span>mtime)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>If a register stops before your follow-up ends, either end follow-up at the register’s last date, or ask your data manager whether a newer delivery or the raw SAS (a statistics program) files cover the missing years.</p>
-<p>In one delivery, the LPR2 (the patient register up to 2019) contact register <code>lpr_adm</code> stopped on 31 December 2018, a full quarter before DST’s own LPR2 files end (31 March 2019, see <a href="./understand-lpr.html#lpr-is-split-into-two-periods">Understand LPR</a>). Contacts from those three months existed only in the LPR3 contact table <code>lpr_a_kontakt</code>, tagged <code>LPR2</code>, so the standard filter <code>lprindberetningssystem == "LPR3"</code> quietly removed them. See <a href="./extract-from-lpr.html#lpr3-filter-caveat">Extract from LPR (the National Patient Register)</a> for how to check where your LPR2 stops.</p>
+<p>In one delivery, the LPR2 contact register <code>lpr_adm</code> (LPR2 is the National Patient Register up to 2019, LPR3 the version after it) stopped on 31 December 2018, a full quarter before DST’s own LPR2 files end (31 March 2019, see <a href="./understand-lpr.html#lpr-is-split-into-two-periods">Understand LPR</a>). The LPR3 contact table <code>lpr_a_kontakt</code> reaches back before 2019 and also holds contacts that are in LPR2, tagged <code>LPR2</code>, so the standard filter <code>lprindberetningssystem == "LPR3"</code> drops them to avoid counting a contact twice. For those three months the <code>LPR2</code>-tagged rows were the only copy, so the filter quietly removed them. See <a href="./extract-from-lpr.html#lpr3-filter-caveat">Extract from LPR (the National Patient Register)</a> for how to check where your LPR2 stops.</p>
 </section>
 <section id="does-each-register-have-the-columns-dst-documents" class="level2">
 <h2 class="anchored" data-anchor-id="does-each-register-have-the-columns-dst-documents">2. Does each register have the columns DST documents?</h2>
-<p>Compare the column names in your delivery with DST’s variable list for that register (<a href="./register-reference.html#overview">Registers and variables</a> links to each one).</p>
+<p>Compare the column names in your delivery with DST’s variable list for that register: each register’s section in <a href="./register-reference.html#overview">Registers and variables</a> links to it.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">read_register</span>(<span class="st">"lpr_sksube"</span>) <span class="sc">%&gt;%</span> <span class="co"># replace with the register you need</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">0</span>) <span class="sc">%&gt;%</span> <span class="co"># zero rows: only the structure</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">names</span>() <span class="co"># the columns you actually have</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>If a column you need is not there, no amount of filtering will bring it back. Ask your data manager whether it can be added to the delivery.</p>
+<p>If the names come back in upper case (<code>PNR</code>, <code>RECNUM</code>), the code in this guide will not find them: see <a href="./parquet-and-fastreg.html#lower-case-names">Column names in lower case</a> before you run the other checks.</p>
 <p>In one delivery, <code>lpr_sksube</code> (examinations and treatments) had only three columns: <code>recnum</code>, <code>d_odto</code> and <code>year</code>. DST’s variable list for it has 11 variables, among them the procedure code <code>c_opr</code>. The table could say <em>that</em> a procedure happened and when, but not <em>which</em> procedure.</p>
 </section>
 <section id="are-the-join-keys-named-as-documented" class="level2">
@@ -741,17 +744,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">0</span>) <span class="sc">%&gt;%</span> <span class="co"># zero rows: only the structure</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">names</span>() <span class="co"># is the person key pnr? is the contact key recnum?</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>LPR tables that come from Sundhedsdatastyrelsen rather than DST may keep Sundhedsdatastyrelsen’s own names: <code>v_cpr</code> instead of <code>pnr</code> (the pseudonymised person ID), and <code>k_recnum</code> (contact table) or <code>v_recnum</code> (the other tables) instead of <code>recnum</code>. See <a href="./register-reference.html#lpr2-psychiatric">LPR2 - Psychiatric in Registers and variables</a> for how to rename them only when your delivery needs it.</p>
+<p>LPR tables that come from Sundhedsdatastyrelsen rather than DST may keep Sundhedsdatastyrelsen’s own names: <code>v_cpr</code> instead of <code>pnr</code> (the pseudonymised person ID), and <code>k_recnum</code> (contact table) or <code>v_recnum</code> (the other tables) instead of <code>recnum</code>. See <a href="./register-reference.html#t-psyk-adm">t_psyk_adm in Registers and variables</a> for how to rename them only when your delivery needs it.</p>
 </section>
 <section id="are-the-join-keys-actually-filled-in" class="level2">
 <h2 class="anchored" data-anchor-id="are-the-join-keys-actually-filled-in">4. Are the join keys actually filled in?</h2>
 <p>A key column can exist and still be empty. Count the missing values in every key you plan to join on.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">read_register</span>(<span class="st">"lpr_a_kontakt"</span>) <span class="sc">%&gt;%</span> <span class="co"># replace with your table</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">read_register</span>(<span class="st">"lpr_a_procregistrering"</span>) <span class="sc">%&gt;%</span> <span class="co"># replace with your table</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">rows =</span> <span class="fu">n</span>(),</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">missing_key =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(dw_ek_kontakt)) <span class="co"># replace with your join key</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">missing_contact =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(dw_ek_kontakt)), <span class="co"># replace with your join key</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">missing_course =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(dw_ek_forloeb)) <span class="co"># the other key: filled where the contact key is empty</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Some missing keys can be by design: in LPR3, a procedure attaches either to a contact or to a whole course, and the other key is left empty. A key that is missing on <strong>every</strong> row is not by design.</p>
 <p>In one delivery, a project-specific LPR3 procedure table had the contact key <code>dw_ek_kontakt</code> empty on every single row, so joining it to the contacts returned nothing. The general LPR3 procedure register, <a href="./register-reference.html#lpr3-procedures"><code>lpr_a_procregistrering</code></a>, had the key filled in and was the way out.</p>
 </section>
@@ -763,7 +767,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>() <span class="sc">%&gt;%</span> <span class="co"># how many keys have more than one row - expect 0</span></span>
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>In one delivery, FAIK (family income) from 2022 onward also carried <code>pnr</code> and repeated each family’s row once per family member. See <a href="./socioeconomic-variables.html#faik-income">Socioeconomic variables</a> for the full check and the fix. BEF (the population register) can do the same with quarterly snapshots.</p>
+<p>In one delivery, FAIK (family income) from 2022 onward also carried <code>pnr</code> and repeated each family’s row once per family member. See <a href="./socioeconomic-variables.html#faik-income">Socioeconomic variables</a> for the full check and the fix. BEF (the population register) can do the same: from 2008 it holds quarterly snapshots, so <code>count(pnr, year)</code> finds people with more than one row in a year; see <a href="./dst-pitfalls.html#bef-snapshot">pitfall 5</a>.</p>
 </section>
 <section id="is-every-register-in-the-parquet-folder" class="level2">
 <h2 class="anchored" data-anchor-id="is-every-register-in-the-parquet-folder">6. Is every register in the parquet folder?</h2>

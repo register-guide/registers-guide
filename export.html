@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-10">
 <meta name="description" content="What may leave Statistics Denmark (DST): aggregated tables, figures and model results. The small-cell rule (3 or 5), hidden-cell back-calculation, how the upload works and a checklist.">
 
 <title>Output control and export of results from DST – Register Guide</title>
@@ -637,6 +637,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#figures-and-curves" id="toc-figures-and-curves" class="nav-link" data-scroll-target="#figures-and-curves">Figures and curves</a></li>
   <li><a href="#missing-values-na-are-cells-too" id="toc-missing-values-na-are-cells-too" class="nav-link" data-scroll-target="#missing-values-na-are-cells-too">Missing values (NA) are cells too</a></li>
   <li><a href="#how-it-works" id="toc-how-it-works" class="nav-link" data-scroll-target="#how-it-works">How the upload works</a></li>
+  <li><a href="#if-something-went-out-that-should-not-have" id="toc-if-something-went-out-that-should-not-have" class="nav-link" data-scroll-target="#if-something-went-out-that-should-not-have">If something went out that should not have</a></li>
   <li><a href="#checklist-before-uploading" id="toc-checklist-before-uploading" class="nav-link" data-scroll-target="#checklist-before-uploading">Checklist before uploading</a></li>
   <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps">Next steps</a></li>
   </ul>
@@ -664,7 +665,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 10, 2026</p>
     </div>
   </div>
   
@@ -676,7 +677,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>This page is about taking your results home from Statistics Denmark (DST), which DST calls <em>hjemtagelse</em> (repatriation). It is the last step of a project, but its rules decide how you build the tables and figures you plan to export, so read it before you start on them (<a href="./analysis.html">Analysis</a>), and use the checklist at the bottom before you upload. The data on the research machine are microdata: they stay there, and results leave only through DST’s repatriation tool, after you have checked them against DST’s rules. That check is what the other pages of this guide call <em>output control</em> (<em>outputkontrol</em>).</p>
+<p>This page is about taking your results home from Statistics Denmark (DST), which DST calls <em>hjemtagelse</em> (repatriation). It is the last step of a project, but its rules decide how you build the tables and figures you plan to export, so read it before you start on them (<a href="./analysis.html">Analysis</a>), and use the <a href="#checklist-before-uploading">checklist</a> before you upload. The data on the research machine are microdata: they stay there, and results leave only through DST’s repatriation tool (unless your project has a special agreement with DST), after you have checked them against DST’s rules. That check is what the other pages of this guide call <em>output control</em> (<em>outputkontrol</em>).</p>
 <div class="callout callout-style-simple callout-important">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -686,9 +687,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>This page is an overview. DST’s own rules take precedence, and they can change: read them before you export.</strong></p>
 <ul>
 <li><a href="https://www.dst.dk/da/TilSalg/data-til-forskning/regler-og-datasikkerhed/regler-for-hjemtagelse-af-analyseresultater">DST: Rules for repatriation of analysis results (in Danish)</a></li>
+<li><a href="https://www.dst.dk/en/TilSalg/data-til-forskning/regler-og-datasikkerhed/regler-for-hjemtagelse-af-analyseresultater">DST: Rules on transfer of analysis results (DST’s own English version)</a></li>
 <li><a href="https://www.dst.dk/ext/158751994932/0/forskning/Vejledning-i-datasikkerhedsreglerne-under-Mikrodataordningerne-herunder-for-hjemsendelse-af-analyseresultater-og-sanktioner-ved-databru--pdf">DST: guidance on the data security rules, with worked examples (PDF, in Danish, April 2024)</a></li>
 </ul>
-<p>The Danish quotes on this page are from those two sources.</p>
+<p>The Danish quotes on this page are from the Danish rules page and the PDF.</p>
 </div>
 </div>
 </div>
@@ -709,7 +711,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Results that could identify a person, directly or indirectly</li>
 <li>Copied notes, screenshots or photographs of the screen. DST’s rule names them: no microdata may be taken home by copying information down, or by “et skærmprint eller et billede af skærmen med din mobiltelefon” (a screenshot or a picture of the screen with your phone). See also <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/regler-og-datasikkerhed/regler-for-arbejdet-med-mikrodata">DST’s rules for working with microdata</a>.</li>
 </ul>
-<p>Only the file types on DST’s list may be repatriated (see the checklist below, and DST’s page on <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/regler-og-datasikkerhed/regler-for-hjemtagelse-af-analyseresultater">permitted file types</a>). R’s own formats (<code>.rds</code>, <code>.RData</code>), Parquet and JSON are not on it, and renaming a file to get past the check is not allowed. A saved model object is also not an analysis result: a fitted <code>glm</code> object holds the data it was fitted on, row by row, and a <code>coxph</code> object holds each person’s follow-up time, event and linear predictor. Export the coefficient table as <code>.csv</code> or <code>.xlsx</code> instead.</p>
+<p>Only the file types on DST’s list may be repatriated (see the checklist below, and the section “tilladte filtyper” (permitted file types) on DST’s rules page linked above). R’s own formats (<code>.rds</code>, <code>.RData</code>), Parquet and JSON are not on it, and renaming a file to get past the check is not allowed. A saved model object is also not an analysis result: a fitted <code>glm</code> object holds the data it was fitted on, row by row, and a <code>coxph</code> object holds each person’s linear predictor and, by default, their follow-up time and event (checked in R 4.5 with survival 3.8). Export the coefficient table as <code>.csv</code> or <code>.xlsx</code> instead.</p>
 </section>
 <section id="which-cell-size-applies-to-you" class="level2">
 <h2 class="anchored" data-anchor-id="which-cell-size-applies-to-you">Which cell size applies to you</h2>
@@ -779,7 +781,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <p>A reader can still see that the four hidden numbers add up to 165 and 18 across, and to what is left of each column. But that fits every split from 0 to 18 exposed people aged 90+, so the 1 cannot be found.</p>
-<p>The numbers you hide to protect a small one must not be small themselves. If you hid a 1 and a 3 in the same column, a reader could still see from N that they add up to 4, and 4 people is a small cell in its own right. Hide numbers so that the hidden ones in each row and each column add up to at least 5. Here they do: 165 and 18 across, 36 and 147 down.</p>
+<p>DST’s guidance (PDF above, page 10) says this directly: if you hide one cell and the total is shown, you must hide at least two, and merging categories is best.</p>
+<p>The numbers you hide to protect a small one must not be small themselves. If you hid a 1 and a 3 in the same column, a reader could still see from N that they add up to 4, and 4 people is a small cell in its own right. This guide’s rule of thumb: hide numbers so that the hidden ones in each row and each column add up to at least 5. Here they do: 165 and 18 across, 36 and 147 down.</p>
 <p>Usually the better answer is the one DST’s rule itself points to: merge categories (“aggregeres yderligere”). Here a single <code>70+</code> group would leave nothing to hide.</p>
 <p>Where to look for numbers that give a hidden one back:</p>
 <ul>
@@ -797,7 +800,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>“Ingen personer må derfor kunne genkendes i det hjemsendte output.”</p>
 </blockquote>
 <p>In English: no person may be recognisable in the output you send home. The guidance tells you to look for outliers first and remove them if needed, and for max and min it requires that the observations at each end of the distribution lie close together, so that no one stands out. If in doubt, they must not be sent home.</p>
-<p>In practice: a median and quartiles of age in a group of several hundred people are shared by many and point to no one. A maximum income, or the range of a variable in a small subgroup, can point to one person. Leave min and max out unless you need them, and ask your data manager when you are unsure.</p>
+<p>In practice: a median and quartiles of age in a group of several hundred people are shared by many and point to no one. A maximum income, or the range of a variable in a small subgroup, can point to one person. Leave min and max out unless you need them, and when you are unsure, ask a more experienced user who has access to the same project (see <a href="#how-it-works">How the upload works</a>).</p>
 </section>
 <section id="figures-and-curves" class="level2">
 <h2 class="anchored" data-anchor-id="figures-and-curves">Figures and curves</h2>
@@ -805,34 +808,42 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <blockquote class="blockquote">
 <p>“For formater, der ikke indeholder tabelceller, såsom figurer eller grafer, er en god tommelfingerregel, at de skulle have mindst 3 observationer pr. tabelcelle, hvis de blev konverteret til tabeller.”</p>
 </blockquote>
-<p>In English: for formats without table cells, such as figures and graphs, a good rule of thumb is that they would have at least 3 observations per cell if they were converted to tables. So every bar, point and histogram bin needs the minimum number of people behind it, and a plot with one mark per person (a scatterplot of individuals) cannot leave.</p>
+<p>In English: for formats without table cells, such as figures and graphs, a good rule of thumb is that they would have at least 3 observations per cell if they were converted to tables. So every bar, point and histogram bin needs the minimum number of people behind it. DST’s guidance does not ban scatterplots, but it warns that their outliers can identify people and suggests averages of, for example, 5 observations instead. This guide’s advice: do not export a plot with one mark per person.</p>
 <p>DST’s guidance (page 7) names three further things to watch:</p>
 <ul>
 <li><strong>Outliers:</strong> a single extreme point or a long axis can show one person’s value.</li>
 <li><strong>Kaplan-Meier curves:</strong> “man fx med Kaplan Meier kurver skal være opmærksom på små populationer” (with Kaplan-Meier curves, for example, watch out for small populations). Each step in a curve is one or a few events, and the numbers in a risk table are table cells.</li>
-<li><strong>Data stored inside the figure file:</strong> the file must not carry the observations the figure was drawn from. The guidance suggests PDF as one way to make sure.</li>
+<li><strong>Data stored inside the figure file:</strong> the file must not carry the observations the figure was drawn from. The guidance suggests PDF as one way to make sure. In R the real risk is interactive HTML output: a <code>plotly</code> figure, a <code>DT</code> table or a <code>leaflet</code> map saved as <code>.html</code> (or rendered into a Quarto or R Markdown HTML report) is an htmlwidget, and an htmlwidget stores the data it was given inside the HTML file, not just the picture. Export static figures (<code>ggsave()</code> to PDF or PNG) and build any interactive version at home from the exported aggregated numbers.</li>
 </ul>
 <p>How to build figures that meet this is on <a href="./figures.html">Figures</a>.</p>
 </section>
 <section id="missing-values-na-are-cells-too" class="level2">
 <h2 class="anchored" data-anchor-id="missing-values-na-are-cells-too">Missing values (NA) are cells too</h2>
-<p>A count of missing values is a cell like any other. If 1 to 4 people are missing on a variable, that count may not be repatriated. Merge it into another category, or hide it the way you hide any other small cell (and check that it cannot be worked out from the total). Agree the solution with your data manager if neither fits.</p>
+<p>A count of missing values is a cell like any other. If 1 to 4 people are missing on a variable, that count may not be repatriated. Merge it into another category, or hide it the way you hide any other small cell (and check that it cannot be worked out from the total). If neither fits, ask a more experienced user who has access to the same project.</p>
 <p>Make a quick overview of missing values, so you see the small cells immediately instead of adding figures up in your head:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(df)) <span class="co"># number of NAs per column - spot any 1-4 at a glance</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(df<span class="sc">$</span>income_cat, <span class="at">useNA =</span> <span class="st">"always"</span>) <span class="co"># one column at a time; shows NA as its own category (otherwise hidden)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><code>table()</code> hides NA by default; <code>useNA = "always"</code> shows the NA row. See <a href="./inspect-data.html#the-values">Inspect your data: <code>table()</code> hides NA</a>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/analysis.rds"</span>) <span class="co"># the analysis dataset (Join extracts and define follow-up)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(df)) <span class="co"># number of NAs per column, over the whole dataset - spot any 1-4 at a glance</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(df<span class="sc">$</span>sex, df<span class="sc">$</span>exposure, <span class="at">useNA =</span> <span class="st">"always"</span>) <span class="co"># per group, as in the table you export; NA as its own row</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(df<span class="sc">$</span>income_cat, df<span class="sc">$</span>exposure) <span class="co"># a column coded with a "Missing" category has no NA: check that row</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The count that leaves DST is the one per group, so a whole-dataset count of 40 can hide a 3 in one column of your table. <code>table()</code> hides NA by default; <code>useNA = "always"</code> shows the NA row. See <a href="./inspect-data.html#the-values">Inspect your data: <code>table()</code> hides NA</a>. The socioeconomic recipes code missing values as a “Missing” category, not <code>NA</code>, so for those columns the “Missing” row is the cell to check.</p>
 </section>
 <section id="how-it-works" class="level2">
 <h2 class="anchored" data-anchor-id="how-it-works">How the upload works</h2>
-<p>You upload from the research machine. On its remote desktop there is a shortcut called “Hjemtag Filer” (retrieve files), which opens the repatriation tool of DDV App in the browser. There are three steps: upload the files, check them, then download them to your own computer through DDV App.</p>
+<p>You upload from the research machine. On its remote desktop there is a shortcut called “Hjemtag Filer” (retrieve files), which opens the repatriation tool of DDV App in the browser. There are three steps: upload the files, check them, then download them to your own computer in DDV App (Mit overblik -&gt; Projekter -&gt; your project -&gt; Hjemtagelser).</p>
 <ul>
 <li>The tool scans each file for possible microdata. The scan is a supplement: DST states that it “kan ikke erstatte manuel kontrol” (cannot replace a manual check), so the check on this page is still yours to do.</li>
 <li>If a file gets a risk message, you must add a remark saying what the file contains. DST’s control staff read it.</li>
 <li>Before the files are released you confirm that they follow DST’s rules.</li>
-<li>Afterwards DST checks files with a risk message, files over 1 MB, files that could not be scanned, and a random 10% of the rest.</li>
+<li>Afterwards DST checks files with a risk message, files over 1 MB, files that could not be scanned, and, in addition, a random 10% of all files taken home.</li>
 </ul>
 <p>Give the files names that say what is in them (<code>table1_baseline.csv</code>, not <code>output.csv</code>): it helps the person who checks the file, and it helps you find it again.</p>
-<p>If you are in doubt about a file, DST’s instruction is not to take it home until you have aggregated further or asked. General questions go to DDVHjemtag@dst.dk, described with made-up numbers, never with real data.</p>
+<p>If you are in doubt about a file, DST’s instruction is not to take it home until you have aggregated further or asked a more experienced user at your institution. That person must have access to the same project before you may show them your screen. General questions go to DDVHjemtag@dst.dk (give your ident and project number), described with made-up numbers, never with real data.</p>
+</section>
+<section id="if-something-went-out-that-should-not-have" class="level2">
+<h2 class="anchored" data-anchor-id="if-something-went-out-that-should-not-have">If something went out that should not have</h2>
+<p>If you have broken DST’s rules, or suspect you have, you must report it: DST calls this a duty to notify (<em>underretningspligt</em>). Tell both the person responsible for your institution’s authorisation with DST (<em>autorisationsansvarlig</em>) and Danmarks Datavindue at DDVHjemtag@dst.dk. Give your ident, the project number, what went wrong, and the date and time. If files are involved, delete them at once from your computer, from DDV App and from any mailbox, and say in the email that you have done so. DST counts reporting it yourself as a mitigating circumstance.</p>
+<p>What happens next depends on what went out (PDF above, pages 13-15). For a table with too-small cells DST normally does not close access, but asks for an explanation. For microdata it closes access at once for you, and possibly for every project of the institution that owns the project. See also DST’s <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/regler-og-datasikkerhed/sanktionsregler">sanction rules</a> (in Danish).</p>
 </section>
 <section id="checklist-before-uploading" class="level2">
 <h2 class="anchored" data-anchor-id="checklist-before-uploading">Checklist before uploading</h2>
@@ -845,7 +856,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><label><input type="checkbox">Figures: every bar, point and bin has at least 5 people behind it; no marks for individuals; the file does not carry the underlying data</label></li>
 <li><label><input type="checkbox">No count of 1-4 missing (NA): merge or hide it</label></li>
 <li><label><input type="checkbox">Descriptive filenames; no microdata in scripts or logs (no <code>pnr</code> values, no printed rows)</label></li>
-<li><label><input type="checkbox">File type is on DST’s approved list, with the right extension: spreadsheets (xlsx, csv), text (txt), HTML, PDF, Word (docx), code (R, SAS, Stata), images (png, jpg, svg, eps and others), presentations (pptx). Not <code>.rds</code>, <code>.RData</code>, Parquet or JSON, and not a saved model object</label></li>
+<li><label><input type="checkbox">File type is on DST’s approved list, with the right extension: spreadsheets (xlsx, csv), text (txt), HTML, PDF, Word (docx), LaTeX (tex), logs (log), code (R, SAS, Stata), images (png, jpg, svg, eps and others), presentations (pptx). Not <code>.rds</code>, <code>.RData</code>, Parquet or JSON, not a saved model object, and not <code>.qmd</code>, <code>.Rmd</code> or <code>.md</code> (export the code as <code>.R</code>, or the rendered report as HTML, PDF or docx)</label></li>
 </ul>
 </section>
 <section id="next-steps" class="level2">

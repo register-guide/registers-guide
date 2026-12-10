@@ -6,10 +6,10 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-08">
+<meta name="dcterms.date" content="2026-12-10">
 <meta name="description" content="Pick a statistical test or model by outcome type (numeric, binary, time-to-event) and paired or unpaired data, from t-test to Cox, with the R command.">
 
-<title>Choosing a statistical analysis – Register Guide</title>
+<title>Choosing a statistical test or model in R – Register Guide</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -86,7 +86,7 @@ ul.task-list li input[type="checkbox"] {
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 
 
-<meta property="og:title" content="Choosing a statistical analysis – Register Guide">
+<meta property="og:title" content="Choosing a statistical test or model in R">
 <meta property="og:description" content="Pick a statistical test or model by outcome type (numeric, binary, time-to-event) and paired or unpaired data, from t-test to Cox, with the R command.">
 <meta property="og:image" content="https://registerguide.org/images/distribution_normal_vs_skewed.png">
 <meta property="og:site_name" content="Register Guide">
@@ -602,8 +602,9 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#concepts-in-brief-click-to-expand" id="toc-concepts-in-brief-click-to-expand" class="nav-link active" data-scroll-target="#concepts-in-brief-click-to-expand">Concepts in brief</a></li>
+  <li><a href="#concepts-in-brief" id="toc-concepts-in-brief" class="nav-link active" data-scroll-target="#concepts-in-brief">Concepts in brief</a></li>
   <li><a href="#assumptions" id="toc-assumptions" class="nav-link" data-scroll-target="#assumptions">Assumptions</a></li>
+  <li><a href="#next-step" id="toc-next-step" class="nav-link" data-scroll-target="#next-step">Next step</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/register-guide/registers-guide/edit/main/choosing-analysis.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/register-guide/registers-guide/blob/main/choosing-analysis.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/register-guide/registers-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -629,7 +630,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 8, 2026</p>
+      <p class="date">December 10, 2026</p>
     </div>
   </div>
   
@@ -641,9 +642,9 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Use this page to find the test or model that fits your outcome before you start the analysis, and the R command for it. It is a quick pointer to the right test, not the final word: always check the test’s assumptions and your analysis plan, and look things up if in doubt.</p>
-<p><strong>Start with your question.</strong> First state your research question and <strong>null hypothesis</strong> - they drive everything else.</p>
-<p><em>In the R commands in the tables, <code>x</code>, <code>y</code>, <code>group</code>, <code>m0</code> etc. are placeholders - replace them with your own variable and value names.</em> Commands written as <code>package::function</code> (e.g.&nbsp;<code>survival::coxph</code>, <code>epitools::riskratio</code>) come from a <strong>package</strong> that must be installed on DST (Statistics Denmark); the rest are base R (the <code>stats</code> package, always available). Two exceptions need the package loaded with <code>library()</code> first, because the functions they use inside (<code>strata()</code>, <code>Surv()</code>, and for clogit <code>coxph()</code>) are looked up in your session, not in the package: conditional logistic regression (<code>library(survival)</code>) and the competing-risks commands (<code>library(tidycmprsk)</code>). In those rows, <code>d</code> is your analysis data frame. Regression and time-to-event are expanded in <a href="./regression.html">Regression</a> and <a href="./time-to-event.html">Time-to-event</a>.</p>
+<p>Use this page to find the test or model that fits your outcome before you start the analysis, and the R command for it. It is a quick pointer to the right test, not the final word: always check the test’s assumptions and your analysis plan, and look things up if in doubt. Use it once you have the analysis-ready dataset (<a href="./joins.html">Join extracts and define follow-up</a>).</p>
+<p><strong>Start with your question.</strong> First state your research question: what you want to estimate (for example the hazard ratio of dementia after surgery) and, if you test, the <strong>null hypothesis</strong>.</p>
+<p><em>In the R commands in the tables, <code>x</code>, <code>y</code>, <code>group</code>, <code>m0</code> etc. are placeholders - replace them with your own variable and value names.</em> Commands written as <code>package::function</code> (e.g.&nbsp;<code>survival::coxph</code>, <code>epitools::riskratio</code>) come from a <strong>package</strong> that must be installed on DST (Statistics Denmark, see <a href="./packages-overview.html#analysis-section-packages">Algorithms &amp; special packages</a>); the rest are base R (the <code>stats</code> package, always available). Two rows also need the package loaded with <code>library()</code> first, as their R cell shows (conditional logistic regression and the competing-risks commands); in those rows <code>d</code> is your analysis data frame. Regression and time-to-event are expanded in <a href="./regression.html">Regression</a> and <a href="./time-to-event.html">Time-to-event</a>.</p>
 <div class="callout callout-style-simple callout-tip">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -656,11 +657,11 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <p><strong>Find the right test - three questions:</strong></p>
 <ol type="1">
-<li><strong>What data type is your outcome?</strong> Numeric (a number), binary (yes/no) or time-to-event (time until an event). This picks the <strong>tab</strong> below.</li>
+<li><strong>What data type is your outcome?</strong> Numeric (a number), binary (yes/no) or time-to-event (time until an event). This picks the <strong>tab</strong> below. If people are followed for different lengths of time (they die, emigrate or the data end before they could get the outcome), your outcome is <strong>time-to-event</strong>, even if you think of it as yes/no: use the Time-to-event tab. The Binary tab fits when everyone is followed equally long, or in a case-control study.</li>
 <li><strong>Are your data paired or unpaired?</strong> The same person measured several times or in 1:1 matched pairs = paired; otherwise unpaired. This picks the <strong>row</strong> in the table.</li>
 <li><strong>Are the assumptions for a parametric test met?</strong> If they are, use the parametric one; otherwise the nonparametric counterpart. This picks between the two <strong>rows</strong> in each block.</li>
 </ol>
-<p>New to the concepts? Expand them under <a href="#concepts-in-brief-click-to-expand">Concepts in brief</a> at the bottom.</p>
+<p>New to the concepts? Expand them under <a href="#concepts-in-brief">Concepts in brief</a> at the bottom.</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Numeric / continuous data</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Binary / dichotomous data</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Time to event</a></li></ul>
 <div class="tab-content">
@@ -695,7 +696,7 @@ R
 <tbody>
 <tr>
 <td rowspan="2">
-Mean, one group
+Mean or median, one group
 </td>
 <td rowspan="2">
 Irrelevant
@@ -732,7 +733,7 @@ Symmetric distribution about the median; independent
 </tr>
 <tr>
 <td rowspan="4">
-Mean, two groups
+Mean or ranks, two groups
 </td>
 <td rowspan="2">
 Unpaired
@@ -747,7 +748,7 @@ Parametric
 Unpaired t-test
 </td>
 <td>
-Normal in both; (equal variance); independent
+Normal in both (or large groups); independent. <code>t.test()</code> runs Welch’s test by default, which does not assume equal variance
 </td>
 <td>
 <code>t.test(y ~ group)</code>
@@ -781,7 +782,7 @@ Parametric
 Paired t-test
 </td>
 <td>
-Normally distributed paired differences
+Normally distributed paired differences; independent pairs
 </td>
 <td>
 <code>t.test(x1, x2, paired = TRUE)</code>
@@ -826,7 +827,7 @@ Linearity; normally distributed residuals; constant variance; independent
 </tr>
 <tr>
 <td rowspan="2">
-Mean, several groups
+Mean or ranks, several groups
 </td>
 <td rowspan="2">
 Unpaired
@@ -841,7 +842,7 @@ Parametric
 One-way ANOVA
 </td>
 <td>
-Normal distribution; independent
+Normal distribution; equal variance; independent (unequal variance: <code>oneway.test(y ~ group)</code>)
 </td>
 <td>
 <code>aov(y ~ group)</code>
@@ -991,10 +992,10 @@ Parametric*
 McNemar
 </td>
 <td>
-Paired obs.; independent pairs
+Paired obs. (a 2x2 table of the two pair members’ outcomes, one row per pair in the data); independent pairs
 </td>
 <td>
-<code>mcnemar.test(table)</code>
+<code>mcnemar.test(table(outcome_member1, outcome_member2))</code>
 </td>
 </tr>
 <tr>
@@ -1063,7 +1064,7 @@ Modified Poisson regression
 Independent; robust (sandwich) standard errors
 </td>
 <td>
-<code>m &lt;- glm(y ~ x, family = poisson)</code>; <code>lmtest::coeftest(m, vcov = sandwich::sandwich)</code>
+<code>m &lt;- glm(y ~ x, family = poisson)</code>; <code>exp(cbind(RR = coef(m), lmtest::coefci(m, vcov. = sandwich::sandwich)))</code> (relative risk for <code>x</code> with its 95% CI)
 </td>
 </tr>
 <tr>
@@ -1074,7 +1075,7 @@ Regression
 Matched sets
 </td>
 <td>
-Odds ratio within matched sets (e.g.&nbsp;matched case-control)
+Odds ratio within matched sets (e.g.&nbsp;matched case-control; with incidence-density sampling, as in <a href="./case-control.html">Case-control</a>, it estimates the rate ratio)
 </td>
 <td>
 Parametric
@@ -1092,8 +1093,8 @@ Continuous covariates linear on the log-odds scale
 </tbody>
 </table>
 </div>
-<p>* <em>Chi-square, Fisher’s exact, McNemar and the binomial test are called <strong>nonparametric</strong> in many textbooks (they assume no normal distribution). Here <strong>Parner’s</strong> scheme is followed, where “parametric” means the test assumes a specific distribution - for these tests the <strong>binomial</strong>.</em></p>
-<p><em>An effect measure with a confidence interval for two groups (risk difference, RR, OR) is a descriptive measure, not a hypothesis test - compute it with e.g. <code>epitools::riskratio()</code> or <code>epitools::oddsratio()</code>.</em></p>
+<p>* <em>Chi-square, Fisher’s exact, McNemar and the binomial test are called <strong>nonparametric</strong> in many textbooks (they assume no normal distribution). Here the scheme from Erik Parner’s statistics courses (see the end of the page) is followed, where “parametric” means the test assumes a specific distribution for the counts: the <strong>binomial</strong>, or for Fisher’s exact test the <strong>hypergeometric</strong>.</em></p>
+<p><em>For two groups you will usually report an <strong>effect estimate</strong> with a 95% confidence interval (risk difference, RR, OR) rather than only a p-value: compute it with e.g.&nbsp;<code>epitools::riskratio()</code> or <code>epitools::oddsratio()</code>, or with the regression models in the table.</em></p>
 <p><em>Log-binomial regression in the table = a <code>glm</code> with a log link, estimating <strong>relative risk</strong> (RR) instead of an odds ratio.</em></p>
 <p><em>Modified Poisson regression = a Poisson <code>glm</code> on the 0/1 outcome with robust standard errors, another way to estimate the relative risk (<a href="https://doi.org/10.1093/aje/kwh090">Zou 2004</a>). Conditional logistic regression is explained in <a href="./regression.html">Regression</a>.</em></p>
 </div>
@@ -1143,7 +1144,7 @@ Nonparametric
 Kaplan-Meier + log-rank
 </td>
 <td>
-Independent; independent right censoring
+Independent; independent right censoring; <strong>no competing event</strong> (if death or another event can preclude the outcome, use Aalen-Johansen below)
 </td>
 <td>
 <code>survival::survfit(Surv(time, event) ~ group)</code>; <code>survival::survdiff(Surv(time, event) ~ group)</code>
@@ -1277,12 +1278,12 @@ Independent right censoring; proportional subdistribution hazards
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Working with rates per person-year?</strong> If you compare <strong>incidence rates</strong> split by e.g.&nbsp;age groups or calendar periods (rather than time-to-first-event), you use <strong>Poisson regression</strong>, which gives an <strong>incidence rate ratio (IRR)</strong>. See <a href="./rates-poisson.html">Rates and rate ratios (Poisson)</a> for when to choose it over Cox.</p>
+<p><strong>Working with rates per person-year?</strong> Poisson regression also works for a first event: like Cox, it uses each person’s follow-up time. Poisson regression on follow-up split into bands (e.g.&nbsp;age groups or calendar periods) gives an <strong>incidence rate ratio (IRR)</strong> and also shows the rates themselves. See <a href="./rates-poisson.html">Rates and rate ratios (Poisson)</a> for when to choose it over Cox.</p>
 </div>
 </div>
 </div>
-<section id="concepts-in-brief-click-to-expand" class="level2">
-<h2 class="anchored" data-anchor-id="concepts-in-brief-click-to-expand">Concepts in brief</h2>
+<section id="concepts-in-brief" class="level2">
+<h2 class="anchored" data-anchor-id="concepts-in-brief">Concepts in brief</h2>
 <p>New to statistics? Expand for the concepts the tables build on.</p>
 <details>
 <summary>
@@ -1344,13 +1345,13 @@ Paired or unpaired data
 <summary>
 Paired and matched are not the same
 </summary>
-<p>A <strong>1:1 matched pair</strong> (one case + one matched control) corresponds to paired data and is analysed as paired. But if you match with <strong>several controls</strong> (e.g.&nbsp;1:5 case-control) or have a <strong>matched cohort</strong>, there are matched sets with more than two members each - a paired test needs pairs and so does not fit. They are analysed instead with <strong>conditional logistic regression</strong> (<code>clogit</code> + <code>strata()</code>, see <a href="./regression.html">Regression</a>) or <strong>stratified/clustered Cox</strong> (see <a href="./time-to-event.html">Time-to-event</a>), which generalise the pairing idea to matched sets of any size.</p>
+<p>A <strong>1:1 matched pair</strong> (one case + one matched control) corresponds to paired data and is analysed as paired. But if you match with <strong>several controls</strong> (e.g.&nbsp;1:5 case-control) or have a <strong>matched cohort</strong>, there are matched sets with more than two members each - a paired test needs pairs and so does not fit. A matched case-control study is analysed with <strong>conditional logistic regression</strong> (<code>clogit</code> + <code>strata()</code>, see <a href="./regression.html">Regression</a>), and a matched cohort with <strong>stratified or clustered Cox</strong> (see <a href="./time-to-event.html">Time-to-event</a>). Both generalise the pairing idea to matched sets of any size.</p>
 </details>
 <details>
 <summary>
 Parametric or nonparametric
 </summary>
-<p>A <em>parametric</em> test or model assumes a particular distribution - usually the normal for tests on numbers, or the binomial for tests on proportions. A <em>nonparametric</em> test assumes no particular distribution and instead works on the <strong>ranks</strong> of the values (e.g.&nbsp;Wilcoxon); it is more robust to skewed distributions and outliers, but usually has slightly less power. Rule of thumb: if the parametric test’s assumptions hold (see <a href="#assumptions-details">Assumptions</a> below), use it; otherwise the nonparametric one. (Cox is called <em>semi-parametric</em>: it assumes no particular distribution for the survival time, but a fixed structure for how covariates affect the risk.)</p>
+<p>A <em>parametric</em> test or model assumes a particular distribution - usually the normal for tests on numbers, or the binomial for tests on proportions. A <em>nonparametric</em> test assumes no particular distribution and instead works on the <strong>ranks</strong> of the values (e.g.&nbsp;Wilcoxon); it is more robust to skewed distributions and outliers, but usually has slightly less power. Rule of thumb: if the parametric test’s assumptions hold (see <a href="#assumptions-details">Assumptions</a> below), use it; otherwise the nonparametric one. (Cox is called <em>semi-parametric</em>: it assumes no particular distribution for the survival time, but a fixed structure for how covariates affect the hazard, the event rate.)</p>
 </details>
 <details>
 <summary>
@@ -1377,12 +1378,12 @@ What each assumption in the tables means, and how to check it
 <p><strong>Symmetric distribution</strong> (Wilcoxon signed-rank). The test assumes the distribution of the values (about the median) or of the paired differences is <strong>symmetric</strong> - not necessarily normal. <em>Check:</em> histogram of the values/differences; if it is clearly skewed, a sign test may be more appropriate.</p>
 <p><strong>Equal variance (homoscedasticity)</strong> (unpaired t-test, ANOVA, linear regression). The groups (or residuals) have roughly the same spread. <em>Check:</em> boxplot per group; <code>var.test()</code> (two groups) or <code>car::leveneTest()</code> (several groups); for regression a residual plot via <code>plot(model)</code>. Note: Welch’s t-test (R’s default) does <em>not</em> assume equal variance, so it is rarely a problem there.</p>
 <p><strong>Independent observations</strong> (almost all tests). Each observation contributes independent information - e.g.&nbsp;not several rows from the same person or other clusters. <em>Cannot be tested in the data</em> - it is a design / data-structure question. <em>Inspect:</em> do you have repeated rows per person, matched pairs or clusters? Then use a method that accounts for it (paired test, clustered standard errors - see <a href="./regression.html#clustered-standard-errors">Regression</a> - or a mixed model).</p>
-<p><strong>Same distribution shape</strong> (nonparametric tests: Wilcoxon, Mann-Whitney, Kruskal-Wallis). For the comparison to be meaningful, the groups should have roughly the same distribution shape. <em>Check:</em> compare density curves/histograms or boxplots per group (hard to test formally, so inspect visually).</p>
+<p><strong>Same distribution shape</strong> (rank tests that compare groups: Mann-Whitney/Wilcoxon rank-sum, Kruskal-Wallis). For the comparison to be meaningful, the groups should have roughly the same distribution shape. <em>Check:</em> compare density curves/histograms or boxplots per group (hard to test formally, so inspect visually).</p>
 <p><strong>Binomial distribution</strong> (binomial test). A yes/no outcome counted over independent units with the same probability. <em>Mostly a design question</em> - judge whether the data fit it (independent people, same outcome definition).</p>
 <p><strong>Adequate expected cell counts</strong> (chi-square). The test is unreliable if the <em>expected</em> counts in the cells are too small (rule of thumb: below 5). <em>Check:</em> look at the expected counts with <code>chisq.test(table)$expected</code>; if some are small, use <code>fisher.test()</code> instead.</p>
 <p><strong>Independent pairs</strong> (McNemar). The pairs are matched, and the pairs themselves are independent of each other. <em>Design question</em> - follows from how you paired.</p>
 <p><strong>Independent (right) censoring</strong> (Kaplan-Meier, log-rank, Cox). That those who are censored (e.g.&nbsp;lost to follow-up) do not systematically have higher or lower risk than those still followed. <em>Cannot be tested directly</em> - argue from why people are censored (administrative end of follow-up = typically independent; loss to follow-up tied to health = problematic). Sensitivity analyses if needed.</p>
-<p><strong>Proportional hazards</strong> (Cox regression). That a variable’s effect (hazard ratio) is roughly constant over time. <em>Check:</em> <code>survival::cox.zph()</code> (Schoenfeld residuals) and log-log survival curves - see <a href="./time-to-event.html">Time-to-event</a>.</p>
+<p><strong>Proportional hazards</strong> (Cox regression). That a variable’s effect (hazard ratio) is roughly constant over time. <em>Check:</em> <code>survival::cox.zph()</code> (scaled Schoenfeld residuals), see <a href="./time-to-event.html">Time-to-event</a>.</p>
 </details>
 <p><em>This overview is based on notes from <a href="https://pure.au.dk/portal/da/persons/parner@ph.au.dk/">Erik Parner’s</a> statistics courses at Aarhus University - courses I warmly recommend.</em></p>
 <div class="callout callout-style-simple callout-tip callout-titled">
@@ -1402,6 +1403,10 @@ What each assumption in the tables means, and how to check it
 <p>New to the underlying statistics (what a test, p-value or confidence interval actually means)? See <a href="https://learningstatisticswithr.com/"><em>Learning Statistics with R</em> (Navarro)</a> - a beginner-friendly walkthrough of the theory behind them.</p>
 </div>
 </div>
+</section>
+<section id="next-step" class="level2">
+<h2 class="anchored" data-anchor-id="next-step">Next step</h2>
+<p>Before you fit the model, decide how to handle missing values: <a href="./missing-data.html">Missing data</a>. Then describe your cohort in <a href="./descriptive-tables.html">Descriptive tables</a> (Table 1).</p>
 
 
 </section>

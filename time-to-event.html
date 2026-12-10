@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-05">
+<meta name="dcterms.date" content="2026-12-10">
 <meta name="description" content="Survival analysis in R: Kaplan-Meier curves, Cox regression, checking proportional hazards, and competing risks with cause-specific Cox and Fine-Gray.">
 
 <title>Time-to-event: survival analysis in R – Register Guide</title>
@@ -125,7 +125,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <meta property="og:description" content="Survival analysis in R: Kaplan-Meier curves, Cox regression, checking proportional hazards, and competing risks with cause-specific Cox and Fine-Gray.">
 <meta property="og:image" content="https://registerguide.org/images/km_example.png">
 <meta property="og:site_name" content="Register Guide">
-<meta property="og:image:alt" content="Kaplan-Meier curves with simulated data. ggsurvplot() typically also adds a risk table below the figure.">
+<meta property="og:image:alt" content="Kaplan-Meier curves with simulated data, drawn without the confidence bands, p-value and risk table that the code above adds.">
 <meta property="og:image:height" content="590">
 <meta property="og:image:width" content="944">
 </head>
@@ -640,7 +640,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#starting-point" id="toc-starting-point" class="nav-link active" data-scroll-target="#starting-point">Starting point</a></li>
   <li><a href="#kaplan-meier-curves" id="toc-kaplan-meier-curves" class="nav-link" data-scroll-target="#kaplan-meier-curves">Kaplan-Meier curves</a></li>
   <li><a href="#cox-regression-hazard-ratio" id="toc-cox-regression-hazard-ratio" class="nav-link" data-scroll-target="#cox-regression-hazard-ratio">Cox regression (hazard ratio)</a></li>
-  <li><a href="#check-the-assumption-proportional-hazards" id="toc-check-the-assumption-proportional-hazards" class="nav-link" data-scroll-target="#check-the-assumption-proportional-hazards">Check the assumption: proportional hazards</a></li>
+  <li><a href="#check-the-assumption-proportional-hazards" id="toc-check-the-assumption-proportional-hazards" class="nav-link" data-scroll-target="#check-the-assumption-proportional-hazards">Check the assumption: proportional hazards</a>
+  <ul class="collapse">
+  <li><a href="#if-the-assumption-is-violated" id="toc-if-the-assumption-is-violated" class="nav-link" data-scroll-target="#if-the-assumption-is-violated">If the assumption is violated</a></li>
+  </ul></li>
   <li><a href="#competing-risks" id="toc-competing-risks" class="nav-link" data-scroll-target="#competing-risks">Competing risks</a>
   <ul class="collapse">
   <li><a href="#set-up-the-data" id="toc-set-up-the-data" class="nav-link" data-scroll-target="#set-up-the-data">1. Set up the data</a></li>
@@ -648,6 +651,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#regression-pick-the-model-to-match-your-question" id="toc-regression-pick-the-model-to-match-your-question" class="nav-link" data-scroll-target="#regression-pick-the-model-to-match-your-question">3. Regression: pick the model to match your question</a></li>
   </ul></li>
   <li><a href="#time-varying-covariates-briefly" id="toc-time-varying-covariates-briefly" class="nav-link" data-scroll-target="#time-varying-covariates-briefly">Time-varying covariates (briefly)</a></li>
+  <li><a href="#next-step" id="toc-next-step" class="nav-link" data-scroll-target="#next-step">Next step</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/register-guide/registers-guide/edit/main/time-to-event.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/register-guide/registers-guide/blob/main/time-to-event.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/register-guide/registers-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -673,7 +677,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 5, 2026</p>
+      <p class="date">December 10, 2026</p>
     </div>
   </div>
   
@@ -686,11 +690,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>Use this page when your cohort is built and you want to analyse the time until the outcome: Kaplan-Meier curves, a Cox model for the hazard ratio, the check of proportional hazards, and what to do when death (or another event) can come first. Time-to-event analysis (survival analysis) handles the fact that not everyone reaches the event during follow-up (censoring). When you are done you have curves and estimates to take through <a href="./export.html">output control</a>.</p>
-<p><strong>Before this page:</strong> <code>path/to/analysis.rds</code> (<a href="./joins.html">Join extracts and define follow-up</a>), with <code>time_days</code>, <code>outcome</code> (0/1), <code>exposure</code>, <code>age</code>, <code>sex</code> and <code>pnr</code> (the pseudonymised person ID), and for competing risks <code>status_code</code> (0/1/2, see <a href="./joins.html#follow-up-time">Calculate follow-up time</a>).</p>
-<p><em>Paths and variable names in the examples are generic - replace them with your own.</em> <code>survival</code>, <code>survminer</code> and <code>tidycmprsk</code> must be installed in your R environment on DST (Statistics Denmark).</p>
+<p><strong>Before this page:</strong> <code>path/to/analysis.rds</code> (<a href="./joins.html">Join extracts and define follow-up</a>), with <code>time_days</code>, <code>outcome</code> (0/1), <code>exposure</code>, <code>age</code>, <code>sex</code> and <code>pnr</code> (the pseudonymised person ID), <code>match_id</code> (the matched set) if you matched, and for competing risks <code>status_code</code> (0/1/2, see <a href="./joins.html#competing-risks-status">Competing risks: a status with three values</a>).</p>
+<p><em>Paths and variable names in the examples are generic - replace them with your own.</em> The code uses <code>survival</code>, <code>survminer</code>, <code>gtsummary</code>, <code>tidycmprsk</code> and <code>dplyr</code> (and <code>survRM2</code> for restricted mean survival time). Check that they are installed in your R environment on DST (Statistics Denmark); see <a href="./packages-overview.html#analysis-section-packages">Algorithms &amp; special packages</a>.</p>
 <section id="starting-point" class="level2">
 <h2 class="anchored" data-anchor-id="starting-point">Starting point</h2>
-<p>You need two things per person: <strong>follow-up time</strong> (how long the person was followed) and <strong>event status</strong> (whether the event/outcome occurred in that time: 1 = yes, 0 = censored, i.e.&nbsp;not seen during follow-up). Follow-up time is <strong>stop date minus index date</strong>, where the stop date is the first of outcome, death, emigration or end of study; see <a href="./joins.html#follow-up-time">Calculate follow-up time, censoring date and event variable</a> for the construction itself.</p>
+<p>You need two things per person: <strong>follow-up time</strong> (how long the person was followed) and <strong>event status</strong> (whether the event/outcome occurred in that time: 1 = yes, 0 = censored: follow-up ended before the outcome). Follow-up time is <strong>stop date minus <a href="./build-study-population.html">index date</a></strong> (the day follow-up starts), where the stop date is the first of outcome, death, emigration, crossover (a comparison person who becomes exposed) or end of study; see <a href="./joins.html#follow-up-time">Calculate follow-up time, censoring date and event variable</a> for the construction itself.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(survival) <span class="co"># Surv(), survfit(), coxph(), cox.zph()</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># mutate()</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -699,12 +703,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Surv() combines time + status into one "survival object" used by all the models:</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">#   time_days = days from index to event OR censoring (whichever comes first)</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">#   outcome   = 1 if the event occurred, 0 if the person was censored</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># We build the object here ONLY to see what Surv() produces:</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># We build the object here only to see what Surv() produces:</span></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>survival_obj <span class="ot">&lt;-</span> <span class="fu">Surv</span>(<span class="at">time =</span> df<span class="sc">$</span>time_days, <span class="at">event =</span> df<span class="sc">$</span>outcome)</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>survival_obj <span class="co"># view the object: a "+" marks a censored person (e.g. 12+)</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># In practice you don't need to store it: in the models below you write</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Surv(...) directly in the formula. It is shown here only for understanding.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>survival_obj <span class="co"># view the object: a "+" marks a censored person (e.g. 12+)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="kaplan-meier-curves" class="level2">
 <h2 class="anchored" data-anchor-id="kaplan-meier-curves">Kaplan-Meier curves</h2>
@@ -719,17 +720,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsurvplot</span>(</span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  fit,</span>
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> df,</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">pval =</span> <span class="cn">TRUE</span>, <span class="co"># show the log-rank test p-value</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">pval =</span> <span class="cn">TRUE</span>, <span class="co"># log-rank test p-value: are the curves different overall?</span></span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">conf.int =</span> <span class="cn">TRUE</span>, <span class="co"># show confidence bands around the curves</span></span>
 <span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">risk.table =</span> <span class="cn">TRUE</span>, <span class="co"># table below the figure: number at risk over time</span></span>
 <span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">xlab =</span> <span class="st">"Days since index"</span>, <span class="co"># axis labels</span></span>
 <span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">ylab =</span> <span class="st">"Event-free proportion"</span></span>
 <span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Matched with replacement?</strong> Then the same person is on several rows. Add <code>cluster = pnr</code> to <code>survfit()</code>, so the confidence bands allow for the repeated person (robust standard errors), and drop <code>pval = TRUE</code>: the log-rank test treats every row as a different person, and <code>survdiff()</code> has no cluster argument. For a test of the difference between the curves, fit the clustered Cox model below with <code>exposure</code> as the only variable: its p-value for <code>exposure</code> uses the robust standard error.</p>
 <p>With simulated numbers the curves look like this (here the exposed drop faster, i.e.&nbsp;they get the outcome more often):</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><a href="images/km_example.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Kaplan-Meier curves with simulated data. ggsurvplot() typically also adds a risk table below the figure."><img src="images/km_example.png" class="img-fluid figure-img" alt="Kaplan-Meier curves with simulated data. ggsurvplot() typically also adds a risk table below the figure."></a></p>
-<figcaption>Kaplan-Meier curves with simulated data. <code>ggsurvplot()</code> typically also adds a risk table below the figure.</figcaption>
+<p><a href="images/km_example.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Kaplan-Meier curves with simulated data, drawn without the confidence bands, p-value and risk table that the code above adds."><img src="images/km_example.png" class="img-fluid figure-img" alt="Kaplan-Meier curves with simulated data, drawn without the confidence bands, p-value and risk table that the code above adds."></a></p>
+<figcaption>Kaplan-Meier curves with simulated data, drawn without the confidence bands, p-value and risk table that the code above adds.</figcaption>
 </figure>
 </div>
 <div class="callout callout-style-simple callout-warning callout-titled">
@@ -742,7 +744,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The curve and its risk table are output like any table. Each step in the curve is one or a few events, and each number at risk is a table cell, so check them against the small-cell rule: at least 5 per cell (DST’s minimum is 3, some registers require 5; this guide uses 5, see <a href="./export.html#figures-and-curves">Output control and export</a>). In the tail of the curve, where few people are left, this usually fails: one way out is to cut the x-axis (<code>xlim =</code> in <code>ggsurvplot()</code>) where the number at risk falls below 5.</p>
+<p>The curve and its risk table are output like any table. Each step in the curve is one or a few events, and each number at risk is a table cell, so check them against the small-cell rule: at least 5 per cell (DST’s minimum is 3, some registers require 5; this guide uses 5, see <a href="./export.html#figures-and-curves">Output control and export</a>). In the tail of the curve, where few people are left, this usually fails: one way out is to cut the x-axis (<code>xlim =</code> in <code>ggsurvplot()</code>) where the number at risk falls below 5. Cutting the axis only deals with the tail: steps of fewer than 5 events earlier in the curve are still there, so check them too before you export.</p>
 <p>One minus the Kaplan-Meier curve also overestimates the risk when a competing event (typically death) can preclude your outcome: see <a href="#competing-risks">Competing risks</a> below.</p>
 </div>
 </div>
@@ -758,14 +760,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>cox <span class="sc">%&gt;%</span> <span class="co"># pass the model on to a clean table</span></span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="co"># exponentiate = TRUE -&gt; hazard ratios</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>A hazard ratio is a ratio of rates (hazards) over follow-up: 1 = no difference, above 1 = higher rate in the exposed, below 1 = lower. It is not a ratio of risks. See <a href="./regression.html#read-the-output">Reading your result</a>.</p>
-<p><strong>The difference with replacement.</strong> If the comparison cohort is matched <strong>with replacement</strong> (or there is crossover), the same person appears several times and the rows are not independent. Then you add one argument, <code>cluster = pnr</code>, to exactly the same model. It does not change the hazard ratio estimate; it replaces the standard errors with robust (sandwich) standard errors that allow for the repeated person, so the confidence intervals are no longer too narrow. Same idea as in <a href="./regression.html#clustered-standard-errors">Regression</a>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># With replacement (same person several times): the ONLY difference from the model above is cluster = pnr.</span></span>
+<p><strong>The difference with replacement.</strong> If the comparison cohort is matched <strong>with replacement</strong> (or a comparison person later becomes exposed, crossover), the same person appears several times and the rows are not independent. Then you add one argument, <code>cluster = pnr</code>, to exactly the same model. It does not change the hazard ratio estimate; it replaces the standard errors with robust (sandwich) standard errors that allow for the repeated person, so the confidence intervals are no longer too narrow. Same idea as in <a href="./regression.html#clustered-standard-errors">Regression</a>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># With replacement (same person several times): the only difference from the model above is cluster = pnr.</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coxph</span>(</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Surv</span>(time_days, outcome) <span class="sc">~</span> exposure <span class="sc">+</span> age <span class="sc">+</span> sex,</span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> df,</span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">cluster =</span> pnr</span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span> <span class="co"># &lt;- the only change: cluster on person id</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="co"># HR unchanged; only the CIs become correct (usually wider)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="co"># HR unchanged; the CIs now allow for the repeated person (usually wider)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Note the syntax: <code>coxph()</code> takes the cluster variable as an <strong>argument</strong> without a tilde (<code>cluster = pnr</code>), whereas <code>sandwich::vcovCL()</code> on the <a href="./regression.html#clustered-standard-errors">Regression</a> page uses a <strong>formula</strong> with a tilde (<code>cluster = ~ pnr</code>). Same idea (cluster on person id), just two functions’ different ways of receiving the variable.</p>
 <p><strong>Stratified on the matched set.</strong> To compare each exposed person only with their own matched comparison persons, add <code>strata(match_id)</code> (the matched-set id from <a href="./comparison-cohort.html">Comparison cohort</a>): each matched set then gets its own baseline hazard.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">coxph</span>(<span class="fu">Surv</span>(time_days, outcome) <span class="sc">~</span> exposure <span class="sc">+</span> <span class="fu">strata</span>(match_id), <span class="at">data =</span> df, <span class="at">cluster =</span> pnr) <span class="sc">%&gt;%</span> <span class="co"># cluster = pnr only if people repeat across sets</span></span>
@@ -781,7 +783,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>attained age</strong>: so the model compares people at the <strong>same age</strong>. That adjusts for age automatically and flexibly (a strong confounder for most outcomes), without you having to model the shape of age yourself. Common in register studies.</li>
 <li><strong>calendar time</strong>: if the calendar period itself matters (e.g.&nbsp;treatment that has changed over the years).</li>
 </ul>
-<p>Time since index is simplest; age-as-time-scale is often stronger when risk is driven heavily by age. Technically you choose the time scale via what you put in as time in <code>Surv()</code>. With age as time scale, each person enters at their age at index (<strong>delayed entry</strong>), so <code>Surv()</code> needs both entry and exit age - <code>Surv(age_at_exit, outcome)</code> alone would count everyone as at risk from birth:</p>
+<p>Time since index is simplest; age as time scale controls for age more finely when risk depends strongly on age. Technically you choose the time scale via what you put in as time in <code>Surv()</code>. With age as time scale, each person enters at their age at index (<strong>delayed entry</strong>), so <code>Surv()</code> needs both entry and exit age - <code>Surv(age_at_exit, outcome)</code> alone would count everyone as at risk from birth:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">age_at_exit =</span> age <span class="sc">+</span> time_days <span class="sc">/</span> <span class="fl">365.25</span> <span class="co"># age = age at index, in years with decimals (from Join extracts and define follow-up)</span></span>
@@ -799,13 +801,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(ph) <span class="co"># residual curve per variable; a sloping curve</span></span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">#   indicates a non-proportional hazard</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>With register-sized data the test has the power to flag even a tiny departure, so a small p-value alone says little. Judge the plot: how much the curve slopes, and whether that changes what you would conclude.</p>
-<details>
-<summary>
-What to do if the assumption is violated
-</summary>
-<p>If a variable violates the assumption, you can e.g.&nbsp;<strong>stratify</strong> on it (<code>+ strata(variable)</code> in the model, giving it its own baseline hazard) or <strong>model a time-dependent effect</strong> (let the effect change over follow-up).</p>
+<section id="if-the-assumption-is-violated" class="level3">
+<h3 class="anchored" data-anchor-id="if-the-assumption-is-violated">If the assumption is violated</h3>
+<p>If a <strong>covariate</strong> violates the assumption (age, sex), you can <strong>stratify</strong> on it (<code>+ strata(variable)</code> in the model): it gets its own baseline hazard, and the model then gives no hazard ratio for it. Do not do that with the exposure, because its hazard ratio is the result you want.</p>
+<p>If the <strong>exposure</strong> violates it, you can let its effect change over follow-up: split each person’s follow-up at a cut point and estimate one hazard ratio per period. <code>survSplit()</code> does the split; the survival package’s vignette on time-dependent covariates (<code>vignette("timedep", package = "survival")</code>, section “Step functions”, if your version of survival still includes it) shows the same approach.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(survival) <span class="co"># survSplit(), coxph()</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># mutate()</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gtsummary) <span class="co"># tbl_regression()</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>df_split <span class="ot">&lt;-</span> <span class="fu">survSplit</span>(<span class="fu">Surv</span>(time_days, outcome) <span class="sc">~</span> ., <span class="at">data =</span> df,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>                      <span class="at">cut =</span> <span class="dv">365</span>, <span class="at">episode =</span> <span class="st">"period"</span>) <span class="sc">%&gt;%</span> <span class="co"># one row per person per period; your cut point, in days</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">period =</span> <span class="fu">factor</span>(period, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"first year"</span>, <span class="st">"after first year"</span>)))</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="fu">coxph</span>(<span class="fu">Surv</span>(tstart, time_days, outcome) <span class="sc">~</span> exposure<span class="sc">:</span>period <span class="sc">+</span> age <span class="sc">+</span> sex, <span class="at">data =</span> df_split) <span class="sc">%&gt;%</span> <span class="co"># add cluster = pnr if matched with replacement</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="co"># one hazard ratio for the exposure (0/1) per period</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>If you pick the cut point from the residual plot, a test of whether the periods differ is biased by that choice (the vignette makes the same caution), so say in your methods how you chose it.</p>
 <p>A third alternative is to <strong>drop the hazard ratio</strong> and use <strong>RMST</strong> (<em>restricted mean survival time</em>): the average event-free time within a fixed window (e.g.&nbsp;“months alive within 5 years”). You compare groups by the <strong>difference in RMST</strong>, measured in <strong>time units</strong> instead of a ratio, and it is valid even when PH is violated. In R: the <code>survRM2</code> package.</p>
-</details>
+</section>
 </section>
 <section id="competing-risks" class="level2">
 <h2 class="anchored" data-anchor-id="competing-risks">Competing risks</h2>
@@ -828,49 +840,57 @@ What to do if the assumption is violated
 <li><code>status</code>: <strong>what</strong> happened: censored, outcome or death.</li>
 </ul>
 <p><code>status</code> must be a <strong>factor</strong>, and <code>tidycmprsk</code> requires <strong>“censored” to be the first level</strong>. The order of the levels is also where you tell R which level is your outcome and which is the competing risk:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidycmprsk) <span class="co"># cuminc(), crr()</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">status =</span> <span class="fu">factor</span>(</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>      status_code, <span class="co"># your raw code, one value per person (e.g. 0/1/2)</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>), <span class="co"># the order sets the meaning:</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">labels =</span> <span class="fu">c</span>(</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>        <span class="st">"censored"</span>, <span class="co">#   1st level = censored (MUST be first)</span></span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>        <span class="st">"outcome"</span>, <span class="co">#   2nd level = your outcome (the one crr models)</span></span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>        <span class="st">"death"</span></span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>      ) <span class="co">#   3rd level = the competing risk</span></span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>You build <code>status_code</code> (0/1/2) from the dates - what happened <em>first</em>: 0 = censored (e.g.&nbsp;end of follow-up, emigrated or otherwise lost), 1 = outcome, 2 = death. The construction lives in <a href="./joins.html#follow-up-time">Calculate follow-up time, censoring date and event variable</a>. The <em>number</em> you give censoring does not matter - what matters is that the censored level is listed <strong>first</strong> in <code>levels =</code> (which is why it is 0 here).</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidycmprsk) <span class="co"># cuminc(), crr()</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">status =</span> <span class="fu">factor</span>(</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>      status_code, <span class="co"># your raw code, one value per person (e.g. 0/1/2)</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>), <span class="co"># the order sets the meaning:</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">labels =</span> <span class="fu">c</span>(</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>        <span class="st">"censored"</span>, <span class="co">#   1st level = censored (MUST be first)</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>        <span class="st">"outcome"</span>, <span class="co">#   2nd level = your outcome (the one crr models)</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>        <span class="st">"death"</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>      ) <span class="co">#   3rd level = the competing risk</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>You build <code>status_code</code> (0/1/2) from the dates - what happened <em>first</em>: 0 = censored (e.g.&nbsp;end of follow-up, emigrated or otherwise lost), 1 = outcome, 2 = death. The construction lives in <a href="./joins.html#competing-risks-status">Competing risks: a status with three values</a>. The numbers themselves do not matter; what matters is that the censored value is listed <strong>first</strong> in <code>levels =</code>.</p>
 </section>
 <section id="describe-the-risk-over-time-cif" class="level3">
 <h3 class="anchored" data-anchor-id="describe-the-risk-over-time-cif">2. Describe the risk over time (CIF)</h3>
-<p><strong>Instead of Kaplan-Meier</strong>, use the <strong>cumulative incidence function</strong> (CIF, also called Aalen-Johansen). It allocates people correctly across the competing outcomes, so death no longer “steals” risk from the outcome. (This is about the <em>curve</em>; the regression itself is still done with Cox, see step 3.)</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Surv(time, status) with the factor status -&gt; cumulative incidence for EACH event type:</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cuminc</span>(</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Surv</span>(time_days, status) <span class="sc">~</span> exposure, <span class="co"># one curve per exposure group</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> df</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>) <span class="co"># also gives Gray's test for a group difference</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Instead of Kaplan-Meier</strong>, estimate the <strong>cumulative incidence function</strong> (CIF) with the Aalen-Johansen estimator. It counts people who died as no longer able to get the outcome, instead of treating them as censored, so the curve no longer overestimates the risk. (This is about the <em>curve</em>; for regression, see step 3.)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Surv(time, status) with the factor status -&gt; cumulative incidence for EACH event type:</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>cif <span class="ot">&lt;-</span> <span class="fu">cuminc</span>(</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Surv</span>(time_days, status) <span class="sc">~</span> exposure, <span class="co"># one curve per exposure group</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> df</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>cif <span class="co"># the curves at default times, plus Gray's test: do the cumulative incidence curves differ between groups?</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Cumulative incidence at 1 and 5 years, for each event type and group</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>cif <span class="sc">%&gt;%</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tidy</span>(<span class="at">times =</span> <span class="fu">c</span>(<span class="dv">365</span>, <span class="dv">1826</span>)) <span class="sc">%&gt;%</span> <span class="co"># times in days, like time_days</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(outcome, strata, time, estimate, conf.low, conf.high, n.risk, cum.event)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>n.risk</code> and <code>cum.event</code> are table cells: the same small-cell rule applies as for a Kaplan-Meier curve (see <a href="./export.html#figures-and-curves">Output control and export</a>).</p>
 </section>
 <section id="regression-pick-the-model-to-match-your-question" class="level3">
 <h3 class="anchored" data-anchor-id="regression-pick-the-model-to-match-your-question">3. Regression: pick the model to match your question</h3>
 <p>There are two regression models, and they answer different questions:</p>
 <ul>
-<li><strong>The rate of the outcome among those still alive and event-free:</strong> run an ordinary Cox model and censor the competing event. You do that by setting the event to <code>status == "outcome"</code>: both censored and dead people then become “no event”. This is the <em>cause-specific</em> hazard, which is better suited to an etiological question (<a href="https://doi.org/10.1093/aje/kwp107">Lau, Cole &amp; Gange 2009</a>).</li>
+<li><strong>The rate of the outcome among those still alive and event-free:</strong> run an ordinary Cox model and censor the competing event. You do that by setting the event to <code>status == "outcome"</code>: both censored and dead people then become “no event”. This is the <em>cause-specific</em> hazard, which may be better suited to an etiological question (<a href="https://doi.org/10.1093/aje/kwp107">Lau, Cole &amp; Gange 2009</a>; <a href="https://doi.org/10.1161/CIRCULATIONAHA.115.017719">Austin, Lee &amp; Fine 2016</a>).</li>
 <li><strong>The cumulative incidence (absolute risk) of the outcome:</strong> use <strong>Fine-Gray</strong> (<code>crr</code>), where the dead stay in the risk set. <code>crr</code> by default models the first event type after “censored” (here “outcome”) and treats the rest (“death”) as competing. This is the <em>subdistribution</em> hazard.</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Etiology - cause-specific Cox: status == "outcome" turns death (and censored) into "no event"</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coxph</span>(</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Surv</span>(time_days, status <span class="sc">==</span> <span class="st">"outcome"</span>) <span class="sc">~</span> exposure <span class="sc">+</span> age <span class="sc">+</span> sex,</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> df</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="co"># -&gt; cause-specific hazard ratio</span></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Absolute risk - Fine-Gray: uses the factor status directly (outcome vs. competing)</span></span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="fu">crr</span>(<span class="fu">Surv</span>(time_days, status) <span class="sc">~</span> exposure <span class="sc">+</span> age <span class="sc">+</span> sex, <span class="at">data =</span> df) <span class="sc">%&gt;%</span></span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="co"># -&gt; subdistribution hazard ratio</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Neither hazard ratio is a risk ratio. The subdistribution hazard ratio tells you the direction in which the exposure shifts the cumulative incidence (if the model fits), but not by how much; for the absolute risk, report the cumulative incidence (CIF) at fixed time points, for example at 1 and 5 years.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Etiology - cause-specific Cox: status == "outcome" turns death (and censored) into "no event"</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coxph</span>(</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Surv</span>(time_days, status <span class="sc">==</span> <span class="st">"outcome"</span>) <span class="sc">~</span> exposure <span class="sc">+</span> age <span class="sc">+</span> sex,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> df</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="co"># -&gt; cause-specific hazard ratio</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Absolute risk - Fine-Gray: uses the factor status directly (outcome vs. competing)</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="fu">crr</span>(<span class="fu">Surv</span>(time_days, status) <span class="sc">~</span> exposure <span class="sc">+</span> age <span class="sc">+</span> sex, <span class="at">data =</span> df) <span class="sc">%&gt;%</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="co"># -&gt; subdistribution hazard ratio</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Matched with replacement?</strong> <code>cuminc()</code> and <code>crr()</code> have no cluster argument, so with the same person on several rows their confidence intervals and tests treat the rows as different people and can be too narrow. This affects the uncertainty, not the estimates. For intervals that allow for the repeated person, bootstrap by person (resample <code>pnr</code>, refit, repeat), or ask a statistician.</p>
+<p>Neither hazard ratio is a risk ratio. The subdistribution hazard ratio tells you the direction in which the exposure shifts the cumulative incidence (if the model fits), but not by how much (<a href="https://doi.org/10.1002/sim.7501">Austin &amp; Fine 2017</a>); for the absolute risk, report the cumulative incidence (CIF) at fixed time points, for example at 1 and 5 years, as in step 2.</p>
 <details>
 <summary>
 Rule of thumb: which one do I pick?
@@ -882,6 +902,10 @@ Rule of thumb: which one do I pick?
 <section id="time-varying-covariates-briefly" class="level2">
 <h2 class="anchored" data-anchor-id="time-varying-covariates-briefly">Time-varying covariates (briefly)</h2>
 <p>If a variable changes during follow-up (e.g.&nbsp;a blood test or body mass index, BMI), it cannot be a single value per person. It must be in <strong>start/stop format</strong> (one row per interval), built with <code>survival::tmerge()</code> and analysed with <code>coxph(Surv(tstart, tstop, outcome) ~ ...)</code>. The reshaping itself is in <a href="./time-varying.html">Time-varying variables</a>.</p>
+</section>
+<section id="next-step" class="level2">
+<h2 class="anchored" data-anchor-id="next-step">Next step</h2>
+<p>Take your curves and tables through <a href="./export.html">Output control and export</a> before they leave DST.</p>
 <div class="callout callout-style-simple callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
