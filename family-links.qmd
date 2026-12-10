@@ -515,10 +515,35 @@ is not repeated here. See [When each dimension is
 measured](socioeconomic-variables.qmd#timing) for education, employment and
 income.
 
+The recipes on [Socioeconomic variables](socioeconomic-variables.qmd#row-id)
+start from a `cohort` with `pnr` and `index_date`. For the mothers, build that
+table from the link, with the child's birth date as the index date:
+
+```r
+library(dplyr) # filter, transmute
+
+# One row per mother and child in the cohort. child_pnr takes the result back
+# to the child.
+mothers <- cohort_parents %>%
+  filter(!is.na(mor_id)) %>%
+  transmute(child_pnr = pnr, pnr = mor_id, index_date = foed_dag)
+```
+
+Run that page's setup with `mothers` in place of `cohort` (it adds `row_id`),
+then the recipe. Join the result back on `row_id`, and from there to the child
+on `child_pnr`. A mother with two children in the cohort has two rows, each
+with its own index date, and `row_id` keeps them apart. Do the same with `far_id`
+for the fathers.
+
 Before you do this, check that the parent ids match the person ids in the
 registers you look them up in. Most non-missing `mor_id` values should appear
-as a `pnr` in BEF. If they do not, the ids are not comparable in your project
-and the lookup will return nothing.
+as a `pnr` in BEF, though fewer in older cohorts, whose parents may have died
+or emigrated before BEF starts in 1985. If most do not, the ids are not
+comparable in your project and the lookup will return nothing.
+
+A register has no rows before its first year, so for a child born before then
+there is no value at the birth. Decide whether to take the parent's first
+available year or to treat the value as missing, and say so in your methods.
 
 A parent who was not living in Denmark in the year, or who died before it,
 will have no row. That is a missing value in your analysis, so handle it as one
