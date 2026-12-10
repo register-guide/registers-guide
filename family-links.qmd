@@ -246,12 +246,17 @@ MFR is the better source of the mother when:
   2018](https://doi.org/10.1007/s10654-018-0356-1)), so before that there is
   no child id to join on;
 - you need twins and other multiple births, which MFR records
-  (`barnsnummer_flerfoldsfoedsel`).
+  (`barnsnummer_flerfoldsfoedsel`). For births before 1997, FTBARN's `flerfold`
+  marks them too; DST computes it from MFR and CPR ([DST,
+  FLERFOLD](https://www.dst.dk/da/Statistik/dokumentation/Times/fertilitetsdatabasen/flerfold)).
 
-For births from 1973 to 1996 DST holds `lprmfrlf` (live births) and
-`lprmfrdf` (stillbirths), with the mother's number in `v_mcpr` ([DST, variable
-list](https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRLF%20-%20Levendef%C3%B8dte%20ud%20fra%20LPR.html)). The variable list documents only one version (1996), so check
-which birth years your delivery holds. FTBARN's `mor1`, the first mother
+DST also holds two older birth tables, `lprmfrlf` (live births) and
+`lprmfrdf` (stillbirths). In both, the mother's number is in `v_mcpr`; in
+`lprmfrlf` the child's is in `k_bcpr`, and the stillbirth table has no child
+number. DST's variable lists document them for one year only, 1996, and do not
+say which birth years they cover ([DST, variable
+list](https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRLF%20-%20Levendef%C3%B8dte%20ud%20fra%20LPR.html)),
+so count the birth years in your delivery before you use them. FTBARN's `mor1`, the first mother
 registered in CPR, is the alternative (see [Adoption](#adoption)).
 
 Two limits:
@@ -293,8 +298,11 @@ Do this before you build siblings. BEF holds the legal parents, so once BEF
 holds the adoptive parents, an adopted child shares `mor_id` and `far_id` with
 its adoptive parents' other children, and Step 3 would make them siblings. BEF cannot tell you whether the
 relation is adoptive. FTBARN, the child file of the fertility database, can.
-It has one row per child from 1973 and, besides the parents (`mor1`, `far1`),
-two columns that mark the relation: `mor_foed_adop` for the mother and
+It has one row per child, including children who got a parent in CPR after
+birth, such as immigrants and adoptees ([DST, fertility
+database](https://www.dst.dk/da/Statistik/dokumentation/Times/fertilitetsdatabasen)),
+so check which birth years your delivery holds. Besides the parents (`mor1`,
+`far1`), it has two columns that mark the relation: `mor_foed_adop` for the mother and
 `far_foed_adop` for the father.
 
 DST describes them as marking whether information in the background registers
@@ -326,6 +334,9 @@ Four points from DST's own documentation:
   translation). Use it to select or exclude, not to estimate how many.
 - **Code 14 is not an adoption.** It marks a parent of the other sex than the
   column, so a co-mother is registered in the father's column with code 14.
+  DST counts it in 11 to 18, as no presumed biological relation, so the code
+  below groups it as "presumed non-biological" and a design limited to
+  biological parents drops it.
 - **Code 12 can concern the other parent.** The child is in the Adoption
   Register, but the adoptive relation may be to the other parent.
 
@@ -340,7 +351,8 @@ data are missing to form new adoption markers for those years. Version 1 held
 other values by mistake. For children born in 2019 to 2023 adoption therefore
 cannot be identified in FTBARN, and a delivery made before the correction has
 wrong values for those years ([DST, FTBARN register history](https://www.dst.dk/extranet/ForskningVariabellister/Registerhistorik/FTBARN.html)). Check the `version`
-column in your delivery.
+column in your delivery. The register history says nothing about the markers
+for children born in 2024 or later, so check those years in your delivery too.
 :::
 
 The code below sorts each parent into DST's groups. Code 35 (born abroad or
@@ -356,6 +368,9 @@ ftbarn <- read_register("ftbarn") %>%
   select(pnr, foedaar, mor1, far1, mor_foed_adop, far_foed_adop) %>%
   collect()
 
+# How does your delivery code the fathers of children born before 1991?
+count(ftbarn, born_before_1991 = foedaar < 1991, far_foed_adop)
+
 # DST's groups for the codes in mor_foed_adop and far_foed_adop
 foed_adop_group <- function(code) {
   code <- as.integer(code)
@@ -368,9 +383,6 @@ foed_adop_group <- function(code) {
                                   # for fathers, probably most children born before 1991
   )
 }
-# How does your delivery code the fathers of children born before 1991?
-count(ftbarn, born_before_1991 = foedaar < 1991, far_foed_adop)
-
 
 ftbarn <- ftbarn %>%
   mutate(
