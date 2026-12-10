@@ -25,10 +25,10 @@ Much of the text, the code examples and the variable descriptions were drafted
 in collaboration with **Claude Code**, an AI coding assistant from Anthropic, using the Claude
 models available during 2026. Claude also does much of the checking: comparing
 variable descriptions with DST's (Statistics Denmark's) documentation, running code examples on
-synthetic data and reviewing contributions before they were merged. Claude
+synthetic data and reviewing contributions before they are merged. Claude
 never has access to real register data.
 
-Sara decides what goes in and is responsible for the content.
+Sara Schwartz decides what goes in and is responsible for the content.
 
 ## How the code has been tested
 
@@ -37,11 +37,21 @@ Sara decides what goes in and is responsible for the content.
   [`fiktive`](https://github.com/sara-schwartz/fiktive) package, with
   [`tools/run-on-fiktive.R`](https://github.com/register-guide/registers-guide/blob/main/tools/run-on-fiktive.R).
   Synthetic data shows that the code runs, not that it gives the right answer
-  on real registers. Not run: pseudocode, single lines shown out of a
+  on real registers. Where a page starts from something you already have (your
+  cohort, an extract saved on another page), a small setup script builds it
+  from the synthetic registers first; the page's own code is not changed. Not
+  run: pseudocode, single lines shown out of a
   pipeline, and code that needs files only DST has.
 - Neither guarantees that the code works on your delivery. Column names,
   formats and years differ between projects, so check the code against your own
   data.
+
+## Reusing the guide
+
+The text and code are licensed under [Creative Commons Attribution 4.0 (CC BY
+4.0)](https://github.com/register-guide/registers-guide/blob/main/LICENSE.md):
+you may copy and adapt them, also in your own project code, as long as you
+credit the guide.
 
 ## Found a mistake?
 
