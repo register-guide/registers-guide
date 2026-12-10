@@ -18,19 +18,20 @@ of supplementary estimates to report next to it.
 **Before this page:** `df`, the analysis-ready dataset saved as
 `path/to/analysis.rds` ([Join extracts and define follow-up](joins.qmd)).
 
-Register data lacks important lifestyle variables (smoking, BMI, alcohol, diet),
-so reviewers will ask how robust your result is. A
+Most registers lack important lifestyle variables (smoking, BMI, alcohol, diet;
+the Medical Birth Register records smoking and BMI, but only for women giving
+birth), so reviewers will ask how robust your result is. A
 **sensitivity analysis** repeats the main analysis under a different but
 plausible assumption and checks whether the conclusion holds. If it holds, the
-result stands stronger; if it collapses, you know a particular assumption is
+result is more convincing; if it collapses, you know a particular assumption is
 carrying the result, and you should be honest about that.
 
 Two principles: **pre-specify** your sensitivity analyses in the analysis plan
 (otherwise they look like fishing for a nice number), and **report them
 alongside** the main estimate, not instead of it.
 
-*Variable names in the examples are generic - replace them with your own.* You
-rarely need new packages here: a sensitivity analysis is usually your main
+*The code uses the columns of `analysis.rds`; `time_nco` and `nco_event` are
+new, and you build them yourself.* You rarely need new packages here: a sensitivity analysis is usually your main
 model run again with one changed choice.
 
 ## Robustness checks: change one choice at a time
@@ -44,24 +45,26 @@ seeing whether the conclusion moves:
 <tr><th>What you vary</th><th>Why</th><th>Example</th></tr>
 </thead>
 <tbody>
-<tr><td>Exposure definition</td><td>Are you capturing real use or just one incidental purchase?</td><td>Require <strong>2 filled prescriptions</strong> instead of 1</td></tr>
-<tr><td>Outcome definition</td><td>Strict vs. broad capture of the outcome</td><td>Only <strong>primary diagnosis</strong> vs. also secondary diagnoses</td></tr>
+<tr><td>Exposure definition</td><td>Are you capturing real use or just one incidental purchase?</td><td>Require <strong>2 filled prescriptions</strong> instead of 1 (see <a href="medication.qmd#defining-users">Medication</a>)</td></tr>
+<tr><td>Outcome definition</td><td>Strict vs. broad capture of the outcome</td><td>Only <strong>primary diagnosis</strong> vs. also secondary diagnoses (see <a href="outcomes.qmd#what-counts">Outcomes</a>)</td></tr>
 <tr><td>Adjustment set</td><td>Does a single uncertain covariate carry the result?</td><td>Minimal vs. full adjustment; with/without a variable you are unsure is a confounder or a mediator</td></tr>
-<tr><td>Restriction / lag time</td><td>Reduce reverse causation and protopathic bias (early symptoms of a not yet diagnosed outcome lead to the exposure)</td><td>Start follow-up <strong>6-12 months</strong> after index, so both the early events and the person-time before the lag are left out</td></tr>
-<tr><td>Missing data</td><td>Does the estimate hold without the imputation assumptions?</td><td><strong>Complete-case</strong> vs. <strong>multiple imputation</strong> (see <a href="missing-data.qmd">Missing data</a>)</td></tr>
-<tr><td>Censoring / follow-up</td><td>Is dropout informative?</td><td>Alternative censoring rule, or <strong>IPCW</strong> (weighting against selective dropout, see <a href="weighting-iptw.qmd">inverse probability (IP) weighting</a>)</td></tr>
+<tr><td>Restriction / lag time</td><td>Reduce reverse causation and protopathic bias (early symptoms of a not yet diagnosed outcome lead to the exposure)</td><td>Start follow-up <strong>6-12 months</strong> after index, so both the early events and the person-time before the lag are left out (follow-up starts in <a href="joins.qmd#follow-up-time">Join extracts and define follow-up</a>)</td></tr>
+<tr><td>Lookback / washout</td><td>Does the covariate or new-user definition depend on how far back you look?</td><td>Comorbidity lookback of <strong>5 vs. 10 years</strong> (see <a href="comorbidity.qmd">Comorbidity</a>); a longer washout before the first prescription (see <a href="medication.qmd#roles">Medication</a>)</td></tr>
+<tr><td>Missing data</td><td>Does the estimate depend on how missing values are handled?</td><td><strong>Complete-case</strong> vs. <strong>multiple imputation</strong> (see <a href="missing-data.qmd">Missing data</a>)</td></tr>
+<tr><td>Censoring / follow-up</td><td>Is dropout informative?</td><td>Alternative censoring rule, or <strong>inverse probability of censoring weighting (IPCW)</strong> (weighting against selective dropout, see <a href="weighting-iptw.qmd">IP weighting</a>)</td></tr>
 </tbody>
 </table>
 </div>
 
-The conclusion need not be *numerically identical* across the analyses - it just
-has to **point the same way**. A hazard ratio moving from 1.8 to 1.6 is robust;
-one shifting from 1.8 to 0.9 means the changed choice is carrying the result.
+The conclusion need not be *numerically identical* across the analyses, but it
+has to **tell the same story**: same direction and similar size. A hazard ratio
+moving from 1.8 to 1.6 is robust; one shrinking to 1.1, or flipping to 0.9,
+means the changed choice is carrying the result.
 
 ## Probe for unmeasured confounding
 
-The checks above vary your **choices**. But register data also lacks variables
-you do not have at all (smoking, BMI, etc.). Two design checks are widely
+The checks above vary your **choices**. But for most cohorts there are also
+variables you do not have at all (smoking, BMI, etc.). Two design checks are widely
 used against that kind of unmeasured confounding: a negative control outcome
 can reveal it, and an active comparator can reduce it.
 
@@ -79,10 +82,13 @@ cannot rule out confounding that affects only your real outcome.
 influenza-vaccinated older adults have markedly **lower all-cause mortality**.
 But if you look at mortality **outside the influenza season** - a negative
 control outcome, because the vaccine cannot protect against influenza when there
-is no influenza - they are *still* "protected". That reveals the vaccinated are
-healthier and more resourceful to begin with (*healthy-vaccinee bias*), not that
-the vaccine itself lowers all-cause mortality that much. Jackson and
-colleagues ran this check, as described by Lipsitch et al. (see Read more).
+is no influenza - they look protected there too, and most strongly *before* the
+season starts: a relative risk of death of 0.39 before the season and 0.56
+during it ([Jackson et al. 2006](https://doi.org/10.1093/ije/dyi274),
+abstract). That reveals the vaccinated are healthier and more resourceful to
+begin with (*healthy-vaccinee bias*), not that the vaccine itself lowers
+all-cause mortality that much. Lipsitch et al. describe this check (see Read
+more).
 
 ```r
 library(survival) # coxph(), Surv()
@@ -97,36 +103,41 @@ Then the negative control outcome, which needs two columns that
 `analysis.rds` does not have:
 
 ```r {.fragment}
-# Negative control outcome: the EXACT same model, but an outcome the exposure cannot affect
-# (here e.g.: death outside the influenza season). A clear "effect" here = a confounding warning.
+# Negative control outcome (NCO): the EXACT same model, but an outcome the exposure cannot affect,
+# e.g. a diagnosis with no plausible link to the exposure but the same confounders.
+# A clear "effect" here = a confounding warning.
 # It needs its OWN follow-up: build time_nco and nco_event first, exactly like time_days and
 # outcome in Join extracts and define follow-up (joins.qmd#follow-up-time), but with the NCO date in place of event_date.
+# An NCO defined by calendar period, like the influenza example, needs follow-up split
+# into periods instead (rates-poisson.qmd#rates-over-time).
 coxph(Surv(time_nco, nco_event) ~ exposure + age + sex, data = df)
 ```
 
 ### Active comparator (new user)
 
-**Idea:** instead of comparing drug users with **non-users** (who are wildly
-different - they do not even have the indication), compare them with **new users
+**Idea:** instead of comparing drug users with **non-users** (who differ
+systematically: they do not even have the indication), compare them with **new users
 of an alternative drug for the same condition**. Both groups then share the
-indication, so *confounding by indication* is sharply reduced. "New user" means
+indication, so *confounding by indication* is reduced. "New user" means
 both start treatment at index, so you do not mix newly started and long-term
 users (*prevalent-user bias*).
 
 **Example.** You study whether glucagon-like peptide-1 (GLP-1) receptor agonists
 (glucose-lowering drugs for type 2 diabetes) affect the risk of an outcome. If you
 compare against **non-users**, you are really comparing people with and without
-treatment-requiring diabetes - two wildly different groups, where the disease
+treatment-requiring diabetes - two very different groups, where the disease
 itself confounds the picture. If you instead compare against new users of
 dipeptidyl peptidase-4 (DPP-4) inhibitors (another class of glucose-lowering drugs for the same condition), the
 groups are far more alike on indication and disease severity, and the estimate
 is less coloured by *why* people are on treatment.
 
-Active comparator is about how you build the cohort ([Build your study
-population](build-study-population.qmd)). The choice between a general
-population and an active comparison group, and the risk-set matching, are on
-[Comparison cohort](comparison-cohort.qmd#the-design-choices). The guide has no
-worked code for a new-user design.
+You choose an active comparator when you plan the study ([Plan your study: who
+do you compare with?](plan-your-study.qmd#comparator-cohort)). The choice
+between a general population and an active comparison group, and the risk-set
+matching, are on [Comparison cohort](comparison-cohort.qmd#the-design-choices).
+For "new user", require a washout before the first dispensing
+([Medication](medication.qmd#roles)). The guide has no worked code for a full
+new-user, active-comparator cohort.
 
 ::: {.callout-note}
 **Self-controlled designs** (where the person is their own control and all
@@ -134,6 +145,9 @@ worked code for a new-user design.
 register research. See [Self-controlled and sibling
 designs](special-designs.qmd).
 :::
+
+**Next:** every supplementary estimate leaves Statistics Denmark (DST) the same way as the main one,
+through output control: see [Output control and export](export.qmd).
 
 ::: {.callout-tip title="Read more"}
 - [Hernán & Robins, *Causal Inference: What

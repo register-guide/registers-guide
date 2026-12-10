@@ -12,22 +12,20 @@ estimate, how to describe costs, which models fit them, how to handle censoring
 and uncertainty, and how to bring costs to one price year.
 
 **Before this page:** `path/to/cost_analysis.rds` ([Healthcare
-costs](healthcare-costs.qmd#cost-per-person)), one row per person with
+costs](healthcare-costs.qmd#cost-per-person)), one row per person in the
+cohort (a `pnr` repeats if the person is in the cohort more than once, such as
+a comparison person matched more than once) with `pnr`,
 `cost` (summed DKK, Danish kroner, over follow-up), `followup_years`,
-`exposure` (0/1), `age` and `sex`.
+`exposure` (0/1), `age`, `sex` and, if you matched, `match_id`.
 
 You start from that analysis dataset: the summed cost over follow-up,
 follow-up time, exposure and covariates.
-[Healthcare costs](healthcare-costs.qmd#cost-per-person) shows how to build
-the cost column from the registers. Each year's costs are brought to one price
-year and discounted before they are summed per person ([Prices](#price-year),
-[Discounting](#discounting)), so read those two sections before you build it.
-The other columns come from [Assemble and prepare the
-dataset](data-manipulation.qmd). You end with mean costs per group and an excess
-cost with a confidence interval.
-
-Looking for where costs per person come from in the registers? That is on
-[Healthcare costs](healthcare-costs.qmd).
+[Healthcare costs](healthcare-costs.qmd#cost-per-person) builds the cost
+column from the registers: it brings each cost to one price year and discounts
+it before the sum. How to choose the price index and the discount rate is
+under [Prices](#price-year) and [Discounting](#discounting) below. The other
+columns come from [Join extracts and define follow-up](joins.qmd). You end
+with mean costs per group and an excess cost with a confidence interval.
 
 ::: {.callout-warning title="Structural guidance, not verified code"}
 The code on this page shows the shape of each step. It has **not been run on
@@ -43,11 +41,12 @@ models use `glm()` from base R and `dplyr` for data handling.
 Decide what number you want before you choose a model.
 
 - **Mean cost per person over a fixed horizon**, for example the five years
-  after the index date. A person who dies contributes the costs up to death and
-  nothing after.
+  after the index date (the date each person's follow-up starts). A person who
+  dies contributes the costs up to death and nothing after.
 - **Mean cost per person-year**: the summed costs divided by the summed
   person-years at risk, in the same way as a rate (see [Rates and rate ratios
-  (Poisson)](rates-poisson.qmd)).
+  (Poisson)](rates-poisson.qmd)). The models on this page are for the cost per
+  person over a fixed horizon.
 - **Total cost or excess cost.** The total cost is what the exposed group
   costs. The excess cost (also called attributable or incremental cost) is the
   difference between the mean cost of the exposed and the mean cost of
@@ -56,16 +55,16 @@ Decide what number you want before you choose a model.
 The comparison group is built in the same way as for any other outcome:
 
 - **Matched controls**: [Comparison cohort](comparison-cohort.qmd).
-- **Weighting**: [IP (inverse probability) weighting (IPTW)](weighting-iptw.qmd).
+- **Weighting**: [inverse probability of treatment weighting (IPTW)](weighting-iptw.qmd).
 - **Regression standardisation** (the g-formula): fit a cost model, predict the
   cost for everyone as exposed and as unexposed, and average the two
   predictions. The fold-out on standardisation in [IP
   weighting](weighting-iptw.qmd) explains the idea, and the [two-part
   model](#two-part) below shows it for costs.
 
-**Report the mean, not only the median.** In a skewed distribution the median
-is lower than the mean, and it cannot be multiplied up to a total. Barber and
-Thompson write that analysis of costs "needs to focus on arithmetic mean
+**Report the mean, not only the median.** In a right-skewed distribution such
+as costs, the median is lower than the mean, and it cannot be multiplied up to
+a total. Barber and Thompson write that analysis of costs "needs to focus on arithmetic mean
 costs, since these will reflect the total cost of treating all patients with
 the disease" ([Barber & Thompson
 2000](https://doi.org/10.1002/1097-0258%2820001215%2919:23%3C3219::AID-SIM623%3E3.0.CO;2-P)). Mihaylova et al. make the
@@ -123,13 +122,17 @@ guidance says the rate will be adjusted in the catalogue when the Ministry's
 assumptions about the real interest rate change for good.
 
 In the Ministry's worked example the value in year 0 is not discounted. For
-horizons under 35 years each later year is divided by 1.035 once more:
+horizons under 35 years each later year is divided by 1.035 once more. The
+[recipe on Healthcare costs](healthcare-costs.qmd#cost-per-person) already
+does this for each hospital course. For a cost source you add yourself, the
+step is:
 
 ```r
 library(dplyr) # mutate
 
-# costs_by_year: one row per person and year of follow-up
-# year_since_start: 0 for the first year of follow-up, 1 for the next, ...
+# costs_by_year: one row per person and year of follow-up, with cost_real
+# year_since_start: whole years from the index date to the cost,
+#   floor(as.numeric(cost_date - index_date) / 365.25): 0 in the first year, 1 in the next, ...
 costs_by_year <- costs_by_year %>%
   mutate(cost_discounted = cost_real / 1.035^year_since_start) # cost_real: cost in one price year
 # then sum cost_discounted per person to get the cost over the horizon
@@ -144,13 +147,15 @@ contact in the period) and can have heavy tails ([Mihaylova et al.
 
 Per group, report the number of people, person-years, the share with zero
 cost, the mean with its standard deviation, the median and quartiles, and the
-total by cost domain (hospital, primary care, medication).
+total (per cost domain, if you summed several: hospital, primary care,
+medication).
 
 ```r
 library(dplyr) # group_by, summarise
 
-# df: one row per person, with cost (DKK over the horizon), followup_years,
-# exposure (0/1) and covariates. Read it once; the later code uses it too
+# df: one row per person in the cohort (a pnr can repeat), with cost (DKK over
+# the horizon), followup_years, exposure (0/1) and covariates. Read it once;
+# the later code uses it too
 df <- readRDS("path/to/cost_analysis.rds")
 
 df %>%
@@ -220,7 +225,7 @@ two averages. `exposure` is 0/1 here. If it is a factor, set the levels in
 ```r
 library(dplyr) # filter, mutate
 
-# df from "Describe the costs first" above: one row per person
+# df from "Describe the costs first" above
 
 excess_cost <- function(d, start = NULL) {             # start: optional start values for part 2
   part1 <- glm(I(cost > 0) ~ exposure + age + sex,     # part 1: Pr(any cost)
@@ -300,7 +305,8 @@ coef(park)[2]                                        # the slope: an estimate of
 
 Manning and Mullahy start from the residuals of a first GLM. If the residuals
 on the log scale are heavy-tailed (a coefficient of kurtosis above 3), they
-suggest linear regression on log cost instead. If not, the Park test picks the
+suggest linear regression on log cost instead (the next fold-out explains why
+the way back to DKK then needs care). If not, the Park test picks the
 family. In their simulations the test was less informative when the data were
 heavy-tailed. When the family is picked this way, they recommend robust or
 bootstrapped standard errors, because the estimated variance function may
@@ -395,37 +401,47 @@ Resample the unit that the rows depend on:
   variation than redoing the matching in each bootstrap sample, in simulations
   ([Austin & Small 2014](https://doi.org/10.1002/sim.6276)).
 
-::: {.callout-note collapse="true" title="Code: bootstrap the excess cost by person"}
+The code draws persons. For a matched cohort, set `unit <- "match_id"` to
+draw whole matched sets.
+
 ```r
 library(dplyr) # inner_join, filter
 
-# Start values for part 2 from the whole cohort. Without them, the gamma model
-# can fail to converge in a few bootstrap samples, and one failure stops the
-# whole replicate().
+# Start values for part 2 from the whole cohort, so the gamma model converges
+# in more of the bootstrap samples
 start_part2 <- coef(glm(cost ~ exposure + age + sex,
                         data = filter(df, cost > 0), family = Gamma(link = "log")))
 
+unit <- "pnr"                                            # matched cohort: "match_id"
+
 set.seed(2026)
-ids <- sort(unique(df$pnr))                              # sorted: the seed fixes positions; matched sets: use match_id here and in by = below
+# sort first: set.seed() fixes which positions are drawn, so the same order
+# gives the same draws on every run
+ids <- sort(unique(df[[unit]]))
 
 boot <- replicate(1000, {
-  draw <- data.frame(pnr = sample(ids, replace = TRUE))  # draw persons, not rows
-  d_b <- inner_join(draw, df, by = "pnr",
-                    relationship = "many-to-many")       # all rows of each drawn person, once per draw
-  excess_cost(d_b, start = start_part2)                  # the function from the two-part model above
+  draw <- setNames(data.frame(sample(ids, replace = TRUE)), unit) # draw persons (or sets), not rows
+  d_b <- inner_join(draw, df, by = unit,
+                    relationship = "many-to-many")       # all rows of each drawn unit, once per draw
+  tryCatch(excess_cost(d_b, start = start_part2),        # the function from the two-part model above
+           error = function(e) NA)                       # a model that fails gives NA, not a stopped run
 })
 
-quantile(boot, c(0.025, 0.975))                          # percentile 95% interval
+sum(is.na(boot))                                         # how many replicates failed
+quantile(boot, c(0.025, 0.975), na.rm = TRUE)            # percentile 95% interval
 ```
 
-Each replicate refits both models on the whole cohort, so time a few
-replicates before you start a thousand. The percentile interval is the
-simplest. Barber and Thompson preferred the bootstrap-t and the bias-corrected
-and accelerated (BCa) intervals ([Barber & Thompson
+Report how many replicates failed. If more than a few did, look at the model
+before you trust the interval. Each replicate refits both models on the whole
+cohort, so time a few replicates before you start a thousand. The percentile
+interval is the simplest. Barber and Thompson preferred the bootstrap-t and the
+bias-corrected and accelerated (BCa) intervals ([Barber & Thompson
 2000](https://doi.org/10.1002/1097-0258%2820001215%2919:23%3C3219::AID-SIM623%3E3.0.CO;2-P)).
-:::
 
 ## Productivity costs {#productivity}
+
+This section covers the choice of valuation method and the registers that
+hold the inputs. It has no recipe for a lost-earnings column.
 
 A societal cost study can add lost production to healthcare costs. Two
 methods value it differently. The human capital method "counts any hour not
@@ -444,6 +460,9 @@ Registers at DST that carry the inputs:
   list](https://www.dst.dk/extranet/ForskningVariabellister/IND%20-%20Indkomst.html);
   [DST, LOENMV_13](https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/personindkomster/loenmv-13);
   [DST, ERHVERVSINDK_13](https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/personindkomster/erhvervsindk-13)).
+  Because `loenmv_13` includes pay during sickness, a fall in wage income
+  misses sickness absence that the employer paid for. Under the human capital
+  method that absence is still lost production.
 - **AKM** (the labour classification module) gives the main labour-market status per year (see [Employment -
   AKM](socioeconomic-variables.qmd#employment)).
 - **DREAM**, a database of public benefit spells, gives the type of benefit
@@ -478,6 +497,9 @@ interpret the estimate and compare it with other studies:
   and the share with zero cost.
 
 For a guide to how cost-of-illness studies are read and judged, see [Larg & Moss 2011](https://doi.org/10.2165/11588380-000000000-00000).
+
+**Next:** [Sensitivity analyses](sensitivity-analyses.qmd), and [Output control
+and export](export.qmd) before any table leaves DST.
 
 ::: {.callout-tip title="Read more"}
 - [Mihaylova et al. 2011](https://doi.org/10.1002/hec.1653): review of
