@@ -3,18 +3,18 @@ title: "R: the bare essentials"
 subtitle: "The minimum R you need to read the extraction code in this guide"
 date: last-modified
 pagetitle: "R: the bare essentials for DST register work"
-description: "The minimum R to start register research at Statistics Denmark (DST): RStudio panels, running a script, functions, packages, library() and keyboard shortcuts."
+description: "The minimum R to start register research at Statistics Denmark (DST): RStudio panes, running a script, functions, packages, library() and keyboard shortcuts."
 ---
 
 Read this page if you have never used R, before you log in to Statistics
 Denmark (DST). It covers the RStudio window, running a line of code, what an
-object, a function and a package are, and the six functions that appear in
-almost every extraction. It is the minimum for following the code on the pages
+object, a function and a package are, and the five functions and the pipe that
+appear in almost every extraction. It is the minimum for following the code on the pages
 that follow and does not replace an R course. Commands for looking at data come in
 [Inspect and understand your data](inspect-data.qmd), once you have data to
 look at.
 
-## Download R and RStudio
+## R and RStudio
 
 Both are already installed on the DST server, so you do not have to do anything
 here. If you want to practise locally first, install
@@ -25,33 +25,35 @@ resources](learning-resources.qmd).
 
 ## RStudio for the first time
 
-RStudio is divided into four panels:
+RStudio is divided into four panes:
 
-![RStudio's four panels](images/RStudio_IDE_screenshot.png){fig-alt="RStudio interface with four panels"}
+![RStudio's four panes](images/RStudio_IDE_screenshot.png){fig-alt="RStudio interface with four panes"}
 
-*Source: [Wikipedia / RStudio](https://en.wikipedia.org/wiki/RStudio), CC BY-SA
-4.0*
+*Screenshot: [cdhowe, Wikimedia
+Commons](https://commons.wikimedia.org/wiki/File:RStudio_IDE_screenshot.png),
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)*
 
 **Top left - Script editor**
 
 This is where you write and save your code. You can have multiple scripts open
-at once and switch between them using the tabs at the top of the panel. Remember
+at once and switch between them using the tabs at the top of the pane. Remember
 to save changes regularly with Ctrl+S (Cmd+S on a Mac).
 
 **Top right - Environment / History / Connections**
 
 - **Environment:** shows all objects you have created in the current R session -
   data frames, vectors, lists. Functions from packages (e.g. `filter()` from
-  dplyr) are *not* shown here; only what you have created yourself. It also
-  shows how much memory each object takes, which matters on a shared server -
-  see [Seeing your memory use from inside
+  dplyr) are *not* shown here; only what you have created yourself. Its
+  toolbar also shows how much memory the whole R session uses (switch the view
+  from List to Grid to see the size of each object), which matters on a shared
+  server - see [Seeing your memory use from inside
   R](good-coding-practice.qmd#see-ram-in-r).
 - **History:** a log of all commands you have run in the console.
 
 **Bottom left - Console**
 
 Code is executed here and output and error messages are shown here. You can type
-commands directly in the console - but they are not saved. All work you want to
+commands directly in the console - but they are not saved in your script. All work you want to
 keep must be in a script.
 
 **Bottom right - Files / Plots / Packages / Help**
@@ -65,8 +67,9 @@ keep must be in a script.
   or place the cursor inside a function name in your script and press **F1**.
 
 ::: {.callout-tip}
-**If a panel disappears:** go to **View → Panes → Show All Panes** in the menu
-bar at the top. You can also click the icon with four squares in the menu bar.
+**If a pane disappears:** go to **View → Panes → Show All Panes** in the menu
+bar at the top. You can also click the icon with four squares in the toolbar
+just below the menu bar.
 :::
 
 **Run code:** place the cursor on a line and press Ctrl+Enter (Cmd+Return on a
@@ -91,7 +94,7 @@ x * 2 # use the variable in a calculation
 under the name on the left". From now on `x` stands for the value 5 - until you
 overwrite it yourself. The pattern is always the same:
 
-```r {.fragment}
+```r {.no-check}
 name <- something
 ```
 
@@ -101,16 +104,24 @@ When you fetch (part of) a register with `collect()`, for example, you typically
 in an object so you can keep working with it:
 
 ```r
-bef_data <- bef %>% filter(year == 2020) %>% collect() # store the fetched rows in the object bef_data
+library(fastreg) # read_register()
+library(dplyr) # %>%, filter(), collect()
+bef <- read_register("bef") # open the population register (BEF) without loading it
+bef_data <- bef %>% filter(year == 2020) %>% collect() # keep 2020, fetch the rows, store them in bef_data
 ```
 
-The objects you create appear in the **Environment** panel in the top right of
+Read this block, but do not run it yet: `library()`, `%>%`, `filter()` and
+`collect()` are explained further down this page, and `read_register()` needs the setup in [Set
+up register reading](parquet-and-fastreg.qmd). BEF holds one snapshot per
+quarter since 2008, so one year can have up to four rows per person.
+
+The objects you create appear in the **Environment** pane in the top right of
 RStudio.
 
 ## What is a function? A package? What does library() do?
 
 **A function** is a command that performs an action. `filter(data, age > 50)` is
-a function. `sum(c(1, 2, 3))` is a function. You recognise functions by their
+a call to the function `filter()`. `sum(c(1, 2, 3))` is a call to `sum()`. You recognise functions by their
 parentheses.
 
 **What is inside the parentheses?** The parentheses are always there - but they
@@ -130,7 +141,7 @@ just mean the function needs no input, e.g. `getwd()`, `Sys.Date()` or `gc()`.
 
 **A package** is a collection of functions written by others that you can load.
 R comes with base functions, but most of what this guide uses is in packages
-such as `dplyr` and `arrow`.
+such as `dplyr` and `fastreg`.
 
 **`library()`** loads a package so its functions are available in your session.
 
@@ -141,7 +152,7 @@ library(dplyr) # load the package at the start of each session
 
 You will see `library(dplyr)` at the top of almost every script.
 
-## Six functions and symbols you will meet throughout the guide {#six-functions}
+## Five functions and the pipe you will meet throughout the guide {#six-functions}
 
 You will see these in almost every extraction. You do not need to understand
 them in detail now, only recognise them.
@@ -156,13 +167,27 @@ together and read code from top to bottom.
   | `filter()`    | Keep rows that meet a condition                   | `df %>% filter(age > 50)`                 |
   | `select()`    | Choose which columns to keep                      | `df %>% select(pnr, age, sex)`            |
   | `collect()`   | Fetch parquet data into R's memory                | `register %>% filter(...) %>% collect()`  |
-  | `mutate()`    | Create a new column or modify an existing one     | `df %>% mutate(age_cat = age > 65)`       |
-  | `left_join()` | Link two datasets - keep all rows from the left   | `cohort %>% left_join(bef, by = "pnr")`   |
-  | `%>%`         | The pipe - passes the result to the next function | `df %>% filter(age > 50) %>% select(pnr)` |
+  | `mutate()`    | Create a new column or modify an existing one     | `df %>% mutate(over_65 = age > 65)`       |
+  | `left_join()` | Add columns from a second table; every row on the left is kept, and repeated if it matches several rows on the right | `cohort %>% left_join(education, by = "pnr")` |
 
-The pipe `%>%` is explained in detail in [Functions:
+A join can add rows as well as columns: see [the catch in
+`left_join()`](function-guide.qmd#left-join). The pipe `%>%` is explained in detail in [Functions:
 overview](function-guide.qmd#the-pipe), and `collect()` in [Read a register:
 open, filter, select, collect](extraction-step-by-step.qmd).
+
+## Other things you will see in the code {#other-symbols}
+
+  | You see           | It means                                                                  |
+  | ----------------- | ------------------------------------------------------------------------- |
+  | a data frame      | a table: rows are people or events, columns are variables                 |
+  | `"bef"` and `bef` | with quotes it is text; without quotes it is a name: an object, or a column inside `filter()`, `select()` and the like |
+  | `c(1, 2, 3)`      | combines several values into one (a vector)                               |
+  | `==` and `<-`     | `==` asks "is equal to?"; `<-` stores                                     |
+  | `NA`              | a missing value                                                           |
+  | `#`               | starts a comment, which R skips                                           |
+  | `df$age`          | the column `age` of the data frame `df`                                   |
+  | `pnr`             | the person number that links the registers                                |
+  | parquet           | the file format this guide assumes your registers are stored in ([Your project folder and its file types](file-formats.qmd)) |
 
 ## When you get stuck
 
@@ -195,7 +220,7 @@ Mac.
   | CMD + Z              | CTRL + Z           | Undo                                     |
   | CMD + SHIFT + Z      | CTRL + SHIFT + Z   | Redo                                     |
   | CMD + A              | CTRL + A           | Select all                               |
-  | CMD + SHIFT + A      | CTRL + SHIFT + A   | Reformat/re-indent code                  |
+  | CMD + SHIFT + A      | CTRL + SHIFT + A   | Reformat the selected code               |
   | Option + ←/→         | CTRL + ←/→         | Jump one word at a time                  |
   | Option + SHIFT + ←/→ | CTRL + SHIFT + ←/→ | Select word by word                      |
 
@@ -208,7 +233,8 @@ long script](good-coding-practice.qmd#outline).
 **Pipe shortcut: choose which pipe is inserted.**
 `Tools → Global Options → Code → Use native pipe operator` controls whether
 CTRL/CMD+SHIFT+M inserts `|>` (native, newer R) or `%>%` (magrittr, the dplyr
-convention).
+convention). This guide always writes `%>%`, so leave **Use native pipe
+operator** unticked.
 :::
 
 ## Next steps

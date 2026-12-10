@@ -3,7 +3,7 @@ title: "Analysis"
 subtitle: "From analysis-ready dataset to results"
 date: last-modified
 pagetitle: "Analysis of Danish register data"
-description: "Overview of the analysis pages for Danish register studies in R: Table 1, figures, regression, Cox, Poisson rates, IPTW/IPCW, healthcare costs and sensitivity analyses."
+description: "Overview of the analysis pages for Danish register studies in R: choosing a model, missing data, Table 1, figures, regression, Cox, Poisson rates, inverse probability weighting, cost analysis and sensitivity analyses."
 ---
 
 Once you have assembled your analysis dataset ([Assemble and prepare the
@@ -18,27 +18,30 @@ resources](learning-resources.qmd)).
 
 Pick the pages that fit your study - not every study uses all of them. A usual
 order is: choose the analysis, decide how to handle missing data, describe the population (Table 1), fit the main
-model (regression, time-to-event or rates), then the sensitivity analyses. The
+model (regression, time-to-event, rates or costs, with inverse probability
+weighting if you weight rather than adjust in the model), then the sensitivity
+analyses. The
 [figures](figures.qmd) page can be used at any point. Read the output-control box below before you start.
 
   | Page | Use it when | Packages |
   | ---- | ----------- | -------- |
-  | [Choosing a statistical analysis](choosing-analysis.qmd) | you have the dataset and need to pick a test or model | `stats` (base R) |
+  | [Choosing a statistical analysis](choosing-analysis.qmd) | you have the dataset and need to pick a test or model | `stats` (base R), `survival`, `tidycmprsk` |
   | [Missing data](missing-data.qmd) | covariates have missing values and you must decide how to handle them | `naniar`, `mice` (multiple imputation) |
   | [Descriptive tables (Table 1)](descriptive-tables.qmd) | you describe the study population at baseline | `gtsummary`, `finalfit` |
   | [Figures for publication](figures.qmd) | you need a figure, at any point | `ggplot2` |
   | [Regression](regression.qmd) | the outcome is yes/no or a number at a fixed time, or the design is matched case-control | `glm`/`lm`, `survival::clogit` |
   | [Time-to-event](time-to-event.qmd) | you follow people over time and the time to the event matters | `survival`, `survminer`, `tidycmprsk` (Cox, competing risks) |
-  | [Rates and rate ratios (Poisson)](rates-poisson.qmd) | you report events per person-time | `glm` (Poisson), `MASS::glm.nb`, `Epi`/`popEpi` |
-  | [IP (inverse probability) weighting (IPTW and IPCW)](weighting-iptw.qmd) | you weight instead of matching or adjusting, or correct for censoring | `WeightIt`, `cobalt` |
+  | [Rates and rate ratios (Poisson)](rates-poisson.qmd) | you report events per person-time | `glm` (Poisson), `MASS::glm.nb` |
+  | [Inverse probability weighting (IPTW and IPCW)](weighting-iptw.qmd) | you control confounding with weights instead of matching or adjusting in the model, or correct for censoring | `WeightIt`, `cobalt` |
   | [Analysing costs](analysing-costs.qmd) | the outcome is a cost: skewed, with many zeros | `glm` (two-part model, log link) |
   | [Sensitivity analyses](sensitivity-analyses.qmd) | you test whether the main result holds | `survival` (negative control outcome, active comparator) |
 
 ::: {.callout-important}
 **Output control decides what you can compute, not just what you can send.**
-Only aggregated results leave DST (Statistics Denmark), and every table cell
-needs at least 5 people (DST's minimum is 3, some registers require 5; this
-guide uses 5). Smaller cells may not be repatriated at all. That
+Only aggregated results leave DST (Statistics Denmark), and DST checks them
+before they do (output control). DST's minimum is 3 observations per table
+cell, and some registers require 5; this guide uses at least 5 per cell.
+Results with smaller cells are not allowed to leave. That
 shapes the analysis itself: how finely you may stratify a table, whether a
 subgroup is worth running, whether a figure can show what you want. Plan for it
 here rather than discovering it at the end. The rules and the threshold are on
@@ -47,6 +50,6 @@ here rather than discovering it at the end. The rules and the threshold are on
 
 ## Next step
 
-Start with [Choosing a statistical analysis](choosing-analysis.qmd), or go
-straight to [Descriptive tables (Table 1)](descriptive-tables.qmd) if you know
-your model.
+Start with [Choosing a statistical analysis](choosing-analysis.qmd). If you
+already know your model, go to [Missing data](missing-data.qmd) and then
+[Descriptive tables (Table 1)](descriptive-tables.qmd).

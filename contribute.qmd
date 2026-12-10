@@ -9,8 +9,8 @@ description: "How to contribute to the guide: share recurring problems, methods 
 ---
 
 Use this page if you have code, knowledge or a correction that other register
-researchers could use. It lists what the guide is missing most, and the two ways
-to send it: by email or as a pull request on GitHub. "We" are the people who
+researchers could use. It lists what the guide is missing most, and how to send
+it: the feedback box, email or GitHub. "We" are the people who
 maintain the guide; [About this guide](about.qmd) lists who has contributed so far.
 
 Many researchers have solved the same problems, each in their own project,
@@ -28,9 +28,8 @@ right direction:
 ::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #eef3fb;"}
 #### Recurring problems
 
-Which pitfalls do you meet again and again? (immortal time, exclusion order,
-prevalent vs. incident, time-varying confounding ...) - so we can describe them
-in one place.
+Which pitfalls do you meet again and again? Check [DST
+pitfalls](dst-pitfalls.qmd) first; if yours is not there, tell us.
 :::::
 
 ::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #eef3fb;"}
@@ -43,14 +42,15 @@ explain them simply for beginners.
 ::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #eef3fb;"}
 #### Packages that already exist
 
-Do you know an R package that solves a register problem? (e.g. `heaven`, `Epi`,
-`MatchIt`, `EpiForsk`, `comorbidity` ...) Then we point to it instead of
-reinventing.
+Do you know an R package that solves a register problem? Check [Algorithms &
+special packages](packages-overview.qmd) first; if it is not there, tell us and
+we will point to it instead of reinventing it.
 :::::
 :::
 
-**Do you know the "stamdata" register?** The National Centre for Register-based
-Research works with an external dataset of that name, and we have no description
+### Do you know the "stamdata" register?
+
+The National Centre for Register-based Research (NCRR, Aarhus University) works with an external dataset of that name, and we have no description
 of it. If you know what it contains or how it is obtained, we would like to hear
 from you.
 
@@ -61,15 +61,20 @@ work on from a draft:
 
 ::: {.grid}
 ::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;"}
-#### Ethnicity
+#### Immigrant status and country of origin
 
-Deriving ethnicity/origin and generations from BEF/IEPE.
+Grouping people by immigrant or descendant status and country of origin, from
+BEF (the population register) or IEPE (DST's register "Indvandrere og
+efterkommere", immigrants and descendants). [Immigrants and
+descendants](immigrants-and-descendants.qmd) covers DST's definitions, and why
+the registers do not hold ethnicity; code that groups people for a real study is
+welcome.
 :::::
 
 ::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;"}
 #### Medication and medication use
 
-Exposure measures from LMDB (the prescription register): DDD (defined daily dose), weighted use, PDC/MPR, insulin dosing, lag
+Exposure measures from LMDB (the prescription register): DDD (defined daily dose), weighted use, PDC (proportion of days covered) and MPR (medication possession ratio), insulin dosing, lag
 time and long-term prescriptions. [Medication (ATC)](medication.qmd)
 explains why dispensings are not intake, but stops short of the code.
 :::::
@@ -82,13 +87,13 @@ across generations. We have a [recipe](family-links.qmd) for parents,
 siblings and adoption - code tested on a real project welcome.
 :::::
 
-
 ::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;"}
 #### Socioeconomic classification
 
-Education, income and employment, e.g. following the SEPLINE (the national guideline on socioeconomic position in register research) guidelines for
-socioeconomic position. We have a [starter
-page](socioeconomic-variables.qmd) - validated code welcome.
+Education, income and employment, following SEPLINE, the national guideline on
+socioeconomic position in register research. [Socioeconomic
+variables](socioeconomic-variables.qmd) has a recipe for each; code validated on
+a real project is welcome.
 :::::
 
 ::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;"}
@@ -117,10 +122,13 @@ in touch as well.
   what we add from you is published under it too.
 :::
 
-Two ways - pick whichever suits you:
+Pick whichever suits you:
 
+- **A typo or a wrong fact:** use the feedback box at the bottom of the page,
+  or click **"Report an issue"** in the page's right-hand margin to open a
+  GitHub issue.
 - **Email us (easiest):** [saras@clin.au.dk](mailto:saras@clin.au.dk). Send
-  code, a draft, or just an idea - we'll add it. You need neither git nor
+  code, a draft, or just an idea, and we'll look at it. You need neither git nor
   GitHub.
 - **Open a pull request on GitHub (if you're comfortable with it):** The guide's
   *source files* live in a GitHub repository:
@@ -132,14 +140,14 @@ Two ways - pick whichever suits you:
 <details>
 <summary>How do I send a pull request? (step by step)</summary>
 
-A pull request is **only a proposal** - it is never merged automatically. We are notified, review the change, and merge it only once we have approved it. An outside contributor can therefore *propose* a change but cannot alter the page directly; only people we have explicitly given write access can merge. So nothing goes live behind our backs.
+A pull request is **only a proposal**: you cannot change the guide directly. We are notified, review the change, and merge it when it's ready.
 
 1. **Create a (free) GitHub account** if you don't have one.
-2. **Open the file.** On the page you want to change, click **"Edit this page"** in the right-hand margin (under the table of contents). It opens that page's `.qmd` file in GitHub's editor.
+2. **Open the file.** On the page you want to change, click **"Edit this page"** in the right-hand margin (under the table of contents). It opens that page's `.qmd` file in GitHub's editor. One exception: the column tables on [Registers and variables](register-reference.qmd) are generated from `schema/registers/<register>.yaml`, so edit that file, or just email us the correction.
 3. **Fork when asked.** If you don't have write access (outside contributors don't), GitHub first asks you to click **"Fork this repository"**. That makes a **fork** - your own copy of the project - and your changes are saved there, not in the original.
-4. **Make the change**, click **"Commit changes..."** and then **"Propose changes"**. Write a short title and description and click **"Create pull request"**. To add a brand-new page instead, use **"Add file" → "Create new file"** at the top of the file list - that is sent as a pull request too.
+4. **Make the change**, click **"Commit changes..."** and then **"Propose changes"**. Write a short title and description and click **"Create pull request"**. To add a brand-new page instead, use **"Add file" → "Create new file"** at the top of the [file list](https://github.com/register-guide/registers-guide) - that is sent as a pull request too.
 5. We **review**, comment if needed, and **merge** when it's ready - and the website updates automatically.
 
-Everything can be done in the browser; you don't need to install git. If you prefer email, that's perfectly fine.
+Everything can be done in the browser; you don't need to install git. The pull request form has a checklist and a link to our contributing document, which describe our own local setup. You can leave both: we run the checks. If you prefer email, that's perfectly fine.
 
 </details>

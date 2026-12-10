@@ -1,6 +1,6 @@
 
 
-# registers-guide: A comprehensive guide to working on Danish registers
+# registers-guide: A guide in R to register-based research at Statistics Denmark
 
 <!-- TODO: Include DOI after uploading -->
 
@@ -22,13 +22,17 @@ has not yet been a stable, usable release suitable for the
 public.](https://www.repostatus.org/badges/latest/wip.svg)](https://www.repostatus.org/#wip)
 <!-- [![Project Status: Active – The project has reached a stable, usable state and is being actively developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active) -->
 
-This contains information on how to work on the Danish registers at
-Statistics Denmark (DST) for research purposes. The guide covers many
-aspects of working with the registers, drawing from the experience of
-working within the Steno Diabetes Center Aarhus.
+The source of [registerguide.org](https://registerguide.org/), a guide
+in R for researchers who do register-based studies on the Statistics
+Denmark (DST) research servers and do the data work themselves. It goes
+from planning a study and extracting registers to analysis and export of
+output-controlled results.
 
-Check out the [website](https://registerguide.org/)
-for the guide!
+The guide assumes your project already has access to DST and that your
+registers have been delivered. It does not cover applying for data, and
+it does not teach statistical methods.
+
+**Read the guide at [registerguide.org](https://registerguide.org/).**
 
 > [!TIP]
 >
@@ -38,13 +42,18 @@ for the guide!
 
 ## Contributing
 
-Check out our [contributing document](CONTRIBUTING.md) for information
-on how to contribute to the project, including how to set up your
+Found an error or want to suggest a page? See [how to
+contribute](https://registerguide.org/contribute.html), or use the
+feedback box at the bottom of every page. To work on the source, see our
+[contributing document](CONTRIBUTING.md), including how to set up your
 development environment.
 
 Please note that this project is released with a [Contributor Code of
 Conduct](CODE_OF_CONDUCT.md). By participating in this project you agree
 to abide by its terms.
+
+The people behind the guide, and how AI assistance was used, are
+described on the [About page](https://registerguide.org/about.html).
 
 ## Licensing
 
