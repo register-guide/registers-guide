@@ -244,9 +244,6 @@ lpr2_open_dm <- uaf_adm %>%
   mutate(icd3 = substr(c_diag, 2, 4))
 ```
 
-<details>
-<summary>Why only the last year, and two checks to run</summary>
-
 Reading only the last year is what keeps a contact from being counted twice:
 those contacts had not ended when DST's copy was made, so none of them is in
 `lpr_adm`. Two things have to hold for that:
@@ -259,6 +256,9 @@ those contacts had not ended when DST's copy was made, so none of them is in
   collect()` should show one row per year. A single row means the column
   labels the delivery and not the year ([DST pitfalls,
   11](dst-pitfalls.qmd#year-is-not-a-date)).
+
+<details>
+<summary>Does DST's copy keep a contact out of both tables? A third check</summary>
 
 Sundhedsdatastyrelsen's rule is that a contact moves from the open tables to
 `lpr_adm` in the year it ends, so the two should not share a contact. That
