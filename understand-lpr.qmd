@@ -210,10 +210,13 @@ You access LPR3 through the LPR_A files (`lpr_a_kontakt`, `lpr_a_diagnose`).
    `lprindberetningssystem` (reporting system): `LPR1`, `LPR2`, `MiniPAS`
    (records from private hospitals) and `LPR3`. DST says so in its [remark on
    LPR_A_KONTAKT](https://www.dst.dk/extranet/ForskningVariabellister/Bemaerkning/LPR_A_KONTAKT%20-%20Landspatientregistret%20%28LPR3%29%20-Kontaktoplysninger%20omkring%20de%20enkelte%20kontakter.html).
-   That is why the files reach back to 2017, before LPR3 reporting began in
-   early 2019: "LPR3" as a period and "LPR_A" as a file are two different
-   things. Filter both `lpr_a_kontakt` and `lpr_a_diagnose` with
-   `lprindberetningssystem == "LPR3"`, or a contact already counted from
+   The remark names `LPR1` without saying what it is; like `LPR2` and
+   `MiniPAS`, it is not LPR3. That is why `lpr_a_kontakt` reaches back to 2017
+   in DST's register overview, before LPR3 reporting began in early 2019. DST
+   lists `lpr_a_diagnose` from 2019, but writes that the LPR_A tables as a
+   whole also hold LPR2 information from 2017-2019. "LPR3" as a period and
+   "LPR_A" as a file are two different things. Filter both `lpr_a_kontakt`
+   and `lpr_a_diagnose` with `lprindberetningssystem == "LPR3"`, or a contact already counted from
    `lpr_adm` gets counted again from its `LPR2`-tagged copy in here. The
    join key does not carry the reporting system, so filtering the contact
    table alone leaves the diagnosis rows unchecked.
