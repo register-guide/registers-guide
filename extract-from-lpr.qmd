@@ -169,12 +169,11 @@ CODES_REGEX <- "^DE1[0-4]"   # diabetes mellitus (E10-E14) - with D-prefix
 ```
 
 **Codes before 1994 are ICD-8.** LPR2 starts in 1977, but these recipes match
-ICD-10 only: an ICD-8 code has no D-prefix, so `^DE1[0-4]` never matches it,
-and if you drop the filter to pull everything, `substr(c_diag, 2, 4)` turns an
-ICD-8 code into a meaningless `icd3`. If your lookback or follow-up
-reaches before 1994, you need an ICD-8 code list as well
-([why](understand-lpr.qmd#icd8)). The [function below](#reusable-function)
-takes it in `icd8_codes`. Its ICD-8 rows get `icd3 = NA`, so match them on
+ICD-10 only: an ICD-8 code has no D-prefix, so `^DE1[0-4]` never matches it.
+If your lookback or follow-up reaches before 1994, you need an ICD-8 code list
+as well ([why](understand-lpr.qmd#icd8)). The [function
+below](#reusable-function) takes it in `icd8_codes`. Step 1 and the function
+give ICD-8 rows `icd3 = NA`, since they have no ICD-10 code, so match them on
 `c_diag` with your ICD-8 list, not on `icd3`.
 
 ### Step 1: LPR2 somatic {#step-1-lpr2-somatic}
@@ -202,7 +201,7 @@ lpr2_dm <- lpr_adm %>%
     by = "recnum"                                   # recnum = the key linking contact and diagnosis in LPR2
   ) %>%
   collect() %>%                                      # ONLY here is data pulled into RAM (everything above runs in the database)
-  mutate(icd3 = substr(c_diag, 2, 4))                # strip the D-prefix: "DE11" -> "E11"
+  mutate(icd3 = if_else(grepl("^D", c_diag), substr(c_diag, 2, 4), NA_character_)) # strip the D-prefix: "DE11" -> "E11"; NA for ICD-8 (no D)
 ```
 
 #### LPR2 contacts that never closed {#step-1-open-contacts}
@@ -871,6 +870,8 @@ turn it into one row per person:
 
 **A) One outcome with a date** (e.g. time-to-event): filter to the codes, and
 take each person's first contact, the `slice(1)` pattern above.
+`icd3` covers ICD-10 only: ICD-8 rows have `icd3 = NA`, so match them on
+`c_diag`.
 
 **B) Many binary variables at once** (e.g. comorbidity flags): build the flags,
 collapse with `any()`, and merge onto the cohort. `any()` returns `TRUE` if the
@@ -887,7 +888,8 @@ diagnosis_flags <- all_dx %>%
              relationship = "many-to-many") %>% # attach index_date (every index date the person has); a pnr can have several diagnoses AND several index dates
   filter(date_contact <= index_date) %>% # on or before index only (baseline covariate)
   mutate(
-    dx_diabetes = icd3 %in% c("E10", "E11"),
+    # icd3 is NA for ICD-8 rows (before 1994): add an ICD-8 pattern on c_diag if your lookback reaches that far
+    dx_diabetes = icd3 %in% c("E10", "E11", "E12", "E13", "E14"), # diabetes mellitus, as in the Setup
     dx_copd = str_detect(c_diag, "^DJ4[1-4]"),
     dx_heart_failure = str_detect(c_diag, "^DI50")
   )
