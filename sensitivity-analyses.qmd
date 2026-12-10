@@ -118,7 +118,7 @@ coxph(Surv(time_nco, nco_event) ~ exposure + age + sex, data = df)
 **Idea:** instead of comparing drug users with **non-users** (who are wildly
 different - they do not even have the indication), compare them with **new users
 of an alternative drug for the same condition**. Both groups then share the
-indication, so *confounding by indication* is sharply reduced. "New user" means
+indication, so *confounding by indication* is reduced. "New user" means
 both start treatment at index, so you do not mix newly started and long-term
 users (*prevalent-user bias*).
 
@@ -131,11 +131,13 @@ dipeptidyl peptidase-4 (DPP-4) inhibitors (another class of glucose-lowering dru
 groups are far more alike on indication and disease severity, and the estimate
 is less coloured by *why* people are on treatment.
 
-Active comparator is about how you build the cohort ([Build your study
-population](build-study-population.qmd)). The choice between a general
-population and an active comparison group, and the risk-set matching, are on
-[Comparison cohort](comparison-cohort.qmd#the-design-choices). The guide has no
-worked code for a new-user design.
+You choose an active comparator when you plan the study ([Plan your study: who
+do you compare with?](plan-your-study.qmd#comparator-cohort)). The choice
+between a general population and an active comparison group, and the risk-set
+matching, are on [Comparison cohort](comparison-cohort.qmd#the-design-choices).
+For "new user", require a washout before the first dispensing
+([Medication](medication.qmd#roles)). The guide has no worked code for a full
+new-user, active-comparator cohort.
 
 ::: {.callout-note}
 **Self-controlled designs** (where the person is their own control and all
