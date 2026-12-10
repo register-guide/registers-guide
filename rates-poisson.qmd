@@ -128,9 +128,11 @@ model %>% # send the model on to a table
 - `family = poisson` makes it a rate model.
 - `offset(log(followup_years))` is the person-time. It must be **logged**
   (`log()`), because the Poisson model works on the log scale. Without the
-  offset you model the number of events, not the rate - and that is almost never
-  what you want. Zero follow-up gives `log(0) = -Inf`, which is why the
-  [follow-up time recipe](joins.qmd#follow-up-time) drops people with no
+  offset you model the number of events, not the rate. (Leaving it out on
+  purpose, with robust standard errors, gives a *risk* ratio for a fixed
+  follow-up period: modified Poisson regression, see [Choosing a statistical
+  analysis](choosing-analysis.qmd).) Zero follow-up gives `log(0) = -Inf`,
+  which is why the [follow-up time recipe](joins.qmd#follow-up-time) drops people with no
   follow-up.
 - `exponentiate = TRUE` shows **rate ratios (IRR)** instead of log-rate
   coefficients.
