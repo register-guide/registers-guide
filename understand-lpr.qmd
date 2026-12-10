@@ -22,14 +22,16 @@ diagnosis codes and diagnosis types work, and the breaks in 1994, 1995 and 2019
 that change what a count means. When you are done you know which tables your
 study period needs and which filters to apply.
 
-Looking for the R code that extracts diagnoses from LPR2 and LPR3? That is on
+Looking for the recipes that extract diagnoses from LPR2 and LPR3? They are on
 [Extract from LPR](extract-from-lpr.qmd).
 
 ::: {.callout-tip}
 **In short:** LPR changed format in 2019: use LPR2 (up to March 2019) and LPR3
-(after) and combine them. All ICD (International Classification of Diseases) codes carry a `D` prefix you usually strip,
-and you choose diagnosis types (A/B for outcomes; G for baseline comorbidity
-exists only in 1995-2003). LPR2 contacts that never closed are only in separate
+(after) and combine them. LPR3 is in the `lpr_a_*` files, which also hold
+older rows ([why](#lpr-a-format)). ICD-10 (International Classification of
+Diseases, 10th revision) codes in LPR carry a `D` prefix you usually strip (the
+ICD-8 codes before 1994 do not), and you choose diagnosis types (A/B for
+outcomes; G for baseline comorbidity exists only in 1995-2003). LPR2 contacts that never closed are only in separate
 open-contact tables ([why](#lpr2-open-contacts)).
 :::
 
@@ -95,7 +97,7 @@ years, for example more people, more variables or another LPR table, DST advises
 having every LPR table delivered again, since the old and the new delivery can
 differ ([DST, Nyt fra Forskningsservice, 4th quarter
 2017](https://dst.dk/ext/1295185809/0/forskning/Nyt-fra-Forskningsservice-4-kvartal-2017--pdf),
-page 4). Their `recnum` can differ as well: Sundhedsdatastyrelsen (the Danish Health Data Authority) states that
+page 4). Their `recnum` can differ as well: Sundhedsdatastyrelsen states that
 `recnum` is unique only within one update of the register
 ([Sundhedsdatastyrelsen's LPR
 documentation](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5)).
@@ -110,10 +112,12 @@ several diagnoses. You join the two on the contact key (`recnum` in LPR2,
 `dw_ek_kontakt` in LPR3) to get `pnr`, date and diagnosis in one table. The
 recipes in [Extract from LPR](extract-from-lpr.qmd) are built on that join.
 
-Operations and procedures work the same way: `lpr_sksopr` (LPR2) has the SKS
-(the Danish health care classification system) code and `recnum`, but not
-`pnr` or date, so it is joined to `lpr_adm` when you want to find who had an
-operation and when.
+Operations and procedures work the same way for the person: `lpr_sksopr`
+(LPR2) has the SKS (the Danish health care classification system) code, the
+operation date `d_odto` and `recnum`, but not `pnr`, so it is joined to
+`lpr_adm` on `recnum` to find who had the operation. LPR3's procedures are in
+`lpr_a_procregistrering`. The recipe for both is on
+[Procedures](procedures.qmd).
 
 ### An LPR2 diagnosis has no date of its own {#lpr2-diagnosis-date}
 
@@ -206,10 +210,13 @@ You access LPR3 through the LPR_A files (`lpr_a_kontakt`, `lpr_a_diagnose`).
    `lprindberetningssystem` (reporting system): `LPR1`, `LPR2`, `MiniPAS`
    (records from private hospitals) and `LPR3`. DST says so in its [remark on
    LPR_A_KONTAKT](https://www.dst.dk/extranet/ForskningVariabellister/Bemaerkning/LPR_A_KONTAKT%20-%20Landspatientregistret%20%28LPR3%29%20-Kontaktoplysninger%20omkring%20de%20enkelte%20kontakter.html).
-   That is why the files reach back to 2017, before LPR3 reporting began in
-   early 2019: "LPR3" as a period and "LPR_A" as a file are two different
-   things. Filter both `lpr_a_kontakt` and `lpr_a_diagnose` with
-   `lprindberetningssystem == "LPR3"`, or a contact already counted from
+   The remark names `LPR1` without saying what it is; like `LPR2` and
+   `MiniPAS`, it is not LPR3. That is why `lpr_a_kontakt` reaches back to 2017
+   in DST's register overview, before LPR3 reporting began in early 2019. DST
+   lists `lpr_a_diagnose` from 2019, but writes that the LPR_A tables as a
+   whole also hold LPR2 information from 2017-2019. "LPR3" as a period and
+   "LPR_A" as a file are two different things. Filter both `lpr_a_kontakt`
+   and `lpr_a_diagnose` with `lprindberetningssystem == "LPR3"`, or a contact already counted from
    `lpr_adm` gets counted again from its `LPR2`-tagged copy in here. The
    join key does not carry the reporting system, so filtering the contact
    table alone leaves the diagnosis rows unchecked.
@@ -387,11 +394,15 @@ same year.
 ::: {.callout-note collapse="true" title="Is 1994 itself ICD-8 or ICD-10? Only if your study includes 1994"}
 [Schmidt et al.
 2015](https://doi.org/10.2147/CLEP.S91125) say ICD-8 was used until the end of
-1993, and this guide follows that. Sundhedsdatastyrelsen's LPR documentation
-agrees in one sentence ("before 1994"), but another sentence says contacts
-discharged after 31 December 1994 were reported in ICD-10, which would leave
-1994 in doubt. If your study includes 1994, check the contacts discharged that
-year for codes that do not start with D:
+1993, and this guide follows that. So does Sundhedsdatastyrelsen: no code in
+its [ICD-8
+list](https://filer.sundhedsdata.dk/sks/data/skscomplete/SGDklass_ICD8.txt) is
+valid after 31 December 1993, and its LPR documentation names 1 January 1994 as
+the switch in its section on comparability over time. But the same
+documentation's descriptions of the diagnosis columns say that contacts
+discharged after 31 December 1994 were reported in ICD-10, and one of them puts
+the switch in 1995, which would leave 1994 in doubt. If your study includes 1994, check the contacts discharged
+that year for codes that do not start with D:
 
 ```r
 library(dplyr) # filter, select, inner_join, mutate, count
@@ -441,9 +452,12 @@ LPR3 (`diag_kode_type`) has only two diagnosis types: action diagnosis (A) and
 secondary diagnosis (B) ([reporting guideline for LPR 2025, section
 6.1.3](https://www.digitalsundheddanmark.dk/assets-dsd/media/kekbfkc4/lpr-indberetningsvejledning_2025_v51.pdf)).
 
+The filters below are for data already in R (after `collect()`). On a lazy
+table, `%in%` on a text column can stop with an error: see [Read a
+register](extraction-step-by-step.qmd#in-text-column) for when, and for the
+`semi_join()` that works instead.
+
 ```r {.fragment}
-# On data in R (after collect()). On a lazy read_register() table from fastreg
-# 0.14.1, %in% on a text column stops: use semi_join() instead, see Read a register.
 # For outcomes and exclusion diagnoses:
 filter(c_diagtype %in% c("A", "B"))
 
@@ -532,8 +546,9 @@ delivery holds before you use them:
 ```r {.no-check}
 library(dplyr) # count, filter, select, left_join
 
+# lpr_a_sghophold: your extract of the stay table, fetched into R with collect()
 lpr_a_sghophold %>% count(sgh_oph_type, sgh_oph_prioritet) # which codes your delivery uses
-lpr_a_sghophold %>% count(dw_sk_sygehusophold) %>% filter(n > 1) # should be empty: one row per stay
+lpr_a_sghophold %>% count(dw_sk_sygehusophold) %>% filter(n > 1) # should be empty: one row per stay; if not, the join below gives those contacts more than one row
 
 lpr3_type <- lpr3_k %>% # your lpr_a_kontakt extract
   left_join(
@@ -610,9 +625,11 @@ The filter thus assumes that a diagnosis with an empty flag was not retracted.
 The move to LPR3's contact-based model also changed how outpatient diagnoses
 are registered, and this can distort diagnosis counts across the transition.
 
-In LPR2, a course of outpatient visits was typically summarised with a
-single (action) diagnosis for the whole course. In LPR3, each contact
-can carry its own diagnoses. So a patient with 10 outpatient visits for
+In LPR2, all the visits in an outpatient course were reported as one
+contact with one action diagnosis. In LPR3, each visit is a contact of its own,
+with its own action diagnosis ([data quality report on the
+transition](https://www.digitalsundheddanmark.dk/assets-dsd/media/2m4bw30t/datakvalitetsrapport-om-lpr-2019-_-overgangen-fra-lpr2-til-lpr3.pdf),
+section 5.3.5). So a patient with 10 outpatient visits for
 depression that produced one diagnosis row in LPR2 can produce ten rows
 in LPR3: the same illness, many more registrations.
 
@@ -620,8 +637,9 @@ in LPR3: the same illness, many more registrations.
 **Count-based analyses are clearly affected.** Number of contacts or
 diagnoses per person per year, healthcare utilisation or recurrence measures,
 episode counts, or anything comparing volume before and after 2019: the same
-clinical course can turn into many more registrations, and the apparent
-"spike" is a registration artifact, not a real change in disease incidence.
+clinical course can turn into many more registrations, so a rise across 2019
+can be a registration artifact rather than a real change in disease
+incidence.
 
 **For first- or last-diagnosis dates, part of the answer is documented.** In
 principle, fragmentation alone should not change a "first diagnosis of X" date -
