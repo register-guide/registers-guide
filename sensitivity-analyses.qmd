@@ -79,10 +79,13 @@ cannot rule out confounding that affects only your real outcome.
 influenza-vaccinated older adults have markedly **lower all-cause mortality**.
 But if you look at mortality **outside the influenza season** - a negative
 control outcome, because the vaccine cannot protect against influenza when there
-is no influenza - they are *still* "protected". That reveals the vaccinated are
-healthier and more resourceful to begin with (*healthy-vaccinee bias*), not that
-the vaccine itself lowers all-cause mortality that much. Jackson and
-colleagues ran this check, as described by Lipsitch et al. (see Read more).
+is no influenza - they look protected there too, and most strongly *before* the
+season starts: a relative risk of death of 0.39 before the season and 0.56
+during it ([Jackson et al. 2006](https://doi.org/10.1093/ije/dyi274),
+abstract). That reveals the vaccinated are healthier and more resourceful to
+begin with (*healthy-vaccinee bias*), not that the vaccine itself lowers
+all-cause mortality that much. Lipsitch et al. describe this check (see Read
+more).
 
 ```r
 library(survival) # coxph(), Surv()
@@ -97,10 +100,13 @@ Then the negative control outcome, which needs two columns that
 `analysis.rds` does not have:
 
 ```r {.fragment}
-# Negative control outcome: the EXACT same model, but an outcome the exposure cannot affect
-# (here e.g.: death outside the influenza season). A clear "effect" here = a confounding warning.
+# Negative control outcome (NCO): the EXACT same model, but an outcome the exposure cannot affect,
+# e.g. a diagnosis with no plausible link to the exposure but the same confounders.
+# A clear "effect" here = a confounding warning.
 # It needs its OWN follow-up: build time_nco and nco_event first, exactly like time_days and
 # outcome in Join extracts and define follow-up (joins.qmd#follow-up-time), but with the NCO date in place of event_date.
+# An NCO defined by calendar period, like the influenza example, needs follow-up split
+# into periods instead (rates-poisson.qmd#rates-over-time).
 coxph(Surv(time_nco, nco_event) ~ exposure + age + sex, data = df)
 ```
 
