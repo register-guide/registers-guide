@@ -12,8 +12,9 @@ design fits your question, instead of a [comparison
 cohort](comparison-cohort.qmd) or matched [controls](case-control.qmd). Those
 designs find a group to compare against and then adjust for confounding. The
 designs here let the person themselves, or the family, be the control, so
-confounding by what does not change over time (genes, fixed socioeconomic status
-(SES), unmeasured lifestyle) is removed without you having to measure it. The
+confounding by what does not change over time (a person's genes, fixed
+socioeconomic status (SES), stable habits) is removed without you having to
+measure it; a sibling design removes only the part the siblings share. The
 page tells you when each design applies and what it assumes; it has no worked
 code, and the packages that do the work are linked in each section.
 
@@ -22,7 +23,7 @@ code, and the packages that do the work are linked in each section.
 **Idea.** The person is their own control: you look at whether the outcome
 happens more often in a short period right after a transient exposure than
 in the person's other time. Because it is the same person, all confounding
-that does not change over time (genes, sex, fixed SES, unmeasured lifestyle)
+that does not change over time (genes, sex, fixed SES, stable habits)
 disappears, without you measuring it. Both designs use only the cases, the
 people who had the outcome: you need no cohort of non-cases. What changes over
 time within the person is not removed. In SCCS you split each person's
@@ -59,7 +60,7 @@ introduced for transient triggers of acute events such as myocardial infarction
   `eventdepenobs()` for an event that raises the risk of death. Repeated
   events in a person must be independent of each other; if they are not,
   analyse the first event only, which is valid when the outcome is rare
-  (a risk of 10% or less over the study period).
+  over the observation period.
 - Case-crossover: the exposure is brief and its effect short-lived; the
   reference windows lie far enough from the hazard window that exposure
   in one does not carry over into the other; and the chance of being
@@ -76,8 +77,11 @@ case-crossover can be done as conditional logistic regression
 ## Sibling designs {#sibling-designs}
 
 **Idea.** Compare siblings (or twins) within the same family. That holds
-what siblings share, such as genes and upbringing environment, constant, and
-you isolate the effect of what differs between them. Families are linked via the
+what siblings share constant, such as the parents' genes and much of the
+upbringing environment, and you isolate the effect of what differs between
+them. Full siblings inherit different parts of their parents' genes, so
+confounding by a person's own genes is reduced, not removed (only identical
+twins share all of their genes). Families are linked via the
 parents' personal numbers (`mor_id`, `far_id`) in BEF, the population register
 ([Statistics Denmark (DST), Nyt fra
 Forskningsservice 4/2019](https://dst.dk/ext/2940168985/0/forskning/Ekstra-Nyt-fra-Forskningsservice-4-kvartal-2019--pdf),
@@ -99,10 +103,12 @@ pedigrees and sibling pairs (`kinship2` on CRAN; `famnet`, experimental, on
 GitHub) are in [Algorithms & special packages](packages-overview.qmd).
 
 ::: {.callout-warning}
-**A sibling design only removes shared confounding.** Confounding by factors
-that siblings share less than they share the exposure gets stronger, not
-weaker, than in the full cohort (differences in upbringing over time, for
-example): adjust for such factors where you can. Random error in measuring the
+**A sibling design only removes shared confounding.** If siblings differ more
+in a confounder than in the exposure, the sibling estimate is more biased by
+that confounder than the ordinary estimate, not less ([Frisell et al.
+2012](https://doi.org/10.1097/EDE.0b013e31825fa230)). Adjust for the
+confounders that differ between siblings and that you can measure, such as
+birth order and the mother's age at the birth. Random error in measuring the
 exposure pulls the estimate towards no effect, more so the more siblings share
 the exposure. One sibling's exposure can also affect the other. With a binary
 exposure and outcome, only pairs that differ in both contribute, so confidence
@@ -119,6 +125,11 @@ analysis.
 - [Frisell 2021](https://doi.org/10.1093/aje/kwaa183), "Invited Commentary:
   Sibling-Comparison Designs, Are They Worth the Effort?", *Am J Epidemiol*:
   what sibling designs can and cannot do.
+- [Frisell et al. 2012](https://doi.org/10.1097/EDE.0b013e31825fa230),
+  "Sibling comparison designs: bias from non-shared confounders and
+  measurement error", *Epidemiology* 23:713-20: why confounding by what
+  siblings do not share gets stronger, and measurement error pulls towards no
+  effect.
 - [Mittleman & Mostofsky 2014](https://doi.org/10.1093/ije/dyu081),
   "Exchangeability in the case-crossover design", *Int J Epidemiol*
   43:1645-55: the case-crossover design and its biases.
@@ -128,8 +139,9 @@ analysis.
 
 For SCCS or case-crossover you need each case's exposure periods and event
 dates. The guide has no worked example of either design: build exposure
-periods from prescriptions in [Medication (ATC)](medication.qmd) and see the
-`SCCS` package's reference manual for the model.
+periods from prescriptions in [Prescriptions (LMDB)](medication.qmd#exposure-time)
+and see the [`SCCS` package's reference
+manual](https://cran.r-project.org/web/packages/SCCS/SCCS.pdf) for the model.
 
 A sibling design needs each person's link to their parents:
 [Family links](family-links.qmd) shows how to build it. Then extract the variables

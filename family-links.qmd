@@ -1,7 +1,7 @@
 ---
 title: >-
   Family links: parents, siblings and parents' characteristics
-subtitle: "Linking a child to its parents with BEF (the population register) and FTBARN (the child file of DST's fertility database)"
+subtitle: "Linking a child to its parents with BEF (the population register) and FTBARN (the child file of the fertility database at Statistics Denmark, DST)"
 date: last-modified
 description: "How to link a person to mother and father with mor_id and far_id in BEF, what the link means, which birth cohorts it covers, how to find siblings, and how to mark adoption with FTBARN."
 ---
@@ -12,7 +12,8 @@ there to siblings or to a parent's characteristics. It is the first step of a
 that needs the mother's or father's education, income or diagnoses.
 
 **Before this page:** `cohort` and `cohort_pnrs`, your cohort and its `pnr` (the pseudonymised person ID)
-values ([Comparison cohort](comparison-cohort.qmd#what-now)).
+values ([Comparison cohort](comparison-cohort.qmd#what-now)). `cohort` needs
+`pnr` and `foed_dag`, which `full_cohort.rds` has.
 
 ## What the link is {#what-the-link-is}
 
@@ -33,7 +34,7 @@ parents on its reference date, so an adopted child can have its parents
 before the adoption in early snapshots and its adoptive parents in later ones
 (which one you get is decided in [Step 1](#step-1)). Statistics Denmark (DST) is more careful
 still: "Parent child relations in CPR is an administrative relations, which
-cannot necessarily be sided be legal or biological parent-child relations"
+cannot necessarily be sided be [sic] legal or biological parent-child relations"
 ([DST, *Relatives*, accuracy and reliability](https://www.dst.dk/en/Statistik/dokumentation/documentationofstatistics/relatives/accuracy-and-reliability)).
 The Medical Birth Register records a different relation: "parents in the MBR
 are the (assumed) biological parents, whereas the parents registered in the
@@ -60,6 +61,14 @@ delivery holds, but count the missing links in your own data.
   | 1960            | 98.7%            | 95.7%            |
   | 1970            | 99.9%            | 99.2%            |
 
+**In short:** [Pedersen et al.
+2006](https://content.ugeskriftet.dk/sites/default/files/scientific_article_files/2018-10/dmb3816.pdf)
+call the information on the mother "complete" for persons born in Denmark in
+1960 or later, and on the father for those born in 1970 or later (p. 441). By
+"complete" they mean that the information is accurate for over 99% of persons
+(p. 443). Birth year 1960 on its own is just under that: 98.7% have a link to
+a mother (table above).
+
 The same paper says the links for persons born in Denmark in 1969 or later are
 "considered to be 100% correct", and those for 1960-1968 "almost correct",
 because the links for 1969-1978 were checked against the parish registers
@@ -80,13 +89,18 @@ links it deems valid. It is not a description of `mor_id` and `far_id`
 in BEF.
 :::
 
-For people **born abroad** the links are much rarer, because parent and child are
-not linked at immigration, and a parent needs a Danish CPR number to be linked at
-all ([Pedersen et al. 2006](https://content.ugeskriftet.dk/sites/default/files/scientific_article_files/2018-10/dmb3816.pdf); [DST, *Relatives*, accuracy and
-reliability](https://www.dst.dk/en/Statistik/dokumentation/documentationofstatistics/relatives/accuracy-and-reliability)). In
-Pedersen et al., 29.8% of those born abroad in 1980 and 94.2% of those born in
-1990 have a mother link. Expect a missing `mor_id` and `far_id` for most
-immigrants, and report the share.
+For people **born abroad** the link depends on age at immigration. A parent
+needs a Danish CPR number to be linked at all. Among people born abroad who
+came to Denmark after CPR started, 97.5% of those who immigrated aged 0-4 had a
+mother link, but only 0.6% of those who immigrated aged 20 or older: young
+children who came with their mother got the link, older persons who came
+without her did not ([Pedersen et al.
+2006](https://content.ugeskriftet.dk/sites/default/files/scientific_article_files/2018-10/dmb3816.pdf),
+p. 445). DST adds that parent and child are often not linked at immigration,
+which is only partly corrected over time ([DST, *Relatives*, accuracy and
+reliability](https://www.dst.dk/en/Statistik/dokumentation/documentationofstatistics/relatives/accuracy-and-reliability)).
+Expect a missing `mor_id` and `far_id` for most people who immigrated as
+adults, and report the share.
 
 For **newborns**, the second parent can be missing for up to half a year after
 the birth, because it takes that long to register. DST names this as most
@@ -100,13 +114,12 @@ accuracy and reliability).
 
 ## Step 1 - Take the link from BEF {#step-1}
 
-BEF is a snapshot register (see [DST pitfalls, 5](dst-pitfalls.qmd#bef-snapshot)), so
+BEF is a snapshot register (see [BEF is a status snapshot](dst-pitfalls.qmd#bef-snapshot)), so
 the same child has one row per snapshot, and `mor_id` and `far_id` can differ
 between snapshots or be missing in some of them. A parent can be added to the
 child after the first snapshots, for example. There is no single correct value,
 so you have to pick a rule and write it in your methods. The guide's usual BEF
-rule, the status on a date ([DST pitfalls
-5](dst-pitfalls.qmd#bef-row-at-date)), does not fit here: the question is not
+rule, [the status on a date](dst-pitfalls.qmd#bef-row-at-date), does not fit here: the question is not
 who the parents were on a date, but who they are.
 
 The rule below takes, for each child, the first non-missing value from the
@@ -176,11 +189,16 @@ A child with no link in BEF to either parent is not in `parents` at all, so
 join `parents` back onto your cohort and count the children without one:
 
 ```r
-library(dplyr) # left_join, count
+library(dplyr)     # distinct, left_join, count
+library(lubridate) # year()
 
-# cohort: one row per child in your cohort, with pnr and birth_year
+# cohort (full_cohort.rds) can repeat a pnr across matched sets: one row per
+# child here, so each child is counted once
 cohort_parents <- cohort %>%
-  left_join(parents, by = "pnr") # children with no parent in BEF get NA for both
+  distinct(pnr, foed_dag) %>%
+  mutate(birth_year = year(foed_dag)) %>%
+  # foed_dag is in both tables, so keep the cohort's; no parent in BEF -> NA for both
+  left_join(parents %>% select(-foed_dag), by = "pnr")
 
 count(cohort_parents, birth_year, no_parent = is.na(mor_id) & is.na(far_id))
 ```
@@ -196,8 +214,10 @@ What matters is that the rule is the same for every child.
 ::: {.callout-note collapse="true" title="If your BEF has no `referencetid` column"}
 Some deliveries have no `referencetid`. Order the snapshots by the `year`
 column the parquet conversion adds instead: drop `referencetid >= foed_dag`
-from the two filters, and write `slice_min(year, n = 1, with_ties = FALSE)`. A
-child is in BEF only from birth, so this takes the first year with an id. If
+from the two filters, write `slice_min(year, n = 1, with_ties = FALSE)` in the
+mother and father blocks, and `slice_max(year, n = 1, with_ties = FALSE)` in
+the birth-date block. A child is in BEF only from birth, so this takes the
+first year with an id. If
 your delivery has several snapshots a year, keep one per year first, as under
 "Check your BEF" in [Socioeconomic
 variables](socioeconomic-variables.qmd#faik-income).
@@ -208,7 +228,7 @@ variables](socioeconomic-variables.qmd#faik-income).
 BEF holds the legal parents at each snapshot. The Medical Birth Register (MFR) holds, for
 each birth in Denmark, the (assumed) biological parents ([Bliddal et al.
 2018](https://doi.org/10.1007/s10654-018-0356-1)).
-Sundhedsdatastyrelsen takes the link between mother and child from CPR:
+The Danish Health Data Authority (Sundhedsdatastyrelsen, SDS) takes the link between mother and child from CPR:
 "udtræk fra CPR som giver den fornødne kobling mellem mor og barn" (an extract
 from CPR that gives the necessary link between mother and child; [register
 declaration](https://www.digitalsundheddanmark.dk/assets-dsd/media/0hakwswv/registerdeklaration-for-foedselsregisteret.pdf),
@@ -228,19 +248,24 @@ MFR is the better source of the mother when:
   2018](https://doi.org/10.1007/s10654-018-0356-1)), so before that there is
   no child id to join on;
 - you need twins and other multiple births, which MFR records
-  (`barnsnummer_flerfoldsfoedsel`).
+  (`barnsnummer_flerfoldsfoedsel`). For births before 1997, FTBARN's `flerfold`
+  marks them too; DST computes it from MFR and CPR ([DST,
+  FLERFOLD](https://www.dst.dk/da/Statistik/dokumentation/Times/fertilitetsdatabasen/flerfold)).
 
-For births from 1973 to 1996 DST holds `lprmfrlf` (live births) and
-`lprmfrdf` (stillbirths), with the mother's number in `v_mcpr` ([DST, variable
-list](https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRLF%20-%20Levendef%C3%B8dte%20ud%20fra%20LPR.html)). The variable list documents only one version (1996), so check
-which birth years your delivery holds. FTBARN's `mor1`, the first mother
+DST also holds two older birth tables, `lprmfrlf` (live births) and
+`lprmfrdf` (stillbirths). In both, the mother's number is in `v_mcpr`; in
+`lprmfrlf` the child's is in `k_bcpr`, and the stillbirth table has no child
+number. DST's variable lists document them for one year only, 1996, and do not
+say which birth years they cover ([DST, variable
+list](https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRLF%20-%20Levendef%C3%B8dte%20ud%20fra%20LPR.html)),
+so count the birth years in your delivery before you use them. FTBARN's `mor1`, the first mother
 registered in CPR, is the alternative (see [Adoption](#adoption)).
 
 Two limits:
 
 - **Births in Denmark only, and until 2018 only to mothers with a Danish CPR
   number.** From 2019 a birth counts even if the mother has no Danish CPR
-  number, but only if the birth was reported to the Danish Health Data Authority (Sundhedsdatastyrelsen, SDS) ([SDS,
+  number, but only if the birth was reported to SDS ([SDS,
   documentation from 2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx), sheet "Register"). Check
   `ercprnummergyldigt_mor` before you join on the mother's number.
 - **The declaration says where the mother's link comes from, not the
@@ -275,8 +300,11 @@ Do this before you build siblings. BEF holds the legal parents, so once BEF
 holds the adoptive parents, an adopted child shares `mor_id` and `far_id` with
 its adoptive parents' other children, and Step 3 would make them siblings. BEF cannot tell you whether the
 relation is adoptive. FTBARN, the child file of the fertility database, can.
-It has one row per child from 1973 and, besides the parents (`mor1`, `far1`),
-two columns that mark the relation: `mor_foed_adop` for the mother and
+It has one row per child, including children who got a parent in CPR after
+birth, such as immigrants and adoptees ([DST, fertility
+database](https://www.dst.dk/da/Statistik/dokumentation/Times/fertilitetsdatabasen)),
+so check which birth years your delivery holds. Besides the parents (`mor1`,
+`far1`), it has two columns that mark the relation: `mor_foed_adop` for the mother and
 `far_foed_adop` for the father.
 
 DST describes them as marking whether information in the background registers
@@ -289,8 +317,8 @@ group is 1991, not 1973: DST's grouping for `far_foed_adop` puts children born
 before 1991 in 30 to 39 ([DST,
 FAR_FOED_ADOP](https://www.dst.dk/da/Statistik/dokumentation/Times/fertilitetsdatabasen/far-foed-adop)).
 Code 33's own label still says "born before 1973", so check how your delivery
-codes fathers of children born before 1991, with `count(ftbarn, foedaar < 1991,
-far_foed_adop)`. If it follows the grouping text, codes 21 to 23 mark a
+codes fathers of children born before 1991 (the `count()` in the code
+below). If it follows the grouping text, codes 21 to 23 mark a
 presumed biological father only for children born from 1991. In the code below
 the father of an earlier child is then "unknown" even when nothing suggests an
 adoption, so excluding children with an "unknown" father would drop most
@@ -308,6 +336,9 @@ Four points from DST's own documentation:
   translation). Use it to select or exclude, not to estimate how many.
 - **Code 14 is not an adoption.** It marks a parent of the other sex than the
   column, so a co-mother is registered in the father's column with code 14.
+  DST counts it in 11 to 18, as no presumed biological relation, so the code
+  below groups it as "presumed non-biological" and a design limited to
+  biological parents drops it.
 - **Code 12 can concern the other parent.** The child is in the Adoption
   Register, but the adoptive relation may be to the other parent.
 
@@ -322,7 +353,8 @@ data are missing to form new adoption markers for those years. Version 1 held
 other values by mistake. For children born in 2019 to 2023 adoption therefore
 cannot be identified in FTBARN, and a delivery made before the correction has
 wrong values for those years ([DST, FTBARN register history](https://www.dst.dk/extranet/ForskningVariabellister/Registerhistorik/FTBARN.html)). Check the `version`
-column in your delivery.
+column in your delivery. The register history says nothing about the markers
+for children born in 2024 or later, so check those years in your delivery too.
 :::
 
 The code below sorts each parent into DST's groups. Code 35 (born abroad or
@@ -335,8 +367,11 @@ relation is biological. Code 0 means there is no parent in that slot.
 # Step 2: adoption markers for the cohort (FTBARN) ------------------------------
 ftbarn <- read_register("ftbarn") %>%
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%
-  select(pnr, foedaar, mor1, far1, mor_foed_adop, far_foed_adop) %>% # foedaar: for the before-1991 check
+  select(pnr, foedaar, mor1, far1, mor_foed_adop, far_foed_adop) %>%
   collect()
+
+# How does your delivery code the fathers of children born before 1991?
+count(ftbarn, born_before_1991 = foedaar < 1991, far_foed_adop)
 
 # DST's groups for the codes in mor_foed_adop and far_foed_adop
 foed_adop_group <- function(code) {
@@ -384,11 +419,15 @@ find everyone in BEF who has the same mother or father as someone in your
 cohort, and run the rule from Step 1 for them too.
 
 If your design needs biological siblings, use the groups from Step 2 to decide
-which children to keep, for example only children whose mother and father are
-both "presumed biological", and say so in your methods. A child with code
-11-18 or 35 for a parent is presumed not to be that parent's biological child
-(code 12 may concern the other parent), so do not count it as a biological
-sibling through that parent, even if you keep the "unknown" group.
+which children to keep, and say so in your methods. A child with code 11-18 or
+35 for a parent is presumed not to be that parent's biological child. Step 3c
+below drops such a child altogether, not only for that parent, because code 12
+may concern the other parent. It keeps the "unknown" group, and it also drops a
+child with a co-mother (code 14) from its maternal siblings. To keep only
+children whose mother and father are both "presumed biological", change the
+filter. The markers describe `mor1` and `far1`, so 3c also counts how often
+the parent from Step 1 is someone else; for those children the marker says
+nothing about the parent you use.
 
 ```r
 # Step 3: sibling pairs and their type ----------------------------------------
@@ -406,7 +445,28 @@ family_pnrs <- union(
 # 3b: the same rule as in Step 1, for the cohort and their siblings
 family <- parents_from_bef(union(cohort_pnrs, family_pnrs))
 
-# 3c: pairs of children with the same id in `key` (mor_id or far_id)
+# 3c (if your design needs biological siblings): Step 2's groups for everyone
+# in `family`, not only the cohort. A child with an adoption marker for either
+# parent is dropped for both parents, because code 12 may concern the other one
+adoption_groups <- c("presumed non-biological", "adopted, born abroad or before 1973")
+family_relation <- read_register("ftbarn") %>%
+  semi_join(tibble(pnr = family$pnr), by = "pnr", copy = TRUE) %>%
+  select(pnr, mor1, far1, mor_foed_adop, far_foed_adop) %>%
+  collect() %>%
+  mutate(
+    mother_relation = foed_adop_group(mor_foed_adop),
+    father_relation = foed_adop_group(far_foed_adop)
+  )
+
+family <- family %>%
+  left_join(family_relation, by = "pnr") %>%
+  # %in% is FALSE for NA, so a child with no FTBARN row stays, as "unknown"
+  filter(!mother_relation %in% adoption_groups, !father_relation %in% adoption_groups)
+
+# The markers describe mor1 and far1: how often is the parent from Step 1 someone else?
+count(family, same_mother_as_mor1 = mor_id == mor1, same_father_as_far1 = far_id == far1)
+
+# 3d: pairs of children with the same id in `key` (mor_id or far_id)
 pairs_by <- function(key) {
   a <- family %>% rename_with(~ paste0(.x, "_a"))
   b <- family %>% rename_with(~ paste0(.x, "_b"))
@@ -419,7 +479,7 @@ pairs_by <- function(key) {
     filter(pnr_a < pnr_b)
 }
 
-# 3d: the type of each pair. A pair found through both parents appears twice,
+# 3e: the type of each pair. A pair found through both parents appears twice,
 # with the same type, and distinct() keeps one.
 sibling_pairs <- bind_rows(pairs_by("mor_id"), pairs_by("far_id")) %>%
   mutate(
@@ -440,8 +500,8 @@ sibling_pairs <- bind_rows(pairs_by("mor_id"), pairs_by("far_id")) %>%
 
 The `famnet` package by Luke Johnston finds sibling pairs with
 `fmn_siblings()`, labelling each pair "sibling" without the split into full
-and half siblings above. It is on GitHub only, so it may not install on your
-project. See [Algorithms and packages](packages-overview.qmd).
+and half siblings above. It is on GitHub only and has not been updated since
+2018, so it may not install on your project. See [Algorithms & special packages](packages-overview.qmd).
 
 For a sibling analysis you also need a family id for the strata. For full siblings the
 mother and father ids together identify the family. With half-siblings in the data, a person can belong to
@@ -457,10 +517,35 @@ is not repeated here. See [When each dimension is
 measured](socioeconomic-variables.qmd#timing) for education, employment and
 income.
 
+The recipes on [Socioeconomic variables](socioeconomic-variables.qmd#row-id)
+start from a `cohort` with `pnr` and `index_date`. For the mothers, build that
+table from the link, with the child's birth date as the index date:
+
+```r
+library(dplyr) # filter, transmute
+
+# One row per mother and child in the cohort. child_pnr takes the result back
+# to the child.
+mothers <- cohort_parents %>%
+  filter(!is.na(mor_id)) %>%
+  transmute(child_pnr = pnr, pnr = mor_id, index_date = foed_dag)
+```
+
+Run that page's setup with `mothers` in place of `cohort` (it adds `row_id`),
+then the recipe. Join the result back on `row_id`, and from there to the child
+on `child_pnr`. A mother with two children in the cohort has two rows, each
+with its own index date, and `row_id` keeps them apart. Do the same with `far_id`
+for the fathers.
+
 Before you do this, check that the parent ids match the person ids in the
 registers you look them up in. Most non-missing `mor_id` values should appear
-as a `pnr` in BEF. If they do not, the ids are not comparable in your project
-and the lookup will return nothing.
+as a `pnr` in BEF, though fewer in older cohorts, whose parents may have died
+or emigrated before BEF starts in 1985. If most do not, the ids are not
+comparable in your project and the lookup will return nothing.
+
+A register has no rows before its first year, so for a child born before then
+there is no value at the birth. Decide whether to take the parent's first
+available year or to treat the value as missing, and say so in your methods.
 
 A parent who was not living in Denmark in the year, or who died before it,
 will have no row. That is a missing value in your analysis, so handle it as one
