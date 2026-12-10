@@ -41,11 +41,12 @@ models use `glm()` from base R and `dplyr` for data handling.
 Decide what number you want before you choose a model.
 
 - **Mean cost per person over a fixed horizon**, for example the five years
-  after the index date. A person who dies contributes the costs up to death and
-  nothing after.
+  after the index date (the date each person's follow-up starts). A person who
+  dies contributes the costs up to death and nothing after.
 - **Mean cost per person-year**: the summed costs divided by the summed
   person-years at risk, in the same way as a rate (see [Rates and rate ratios
-  (Poisson)](rates-poisson.qmd)).
+  (Poisson)](rates-poisson.qmd)). The models on this page are for the cost per
+  person over a fixed horizon.
 - **Total cost or excess cost.** The total cost is what the exposed group
   costs. The excess cost (also called attributable or incremental cost) is the
   difference between the mean cost of the exposed and the mean cost of
@@ -54,16 +55,16 @@ Decide what number you want before you choose a model.
 The comparison group is built in the same way as for any other outcome:
 
 - **Matched controls**: [Comparison cohort](comparison-cohort.qmd).
-- **Weighting**: [IP (inverse probability) weighting (IPTW)](weighting-iptw.qmd).
+- **Weighting**: [inverse probability of treatment weighting (IPTW)](weighting-iptw.qmd).
 - **Regression standardisation** (the g-formula): fit a cost model, predict the
   cost for everyone as exposed and as unexposed, and average the two
   predictions. The fold-out on standardisation in [IP
   weighting](weighting-iptw.qmd) explains the idea, and the [two-part
   model](#two-part) below shows it for costs.
 
-**Report the mean, not only the median.** In a skewed distribution the median
-is lower than the mean, and it cannot be multiplied up to a total. Barber and
-Thompson write that analysis of costs "needs to focus on arithmetic mean
+**Report the mean, not only the median.** In a right-skewed distribution such
+as costs, the median is lower than the mean, and it cannot be multiplied up to
+a total. Barber and Thompson write that analysis of costs "needs to focus on arithmetic mean
 costs, since these will reflect the total cost of treating all patients with
 the disease" ([Barber & Thompson
 2000](https://doi.org/10.1002/1097-0258%2820001215%2919:23%3C3219::AID-SIM623%3E3.0.CO;2-P)). Mihaylova et al. make the
