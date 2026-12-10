@@ -9,8 +9,10 @@ description: "Six checks to run on your own DST register delivery before buildin
 Statistics Denmark's (DST's) variable lists describe a register. Your project gets a **delivery**: a
 copy of the registers that someone ordered, converted and placed on your
 project's drive. The two can differ. Columns can be missing, keys renamed or
-empty, years cut off, and registers left out of the parquet folder. None of this
-causes an error. Your code runs, and the result is quietly wrong.
+empty, years cut off, and registers left out of the parquet folder. Some of
+this stops your code with an error, which at least tells you something is
+wrong. Much of it does not: empty keys, missing years and duplicate rows let the
+code run, and the result is quietly wrong.
 
 Use this page when you start working with your project's registers on DST,
 once you can open a register ([Your project folder and its file
@@ -20,6 +22,14 @@ your own delivery. When you are done you know which registers, columns, keys
 and years you can rely on, and what to ask your data manager about. Each check
 comes with an example of what it catches.
 
+The six checks:
+[years covered](#check-coverage),
+[documented columns](#does-each-register-have-the-columns-dst-documents),
+[key names](#are-the-join-keys-named-as-documented),
+[keys filled in](#are-the-join-keys-actually-filled-in),
+[one row per key](#is-there-one-row-per-key-as-documented),
+[every register present](#is-every-register-in-the-parquet-folder).
+
 ::: {.callout-note}
 **The examples are examples.** Each one is a problem that turned up in one real
 project's delivery. They show what *can* happen, not what is in yours. Another
@@ -28,7 +38,9 @@ different. That is the reason to run the checks yourself rather than rely on
 anyone's list of known issues, this one included.
 :::
 
-All the code reads registers with `read_register()` from fastreg. If your
+All the code reads registers with `read_register()` from fastreg, and assumes
+you have pointed fastreg at your project's registers once at the top of the
+script ([Set up register reading, step 3](parquet-and-fastreg.qmd#fastreg-paths)). If your
 registers are not stored the way fastreg expects, use
 `read_parquet_dataset("path/to/<register>/")` instead; the rest is the same. To
 list the columns, the code fetches zero rows and reads their names
@@ -57,8 +69,8 @@ library(fastreg) # read_register()
 library(dplyr) # summarise, collect
 
 # Yearly registers (BEF, AKM, UDDA, FAIK ...): look at the year column.
-# If count(year) gives a single value, the register came as one file and
-# year says nothing about the data: use a date column, as for event registers.
+# If first_year equals last_year, or year is missing or NA, the register did not
+# come as one folder per year and year says nothing: use a date column instead.
 # column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
 read_register("akm") %>%
   summarise(first_year = min(year), last_year = max(year)) %>%
@@ -89,34 +101,40 @@ read_register("lmdb") %>%
   arrange(event_year) # oldest year first
 ```
 
-The year is taken in R, after `collect()`, because the DuckDB backend that
-newer fastreg versions use cannot translate `year()` and stops with an error
-on a large register.
+The year is taken in R, after `collect()`, because from fastreg 0.14.3
+`read_register()` gives a duckplyr table that cannot translate `year()`, and
+stops with an error on a large register
+([versions](parquet-and-fastreg.qmd#fastreg-versions)).
 
 It also helps to know when the parquet copy was made. If the folder has not
 changed in a long time, newer years are probably missing:
 
 ```r
-file.info("path/to/parquet-registers/bef/")$mtime # replace with your project's path
+registers <- list_parquet_datasets() # every register fastreg can see, with its full path
+data.frame(register = basename(registers), changed = file.info(registers)$mtime)
 ```
 
 If a register stops before your follow-up ends, either end follow-up at the
 register's last date, or ask your data manager whether a newer delivery or the
 raw SAS (a statistics program) files cover the missing years.
 
-In one delivery, the LPR2 (the patient register up to 2019) contact register `lpr_adm` stopped on
-31 December 2018, a full quarter before DST's own LPR2 files end (31 March 2019,
-see [Understand LPR](understand-lpr.qmd#lpr-is-split-into-two-periods)).
-Contacts from those three months existed only in the LPR3 contact table
-`lpr_a_kontakt`, tagged `LPR2`, so the standard filter
-`lprindberetningssystem == "LPR3"` quietly removed them. See [Extract from
+In one delivery, the LPR2 contact register `lpr_adm` (LPR2 is the National
+Patient Register up to 2019, LPR3 the version after it) stopped on 31 December
+2018, a full quarter before DST's own LPR2 files end (31 March 2019, see
+[Understand LPR](understand-lpr.qmd#lpr-is-split-into-two-periods)). The LPR3
+contact table `lpr_a_kontakt` reaches back before 2019 and also holds contacts
+that are in LPR2, tagged `LPR2`, so the standard filter
+`lprindberetningssystem == "LPR3"` drops them to avoid counting a contact
+twice. For those three months the `LPR2`-tagged rows were the only copy, so the
+filter quietly removed them. See [Extract from
 LPR (the National Patient Register)](extract-from-lpr.qmd#lpr3-filter-caveat) for how to check where your LPR2
 stops.
 
 ## 2. Does each register have the columns DST documents?
 
 Compare the column names in your delivery with DST's variable list for that
-register ([Registers and variables](register-reference.qmd#overview) links to each one).
+register: each register's section in [Registers and
+variables](register-reference.qmd#overview) links to it.
 
 ```r
 read_register("lpr_sksube") %>% # replace with the register you need
@@ -127,6 +145,11 @@ read_register("lpr_sksube") %>% # replace with the register you need
 
 If a column you need is not there, no amount of filtering will bring it back.
 Ask your data manager whether it can be added to the delivery.
+
+If the names come back in upper case (`PNR`, `RECNUM`), the code in this guide
+will not find them: see [Column names in lower
+case](parquet-and-fastreg.qmd#lower-case-names) before you run the other
+checks.
 
 In one delivery, `lpr_sksube` (examinations and treatments) had
 only three columns: `recnum`, `d_odto` and `year`. DST's variable list for it
@@ -148,8 +171,8 @@ read_register("t_psyk_adm") %>%
 LPR tables that come from Sundhedsdatastyrelsen rather than DST may keep
 Sundhedsdatastyrelsen's own names: `v_cpr` instead of `pnr` (the pseudonymised
 person ID), and `k_recnum` (contact table) or `v_recnum` (the other tables)
-instead of `recnum`. See [LPR2 - Psychiatric in Registers and
-variables](register-reference.qmd#lpr2-psychiatric) for how to rename them only when your
+instead of `recnum`. See [t_psyk_adm in Registers and
+variables](register-reference.qmd#t-psyk-adm) for how to rename them only when your
 delivery needs it.
 
 ## 4. Are the join keys actually filled in?
@@ -158,10 +181,11 @@ A key column can exist and still be empty. Count the missing values in every
 key you plan to join on.
 
 ```r
-read_register("lpr_a_kontakt") %>% # replace with your table
+read_register("lpr_a_procregistrering") %>% # replace with your table
   summarise(
     rows = n(),
-    missing_key = sum(is.na(dw_ek_kontakt)) # replace with your join key
+    missing_contact = sum(is.na(dw_ek_kontakt)), # replace with your join key
+    missing_course = sum(is.na(dw_ek_forloeb)) # the other key: filled where the contact key is empty
   ) %>%
   collect()
 ```
@@ -193,7 +217,9 @@ read_register("faik") %>%
 In one delivery, FAIK (family income) from 2022 onward also
 carried `pnr` and repeated each family's row once per family member. See
 [Socioeconomic variables](socioeconomic-variables.qmd#faik-income) for the full
-check and the fix. BEF (the population register) can do the same with quarterly snapshots.
+check and the fix. BEF (the population register) can do the same: from 2008 it
+holds quarterly snapshots, so `count(pnr, year)` finds people with more than one
+row in a year; see [pitfall 5](dst-pitfalls.qmd#bef-snapshot).
 
 ## 6. Is every register in the parquet folder?
 
