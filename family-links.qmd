@@ -206,8 +206,10 @@ What matters is that the rule is the same for every child.
 ::: {.callout-note collapse="true" title="If your BEF has no `referencetid` column"}
 Some deliveries have no `referencetid`. Order the snapshots by the `year`
 column the parquet conversion adds instead: drop `referencetid >= foed_dag`
-from the two filters, and write `slice_min(year, n = 1, with_ties = FALSE)`. A
-child is in BEF only from birth, so this takes the first year with an id. If
+from the two filters, write `slice_min(year, n = 1, with_ties = FALSE)` in the
+mother and father blocks, and `slice_max(year, n = 1, with_ties = FALSE)` in
+the birth-date block. A child is in BEF only from birth, so this takes the
+first year with an id. If
 your delivery has several snapshots a year, keep one per year first, as under
 "Check your BEF" in [Socioeconomic
 variables](socioeconomic-variables.qmd#faik-income).
