@@ -190,8 +190,9 @@ lpr_diag <- read_register("lpr_diag")
 lpr2_dm <- lpr_adm %>%
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%   # ONLY your cohort. OMIT this line if you want the WHOLE population
   # d_inddto is RENAMED to date_contact (see below); c_pattype and d_uddto
-  # are kept for the sensitivity analyses in step 4
-  select(pnr, recnum, c_pattype, date_contact = d_inddto, date_end = d_uddto) %>%
+  # are kept for the sensitivity analyses in step 4. any_of(): not every
+  # delivery has c_pattype (Understand LPR, Patient type)
+  select(pnr, recnum, any_of("c_pattype"), date_contact = d_inddto, date_end = d_uddto) %>%
   inner_join(
     lpr_diag %>%                                    # diagnosis register: has recnum + ICD code, but neither pnr nor date
       semi_join(tibble(c_diagtype = c("A", "B")),   # A + B = action/secondary diagnoses; add "G" if you also want underlying conditions
@@ -230,7 +231,7 @@ lpr2_open_dm <- uaf_adm %>%
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%
   # d_inddto = the date the contact started; d_uddto is empty, the contact
   # has not ended
-  select(pnr, recnum, c_pattype, date_contact = d_inddto, date_end = d_uddto) %>%
+  select(pnr, recnum, any_of("c_pattype"), date_contact = d_inddto, date_end = d_uddto) %>%
   inner_join(
     uaf_diag %>%
       filter(year == !!uaf_last_year,               # the same year on the diagnosis table
@@ -324,7 +325,7 @@ psyk_diag <- read_register("t_psyk_diag") %>%
 
 lpr2_psyk_dm <- psyk_adm %>%
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%
-  select(pnr, recnum, c_pattype, date_contact = d_inddto, date_end = d_uddto) %>%
+  select(pnr, recnum, any_of("c_pattype"), date_contact = d_inddto, date_end = d_uddto) %>%
   inner_join(
     psyk_diag %>%
       semi_join(tibble(c_diagtype = c("A", "B")), by = "c_diagtype", copy = TRUE) %>%
@@ -372,6 +373,10 @@ dm_dx_end_date <- dm_dx %>%
     date_contact
   ))
 ```
+
+The second analysis needs `c_pattype`. If your delivery does not have it, the
+steps leave it out and `dm_dx_end_date` stops with an error that `c_pattype`
+is not found.
 
 Code `"2"` also covers emergency contacts from 2014, which start and end on the
 same day, and meant night patients before 1987 ([Patient
@@ -752,7 +757,7 @@ get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, icd8_codes = NULL,
   # LPR2 somatic
   lpr2_dx <- lpr_adm %>%
     semi_join(tibble(pnr = pnr_vector), by = "pnr", copy = TRUE) %>%
-    select(pnr, recnum, c_pattype, date_contact = d_inddto, date_end = d_uddto) %>%
+    select(pnr, recnum, any_of("c_pattype"), date_contact = d_inddto, date_end = d_uddto) %>% # any_of(): not every delivery has c_pattype
     inner_join(
       lpr_diag %>%
         semi_join(tibble(c_diagtype = diagtypes), by = "c_diagtype", copy = TRUE) %>% # not %in%: see above
@@ -770,7 +775,7 @@ get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, icd8_codes = NULL,
     lpr2_open_dx <- uaf_adm %>%
       filter(year == !!uaf_last_year) %>%
       semi_join(tibble(pnr = pnr_vector), by = "pnr", copy = TRUE) %>%
-      select(pnr, recnum, c_pattype, date_contact = d_inddto, date_end = d_uddto) %>%
+      select(pnr, recnum, any_of("c_pattype"), date_contact = d_inddto, date_end = d_uddto) %>%
       inner_join(
         uaf_diag %>%
           filter(year == !!uaf_last_year) %>%
@@ -786,7 +791,7 @@ get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, icd8_codes = NULL,
   # LPR2 psychiatric
   lpr2_psyk_dx <- psyk_adm %>%
     semi_join(tibble(pnr = pnr_vector), by = "pnr", copy = TRUE) %>%
-    select(pnr, recnum, c_pattype, date_contact = d_inddto, date_end = d_uddto) %>%
+    select(pnr, recnum, any_of("c_pattype"), date_contact = d_inddto, date_end = d_uddto) %>% # any_of(): not every delivery has c_pattype
     inner_join(
       psyk_diag %>%
         semi_join(tibble(c_diagtype = diagtypes), by = "c_diagtype", copy = TRUE) %>%
@@ -818,7 +823,7 @@ get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, icd8_codes = NULL,
   bind_rows(lpr2 = lpr2_dx, lpr2_open = lpr2_open_dx,
             lpr2_psyk = lpr2_psyk_dx, lpr3 = lpr3_dx, .id = "source") %>%
     # drop the join keys (recnum, dw_ek_kontakt)
-    select(source, pnr, c_pattype, date_contact, date_end, c_diag, c_diagtype, icd3)
+    select(source, pnr, any_of("c_pattype"), date_contact, date_end, c_diag, c_diagtype, icd3)
 }
 ```
 
