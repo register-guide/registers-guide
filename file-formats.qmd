@@ -221,7 +221,7 @@ library(fastreg) # read_register()
 library(dplyr)   # filter(), %>%
 
 bef <- read_register("bef") # the whole folder, all years, opened lazily
-bef %>% filter(year == 2015) # only the year=2015 folder is read
+bef %>% filter(year == 2015) # keeps the rows from the year=2015 folder
 ```
 
 That column exists because of how the register was partitioned at conversion,
