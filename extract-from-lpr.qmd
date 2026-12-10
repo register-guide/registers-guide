@@ -498,7 +498,6 @@ outcome <- all_dx %>%
 
   # 2. Attach each person's index_date. inner_join also DROPS anyone who is not
   #    in the cohort, so this filters and adds a column in one step.
-  #    Use cohort_clean here once you have excluded prevalent cases (Build your study population).
   inner_join(cohort %>% select(pnr, index_date), by = "pnr",
              relationship = "many-to-many") %>% # a pnr can have several diagnoses AND several index dates
 
@@ -550,8 +549,10 @@ Three things to check in this block:
   repeated `pnr` on Comparison cohort](comparison-cohort.qmd#pnr-not-safe-key).
 
 Excluding prevalent cases (people who already had the diagnosis before the index
-date) happens in [Build your study population](build-study-population.qmd).
-Once you have done that, use `cohort_clean` in place of `cohort` above.
+date) happens in [Build your study population](build-study-population.qmd#step-3),
+and for both groups in [Comparison cohort](comparison-cohort.qmd), before
+`full_cohort.rds` is saved. If your file comes from one of those two pages, it
+already has them removed for the outcome used there.
 
 Using duckplyr instead of dplyr? `union_all()` combines before `collect()` and
 needs identical column names and types, so rename the LPR3 columns to the LPR2
