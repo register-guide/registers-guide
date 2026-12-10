@@ -147,13 +147,15 @@ contact in the period) and can have heavy tails ([Mihaylova et al.
 
 Per group, report the number of people, person-years, the share with zero
 cost, the mean with its standard deviation, the median and quartiles, and the
-total by cost domain (hospital, primary care, medication).
+total (per cost domain, if you summed several: hospital, primary care,
+medication).
 
 ```r
 library(dplyr) # group_by, summarise
 
-# df: one row per person, with cost (DKK over the horizon), followup_years,
-# exposure (0/1) and covariates. Read it once; the later code uses it too
+# df: one row per person in the cohort (a pnr can repeat), with cost (DKK over
+# the horizon), followup_years, exposure (0/1) and covariates. Read it once;
+# the later code uses it too
 df <- readRDS("path/to/cost_analysis.rds")
 
 df %>%
@@ -223,7 +225,7 @@ two averages. `exposure` is 0/1 here. If it is a factor, set the levels in
 ```r
 library(dplyr) # filter, mutate
 
-# df from "Describe the costs first" above: one row per person
+# df from "Describe the costs first" above
 
 excess_cost <- function(d, start = NULL) {             # start: optional start values for part 2
   part1 <- glm(I(cost > 0) ~ exposure + age + sex,     # part 1: Pr(any cost)
