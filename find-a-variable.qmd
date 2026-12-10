@@ -264,13 +264,17 @@ information.
 
   // A query term matches if it is in the haystack, or if a synonym of it is.
   // Prefix matching with a three-character floor handles Danish inflection.
+  // A typed word may be at most six letters longer than the synonym it starts
+  // with, unless that synonym has eight letters or more: such a stem is
+  // specific enough for any compound, so "laboratorieundersøgelser" reaches
+  // "laboratorie". (Same rule for the registers a word points to, below.)
   function expand(terms) {
     var all = terms.slice();
     Object.keys(EXPAND).forEach(function (term) {
       var hit = terms.some(function (w) {
         if (w === term) return true;
         if (term.length < 3 || w.length < 3) return false;
-        if (w.indexOf(term) === 0) return w.length - term.length <= 6;
+        if (w.indexOf(term) === 0) return term.length >= 8 || w.length - term.length <= 6;
         if (term.indexOf(w) === 0) return term.length - w.length <= 6;
         return false;
       });
@@ -645,7 +649,7 @@ information.
     var named = {};
     terms.forEach(function (w) {
       var reach = EXPAND[w] ? [w] : Object.keys(EXPAND).filter(function (s) {
-        return s.length >= 3 && w.indexOf(s) === 0 && w.length - s.length <= 6;
+        return s.length >= 3 && w.indexOf(s) === 0 && (s.length >= 8 || w.length - s.length <= 6);
       });
       reach.forEach(function (s) {
         EXPAND[s].forEach(function (x) { named[x] = true; });
