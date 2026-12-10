@@ -97,7 +97,7 @@ years, for example more people, more variables or another LPR table, DST advises
 having every LPR table delivered again, since the old and the new delivery can
 differ ([DST, Nyt fra Forskningsservice, 4th quarter
 2017](https://dst.dk/ext/1295185809/0/forskning/Nyt-fra-Forskningsservice-4-kvartal-2017--pdf),
-page 4). Their `recnum` can differ as well: Sundhedsdatastyrelsen (the Danish Health Data Authority) states that
+page 4). Their `recnum` can differ as well: Sundhedsdatastyrelsen states that
 `recnum` is unique only within one update of the register
 ([Sundhedsdatastyrelsen's LPR
 documentation](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5)).
@@ -452,9 +452,12 @@ LPR3 (`diag_kode_type`) has only two diagnosis types: action diagnosis (A) and
 secondary diagnosis (B) ([reporting guideline for LPR 2025, section
 6.1.3](https://www.digitalsundheddanmark.dk/assets-dsd/media/kekbfkc4/lpr-indberetningsvejledning_2025_v51.pdf)).
 
+The filters below are for data already in R (after `collect()`). On a lazy
+table, `%in%` on a text column can stop with an error: see [Read a
+register](extraction-step-by-step.qmd#in-text-column) for when, and for the
+`semi_join()` that works instead.
+
 ```r {.fragment}
-# On data in R (after collect()). On a lazy read_register() table from fastreg
-# 0.14.1, %in% on a text column stops: use semi_join() instead, see Read a register.
 # For outcomes and exclusion diagnoses:
 filter(c_diagtype %in% c("A", "B"))
 
@@ -543,8 +546,9 @@ delivery holds before you use them:
 ```r {.no-check}
 library(dplyr) # count, filter, select, left_join
 
+# lpr_a_sghophold: your extract of the stay table, fetched into R with collect()
 lpr_a_sghophold %>% count(sgh_oph_type, sgh_oph_prioritet) # which codes your delivery uses
-lpr_a_sghophold %>% count(dw_sk_sygehusophold) %>% filter(n > 1) # should be empty: one row per stay
+lpr_a_sghophold %>% count(dw_sk_sygehusophold) %>% filter(n > 1) # should be empty: one row per stay; if not, the join below gives those contacts more than one row
 
 lpr3_type <- lpr3_k %>% # your lpr_a_kontakt extract
   left_join(
