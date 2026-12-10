@@ -2,27 +2,29 @@
 title: "Choosing a statistical analysis"
 subtitle: "Overview: which test or model fits your data?"
 date: last-modified
+pagetitle: "Choosing a statistical test or model in R"
 description: "Pick a statistical test or model by outcome type (numeric, binary, time-to-event) and paired or unpaired data, from t-test to Cox, with the R command."
 ---
 
 Use this page to find the test or model that fits your outcome before you start
 the analysis, and the R command for it. It is a quick pointer to the right test,
 not the final word: always check the test's assumptions and your analysis plan,
-and look things up if in doubt.
+and look things up if in doubt. Use it once you have the analysis-ready dataset
+([Join extracts and define follow-up](joins.qmd)).
 
-**Start with your question.** First state your research question and **null
-hypothesis** - they drive everything else.
+**Start with your question.** First state your research question: what you
+want to estimate (for example the hazard ratio of dementia after surgery) and,
+if you test, the **null hypothesis**.
 
 *In the R commands in the tables, `x`, `y`, `group`, `m0` etc. are placeholders -
 replace them with your own variable and value names.* Commands written as
 `package::function` (e.g. `survival::coxph`, `epitools::riskratio`) come from a
-**package** that must be installed on DST (Statistics Denmark); the rest are base R (the `stats`
-package, always available). Two exceptions need the package loaded with
-`library()` first, because the functions they use inside (`strata()`,
-`Surv()`, and for clogit `coxph()`) are looked up in your session, not in the
-package: conditional logistic regression (`library(survival)`) and the competing-risks
-commands (`library(tidycmprsk)`). In those rows, `d` is your analysis data
-frame. Regression and time-to-event are expanded in
+**package** that must be installed on DST (Statistics Denmark, see [Algorithms &
+special packages](packages-overview.qmd#analysis-section-packages)); the rest
+are base R (the `stats` package, always available). Two rows also need the
+package loaded with `library()` first, as their R cell shows (conditional
+logistic regression and the competing-risks commands); in those rows `d` is
+your analysis data frame. Regression and time-to-event are expanded in
 [Regression](regression.qmd) and [Time-to-event](time-to-event.qmd).
 
 ::: {.callout-tip}
@@ -35,7 +37,11 @@ type, number of groups, paired/unpaired and distribution.
 **Find the right test - three questions:**
 
 1. **What data type is your outcome?** Numeric (a number), binary (yes/no) or
-   time-to-event (time until an event). This picks the **tab** below.
+   time-to-event (time until an event). This picks the **tab** below. If people
+   are followed for different lengths of time (they die, emigrate or the data
+   end before they could get the outcome), your outcome is **time-to-event**,
+   even if you think of it as yes/no: use the Time-to-event tab. The Binary tab
+   fits when everyone is followed equally long, or in a case-control study.
 2. **Are your data paired or unpaired?** The same person measured several times
    or in 1:1 matched pairs = paired; otherwise unpaired. This picks the **row**
    in the table.
@@ -44,7 +50,7 @@ type, number of groups, paired/unpaired and distribution.
    the two **rows** in each block.
 
 New to the concepts? Expand them under [Concepts in
-brief](#concepts-in-brief-click-to-expand) at the bottom.
+brief](#concepts-in-brief) at the bottom.
 
 ::: {.panel-tabset}
 #### Numeric / continuous data
@@ -56,7 +62,7 @@ brief](#concepts-in-brief-click-to-expand) at the bottom.
 </thead>
 <tbody>
 <tr>
-<td rowspan="2">Mean, one group</td>
+<td rowspan="2">Mean or median, one group</td>
 <td rowspan="2">Irrelevant</td>
 <td rowspan="2">Compare one group to a hypothetical value</td>
 <td>Parametric</td><td>One-sample t-test</td><td>Normal distribution; independent</td><td><code>t.test(x, mu = m0)</code></td>
@@ -65,10 +71,10 @@ brief](#concepts-in-brief-click-to-expand) at the bottom.
 <td>Nonparametric</td><td>Wilcoxon signed-rank</td><td>Symmetric distribution about the median; independent</td><td><code>wilcox.test(x, mu = m0)</code></td>
 </tr>
 <tr>
-<td rowspan="4">Mean, two groups</td>
+<td rowspan="4">Mean or ranks, two groups</td>
 <td rowspan="2">Unpaired</td>
 <td rowspan="2">Compare two unpaired groups</td>
-<td>Parametric</td><td>Unpaired t-test</td><td>Normal in both; (equal variance); independent</td><td><code>t.test(y ~ group)</code></td>
+<td>Parametric</td><td>Unpaired t-test</td><td>Normal in both (or large groups); independent. <code>t.test()</code> runs Welch's test by default, which does not assume equal variance</td><td><code>t.test(y ~ group)</code></td>
 </tr>
 <tr>
 <td>Nonparametric</td><td>Mann-Whitney (rank-sum)</td><td>Independent; same distribution shape</td><td><code>wilcox.test(y ~ group)</code></td>
@@ -76,7 +82,7 @@ brief](#concepts-in-brief-click-to-expand) at the bottom.
 <tr>
 <td rowspan="2">Paired</td>
 <td rowspan="2">Compare two paired groups</td>
-<td>Parametric</td><td>Paired t-test</td><td>Normally distributed paired differences</td><td><code>t.test(x1, x2, paired = TRUE)</code></td>
+<td>Parametric</td><td>Paired t-test</td><td>Normally distributed paired differences; independent pairs</td><td><code>t.test(x1, x2, paired = TRUE)</code></td>
 </tr>
 <tr>
 <td>Nonparametric</td><td>Wilcoxon signed-rank</td><td>Symmetric paired differences; independent</td><td><code>wilcox.test(x1, x2, paired = TRUE)</code></td>
@@ -88,10 +94,10 @@ brief](#concepts-in-brief-click-to-expand) at the bottom.
 <td>Parametric</td><td>Linear regression</td><td>Linearity; normally distributed residuals; constant variance; independent</td><td><code>lm(y ~ x)</code></td>
 </tr>
 <tr>
-<td rowspan="2">Mean, several groups</td>
+<td rowspan="2">Mean or ranks, several groups</td>
 <td rowspan="2">Unpaired</td>
 <td rowspan="2">Compare several means</td>
-<td>Parametric</td><td>One-way ANOVA</td><td>Normal distribution; independent</td><td><code>aov(y ~ group)</code></td>
+<td>Parametric</td><td>One-way ANOVA</td><td>Normal distribution; equal variance; independent (unequal variance: <code>oneway.test(y ~ group)</code>)</td><td><code>aov(y ~ group)</code></td>
 </tr>
 <tr>
 <td>Nonparametric</td><td>Kruskal-Wallis</td><td>Independent; same distribution shape</td><td><code>kruskal.test(y ~ group)</code></td>
@@ -132,7 +138,7 @@ brief](#concepts-in-brief-click-to-expand) at the bottom.
 <tr>
 <td>Paired</td>
 <td>Compare two paired groups</td>
-<td>Parametric*</td><td>McNemar</td><td>Paired obs.; independent pairs</td><td><code>mcnemar.test(table)</code></td>
+<td>Parametric*</td><td>McNemar</td><td>Paired obs. (a 2x2 table of the two pair members' outcomes, one row per pair in the data); independent pairs</td><td><code>mcnemar.test(table(outcome_member1, outcome_member2))</code></td>
 </tr>
 <tr>
 <td>Regression</td>
@@ -150,12 +156,12 @@ brief](#concepts-in-brief-click-to-expand) at the bottom.
 <td>Regression</td>
 <td>Unpaired</td>
 <td>Binary regression for relative risk</td>
-<td>Parametric</td><td>Modified Poisson regression</td><td>Independent; robust (sandwich) standard errors</td><td><code>m &lt;- glm(y ~ x, family = poisson)</code>; <code>lmtest::coeftest(m, vcov = sandwich::sandwich)</code></td>
+<td>Parametric</td><td>Modified Poisson regression</td><td>Independent; robust (sandwich) standard errors</td><td><code>m &lt;- glm(y ~ x, family = poisson)</code>; <code>exp(cbind(RR = coef(m), lmtest::coefci(m, vcov. = sandwich::sandwich)))</code> (relative risk for <code>x</code> with its 95% CI)</td>
 </tr>
 <tr>
 <td>Regression</td>
 <td>Matched sets</td>
-<td>Odds ratio within matched sets (e.g. matched case-control)</td>
+<td>Odds ratio within matched sets (e.g. matched case-control; with incidence-density sampling, as in <a href="case-control.qmd">Case-control</a>, it estimates the rate ratio)</td>
 <td>Parametric</td><td>Conditional logistic regression</td><td>Continuous covariates linear on the log-odds scale</td><td><code>library(survival)</code>; <code>clogit(case ~ x + strata(match_id), data = d)</code></td>
 </tr>
 </tbody>
@@ -164,12 +170,15 @@ brief](#concepts-in-brief-click-to-expand) at the bottom.
 
 \* *Chi-square, Fisher's exact, McNemar and the binomial test are called
 **nonparametric** in many textbooks (they assume no normal distribution). Here
-**Parner's** scheme is followed, where "parametric" means the test assumes a
-specific distribution - for these tests the **binomial**.*
+the scheme from Erik Parner's statistics courses (see the end of the page) is
+followed, where "parametric" means the test assumes a specific distribution for
+the counts: the **binomial**, or for Fisher's exact test the
+**hypergeometric**.*
 
-*An effect measure with a confidence interval for two groups (risk difference,
-RR, OR) is a descriptive measure, not a hypothesis test - compute it with e.g.
-`epitools::riskratio()` or `epitools::oddsratio()`.*
+*For two groups you will usually report an **effect estimate** with a 95%
+confidence interval (risk difference, RR, OR) rather than only a p-value:
+compute it with e.g. `epitools::riskratio()` or `epitools::oddsratio()`, or with
+the regression models in the table.*
 
 *Log-binomial regression in the table = a `glm` with a log link, estimating
 **relative risk** (RR) instead of an odds ratio.*
@@ -190,7 +199,7 @@ logistic regression is explained in [Regression](regression.qmd).*
 <td>Cumulative risk</td>
 <td>Irrelevant</td>
 <td>Estimate the cumulative risk / compare groups</td>
-<td>Nonparametric</td><td>Kaplan-Meier + log-rank</td><td>Independent; independent right censoring</td><td><code>survival::survfit(Surv(time, event) ~ group)</code>; <code>survival::survdiff(Surv(time, event) ~ group)</code></td>
+<td>Nonparametric</td><td>Kaplan-Meier + log-rank</td><td>Independent; independent right censoring; <strong>no competing event</strong> (if death or another event can preclude the outcome, use Aalen-Johansen below)</td><td><code>survival::survfit(Surv(time, event) ~ group)</code>; <code>survival::survdiff(Surv(time, event) ~ group)</code></td>
 </tr>
 <tr>
 <td>Rate / hazard ratio</td>
@@ -232,14 +241,15 @@ both ([Austin et al. 2016](https://doi.org/10.1161/CIRCULATIONAHA.115.017719)).*
 :::
 
 ::: {.callout-tip}
-**Working with rates per person-year?** If you compare **incidence rates** split
-by e.g. age groups or calendar periods (rather than time-to-first-event), you
-use **Poisson regression**, which gives an **incidence rate ratio (IRR)**. See
+**Working with rates per person-year?** Poisson regression also works for a
+first event: like Cox, it uses each person's follow-up time. Poisson regression on follow-up
+split into bands (e.g. age groups or calendar periods) gives an **incidence
+rate ratio (IRR)** and also shows the rates themselves. See
 [Rates and rate ratios (Poisson)](rates-poisson.qmd) for when to choose it
 over Cox.
 :::
 
-## Concepts in brief {#concepts-in-brief-click-to-expand}
+## Concepts in brief {#concepts-in-brief}
 
 New to statistics? Expand for the concepts the tables build on.
 
@@ -297,14 +307,14 @@ Parametric tests typically work with the **mean**; nonparametric tests use **ran
 <details>
 <summary>Paired and matched are not the same</summary>
 
-A **1:1 matched pair** (one case + one matched control) corresponds to paired data and is analysed as paired. But if you match with **several controls** (e.g. 1:5 case-control) or have a **matched cohort**, there are matched sets with more than two members each - a paired test needs pairs and so does not fit. They are analysed instead with **conditional logistic regression** (`clogit` + `strata()`, see [Regression](regression.qmd)) or **stratified/clustered Cox** (see [Time-to-event](time-to-event.qmd)), which generalise the pairing idea to matched sets of any size.
+A **1:1 matched pair** (one case + one matched control) corresponds to paired data and is analysed as paired. But if you match with **several controls** (e.g. 1:5 case-control) or have a **matched cohort**, there are matched sets with more than two members each - a paired test needs pairs and so does not fit. A matched case-control study is analysed with **conditional logistic regression** (`clogit` + `strata()`, see [Regression](regression.qmd)), and a matched cohort with **stratified or clustered Cox** (see [Time-to-event](time-to-event.qmd)). Both generalise the pairing idea to matched sets of any size.
 
 </details>
 
 <details>
 <summary>Parametric or nonparametric</summary>
 
-A *parametric* test or model assumes a particular distribution - usually the normal for tests on numbers, or the binomial for tests on proportions. A *nonparametric* test assumes no particular distribution and instead works on the **ranks** of the values (e.g. Wilcoxon); it is more robust to skewed distributions and outliers, but usually has slightly less power. Rule of thumb: if the parametric test's assumptions hold (see [Assumptions](#assumptions-details) below), use it; otherwise the nonparametric one. (Cox is called *semi-parametric*: it assumes no particular distribution for the survival time, but a fixed structure for how covariates affect the risk.)
+A *parametric* test or model assumes a particular distribution - usually the normal for tests on numbers, or the binomial for tests on proportions. A *nonparametric* test assumes no particular distribution and instead works on the **ranks** of the values (e.g. Wilcoxon); it is more robust to skewed distributions and outliers, but usually has slightly less power. Rule of thumb: if the parametric test's assumptions hold (see [Assumptions](#assumptions-details) below), use it; otherwise the nonparametric one. (Cox is called *semi-parametric*: it assumes no particular distribution for the survival time, but a fixed structure for how covariates affect the hazard, the event rate.)
 
 </details>
 
@@ -338,7 +348,7 @@ Every test rests on some assumptions. Some you can **test or inspect** in the da
 
 **Independent observations** (almost all tests). Each observation contributes independent information - e.g. not several rows from the same person or other clusters. *Cannot be tested in the data* - it is a design / data-structure question. *Inspect:* do you have repeated rows per person, matched pairs or clusters? Then use a method that accounts for it (paired test, clustered standard errors - see [Regression](regression.qmd#clustered-standard-errors) - or a mixed model).
 
-**Same distribution shape** (nonparametric tests: Wilcoxon, Mann-Whitney, Kruskal-Wallis). For the comparison to be meaningful, the groups should have roughly the same distribution shape. *Check:* compare density curves/histograms or boxplots per group (hard to test formally, so inspect visually).
+**Same distribution shape** (rank tests that compare groups: Mann-Whitney/Wilcoxon rank-sum, Kruskal-Wallis). For the comparison to be meaningful, the groups should have roughly the same distribution shape. *Check:* compare density curves/histograms or boxplots per group (hard to test formally, so inspect visually).
 
 **Binomial distribution** (binomial test). A yes/no outcome counted over independent units with the same probability. *Mostly a design question* - judge whether the data fit it (independent people, same outcome definition).
 
@@ -348,7 +358,7 @@ Every test rests on some assumptions. Some you can **test or inspect** in the da
 
 **Independent (right) censoring** (Kaplan-Meier, log-rank, Cox). That those who are censored (e.g. lost to follow-up) do not systematically have higher or lower risk than those still followed. *Cannot be tested directly* - argue from why people are censored (administrative end of follow-up = typically independent; loss to follow-up tied to health = problematic). Sensitivity analyses if needed.
 
-**Proportional hazards** (Cox regression). That a variable's effect (hazard ratio) is roughly constant over time. *Check:* `survival::cox.zph()` (Schoenfeld residuals) and log-log survival curves - see [Time-to-event](time-to-event.qmd).
+**Proportional hazards** (Cox regression). That a variable's effect (hazard ratio) is roughly constant over time. *Check:* `survival::cox.zph()` (scaled Schoenfeld residuals), see [Time-to-event](time-to-event.qmd).
 
 </details>
 
@@ -367,3 +377,9 @@ actually means)? See [*Learning Statistics with R*
 (Navarro)](https://learningstatisticswithr.com/) - a beginner-friendly
 walkthrough of the theory behind them.
 :::
+
+## Next step
+
+Before you fit the model, decide how to handle missing values: [Missing
+data](missing-data.qmd). Then describe your cohort in [Descriptive
+tables](descriptive-tables.qmd) (Table 1).

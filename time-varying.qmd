@@ -10,7 +10,8 @@ description: "When baseline values are enough: build start/stop data with surviv
 
 Almost everything else in this guide builds on **one row per cohort row** (one
 per person, or one per person and index date if a `pnr` is in the cohort more
-than once) with variables measured at index (baseline). Use this page when something changes
+than once) with variables measured at index (baseline: the index date, the day
+each person's follow-up starts). Use this page when something changes
 during follow-up and you need to decide whether that matters. It helps you
 decide when the baseline setup is enough, shows how to build start/stop data for
 a time-varying covariate with `survival::tmerge()`, and tells you when the
@@ -19,7 +20,9 @@ problem is beyond a reshaping.
 **Before this page:** `path/to/analysis.rds`, the analysis-ready dataset
 ([Join extracts and define follow-up](joins.qmd)), and `measurements`, your
 repeated measurements of the covariate with the columns `pnr` (the pseudonymised person ID), `meas_date` and
-`value`.
+`value`. Such a table comes from, for example, [Laboratory
+results](laboratory-results.qmd) (blood tests), or the deliveries on [Pregnancy
+and birth](pregnancy-and-birth.qmd#parity-time-varying) (parity).
 
 This is a short orientation to a hard topic. Time-varying analysis ranges from
 a simple reshaping of the data (what we show here) to the causal methods for
@@ -27,7 +30,8 @@ a simple reshaping of the data (what we show here) to the causal methods for
 III](https://miguelhernan.org/whatifbook).
 
 *Paths and variable names in the examples are generic - replace them with your own.*
-`survival` must be installed in your R environment on DST (Statistics Denmark).
+`survival` is one of R's recommended packages, which come with a standard R
+installation.
 
 ## What can vary?
 
@@ -47,7 +51,9 @@ answers:
 - **Censoring is also time-varying:** people leave follow-up at different times
   (emigration, death, loss to follow-up). This is already handled in your
   follow-up time and time-to-event setup, see
-  [Time-to-event](time-to-event.qmd).
+  [Time-to-event](time-to-event.qmd), as long as censoring is unrelated to the
+  outcome. If it is not (informative censoring), see inverse probability of
+  censoring weighting on [IP weighting](weighting-iptw.qmd).
 
 ## When is the baseline setup enough?
 
@@ -68,12 +74,19 @@ systematically with the exposure, read on.
 
 ## A time-varying covariate
 
-If you have a covariate that changes along the way (and that is **not** caught
-in feedback with the exposure, see the next section), the fix is mechanical: you
+If you have a covariate that changes along the way, and it is a confounder
+that the exposure cannot affect and **not** caught in feedback with the
+exposure (see the next section), the fix is mechanical: you
 build **start/stop format** (also called counting-process format). Instead of
 one row per cohort row you get **one row per *interval*** (several per cohort
 row), where the variable is constant within the interval. You build it with `survival::tmerge()` and
 analyse it with an ordinary Cox model.
+
+A value measured after index that the exposure can change (a blood test after
+the start of treatment) is different: it lies on the path from the exposure to
+the outcome (a mediator), and adjusting for it removes the part of the effect
+that goes through it ([What If](https://miguelhernan.org/whatifbook), Fine
+Point 20.2).
 
 A person with two measurements becomes two rows, each with its own
 `tstart`/`tstop` interval and the value that applies within it:
@@ -86,27 +99,27 @@ A person with two measurements becomes two rows, each with its own
 ### Build start/stop data with tmerge()
 
 ```r
-library(survival) # tmerge(), tdc(), event()
-library(dplyr) # mutate(), transmute(), inner_join(), summarise()
+library(survival) # tmerge() (with tdc() and event() inside it), coxph(), Surv()
+library(dplyr) # mutate(), select(), inner_join(), summarise()
 
 # df = the analysis-ready dataset (Join extracts and define follow-up).
 # tmerge() needs ONE id column, and a pnr can be in df more than once (matching
-# with replacement), each time with its own index date. So each row gets its own
-# id: row_id (see the join key on Assemble and prepare the dataset).
+# with replacement, crossover), sometimes even with the same index date. So each
+# row gets its own id: row_id (see the join key on Assemble and prepare the dataset).
 df <- readRDS("path/to/analysis.rds") %>%
   mutate(row_id = row_number())
 
 # tmerge() needs ONE time scale: days since index, for both the exit and the measurements
-# base = one row per cohort row: row_id, exit_day (end of follow-up), status (1 = outcome)
+# base = one row per cohort row: row_id, exit_day (end of follow-up, = time_days), status (1 = outcome)
 base <- df %>%
-  transmute(row_id, pnr, age, exit_day = as.numeric(censor_date - index_date), status = outcome)
+  select(row_id, pnr, exposure, age, any_of("match_id"), exit_day = time_days, status = outcome)
 
 # measurements = your repeated measurements, many rows per person: pnr, meas_date, value.
 # Each measurement is attached to every row of that pnr and timed from that row's index date.
 measurements_tv <- measurements %>%
   inner_join(df %>% select(row_id, pnr, index_date), by = "pnr",
              relationship = "many-to-many") %>%
-  mutate(day = as.numeric(meas_date - index_date)) %>% # a negative day (before index) sets the baseline value
+  mutate(day = as.numeric(meas_date - index_date)) %>% # a negative day (before index) sets the baseline value; the latest one wins, however old
   select(row_id, day, value)
 
 d <- tmerge(
@@ -136,6 +149,11 @@ d %>%
 - `event(time, status)` marks when the event occurs.
 - `tdc(day, value)` lets `measure` change value on each measurement day.
 
+A measurement before index sets the value at the start of follow-up, however
+old it is. For a value that goes stale (body mass index, a blood test), keep
+only a recent one, for example `filter(day >= -365)` after the `mutate()`, and
+report the window. For a value that only counts up (parity), keep them all.
+
 Intervals before a row's first measurement (and rows with no measurement at
 all) have `measure = NA`. `coxph()` drops them, events included, and only says
 so in one line under the printed fit ("observations deleted due to
@@ -147,15 +165,20 @@ before a woman's first birth, give it with `tdc(day, value, init = 0)`.
 ### Analyse in a Cox model
 
 ```r
-# cluster = pnr: with matching with replacement the same pnr is on several cohort
-# rows, which are not independent (see Robust standard errors on Regression)
-coxph(Surv(tstart, tstop, outcome) ~ measure + age, data = d, cluster = pnr) # time-varying Cox model
+# cluster = pnr: the same pnr can be on several cohort rows, which are not independent
+coxph(Surv(tstart, tstop, outcome) ~ exposure + measure + age, data = d, cluster = pnr) # time-varying Cox model
 ```
 
+`cluster = pnr` is needed when a `pnr` is on several rows ([matching with
+replacement](comparison-cohort.qmd#pnr-not-safe-key)); see [Robust (clustered)
+standard errors](regression.qmd#clustered-standard-errors).
+
 The time-to-event analysis itself (Kaplan-Meier, Cox, assumptions) is in
-[Time-to-event](time-to-event.qmd). The detailed recipe for `tmerge()` and
-time-dependent effects is in [the survival package vignette *Counting process and timeline data sets* (CRAN
+[Time-to-event](time-to-event.qmd). More `tmerge()` examples are in the
+survival package vignette [*Counting process and timeline data sets* (CRAN
 PDF)](https://cran.r-project.org/web/packages/survival/vignettes/timeline.pdf).
+If your version of survival has it, `vignette("timedep", package = "survival")`
+is the longer tutorial on time-dependent covariates.
 
 ## Treatment-confounder feedback {#feedback}
 
@@ -171,35 +194,33 @@ affects whether the person gets more treatment, and the biomarker also affects
 the outcome. The variable is at once a confounder (normally handled by
 adjustment) and an intermediate variable / mediator on the path from past
 treatment to outcome (adjust for it and you **block** part of the effect you
-want to measure, introducing bias).
+want to measure, introducing bias). Adjusting for it can also open a path
+through unmeasured causes of the biomarker and the outcome (collider bias), so
+the estimate can be biased even if the treatment has no effect at all.
 
 In that situation you **cannot** simply put the variable into an ordinary Cox
-model, the way we did above. Adjusting and not adjusting both give a wrong
+model, the way we did above. Adjusting and not adjusting can both give a wrong
 answer. The solution is a whole different family of methods, **g-methods**:
 
-- **the g-formula** (standardisation step by step over time)
+- **The g-formula:** standardisation step by step over time.
 - **IP (inverse probability) weighting / marginal structural models:** the most accessible g-method.
   The guide introduces the weighting idea for a fixed exposure in [IP weighting
   (IPTW and inverse probability of censoring weighting, IPCW)](weighting-iptw.qmd); marginal structural models extend it
-  to a time-varying exposure
-- **g-estimation** of structural models
+  to a time-varying exposure.
+- **G-estimation:** estimation of structural nested models.
 
 This falls **outside this guide**. If you suspect feedback, stop here, read up
 (for example [What If, Part III](https://miguelhernan.org/whatifbook)), and
 involve a biostatistician before you analyse.
 
-## See also
+## Next step
+
+Analyse `d` with a Cox model as on [Time-to-event](time-to-event.qmd), or
+start the analysis section at [Analysis](analysis.qmd).
+
+## Further reading
 
 - [What If (Hernán & Robins), Part III - Causal inference for time-varying
   treatments](https://miguelhernan.org/whatifbook) (free PDF): the standard
   reference. Ch. 19 (time-varying treatments), ch. 20 (treatment-confounder
   feedback), ch. 21 (g-methods) and ch. 22 (target trial emulation).
-- [survival package vignette: Counting process and timeline data sets (CRAN
-  PDF)](https://cran.r-project.org/web/packages/survival/vignettes/timeline.pdf):
-  the technical recipe for `tmerge()` and start/stop data.
-- [IP weighting (IPTW and IPCW)](weighting-iptw.qmd): the guide's
-  introduction to IP weighting (fixed exposure), the foundation under marginal
-  structural models.
-- [Time-to-event](time-to-event.qmd): Kaplan-Meier, Cox and assumptions.
-- [Join extracts and define follow-up](joins.qmd#follow-up-time): building
-  follow-up time in the baseline setup.

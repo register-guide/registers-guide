@@ -17,20 +17,24 @@ have curves and estimates to take through [output control](export.qmd).
 
 **Before this page:** `path/to/analysis.rds` ([Join extracts and define
 follow-up](joins.qmd)), with `time_days`, `outcome` (0/1), `exposure`, `age`,
-`sex` and `pnr` (the pseudonymised person ID), and for competing risks `status_code` (0/1/2, see [Calculate
-follow-up time](joins.qmd#follow-up-time)).
+`sex` and `pnr` (the pseudonymised person ID), `match_id` (the matched set) if
+you matched, and for competing risks `status_code` (0/1/2, see [Competing risks:
+a status with three values](joins.qmd#competing-risks-status)).
 
 *Paths and variable names in the examples are generic - replace them with your own.*
-`survival`, `survminer` and `tidycmprsk` must be installed in your R environment
-on DST (Statistics Denmark).
+The code uses `survival`, `survminer`, `gtsummary`, `tidycmprsk` and `dplyr`
+(and `survRM2` for restricted mean survival time). Check that they are installed
+in your R environment on DST (Statistics Denmark); see [Algorithms & special
+packages](packages-overview.qmd#analysis-section-packages).
 
 ## Starting point
 
 You need two things per person: **follow-up time** (how long the person was
 followed) and **event status** (whether the event/outcome occurred in that time:
-1 = yes, 0 = censored, i.e. not seen during follow-up). Follow-up time is **stop
-date minus index date**, where the stop date is the first of outcome, death,
-emigration or end of study; see [Calculate follow-up time, censoring date and event
+1 = yes, 0 = censored: follow-up ended before the outcome). Follow-up time is
+**stop date minus [index date](build-study-population.qmd)** (the day follow-up
+starts), where the stop date is the first of outcome, death, emigration,
+crossover (a comparison person who becomes exposed) or end of study; see [Calculate follow-up time, censoring date and event
 variable](joins.qmd#follow-up-time) for the construction itself.
 
 ```r
@@ -42,12 +46,9 @@ df <- readRDS("path/to/analysis.rds") # analysis-ready dataset, one row per pers
 # Surv() combines time + status into one "survival object" used by all the models:
 #   time_days = days from index to event OR censoring (whichever comes first)
 #   outcome   = 1 if the event occurred, 0 if the person was censored
-# We build the object here ONLY to see what Surv() produces:
+# We build the object here only to see what Surv() produces:
 survival_obj <- Surv(time = df$time_days, event = df$outcome)
 survival_obj # view the object: a "+" marks a censored person (e.g. 12+)
-
-# In practice you don't need to store it: in the models below you write
-# Surv(...) directly in the formula. It is shown here only for understanding.
 ```
 
 ## Kaplan-Meier curves
@@ -66,7 +67,7 @@ fit <- survfit(
 ggsurvplot(
   fit,
   data = df,
-  pval = TRUE, # show the log-rank test p-value
+  pval = TRUE, # log-rank test p-value: are the curves different overall?
   conf.int = TRUE, # show confidence bands around the curves
   risk.table = TRUE, # table below the figure: number at risk over time
   xlab = "Days since index", # axis labels
@@ -74,10 +75,18 @@ ggsurvplot(
 )
 ```
 
+**Matched with replacement?** Then the same person is on several rows. Add
+`cluster = pnr` to `survfit()`, so the confidence bands allow for the repeated
+person (robust standard errors), and drop `pval = TRUE`: the log-rank test
+treats every row as a different person, and `survdiff()` has no cluster
+argument. For a test of the difference between the curves, fit the clustered
+Cox model below with `exposure` as the only variable: its p-value for
+`exposure` uses the robust standard error.
+
 With simulated numbers the curves look like this (here the exposed drop faster,
 i.e. they get the outcome more often):
 
-![Kaplan-Meier curves with simulated data. `ggsurvplot()` typically also adds a risk table below the figure.](images/km_example.png)
+![Kaplan-Meier curves with simulated data, drawn without the confidence bands, p-value and risk table that the code above adds.](images/km_example.png)
 
 ::: {.callout-warning}
 ## Before you export a Kaplan-Meier curve
@@ -89,7 +98,9 @@ registers require 5; this guide uses 5, see [Output control and
 export](export.qmd#figures-and-curves)).
 In the tail of the curve, where few people are left, this usually fails: one way
 out is to cut the x-axis (`xlim =` in `ggsurvplot()`) where the number at risk
-falls below 5.
+falls below 5. Cutting the axis only deals with the tail: steps of fewer than 5
+events earlier in the curve are still there, so check them too before you
+export.
 
 One minus the Kaplan-Meier curve also overestimates the risk when a competing
 event (typically death) can preclude your outcome: see [Competing
@@ -117,7 +128,8 @@ risks. See [Reading your
 result](regression.qmd#read-the-output).
 
 **The difference with replacement.** If the comparison cohort is matched **with
-replacement** (or there is crossover), the same person appears several times and
+replacement** (or a comparison person later becomes exposed, crossover), the
+same person appears several times and
 the rows are not independent. Then you add one argument, `cluster = pnr`, to
 exactly the same model. It does not change the hazard ratio estimate; it
 replaces the standard errors with robust (sandwich) standard errors that allow
@@ -125,13 +137,13 @@ for the repeated person, so the confidence intervals are no longer too narrow. S
 as in [Regression](regression.qmd#clustered-standard-errors).
 
 ```r
-# With replacement (same person several times): the ONLY difference from the model above is cluster = pnr.
+# With replacement (same person several times): the only difference from the model above is cluster = pnr.
 coxph(
   Surv(time_days, outcome) ~ exposure + age + sex,
   data = df,
   cluster = pnr
 ) %>% # <- the only change: cluster on person id
-  tbl_regression(exponentiate = TRUE) # HR unchanged; only the CIs become correct (usually wider)
+  tbl_regression(exponentiate = TRUE) # HR unchanged; the CIs now allow for the repeated person (usually wider)
 ```
 
 Note the syntax: `coxph()` takes the cluster variable as an **argument** without
@@ -163,8 +175,8 @@ long each person has been followed since their own start date (that is
 - **calendar time**: if the calendar period itself matters (e.g. treatment that
   has changed over the years).
 
-Time since index is simplest; age-as-time-scale is often stronger when risk is
-driven heavily by age. Technically you choose the time scale via what you put in
+Time since index is simplest; age as time scale controls for age more finely
+when risk depends strongly on age. Technically you choose the time scale via what you put in
 as time in `Surv()`. With age as time scale, each person enters at their age at
 index (**delayed entry**), so `Surv()` needs both entry and exit age -
 `Surv(age_at_exit, outcome)` alone would count everyone as at risk from birth:
@@ -196,14 +208,28 @@ With register-sized data the test has the power to flag even a tiny departure,
 so a small p-value alone says little. Judge the plot: how much the curve slopes,
 and whether that changes what you would conclude.
 
-<details>
-<summary>What to do if the assumption is violated</summary>
+### If the assumption is violated
 
-If a variable violates the assumption, you can e.g. **stratify** on it (`+ strata(variable)` in the model, giving it its own baseline hazard) or **model a time-dependent effect** (let the effect change over follow-up).
+If a **covariate** violates the assumption (age, sex), you can **stratify** on it (`+ strata(variable)` in the model): it gets its own baseline hazard, and the model then gives no hazard ratio for it. Do not do that with the exposure, because its hazard ratio is the result you want.
+
+If the **exposure** violates it, you can let its effect change over follow-up: split each person's follow-up at a cut point and estimate one hazard ratio per period. `survSplit()` does the split; the survival package's vignette on time-dependent covariates (`vignette("timedep", package = "survival")`, section "Step functions", if your version of survival still includes it) shows the same approach.
+
+```r
+library(survival) # survSplit(), coxph()
+library(dplyr) # mutate()
+library(gtsummary) # tbl_regression()
+
+df_split <- survSplit(Surv(time_days, outcome) ~ ., data = df,
+                      cut = 365, episode = "period") %>% # one row per person per period; your cut point, in days
+  mutate(period = factor(period, labels = c("first year", "after first year")))
+
+coxph(Surv(tstart, time_days, outcome) ~ exposure:period + age + sex, data = df_split) %>% # add cluster = pnr if matched with replacement
+  tbl_regression(exponentiate = TRUE) # one hazard ratio for the exposure (0/1) per period
+```
+
+If you pick the cut point from the residual plot, a test of whether the periods differ is biased by that choice (the vignette makes the same caution), so say in your methods how you chose it.
 
 A third alternative is to **drop the hazard ratio** and use **RMST** (*restricted mean survival time*): the average event-free time within a fixed window (e.g. "months alive within 5 years"). You compare groups by the **difference in RMST**, measured in **time units** instead of a ratio, and it is valid even when PH is violated. In R: the `survRM2` package.
-
-</details>
 
 ## Competing risks {#competing-risks}
 
@@ -254,25 +280,36 @@ df <- df %>%
 
 You build `status_code` (0/1/2) from the dates - what happened *first*: 0 =
 censored (e.g. end of follow-up, emigrated or otherwise lost), 1 = outcome, 2 =
-death. The construction lives in [Calculate follow-up time, censoring date and event
-variable](joins.qmd#follow-up-time). The
-*number* you give censoring does not matter - what matters is that the censored
-level is listed **first** in `levels =` (which is why it is 0 here).
+death. The construction lives in [Competing risks: a status with three
+values](joins.qmd#competing-risks-status). The numbers themselves do not
+matter; what matters is that the censored value is listed **first** in
+`levels =`.
 
 ### 2. Describe the risk over time (CIF)
 
-**Instead of Kaplan-Meier**, use the **cumulative incidence function** (CIF,
-also called Aalen-Johansen). It allocates people correctly across the competing
-outcomes, so death no longer "steals" risk from the outcome. (This is about the
-*curve*; the regression itself is still done with Cox, see step 3.)
+**Instead of Kaplan-Meier**, estimate the **cumulative incidence function**
+(CIF) with the Aalen-Johansen estimator. It counts people who died as no longer
+able to get the outcome, instead of treating them as censored, so the curve no
+longer overestimates the risk. (This is about the *curve*; for regression, see
+step 3.)
 
 ```r
 # Surv(time, status) with the factor status -> cumulative incidence for EACH event type:
-cuminc(
+cif <- cuminc(
   Surv(time_days, status) ~ exposure, # one curve per exposure group
   data = df
-) # also gives Gray's test for a group difference
+)
+cif # the curves at default times, plus Gray's test: do the cumulative incidence curves differ between groups?
+
+# Cumulative incidence at 1 and 5 years, for each event type and group
+cif %>%
+  tidy(times = c(365, 1826)) %>% # times in days, like time_days
+  select(outcome, strata, time, estimate, conf.low, conf.high, n.risk, cum.event)
 ```
+
+`n.risk` and `cum.event` are table cells: the same small-cell rule applies as
+for a Kaplan-Meier curve (see [Output control and
+export](export.qmd#figures-and-curves)).
 
 ### 3. Regression: pick the model to match your question
 
@@ -281,9 +318,10 @@ There are two regression models, and they answer different questions:
 - **The rate of the outcome among those still alive and event-free:** run an
   ordinary Cox model and censor the competing event. You do that by setting the
   event to `status == "outcome"`: both censored and dead people then become "no
-  event". This is the *cause-specific* hazard, which is better suited to an
+  event". This is the *cause-specific* hazard, which may be better suited to an
   etiological question ([Lau, Cole & Gange
-  2009](https://doi.org/10.1093/aje/kwp107)).
+  2009](https://doi.org/10.1093/aje/kwp107); [Austin, Lee & Fine
+  2016](https://doi.org/10.1161/CIRCULATIONAHA.115.017719)).
 - **The cumulative incidence (absolute risk) of the outcome:** use
   **Fine-Gray** (`crr`), where the dead stay in the risk set. `crr` by default
   models the first event type after "censored" (here "outcome") and treats the
@@ -302,10 +340,18 @@ crr(Surv(time_days, status) ~ exposure + age + sex, data = df) %>%
   tbl_regression(exponentiate = TRUE) # -> subdistribution hazard ratio
 ```
 
+**Matched with replacement?** `cuminc()` and `crr()` have no cluster argument,
+so with the same person on several rows their confidence intervals and tests
+treat the rows as different people and can be too narrow. This affects the
+uncertainty, not the estimates. For intervals that allow for the repeated person,
+bootstrap by person (resample `pnr`, refit, repeat), or ask a statistician.
+
 Neither hazard ratio is a risk ratio. The subdistribution hazard ratio tells
 you the direction in which the exposure shifts the cumulative incidence (if the
-model fits), but not by how much; for the absolute risk, report the cumulative incidence (CIF) at
-fixed time points, for example at 1 and 5 years.
+model fits), but not by how much ([Austin & Fine
+2017](https://doi.org/10.1002/sim.7501)); for the absolute risk, report the
+cumulative incidence (CIF) at fixed time points, for example at 1 and 5 years,
+as in step 2.
 
 <details>
 <summary>Rule of thumb: which one do I pick?</summary>
@@ -321,6 +367,11 @@ a single value per person. It must be in **start/stop format** (one row per
 interval), built with `survival::tmerge()` and analysed with
 `coxph(Surv(tstart, tstop, outcome) ~ ...)`. The reshaping itself is in
 [Time-varying variables](time-varying.qmd).
+
+## Next step
+
+Take your curves and tables through [Output control and export](export.qmd)
+before they leave DST.
 
 ::: {.callout-tip title="Further information"}
 Further depth in *The Epidemiologist R Handbook*:
