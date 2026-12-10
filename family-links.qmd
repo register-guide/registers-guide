@@ -417,11 +417,15 @@ find everyone in BEF who has the same mother or father as someone in your
 cohort, and run the rule from Step 1 for them too.
 
 If your design needs biological siblings, use the groups from Step 2 to decide
-which children to keep, for example only children whose mother and father are
-both "presumed biological", and say so in your methods. A child with code
-11-18 or 35 for a parent is presumed not to be that parent's biological child
-(code 12 may concern the other parent), so do not count it as a biological
-sibling through that parent, even if you keep the "unknown" group.
+which children to keep, and say so in your methods. A child with code 11-18 or
+35 for a parent is presumed not to be that parent's biological child. Step 3c
+below drops such a child altogether, not only for that parent, because code 12
+may concern the other parent. It keeps the "unknown" group, and it also drops a
+child with a co-mother (code 14) from its maternal siblings. To keep only
+children whose mother and father are both "presumed biological", change the
+filter. The markers describe `mor1` and `far1`, so 3c also counts how often
+the parent from Step 1 is someone else; for those children the marker says
+nothing about the parent you use.
 
 ```r
 # Step 3: sibling pairs and their type ----------------------------------------
@@ -439,7 +443,28 @@ family_pnrs <- union(
 # 3b: the same rule as in Step 1, for the cohort and their siblings
 family <- parents_from_bef(union(cohort_pnrs, family_pnrs))
 
-# 3c: pairs of children with the same id in `key` (mor_id or far_id)
+# 3c (if your design needs biological siblings): Step 2's groups for everyone
+# in `family`, not only the cohort. A child with an adoption marker for either
+# parent is dropped for both parents, because code 12 may concern the other one
+adoption_groups <- c("presumed non-biological", "adopted, born abroad or before 1973")
+family_relation <- read_register("ftbarn") %>%
+  semi_join(tibble(pnr = family$pnr), by = "pnr", copy = TRUE) %>%
+  select(pnr, mor1, far1, mor_foed_adop, far_foed_adop) %>%
+  collect() %>%
+  mutate(
+    mother_relation = foed_adop_group(mor_foed_adop),
+    father_relation = foed_adop_group(far_foed_adop)
+  )
+
+family <- family %>%
+  left_join(family_relation, by = "pnr") %>%
+  # %in% is FALSE for NA, so a child with no FTBARN row stays, as "unknown"
+  filter(!mother_relation %in% adoption_groups, !father_relation %in% adoption_groups)
+
+# The markers describe mor1 and far1: how often is the parent from Step 1 someone else?
+count(family, same_mother_as_mor1 = mor_id == mor1, same_father_as_far1 = far_id == far1)
+
+# 3d: pairs of children with the same id in `key` (mor_id or far_id)
 pairs_by <- function(key) {
   a <- family %>% rename_with(~ paste0(.x, "_a"))
   b <- family %>% rename_with(~ paste0(.x, "_b"))
@@ -452,7 +477,7 @@ pairs_by <- function(key) {
     filter(pnr_a < pnr_b)
 }
 
-# 3d: the type of each pair. A pair found through both parents appears twice,
+# 3e: the type of each pair. A pair found through both parents appears twice,
 # with the same type, and distinct() keeps one.
 sibling_pairs <- bind_rows(pairs_by("mor_id"), pairs_by("far_id")) %>%
   mutate(
