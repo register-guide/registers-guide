@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-11">
 <meta name="description" content="Extract the date of the first outcome event after index from LPR hospital diagnoses, filtered to your cohort, for time-to-event register studies.">
 
 <title>Outcome dates from hospital diagnoses in Danish registers – Register Guide</title>
@@ -172,8 +172,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         </a>
     </div>
   </nav>
-  <div id="quarto-announcement" data-announcement-id="e880f7853e360563c35bd4980b16529c" class="alert alert-light hidden"><div class="quarto-announcement-content">
-<p>Last reviewed November 2026. Found something wrong or out of date? Use the feedback box on the page.</p>
+  <div id="quarto-announcement" data-announcement-id="0eafc382b1c023a1ba5941f24cfdaaa4" class="alert alert-light hidden"><div class="quarto-announcement-content">
+<p>Last reviewed December 2026. Found something wrong or out of date? Use the feedback box on the page.</p>
 </div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
 </header>
 <!-- content -->
@@ -663,7 +663,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 11, 2026</p>
     </div>
   </div>
   
@@ -687,7 +687,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <summary>
 Why you need death and emigration dates as well as the outcome
 </summary>
-<p>In a time-to-event study you follow each person from the index date until the outcome occurs, or until the outcome can no longer occur or be observed. A person who emigrates disappears from the Danish registers, and you cannot know whether they later developed the outcome, so you censor them on the emigration date. A person who dies can no longer develop the outcome. Follow-up ends at the earliest of outcome, death, emigration and end of study.</p>
+<p>In a time-to-event study you follow each person from the index date until the outcome occurs, or until the outcome can no longer occur or be observed. A person who emigrates disappears from the Danish registers, and you cannot know whether they later developed the outcome, so you censor them on the emigration date. A person who dies can no longer develop the outcome. Follow-up ends at the earliest of outcome, death, emigration, end of study and, for a comparison person who later becomes exposed, the day that happens (crossover).</p>
 <p>Death is therefore a competing event for any outcome other than death from all causes. Ending follow-up at death is fine when you estimate a cause-specific hazard ratio (does the exposure change the rate of the outcome?). But one minus Kaplan-Meier then overestimates the absolute risk, so for risks use the cumulative incidence. See <a href="./time-to-event.html#competing-risks">Competing risks</a>.</p>
 <p>The date of death comes from DOD (the register of deaths) and the date of emigration from VNDS (the migration register), both extracted on <a href="./death-and-emigration.html">Death and emigration</a>. Follow-up time is calculated from the outcome, death and emigration dates in <a href="./joins.html#follow-up-time">Calculate follow-up time, censoring date and event variable</a>.</p>
 </details>

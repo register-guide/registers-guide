@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-10">
+<meta name="dcterms.date" content="2026-12-11">
 <meta name="description" content="R code to extract diagnoses from the Danish National Patient Register (LPR2 and LPR3): one or several outcomes, a reusable function and one row per person.">
 
 <title>Extract diagnoses from LPR2 and LPR3 in R – Register Guide</title>
@@ -172,8 +172,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         </a>
     </div>
   </nav>
-  <div id="quarto-announcement" data-announcement-id="e880f7853e360563c35bd4980b16529c" class="alert alert-light hidden"><div class="quarto-announcement-content">
-<p>Last reviewed November 2026. Found something wrong or out of date? Use the feedback box on the page.</p>
+  <div id="quarto-announcement" data-announcement-id="0eafc382b1c023a1ba5941f24cfdaaa4" class="alert alert-light hidden"><div class="quarto-announcement-content">
+<p>Last reviewed December 2026. Found something wrong or out of date? Use the feedback box on the page.</p>
 </div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
 </header>
 <!-- content -->
@@ -676,7 +676,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2026</p>
+      <p class="date">December 11, 2026</p>
     </div>
   </div>
   
@@ -846,7 +846,7 @@ Does DST’s copy keep a contact out of both tables? A third check
 <section id="step-3-lpr2-psychiatric" class="level3">
 <h3 class="anchored" data-anchor-id="step-3-lpr2-psychiatric">Step 3: LPR2 psychiatric, only if you need F-codes</h3>
 <p><code>t_psyk_adm</code> + <code>t_psyk_diag</code>. Skip this step if your outcome is not an F-code.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># any_of(): rename the keys only if your delivery renamed them (v_cpr, k_recnum, v_recnum)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># any_of(): rename the keys only if your delivery kept Sundhedsdatastyrelsen's names (v_cpr, k_recnum, v_recnum)</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>psyk_adm  <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"t_psyk_adm"</span>)  <span class="sc">%&gt;%</span></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="fu">any_of</span>(<span class="fu">c</span>(<span class="at">pnr =</span> <span class="st">"v_cpr"</span>, <span class="at">recnum =</span> <span class="st">"k_recnum"</span>)))</span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>psyk_diag <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"t_psyk_diag"</span>) <span class="sc">%&gt;%</span></span>
@@ -1164,7 +1164,7 @@ Show the function (copy all of it into your script)
 <span id="cb17-57"><a href="#cb17-57" aria-hidden="true" tabindex="-1"></a>    }</span>
 <span id="cb17-58"><a href="#cb17-58" aria-hidden="true" tabindex="-1"></a>    uaf_last_year <span class="ot">&lt;-</span> <span class="fu">max</span>(uaf_years, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)                    <span class="co"># last year of the open tables</span></span>
 <span id="cb17-59"><a href="#cb17-59" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb17-60"><a href="#cb17-60" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Some deliveries rename the psychiatric keys (v_cpr, k_recnum, v_recnum).</span></span>
+<span id="cb17-60"><a href="#cb17-60" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Some deliveries keep Sundhedsdatastyrelsen's names for the psychiatric keys (v_cpr, k_recnum, v_recnum).</span></span>
 <span id="cb17-61"><a href="#cb17-61" aria-hidden="true" tabindex="-1"></a>  <span class="co"># any_of() renames them if they are there and does nothing if they are not.</span></span>
 <span id="cb17-62"><a href="#cb17-62" aria-hidden="true" tabindex="-1"></a>  psyk_adm  <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"t_psyk_adm"</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb17-63"><a href="#cb17-63" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rename</span>(<span class="fu">any_of</span>(<span class="fu">c</span>(<span class="at">pnr =</span> <span class="st">"v_cpr"</span>, <span class="at">recnum =</span> <span class="st">"k_recnum"</span>)))            <span class="co"># LPR2 psychiatric contacts</span></span>

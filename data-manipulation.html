@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-11">
 <meta name="description" content="Turn register extracts (LPR, LMDB, BEF) into one analysis-ready dataset in R: reduce each to one row per key (pnr, or pnr and index date), then join them onto the cohort.">
 
 <title>Assemble an analysis-ready dataset in R – Register Guide</title>
@@ -137,8 +137,8 @@ ul.task-list li input[type="checkbox"] {
         </a>
     </div>
   </nav>
-  <div id="quarto-announcement" data-announcement-id="e880f7853e360563c35bd4980b16529c" class="alert alert-light hidden"><div class="quarto-announcement-content">
-<p>Last reviewed November 2026. Found something wrong or out of date? Use the feedback box on the page.</p>
+  <div id="quarto-announcement" data-announcement-id="0eafc382b1c023a1ba5941f24cfdaaa4" class="alert alert-light hidden"><div class="quarto-announcement-content">
+<p>Last reviewed December 2026. Found something wrong or out of date? Use the feedback box on the page.</p>
 </div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
 </header>
 <!-- content -->
@@ -629,7 +629,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 11, 2026</p>
     </div>
   </div>
   
@@ -655,7 +655,7 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>Measured relative to the index date</strong> (an outcome after index, a covariate at baseline, comorbidity in a lookback window, costs during follow-up): carry <code>pnr</code> and <code>index_date</code> together, from the extraction to the join.</li>
 <li><strong>Belongs to the person, whatever the date</strong> (date of birth, sex, date of death): <code>pnr</code> alone.</li>
 </ul>
-<p>The reason is that the same <code>pnr</code> can be in your cohort several times, each time with its own index date: matched with replacement (once per matched set), a comparison person who later becomes exposed (crossover), or a control drawn for several cases or who later becomes a case. A value keyed on <code>pnr</code> alone is attached to all of those rows, including the ones where it was measured in the wrong window, and nothing warns you. When every <code>pnr</code> is in the cohort once, the two keys give the same result, so use <code>pnr</code> and <code>index_date</code> anyway: the code then keeps working if the design changes.</p>
+<p>The reason is that the same <code>pnr</code> can be in your cohort several times: matched with replacement (once per matched set), a comparison person who later becomes exposed (crossover), or a control drawn for several cases or who later becomes a case. The index date usually differs between those rows, but two matched sets can give the same person the same index date. A value keyed on <code>pnr</code> alone is attached to all of those rows, including the ones where it was measured in the wrong window, and nothing warns you. When every <code>pnr</code> is in the cohort once, the two keys give the same result, so use <code>pnr</code> and <code>index_date</code> anyway: the code then keeps working if the design changes.</p>
 <p>Some functions take a single id column, for example <code>survival::tmerge()</code> or <code>EpiForsk::charlson_score()</code>. For those, give each cohort row its own id first, <code>mutate(row_id = row_number())</code>, and join the result back on <code>row_id</code>.</p>
 </section>
 <section id="what-is-an-analysis-ready-dataset" class="level2">

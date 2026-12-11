@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-11">
 <meta name="description" content="Variable names for common Danish registers at Statistics Denmark (DST): BEF, DOD, DODSAARS, VNDS, LPR2, LPR3, SKS procedures, MFR, LMDB, UDDA, UDDF, FAIK, IND, AKM and the DRG registers.">
 
 <title>Overview of Danish registers at DST – Register Guide</title>
@@ -172,8 +172,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         </a>
     </div>
   </nav>
-  <div id="quarto-announcement" data-announcement-id="e880f7853e360563c35bd4980b16529c" class="alert alert-light hidden"><div class="quarto-announcement-content">
-<p>Last reviewed November 2026. Found something wrong or out of date? Use the feedback box on the page.</p>
+  <div id="quarto-announcement" data-announcement-id="0eafc382b1c023a1ba5941f24cfdaaa4" class="alert alert-light hidden"><div class="quarto-announcement-content">
+<p>Last reviewed December 2026. Found something wrong or out of date? Use the feedback box on the page.</p>
 </div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
 </header>
 <!-- content -->
@@ -711,7 +711,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 11, 2026</p>
     </div>
   </div>
   
@@ -1456,12 +1456,12 @@ All other columns (30)
 <li><span id="var-bef-civ_vfra"></span><strong><code>civ_vfra</code>:</strong> The date of the most recent change in marital status (marriage, divorce, death of spouse), not necessarily the wedding date. For people who have never married (civst U), DST sets it to the date of birth (the page says this applies “back to 2004”), so a filled-in civ_vfra is not an event. For immigrants it is only registered when the date is known and recognised by Danish authorities.</li>
 <li><span id="var-bef-ie_type"></span><strong><code>ie_type</code>:</strong> <span class="col-codes">Codes: <a href="#cs-bef-herkomst">Herkomst (origin)</a>.</span> Can change for the same person over time. A child born in Denmark whose parents were born in Denmark but kept a foreign citizenship is a descendant. If one of those parents becomes a Danish citizen, the child is reclassified as Danish origin. When no parent is known, a person born abroad is an immigrant, a person with a foreign citizenship is a descendant, and a person born in Denmark is of Danish origin. Read literally, the last two overlap for a person born in Denmark who is a foreign citizen, and DST does not say which applies. See: <a href="./immigrants-and-descendants.html#ie-type">Immigrants and descendants: immigrant, descendant or Danish origin</a>.</li>
 <li><span id="var-bef-foedreg_kode"></span><strong><code>foedreg_kode</code>:</strong> Not the place of birth for everyone. It is the authority that registered the birth: for births before 1 January 1978 the parish where the birth took place, and from 1978 the mother’s parish of residence. For immigrants it is a country code (5104-5902, 5999 unknown abroad). Danish code ranges include 0101-0961 for municipalities, 7001-9348 for parishes, 4601-4687 for recognised religious communities and 4999 for totally unknown. A blank or 0000 is replaced by the most recent known citizenship, and DST warns that some old, undocumented codes occur. This delivery stores the column as a number, which drops the leading zero of codes like 0101.</li>
-<li><span id="var-bef-van_vtil"></span><strong><code>van_vtil</code>:</strong> Ends December 2003 and is replaced by foerste_indvandring and seneste_indvandring. A study spanning 2003 has to read both, or it silently loses immigration dates on one side of the break. A move to Denmark is only registered in CPR when the stay is meant to last more than 3 months, or more than 6 months for Nordic and EU/EEA citizens. Shorter stays never reach BEF.</li>
+<li><span id="var-bef-van_vtil"></span><strong><code>van_vtil</code>:</strong> In BEF from December 1985 to December 2003, except 1996, where DST’s variable list has no van_vtil. From December 2004 the immigration dates are in foerste_indvandring and seneste_indvandring. A study spanning 2003 has to read both, or it silently loses immigration dates on one side of the break. A move to Denmark is only registered in CPR when the stay is meant to last more than 3 months, or more than 6 months for Nordic and EU/EEA citizens. Shorter stays never reach BEF.</li>
 <li><span id="var-bef-foerste_indvandring"></span><strong><code>foerste_indvandring</code>:</strong> Begins December 2004. Before that the information is in van_vtil.</li>
 <li><span id="var-bef-adresse_id"></span><strong><code>adresse_id</code>:</strong> Identifies a dwelling, so two people with the same value live at the same address. It is not a geographic coordinate and cannot be decoded into one.</li>
 </ul>
 </details>
-<p><em>No published source gives a data type for 1 of these 41 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
+<p><em>No published source gives a data type for 41 of these 41 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>pnr</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -1918,7 +1918,7 @@ All other columns (27)
 </ul>
 </details>
 <p><em>DST publishes no labels for 4 of these columns. Where the Label column is filled in anyway, it is this guide’s reading of the column name, not an official description.</em></p>
-<p><em>No published source gives a data type for 29 of these 35 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
+<p><em>No published source gives a data type for 30 of these 35 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>pnr</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -3839,7 +3839,7 @@ All other columns (43)
 <li><span id="var-lpr_adm-d_opdatdto"></span><strong><code>d_opdatdto</code>:</strong> Before 2005, the same fact (a contact’s last-update date) lived in its own table, LPR_OPDTDTO, covering 2000-2004 - not covered in this guide since Sundhedsdatastyrelsen’s own LPR documentation (esundhed.dk, table t_opdatdto) confirms the fact simply moved onto lpr_adm from 2005 onward. A study needing this fact before 2005 has no column to read it from; DST’s order list shows no earlier source. From 2005. Sundhedsdatastyrelsen keeps the update dates for 2000-2004 in a separate table (t_opdatdto).</li>
 </ul>
 </details>
-<p><em>No published source gives a data type for 20 of these 52 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
+<p><em>No published source gives a data type for 21 of these 52 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>recnum</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -4102,7 +4102,7 @@ All other columns (3)
 <li><span id="var-lpr_diag-c_diagmod"></span><strong><code>c_diagmod</code>:</strong> <span class="col-codes">Codes: <a href="#cs-lpr_diag-c_diagmod">Diagnosemodifikator (LPR2 c_diagmod)</a>.</span> Modifier for the ICD-8 era, for example ‘obs. pro.’ or ‘ej befundet’ (not found). A diagnosis with such a modifier was suspected and not confirmed, so check this column before counting pre-1994 diagnoses as cases.</li>
 </ul>
 </details>
-<p><em>No published source gives a data type for 5 of these 8 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
+<p><em>No published source gives a data type for 6 of these 8 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>recnum</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -4530,7 +4530,7 @@ All other columns (38)
 <li><span id="var-uaf_adm-c_sex"></span><strong><code>c_sex</code>:</strong> <span class="col-codes">Codes: <a href="#cs-uaf_adm-sex_lpr">Koen in LPR2 (c_sex)</a>.</span> The coding changes in 2005, from 1/2 to M/K. Prefer koen from BEF for a study variable.</li>
 </ul>
 </details>
-<p><em>No published source gives a data type for 14 of these 46 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
+<p><em>No published source gives a data type for 15 of these 46 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>recnum</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -4731,7 +4731,7 @@ All other columns (3)
 <li><span id="var-uaf_diag-c_tildiag"></span><strong><code>c_tildiag</code>:</strong> An add-on code to the diagnosis in c_diag on the same row. Almost any SKS code can be used as an add-on, so it is not necessarily a diagnosis (Sundhedsdatastyrelsen documents this for the same field in lpr_diag).</li>
 </ul>
 </details>
-<p><em>No published source gives a data type for 4 of these 7 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
+<p><em>No published source gives a data type for 5 of these 7 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>recnum</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -5684,6 +5684,7 @@ All other columns (43)
 </ul>
 </details>
 <p><em>DST publishes no labels for 53 of these columns. Where the Label column is filled in anyway, it is this guide’s reading of the column name, not an official description.</em></p>
+<p><em>No published source gives a data type for 54 of these 54 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>dw_ek_kontakt</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -5862,6 +5863,7 @@ All other columns (6)
 </ul>
 </details>
 <p><em>DST publishes no labels for 11 of these columns. Where the Label column is filled in anyway, it is this guide’s reading of the column name, not an official description.</em></p>
+<p><em>No published source gives a data type for 12 of these 12 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>dw_ek_kontakt</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -6034,7 +6036,7 @@ All other columns (5)
 <li><span id="var-lpr_sksopr-v_otime"></span><strong><code>v_otime</code>:</strong> Hour (0-23) of the start time, from 1998.</li>
 </ul>
 </details>
-<p><em>No published source gives a data type for 8 of these 12 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
+<p><em>No published source gives a data type for 9 of these 12 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>recnum</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -6196,7 +6198,7 @@ All other columns (8)
 <li><span id="var-lpr_sksube-v_otime"></span><strong><code>v_otime</code>:</strong> Hour (0-23) of the start time, from 1999.</li>
 </ul>
 </details>
-<p><em>No published source gives a data type for 8 of these 12 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
+<p><em>No published source gives a data type for 9 of these 12 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>recnum</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -6964,7 +6966,7 @@ All other columns (55)
 <li><span id="var-lmdb-tska"></span><strong><code>tska</code>:</strong> The regional medicine subsidy in kroner including VAT. Pharmacies give the regions a 1.72 percent discount (excluding VAT), so Sundhedsdatastyrelsen says to multiply by 0.98624 to get the regions’ actual expense. Should be 0 for subsidy-eligible purchases below the subsidy threshold, but is not always.</li>
 </ul>
 </details>
-<p><em>No published source gives a data type for 28 of these 65 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
+<p><em>No published source gives a data type for 33 of these 65 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>pnr</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -7198,7 +7200,7 @@ All other columns (13)
 <li><span id="var-udda-ig_vfra"></span><strong><code>ig_vfra</code>:</strong> Pairs with udd: this is when the ongoing education began. An education with a start and no completion is either still running or was interrupted, and the register does not distinguish the two.</li>
 </ul>
 </details>
-<p><em>No published source gives a data type for 17 of these 18 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
+<p><em>No published source gives a data type for 18 of these 18 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>pnr</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -8061,7 +8063,7 @@ All other columns (80)
 <li><span id="var-faik-famvirkoverskud"></span><strong><code>famvirkoverskud</code>:</strong> Discontinued in 2013 and replaced by famvirkoverskud_13, which is the net profit after interest in the business, so the two are not the same quantity.</li>
 </ul>
 </details>
-<p><em>No published source gives a data type for 67 of these 87 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
+<p><em>No published source gives a data type for 87 of these 87 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>familie_id</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -9992,7 +9994,7 @@ All other columns (236)
 </ul>
 </details>
 <p><em>DST publishes no labels for 2 of these columns. Where the Label column is filled in anyway, it is this guide’s reading of the column name, not an official description.</em></p>
-<p><em>No published source gives a data type for 244 of these 245 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
+<p><em>No published source gives a data type for 245 of these 245 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>pnr</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -10453,7 +10455,7 @@ All other columns (41)
 <li><span id="var-akm-omfang"></span><strong><code>omfang</code>:</strong> <span class="col-codes">Codes: <a href="#cs-akm-omfang">Omfang af skattepligt (AKM/Indkomst)</a>.</span> DST flags a data break within this variable: before 2010 the set of values depends on who was in the tax authority’s final assessment register that year. Code 1 is the population DST publishes on (at least 15 at year end, fully taxable all year, resident in Denmark at the start and end of the year). Code 5 (dead and not assessed) exists only from 2002; before that those people have code 2.</li>
 </ul>
 </details>
-<p><em>No published source gives a data type for 46 of these 47 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
+<p><em>No published source gives a data type for 47 of these 47 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>pnr</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -10570,7 +10572,7 @@ Value sets for the coded columns (11)
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Three eras, three different data models.</strong> For 1973-1996 DST holds two closed registers, <code>lprmfrlf</code> (“Levendefødte ud fra LPR”, live births) and <code>lprmfrdf</code> (“Dødfødte ud fra LPR”, stillbirths), with their own column names (gestational age in completed weeks from 1978, <code>v_svlangde</code>; before 1978 only term and preterm groups, see <a href="./pregnancy-and-birth.html#early-years">Births before 1978</a>), not covered on this page; the fertility datasets <a href="#ftbarn"><code>ftbarn</code>/<code>ftforael</code>/<code>ftnaevn</code></a> also cover these years. 1997-2018 is the <code>mfr</code> table below, with <a href="#mfr-markers">marker sub-cuts</a> and stillbirths in <a href="#mfrdfoed"><code>mfrdfoed</code></a>; 2019 onwards is <a href="#mfr-nyfoedte"><code>mfr_nyfoedte</code></a> plus ten satellite tables. The population changes in 2019 as well. What that means for an analysis is on <a href="./pregnancy-and-birth.html#tables">Pregnancy and birth variables</a>.</p>
+<p><strong>Three eras, three different data models.</strong> Before 1997 DST holds two closed registers, <code>lprmfrlf</code> (“Levendefødte ud fra LPR”, live births) and <code>lprmfrdf</code> (“Dødfødte ud fra LPR”, stillbirths), with their own column names (gestational age in completed weeks from 1978, <code>v_svlangde</code>; before 1978 only term and preterm groups, see <a href="./pregnancy-and-birth.html#early-years">Births before 1978</a>), not covered on this page; the fertility datasets <a href="#ftbarn"><code>ftbarn</code>/<code>ftforael</code>/<code>ftnaevn</code></a> also cover these years. DST’s variable lists for <code>lprmfrlf</code> and <code>lprmfrdf</code> document only the 1996 version, so check which birth years your delivery holds. 1997-2018 is the <code>mfr</code> table below, with <a href="#mfr-markers">marker sub-cuts</a> and stillbirths in <a href="#mfrdfoed"><code>mfrdfoed</code></a>; 2019 onwards is <a href="#mfr-nyfoedte"><code>mfr_nyfoedte</code></a> plus ten satellite tables. The population changes in 2019 as well. What that means for an analysis is on <a href="./pregnancy-and-birth.html#tables">Pregnancy and birth variables</a>.</p>
 </div>
 </div>
 </div>
@@ -11592,7 +11594,7 @@ All other columns (31)
 <li><span id="var-ftbarn-far_foed_adop"></span><strong><code>far_foed_adop</code>:</strong> <span class="col-codes">Codes: <a href="#cs-ftbarn-foed_adop">Forælderrelation (MOR_FOED_ADOP, FAR_FOED_ADOP)</a>.</span> Whether the registers point to an adoptive or other non-biological relation between far1 and the child. Codes 21-23 are a presumed biological relation. It is presumed, and the variable cannot be used to count adoptions. Code 14 is not an adoption: it marks a parent of the other sex than the column. Unknown (99) for children born 2019-2023 in version 2, and other values by mistake in version 1, so check <code>version</code>. See: <a href="./family-links.html#adoption">Family links: check for adoption with FTBARN</a>.</li>
 </ul>
 </details>
-<p><em>No published source gives a data type for 33 of these 34 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
+<p><em>No published source gives a data type for 34 of these 34 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>pnr</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -12768,6 +12770,7 @@ All other columns (64)
 <li><span id="var-mfr_nyfoedte-kilde_far"></span><strong><code>kilde_far</code>:</strong> <span class="col-codes">Codes: <a href="#cs-mfr_nyfoedte-mfr_kilde_forael">Kilde_Mor / Kilde_Far (MFR 2019+, source of the parent’s record)</a>.</span> “9 = Uoplyst” (unknown paternity) is a real, common value here, not a data-quality problem to filter out - see the <code>mfr_kilde_forael</code> code system.</li>
 </ul>
 </details>
+<p><em>No published source gives a data type for 71 of these 71 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>cprnummer_barn</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -13080,6 +13083,7 @@ All other columns (29)
 <li><span id="var-mfr_barn_forloeb-prioriteretfoedselsanmeldelse"></span><strong><code>prioriteretfoedselsanmeldelse</code>:</strong> When a child has more than one candidate birth contact, only one is “prioritised” into Nyfoedte’s own columns. Filter to <code>== 1</code> to match exactly what Nyfoedte itself reports; the other rows are real but describe contacts Sundhedsdatastyrelsen did not choose as the authoritative birth record.</li>
 </ul>
 </details>
+<p><em>No published source gives a data type for 30 of these 30 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>dw_ek_nyfoedt</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -13340,6 +13344,7 @@ All other columns (29)
 <li><span id="var-mfr_mor_forloeb-prioriteretfoedselsanmeldelse"></span><strong><code>prioriteretfoedselsanmeldelse</code>:</strong> Filter to <code>== 1</code> to reproduce Nyfoedte’s own choice of birth contact, same logic as MFR_BARN_FORLOEB.</li>
 </ul>
 </details>
+<p><em>No published source gives a data type for 30 of these 30 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>dw_ek_foedsel</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -13656,6 +13661,7 @@ All other columns (37)
 <li><span id="var-mfr_barn_kontakter-dw_ek_kontakt"></span><strong><code>dw_ek_kontakt</code>:</strong> Same key space as lpr_a_kontakt’s dw_ek_kontakt: a birth-related contact found here should also be findable there, if you need LPR detail this satellite table does not carry.</li>
 </ul>
 </details>
+<p><em>No published source gives a data type for 39 of these 39 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>dw_ek_nyfoedt</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -13955,6 +13961,7 @@ All other columns (33)
 <li><span id="var-mfr_mor_kontakter-prioriteretfoedselsanmeldelse"></span><strong><code>prioriteretfoedselsanmeldelse</code>:</strong> Filter to <code>== 1</code> to reproduce Nyfoedte’s own choice, same logic as the other satellite tables.</li>
 </ul>
 </details>
+<p><em>No published source gives a data type for 35 of these 35 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>dw_ek_foedsel</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -14173,6 +14180,7 @@ All other columns (18)
 <li><span id="var-mfr_barn_diagnoser-prioriteretfoedselsanmeldelse"></span><strong><code>prioriteretfoedselsanmeldelse</code>:</strong> Filter to <code>== 1</code> to reproduce Nyfoedte’s own choice, same logic as the other satellite tables.</li>
 </ul>
 </details>
+<p><em>No published source gives a data type for 21 of these 21 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>dw_ek_nyfoedt</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -14382,6 +14390,7 @@ All other columns (18)
 <li><span id="var-mfr_mor_diagnoser-prioriteretfoedselsanmeldelse"></span><strong><code>prioriteretfoedselsanmeldelse</code>:</strong> Filter to <code>== 1</code> to reproduce Nyfoedte’s own choice, same logic as the other satellite tables.</li>
 </ul>
 </details>
+<p><em>No published source gives a data type for 21 of these 21 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>dw_ek_foedsel</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -14692,6 +14701,7 @@ All other columns (34)
 <li><span id="var-mfr_barn_procedurer-prioriteretfoedselsanmeldelse"></span><strong><code>prioriteretfoedselsanmeldelse</code>:</strong> Filter to <code>== 1</code> to reproduce Nyfoedte’s own choice, same logic as the other satellite tables.</li>
 </ul>
 </details>
+<p><em>No published source gives a data type for 37 of these 37 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>dw_ek_nyfoedt</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -15004,6 +15014,7 @@ All other columns (34)
 <li><span id="var-mfr_mor_procedurer-prioriteretfoedselsanmeldelse"></span><strong><code>prioriteretfoedselsanmeldelse</code>:</strong> Filter to <code>== 1</code> to reproduce Nyfoedte’s own choice, same logic as the other satellite tables.</li>
 </ul>
 </details>
+<p><em>No published source gives a data type for 37 of these 37 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>dw_ek_foedsel</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -15305,6 +15316,7 @@ All other columns (32)
 <li><span id="var-mfr_barn_resultater-prioriteretfoedselsanmeldelse"></span><strong><code>prioriteretfoedselsanmeldelse</code>:</strong> Filter to <code>== 1</code> to reproduce Nyfoedte’s own choice, same logic as the other satellite tables.</li>
 </ul>
 </details>
+<p><em>No published source gives a data type for 34 of these 34 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>dw_ek_nyfoedt</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -15581,6 +15593,7 @@ All other columns (31)
 <li><span id="var-mfr_mor_resultater-prioriteretfoedselsanmeldelse"></span><strong><code>prioriteretfoedselsanmeldelse</code>:</strong> Filter to <code>== 1</code> to reproduce Nyfoedte’s own choice, same logic as the other satellite tables.</li>
 </ul>
 </details>
+<p><em>No published source gives a data type for 33 of these 33 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>dw_ek_foedsel</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -15779,7 +15792,7 @@ All 19 marker sub-cuts
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>DST gives no label or value definition for any column here</strong>, the same thinness as <code>MFRHJMFO</code>. Do not confuse this with <code>lprmfrdf</code> (“Dødfødte ud fra LPR”), DST’s closed stillbirth register for 1973-1996, not covered on this page.</p>
+<p><strong>DST gives no label or value definition for any column here</strong>, the same thinness as <code>MFRHJMFO</code>. Do not confuse this with <code>lprmfrdf</code> (“Dødfødte ud fra LPR”), DST’s closed stillbirth register from before 1997 (its variable list documents only 1996), not covered on this page.</p>
 </div>
 </div>
 </div>
@@ -16493,7 +16506,7 @@ All other columns (15)
 <li><span id="var-sysi-sikrekom"></span><strong><code>sikrekom</code>:</strong> <span class="col-codes">Codes: <a href="#cs-sysi-kom">Kommunekode (municipality code)</a>.</span></li>
 </ul>
 </details>
-<p><em>No published source gives a data type for 21 of these 22 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
+<p><em>No published source gives a data type for 22 of these 22 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>pnr</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -16745,7 +16758,7 @@ All other columns (17)
 <li><span id="var-sssy-behandlingsdato"></span><strong><code>behandlingsdato</code>:</strong> Only from 2021, and DST publishes neither a label nor a description for it. The name suggests a treatment date, but that is a reading of the name. Before 2021 the register has no contact date at all, only honuge and afrper, which are billing periods.</li>
 </ul>
 </details>
-<p><em>No published source gives a data type for 6 of these 25 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
+<p><em>No published source gives a data type for 25 of these 25 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>pnr</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -16882,7 +16895,7 @@ All other columns (5)
 <li><span id="var-ssko-koenimp"></span><strong><code>koenimp</code>:</strong> <span class="col-codes">Codes: <a href="#cs-ssko-koen">Køn (sex)</a>.</span> Imputed where the source was missing, so it is not identical to koen in BEF. Prefer BEF when you need sex as a study variable.</li>
 </ul>
 </details>
-<p><em>No published source gives a data type for 7 of these 8 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
+<p><em>No published source gives a data type for 8 of these 8 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>pnr</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>
@@ -17014,7 +17027,7 @@ All other columns (4)
 <li><span id="var-syst-kommune"></span><strong><code>kommune</code>:</strong> <span class="col-codes">Codes: <a href="#cs-syst-kom">Kommunekode (municipality code)</a>.</span> All years are before the 2007 municipal reform, so these are the old municipality codes. The same number can mean a different municipality after 2007.</li>
 </ul>
 </details>
-<p><em>No published source gives a data type for 7 of these 8 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
+<p><em>No published source gives a data type for 8 of these 8 columns, so the Type column is our own assumption. Check with <code>sapply(class)</code> on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</em></p>
 <p><strong>Join key:</strong> <code>pnr</code>.</p>
 <p><strong>Joins to other registers:</strong></p>
 <ul>

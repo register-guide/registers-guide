@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-11">
 <meta name="description" content="Write reproducible R code for register research: one script per step, run top to bottom, clear names, functions, early data checks and RAM use on DST.">
 
 <title>Good R code practice for register research – Register Guide</title>
@@ -172,8 +172,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         </a>
     </div>
   </nav>
-  <div id="quarto-announcement" data-announcement-id="e880f7853e360563c35bd4980b16529c" class="alert alert-light hidden"><div class="quarto-announcement-content">
-<p>Last reviewed November 2026. Found something wrong or out of date? Use the feedback box on the page.</p>
+  <div id="quarto-announcement" data-announcement-id="0eafc382b1c023a1ba5941f24cfdaaa4" class="alert alert-light hidden"><div class="quarto-announcement-content">
+<p>Last reviewed December 2026. Found something wrong or out of date? Use the feedback box on the page.</p>
 </div><i class="bi bi-x-lg quarto-announcement-action"></i></div>
 </header>
 <!-- content -->
@@ -677,7 +677,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 11, 2026</p>
     </div>
   </div>
   
@@ -1079,10 +1079,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="mind-your-ram" class="level2">
 <h2 class="anchored" data-anchor-id="mind-your-ram">11. Mind your RAM in the shared environment</h2>
-<p>On Forskermaskinen, the servers of DST’s shared research environment, all users share the same RAM (working memory). R loads data directly into RAM, so a single large extraction can slow the server for everyone. That is why DST <strong>automatically closes processes</strong> (RStudio sessions, jobs, etc.) when memory is close to full, and if your session is closed, you can lose unsaved work. DST does not state in its <a href="https://www.dst.dk/Site/Dst/SingleFiles/GetArchiveFile.aspx?fi=4500415120635&amp;fo=0&amp;ext=forskning">RAM guide</a> (PDF in Danish, with code examples in R, Python and Stata) at what level this happens, so do not plan around a fixed limit.</p>
+<p>On Forskermaskinen, the servers of DST’s shared research environment, all users share the same RAM (working memory). R loads data directly into RAM, so a single large extraction can slow the server for everyone. That is why DST <strong>automatically closes processes</strong> (RStudio sessions, jobs, etc.) when memory is close to full (<a href="https://www.dst.dk/Site/Dst/SingleFiles/GetArchiveFile.aspx?fi=4500415120635&amp;fo=0&amp;ext=forskning">RAM guide</a>, PDF in Danish, with code examples in R, Python and Stata), and if your session is closed, you can lose unsaved work. On the shared application servers you are logged off above 250 GB of RAM, and when a server has under 10% free RAM, the user with the largest use is logged off even below 250 GB (<a href="https://www.dst.dk/ext/2641233193/0/forskning/Arbejde-paa-Forskermaskinen-(pdf)--pdf">Arbejde på Forskermaskinen</a>, PDF in Danish, August 2026, p.&nbsp;5).</p>
 <p><strong>Slow code, or a session that was closed?</strong> Check these in this order:</p>
 <ol type="1">
-<li><strong>Are the registers in parquet, and read lazily?</strong> A SAS file can be cut by column and by its first rows (<code>read_sas(col_select =, n_max =)</code>), but not filtered on values, so to keep only your cohort you normally read every row into RAM first; parquet is read only as far as you ask (<a href="./file-formats.html#lazy-vs-full">Lazy or full loading</a>). Only SAS files on your project? <a href="./parquet-and-fastreg.html#convert-sas-to-parquet">Convert them to parquet</a>.</li>
+<li><strong>Are the registers in parquet, and read lazily?</strong> A SAS file can be cut by column and by its first rows (<code>read_sas(col_select =, n_max =)</code>), but not filtered on values, so to keep only your cohort you normally read every row into RAM first; parquet opened with <code>read_register()</code> or <code>open_dataset()</code> is read only as far as you ask (<a href="./file-formats.html#lazy-vs-full">Lazy or full loading</a>). Only SAS files on your project? <a href="./parquet-and-fastreg.html#convert-sas-to-parquet">Convert them to parquet</a>.</li>
 <li><strong>Do you filter and select before <code>collect()</code>?</strong> Only what is left at <code>collect()</code> reaches R (<a href="./extraction-step-by-step.html#filter-before-collect">Filter rows and select columns before <code>collect()</code></a>).</li>
 <li><strong>Do you join two large registers?</strong> Join them inside DuckDB, before anything reaches R (<a href="./parquet-and-fastreg.html#duckdb-views">Several registers on one DuckDB connection</a>).</li>
 <li><strong>Are old objects still in memory?</strong> Remove them as you go, and find the largest ones (below, and <a href="#see-ram-in-r">Seeing your memory use from inside R</a>).</li>
