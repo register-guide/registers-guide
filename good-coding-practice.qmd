@@ -566,10 +566,10 @@ happens, so do not plan around a fixed limit.
 1. **Are the registers in parquet, and read lazily?** A SAS file can be cut by
    column and by its first rows (`read_sas(col_select =, n_max =)`), but not
    filtered on values, so to keep only your cohort you normally read every row
-   into RAM first; parquet is read only as far as you ask
-   ([Lazy or full loading](file-formats.qmd#lazy-vs-full)). Only SAS files on
-   your project? [Convert them to
-   parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet).
+   into RAM first; parquet opened with `read_register()` or `open_dataset()`
+   is read only as far as you ask ([Lazy or full
+   loading](file-formats.qmd#lazy-vs-full)). Only SAS files on your project?
+   [Convert them to parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet).
 2. **Do you filter and select before `collect()`?** Only what is left at
    `collect()` reaches R ([Filter rows and select columns before
    `collect()`](extraction-step-by-step.qmd#filter-before-collect)).
