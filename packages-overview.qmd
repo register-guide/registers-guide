@@ -634,8 +634,9 @@ summary(clust)   # summarise clusters
 
 **[`famnet`](https://github.com/lwjohnst86/famnet)** *(GitHub, experimental)*:
 identifies family relationships from person IDs: given a dataset with PersonID,
-FatherID and MotherID, `fmn_siblings()` finds all sibling pairs with
-relationship type. Relevant for family linkage across generations in Danish
+FatherID and MotherID, `fmn_siblings()` lists everyone who shares a mother or
+a father with each person, all labelled `sibling`, so it does not tell full
+and half siblings apart. Relevant for family linkage across generations in Danish
 register data. By Luke Johnston.
 
 **[`plotsurv`](https://github.com/zheer-kejlberg/plotsurv)** *(GitHub, not on
@@ -664,7 +665,7 @@ Tools from the [analysis section](analysis.qmd) beyond `survival` and
   | `sandwich`, `lmtest`                                                                                   | cluster-robust standard errors                         | [Regression](regression.qmd#clustered-standard-errors) |
   | [`rms`](https://cran.r-project.org/package=rms)                                                        | flexible regression modelling with splines             | [Regression](regression.qmd#splines)                     |
   | [`survRM2`](https://cran.r-project.org/package=survRM2)                                                | restricted mean survival time, RMST (when proportional hazards is violated) | [Time-to-event](time-to-event.qmd)                       |
-  | [`SCCS`](https://cran.r-project.org/package=SCCS)                                                      | self-controlled case series                            | [Self-controlled designs](special-designs.qmd)           |
+  | [`SCCS`](https://cran.r-project.org/package=SCCS)                                                      | self-controlled case series                            | [Self-controlled and sibling designs](special-designs.qmd) |
   | [`CMAverse`](https://bs1125.github.io/CMAverse/)                                                       | causal mediation analysis                              | [Regression](regression.qmd)                             |
   | [`pwr`](https://cran.r-project.org/package=pwr)                                                        | power and sample size                                  | [Plan your study](plan-your-study.qmd)                    |
   | [`survminer`](https://cran.r-project.org/package=survminer)                                            | Kaplan-Meier curves with a risk table                  | [Time-to-event](time-to-event.qmd)                       |

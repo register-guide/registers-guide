@@ -136,6 +136,14 @@ see_also_links <- function(sa) {
 # coded column can link to what its codes are.
 cs_id <- function(reg_id, cid) tolower(paste0("cs-", reg_id, "-", cid))
 
+# A type counts as published only when the schema names where it comes from
+# (type_source). DST publishes no types (schema/README.md, "Types"), so a type
+# without a type_source is our reading of the column name, whether or not the
+# column says type_inferred. Find a variable uses the same rule.
+type_unverified <- function(x) {
+  isTRUE(x$provenance$type_inferred) || !nzchar(x$provenance$type_source %||% "")
+}
+
 # A column gets a note if it has a reader_note, a see_also or a code system.
 has_note <- function(x) {
   !is.null(x$reader_note) || length(x$see_also) > 0 || !is.null(x$code_system)
@@ -260,8 +268,7 @@ build_register <- function(id, schema = load_schema()) {
       "the column name, not an official description.*"), "")
   }
 
-  inferred <- sum(vapply(reg$columns,
-    function(x) isTRUE(x$provenance$type_inferred), logical(1)))
+  inferred <- sum(vapply(reg$columns, type_unverified, logical(1)))
   if (inferred > 0) {
     out <- c(out, paste0(
       "*No published source gives a data type for ", inferred, " of these ",
@@ -540,7 +547,7 @@ build_variable_index <- function(schema = load_schema()) {
           paste0('"type":', json_string(cl$type)),
           paste0('"role":', json_string(cl$role)),
           paste0('"key":', if (isTRUE(cl$key)) "true" else "false"),
-          paste0('"type_inferred":', if (isTRUE(cl$provenance$type_inferred)) "true" else "false"),
+          paste0('"type_inferred":', if (type_unverified(cl)) "true" else "false"),
           paste0('"coverage":', cov),
           paste0('"code_system":', json_string(cl$code_system)),
           paste0('"note":', json_string(if (is.null(cl$reader_note)) NULL

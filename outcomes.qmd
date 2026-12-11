@@ -36,7 +36,7 @@ not need this page.
 <details>
 <summary>Why you need death and emigration dates as well as the outcome</summary>
 
-In a time-to-event study you follow each person from the index date until the outcome occurs, or until the outcome can no longer occur or be observed. A person who emigrates disappears from the Danish registers, and you cannot know whether they later developed the outcome, so you censor them on the emigration date. A person who dies can no longer develop the outcome. Follow-up ends at the earliest of outcome, death, emigration and end of study.
+In a time-to-event study you follow each person from the index date until the outcome occurs, or until the outcome can no longer occur or be observed. A person who emigrates disappears from the Danish registers, and you cannot know whether they later developed the outcome, so you censor them on the emigration date. A person who dies can no longer develop the outcome. Follow-up ends at the earliest of outcome, death, emigration, end of study and, for a comparison person who later becomes exposed, the day that happens (crossover).
 
 Death is therefore a competing event for any outcome other than death from all causes. Ending follow-up at death is fine when you estimate a cause-specific hazard ratio (does the exposure change the rate of the outcome?). But one minus Kaplan-Meier then overestimates the absolute risk, so for risks use the cumulative incidence. See [Competing risks](time-to-event.qmd#competing-risks).
 

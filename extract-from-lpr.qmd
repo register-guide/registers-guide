@@ -317,7 +317,7 @@ lpr3_dm <- lpr3_k %>%
 `t_psyk_adm` + `t_psyk_diag`. Skip this step if your outcome is not an F-code.
 
 ```r
-# any_of(): rename the keys only if your delivery renamed them (v_cpr, k_recnum, v_recnum)
+# any_of(): rename the keys only if your delivery kept Sundhedsdatastyrelsen's names (v_cpr, k_recnum, v_recnum)
 psyk_adm  <- read_register("t_psyk_adm")  %>%
   rename(any_of(c(pnr = "v_cpr", recnum = "k_recnum")))
 psyk_diag <- read_register("t_psyk_diag") %>%
@@ -748,7 +748,7 @@ get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, icd8_codes = NULL,
     }
     uaf_last_year <- max(uaf_years, na.rm = TRUE)                    # last year of the open tables
   }
-  # Some deliveries rename the psychiatric keys (v_cpr, k_recnum, v_recnum).
+  # Some deliveries keep Sundhedsdatastyrelsen's names for the psychiatric keys (v_cpr, k_recnum, v_recnum).
   # any_of() renames them if they are there and does nothing if they are not.
   psyk_adm  <- read_register("t_psyk_adm") %>%
     rename(any_of(c(pnr = "v_cpr", recnum = "k_recnum")))            # LPR2 psychiatric contacts

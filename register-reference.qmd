@@ -653,14 +653,15 @@ per child, so a mother of three has three rows; the register is keyed on the
 child through `cpr_barn`.
 
 ::: {.callout-important}
-**Three eras, three different data models.** For 1973-1996 DST holds two
+**Three eras, three different data models.** Before 1997 DST holds two
 closed registers, `lprmfrlf` ("Levendefødte ud fra LPR", live births) and
 `lprmfrdf` ("Dødfødte ud fra LPR", stillbirths), with their own column names
 (gestational age in completed weeks from 1978, `v_svlangde`; before 1978 only
 term and preterm groups, see [Births before
 1978](pregnancy-and-birth.qmd#early-years)), not covered on this page; the
 fertility datasets [`ftbarn`/`ftforael`/`ftnaevn`](#ftbarn) also cover these
-years. 1997-2018 is the `mfr` table below, with [marker sub-cuts](#mfr-markers) and stillbirths in
+years. DST's variable lists for `lprmfrlf` and `lprmfrdf` document only the
+1996 version, so check which birth years your delivery holds. 1997-2018 is the `mfr` table below, with [marker sub-cuts](#mfr-markers) and stillbirths in
 [`mfrdfoed`](#mfrdfoed); 2019 onwards is [`mfr_nyfoedte`](#mfr-nyfoedte) plus ten
 satellite tables. The population changes in 2019 as well. What that means for
 an analysis is on [Pregnancy and birth
@@ -886,8 +887,8 @@ your own delivery before you count births.
 ::: {.callout-warning}
 **DST gives no label or value definition for any column here**, the same
 thinness as `MFRHJMFO`. Do not confuse this with `lprmfrdf` ("Dødfødte ud
-fra LPR"), DST's closed stillbirth register for 1973-1996, not covered on this
-page.
+fra LPR"), DST's closed stillbirth register from before 1997 (its variable
+list documents only 1996), not covered on this page.
 :::
 
 {{< include _generated/mfrdfoed-columns.md >}}
