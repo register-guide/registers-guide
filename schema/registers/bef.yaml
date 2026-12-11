@@ -628,14 +628,19 @@ columns:
     origin: dst
     coverage: {from: 1985-12, to: 2003-12}
     provenance:
-      source_url: https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/Indvandringer-til-Danmark/VAN-VTIL
-      source_type: dst_documentation
-      verified_on: 2026-10-01
-      verified_against: "DST's high-quality variable page: no data break, CPR registration thresholds"
+      source_url: https://www.dst.dk/extranet/ForskningVariabellister/BEF%20-%20Befolkningen.html
+      source_type: dst_variable_list
+      verified_on: 2026-12-11
+      verified_against: >-
+        DST variable list BEF for the years (198512 to 200312, no 199612).
+        DST's high-quality variable page VAN_VTIL for the CPR registration
+        thresholds; it gives validity from 1973 and names no replacement.
     reader_note: >-
-      Ends December 2003 and is replaced by foerste_indvandring and
-      seneste_indvandring. A study spanning 2003 has to read both, or it
-      silently loses immigration dates on one side of the break.
+      In BEF from December 1985 to December 2003, except 1996, where DST's
+      variable list has no van_vtil. From December 2004 the immigration dates
+      are in foerste_indvandring and seneste_indvandring. A study spanning
+      2003 has to read both, or it silently loses immigration dates on one
+      side of the break.
 
       A move to Denmark is only registered in CPR when the stay is meant to
       last more than 3 months, or more than 6 months for Nordic and EU/EEA
