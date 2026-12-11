@@ -104,7 +104,7 @@
 
 </details>
 
-*No published source gives a data type for 20 of these 52 columns, so the Type column is our own assumption. Check with `sapply(class)` on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.*
+*No published source gives a data type for 21 of these 52 columns, so the Type column is our own assumption. Check with `sapply(class)` on a row of your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.*
 
 **Join key:** `recnum`.
 
