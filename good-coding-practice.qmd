@@ -555,11 +555,14 @@ On Forskermaskinen, the servers of DST's shared research environment, all
 users share the same RAM (working memory). R loads data directly into RAM, so a
 single large extraction can slow the server for everyone. That is why DST
 **automatically closes processes** (RStudio sessions, jobs, etc.) when memory is
-close to full, and if your session is closed, you can lose unsaved work. DST
-does not state in its [RAM
-guide](https://www.dst.dk/Site/Dst/SingleFiles/GetArchiveFile.aspx?fi=4500415120635&fo=0&ext=forskning)
-(PDF in Danish, with code examples in R, Python and Stata) at what level this
-happens, so do not plan around a fixed limit.
+close to full ([RAM
+guide](https://www.dst.dk/Site/Dst/SingleFiles/GetArchiveFile.aspx?fi=4500415120635&fo=0&ext=forskning),
+PDF in Danish, with code examples in R, Python and Stata), and if your session
+is closed, you can lose unsaved work. On the shared application servers you are
+logged off above 250 GB of RAM, and when a server has under 10% free RAM, the
+user with the largest use is logged off even below 250 GB ([Arbejde på
+Forskermaskinen](https://www.dst.dk/ext/2641233193/0/forskning/Arbejde-paa-Forskermaskinen-(pdf)--pdf),
+PDF in Danish, August 2026, p. 5).
 
 **Slow code, or a session that was closed?** Check these in this order:
 
