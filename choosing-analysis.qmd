@@ -12,6 +12,24 @@ not the final word: always check the test's assumptions and your analysis plan,
 and look things up if in doubt. Use it once you have the analysis-ready dataset
 ([Join extracts and define follow-up](joins.qmd)).
 
+::: {.callout-note title="The usual routes in a register study"}
+- **Cohort:** [Time-to-event](time-to-event.qmd) (Cox) or [Rates and rate
+  ratios (Poisson)](rates-poisson.qmd).
+- **Matched case-control:** conditional logistic regression, `survival::clogit()`
+  ([Regression](regression.qmd#matched-case-control-conditional-logistic-regression)).
+- **Costs:** [Healthcare costs](healthcare-costs.qmd) for where they come from,
+  [Analysing costs](analysing-costs.qmd) for the model.
+- **Confounding, handled with weights:** [IP weighting](weighting-iptw.qmd).
+- **Missing covariates:** [Missing data](missing-data.qmd).
+:::
+
+::: {.callout-tip}
+**Prefer a flowchart?** Antoine Soetewey's [decision tree for choosing a
+statistical test](https://statsandr.com/blog/what-statistical-test-should-i-do/)
+is an excellent visual companion to the tables here - you click through data
+type, number of groups, paired/unpaired and distribution.
+:::
+
 **Start with your question.** First state your research question: what you
 want to estimate (for example the hazard ratio of dementia after surgery) and,
 if you test, the **null hypothesis**.
@@ -26,13 +44,6 @@ package loaded with `library()` first, as their R cell shows (conditional
 logistic regression and the competing-risks commands); in those rows `d` is
 your analysis data frame. Regression and time-to-event are expanded in
 [Regression](regression.qmd) and [Time-to-event](time-to-event.qmd).
-
-::: {.callout-tip}
-**Prefer a flowchart?** Antoine Soetewey's [decision tree for choosing a
-statistical test](https://statsandr.com/blog/what-statistical-test-should-i-do/)
-is an excellent visual companion to the tables here - you click through data
-type, number of groups, paired/unpaired and distribution.
-:::
 
 **Find the right test - three questions:**
 
