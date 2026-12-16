@@ -217,6 +217,8 @@ Birth Register) satellite tables are only listed here.
 <script>
 (function () {
   var DATA = [], CS = {}, REG = {}, EXPAND = {}, byName = {}, regSize = {};
+  // The pages whose code examples use each column (assets/code-usage.json).
+  var USED = { pages: {}, columns: {} };
 
   // Same stop words and synonym expansion as Search by meaning, so the two
   // pages answer the same query the same way. Without it "indkomst" finds
@@ -386,6 +388,18 @@ Birth Register) satellite tables are only listed here.
   function seeAlso(sa, lead) {
     if (!sa || !sa.length) return "";
     return '<p class="vf-note">' + lead + " " + linkList(sa) + ".</p>";
+  }
+
+  // The pages whose code uses this column, found by tools/build-code-usage.R.
+  // A page can be here and under "Explained in" as well: the two lines answer
+  // different questions, and leaving it out of one would make that line look
+  // as if the guide had nothing.
+  function usedIn(v) {
+    var pages = USED.columns[v.register + "-" + v.name];
+    if (!pages) return "";
+    return '<p class="vf-note">Used in code examples on: ' + pages.map(function (p) {
+      return '<a href="' + esc(toHtml(p)) + '">' + esc(USED.pages[p] || p) + "</a>";
+    }).join("; ") + ".</p>";
   }
 
   // A column that held a different classification earlier. This is a warning,
@@ -821,6 +835,7 @@ Birth Register) satellite tables are only listed here.
            (v.derivation_source ? ' <a href="' + esc(v.derivation_source) + '">source</a>' : "") +
            "</p>" : "") +
         seeAlso(v.see_also, "Explained in") +
+        usedIn(v) +
         prevCodeWarning(v) +
         codeBlock(v.code_system) +
         regDesc(v.register) +
@@ -923,8 +938,19 @@ Birth Register) satellite tables are only listed here.
       ? '<p class="vf-empty">Showing the first 300 names. Narrow the search to see the rest.</p>' : "");
   }
 
+  // Fetched alongside the variables, and waited for before the first search, so
+  // the line is there on the first results. The file is made by the website
+  // build, so a local preview has it only after `just build-code-usage`; without
+  // it the page works as before, with no "Used in code examples" line.
+  var codeUsage = fetch("assets/code-usage.json")
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .catch(function () { return null; });
+
   fetch("assets/variables.json")
     .then(function (r) { return r.json(); })
+    .then(function (d) {
+      return codeUsage.then(function (u) { if (u) USED = u; return d; });
+    })
     .then(function (d) {
       DATA = d.columns; CS = d.code_systems || {}; REG = d.registers || {};
       (d.synonyms || []).forEach(function (g) {

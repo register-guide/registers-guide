@@ -804,6 +804,22 @@ check_schema <- function() {
          "Run this to see the error: Rscript tools/build-search-index.R")
   }
 
+  # The same for the list of pages whose code uses each column (Find a
+  # variable and the column card). Also built by the website build and not
+  # committed, so all that can be checked is that it builds.
+  cu_tmp <- file.path(tempdir(), "code-usage-check")
+  unlink(cu_tmp, recursive = TRUE)
+  old_cu <- Sys.getenv("CODE_USAGE_OUT", unset = NA)
+  Sys.setenv(CODE_USAGE_OUT = cu_tmp)
+  invisible(capture.output(suppressWarnings(try(
+    source(file.path(ROOT, "tools", "build-code-usage.R"), local = new.env()),
+    silent = TRUE))))
+  if (is.na(old_cu)) Sys.unsetenv("CODE_USAGE_OUT") else Sys.setenv(CODE_USAGE_OUT = old_cu)
+  if (!file.exists(file.path(cu_tmp, "code-usage.json"))) {
+    fail("the code usage list could not be built. ",
+         "Run this to see the error: Rscript tools/build-code-usage.R")
+  }
+
   vj <- file.path(ROOT, "assets", "variables.json")
   vj_fresh <- file.path(dirname(tmp), "assets", "variables.json")
   if (!file.exists(vj)) {
