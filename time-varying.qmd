@@ -222,6 +222,13 @@ coxph(Surv(tstart, tstop, outcome) ~ exposed_now + age, data = d_exp, cluster = 
 `exposed_now` takes the place of `exposure` in the model. A start day after a
 row's end of follow-up changes nothing for that row.
 
+A comparison person who crosses over usually also has their own exposed row in
+the cohort, with index on the crossover date. Switching group then counts the
+same exposed time, and any outcome in it, in two rows; `cluster = pnr` corrects
+the standard errors but not that double count. So either censor at crossover
+(the default on Join extracts and define follow-up) or state the duplication in
+your methods.
+
 ## Treatment-confounder feedback {#feedback}
 
 ::: {.callout-warning}
