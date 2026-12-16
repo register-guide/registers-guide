@@ -231,18 +231,19 @@ your own files.
 
 ::: {.callout-warning}
 **`year` says which folder a row came from, nothing more.** It is not a date and
-it is not a DST variable. Because the files are split by year, filtering on it
-means the other years are never opened, which keeps a query against a very large
-register fast. Use it to limit how much gets read.
+it is not a DST variable. Filtering on it limits which rows you keep, and
+whether the other years' files are skipped as well depends on how you write the
+year.
 
 Do not use it to decide when something happened. `year == 2020` in BEF (the population register) does not
 tell you which of the four quarterly snapshots you have, only which folder the
 row sat in. Whenever the timing matters to your research question, use the
 register's own date column (`hf_vfra` in the education register, UDDA, `d_inddto` in `lpr_adm`,
-`referencetid` in BEF) and keep `year` for speed.
+`referencetid` in BEF) and keep `year` for picking yearly files.
 
 The two uses look identical in the code, which is why this is also listed in
-[DST pitfalls](dst-pitfalls.qmd#year-is-not-a-date).
+[DST pitfalls](dst-pitfalls.qmd#year-is-not-a-date), together with how to write
+the year so the other files are skipped.
 :::
 
 ## RDS: the format you write yourself {#rds}
