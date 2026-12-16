@@ -73,7 +73,9 @@ goes into its script:
   separate examples. A page without the field gets no script.
 - The class on a code block. `{.wrong}` marks a deliberately wrong example,
   shown next to the right way; it is left out of the script, so give it a
-  block of its own. `{.fragment}` and `{.no-check}` blocks are commented out,
+  block of its own. `{.local-only}` marks code that only runs on your own
+  computer (practice on synthetic data from fiktive, which is not on DST); it
+  is left out too. `{.fragment}` and `{.no-check}` blocks are commented out,
   and `{.dst-only}` blocks are kept.
 
 ## License of contributions
