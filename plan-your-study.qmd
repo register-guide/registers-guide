@@ -115,7 +115,10 @@ A baseline covariate counts only events strictly before the index date
 (`< index_date`, not `<=`). A prescription or diagnosis on the index day is
 often the exposure itself, so it does not describe the person before
 follow-up starts. The code examples in the guide
-use `<` for every baseline covariate.
+use `<` for every diagnosis and prescription covariate. Status variables, such
+as a snapshot from BEF (the Population Register), take the row that applies
+on the index date ([which row applies on a
+date](dst-pitfalls.qmd#bef-row-at-date)).
 
 Death ends follow-up, but for any outcome other than death from all causes it
 is a competing event, not ordinary censoring: a person who has died cannot get
