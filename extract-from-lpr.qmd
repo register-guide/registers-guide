@@ -447,223 +447,8 @@ It is the same four steps, with three changes:
 
 The joins, the keys, the renames and `bind_rows()` are unchanged.
 
-The function [`get_lpr_diagnoses()`](#reusable-function) further down this page
-does those steps in one call. Define the function first, then run:
-
-```r
-cohort_pnrs <- unique(readRDS("path/to/full_cohort.rds")$pnr) # the cohort's pnr's, as in the Setup
-
-# all_dx: every A and B diagnosis for the cohort (no icd_codes = no filter on codes)
-all_dx <- get_lpr_diagnoses(pnr_vector = cohort_pnrs)
-
-saveRDS(all_dx, "path/to/all_dx.rds") # later scripts reuse it instead of querying LPR again
-```
-
-`all_dx` is large: it holds every A and B diagnosis for your whole cohort in
-RAM. On a big cohort, save it and work from the `.rds`, and free the memory
-with `rm()` + `gc()` when you are done ([Read a
-register](extraction-step-by-step.qmd)).
-
-### From `all_dx` to one outcome: first event per person {#first-event-per-person}
-
-`all_dx` has one row per diagnosis, so a person with five hip fracture contacts has
-five rows. An analysis dataset needs one row per person, with the date of
-their first qualifying diagnosis. The four lines from `group_by()` to
-`ungroup()` turn one into the other. [From event log to one row per
-person](#one-row-per-person) shows the other way of collapsing.
-
-**Match on `c_diag` when a code has more than three characters.** `icd3` holds
-only the first three characters of the code, so it can only select whole
-categories: `icd3 == "S72"` keeps every fracture of the femur, not only hip
-fractures (S72.0-S72.2). If every code on your list is a whole three-character
-category (E11, I21), `filter(icd3 %in% CODES)` works and is the easiest to
-read. If any code is more detailed, as hip fracture is, match on `c_diag` with a
-pattern, as below.
-
-```r
-library(dplyr) # filter, inner_join, group_by, arrange, slice, left_join
-
-CODES_REGEX <- "^D(S720|S721|S722)" # hip fracture (example study): ICD-10 S72.0-S72.2 - change to your outcome
-# How to read the pattern "^D(S720|S721|S722)":
-#   ^                 = "starts with"
-#   D                 = the letter D (LPR writes every ICD-10 code with a D in front)
-#   (S720|S721|S722)  = followed by one of the codes in the brackets; | means "or"
-# So: keep the diagnoses whose c_diag starts with DS720, DS721 or DS722.
-# Only the start is checked, so a longer code such as DS720A counts too.
-
-outcome <- all_dx %>%
-  # 1. Keep only the diagnoses that count as your outcome. Match on c_diag, not on
-  #    icd3: icd3 is only the first 3 characters ("S72" = every femur fracture).
-  filter(grepl(CODES_REGEX, c_diag)) %>%
-
-  # 2. Attach each person's index_date. inner_join also DROPS anyone who is not
-  #    in the cohort, so this filters and adds a column in one step.
-  inner_join(cohort %>% select(pnr, index_date), by = "pnr",
-             relationship = "many-to-many") %>% # a pnr can have several diagnoses AND several index dates
-
-  # 3. Keep only contacts AFTER index. This is what makes it an outcome rather
-  #    than pre-existing disease. Use <= instead for a baseline covariate
-  #    (convention: on or before index = prevalent, after index = outcome).
-  filter(date_contact > index_date) %>%
-
-  # 4. Reduce to the FIRST event per person and index date (a person matched
-  #    with replacement is in the cohort once per index date):
-  group_by(pnr, index_date) %>%  #    handle each person and index date separately
-  arrange(date_contact) %>%      #    oldest contact first
-  slice(1) %>%                   #    keep row 1 of each person = earliest contact
-  ungroup() %>%                  #    remove the grouping again (see note below)
-
-  # 5. Rename the surviving date to something that says what it is
-  select(pnr, index_date, event_date = date_contact)
-
-# Back onto the full cohort. left_join keeps EVERYONE, so people with no
-# diagnosis get NA in event_date - that is the correct value for "no event",
-# and they are censored at end of follow-up rather than dropped.
-result <- cohort %>%
-  distinct(pnr, index_date) %>%   # one row per person and index date
-  left_join(outcome, by = c("pnr", "index_date"))
-
-saveRDS(result, "path/to/extract_hip_fracture.rds")   # change filename for each new outcome
-```
-
-**What `slice(1)` does.** `slice(n)` picks rows by position, not by value:
-`slice(1)` keeps the first row of each group. It only means "earliest"
-because `arrange(date_contact)` put the oldest first. With
-`arrange(desc(date_contact))` the same `slice(1)` gives you the latest
-contact instead. See [`slice()`](function-guide.qmd#slicen).
-
-Three things to check in this block:
-
-- **Keep the `ungroup()`:** a grouped table stays grouped, and every later
-  `mutate()` or `summarise()` then operates per person instead of on the
-  whole table, without telling you.
-- **Ties are broken arbitrarily:** if someone has two qualifying contacts on the
-  same date, `slice(1)` keeps whichever row came first. That does not matter for
-  a first-event date, since the date is the same, but it does if you also keep
-  columns that differ between the two rows, such as the hospital or the specific
-  ICD code.
-- **Repeated `pnr` in the cohort:** step 4 groups on `pnr` and `index_date`,
-  and the final `left_join()` uses both. A person who is in the cohort once
-  per index date (e.g. a comparison group matched with replacement) gets the
-  first event after each of their own index dates. See [the callout on
-  repeated `pnr` on Comparison cohort](comparison-cohort.qmd#pnr-not-safe-key).
-
-Excluding prevalent cases (people who already had the diagnosis before the index
-date) happens in [Build your study population](build-study-population.qmd#step-3),
-and for both groups in [Comparison cohort](comparison-cohort.qmd), before
-`full_cohort.rds` is saved. If your file comes from one of those two pages, it
-already has them removed for the outcome used there.
-
-Using duckplyr instead of dplyr? `union_all()` combines before `collect()` and
-needs identical column names and types, so rename the LPR3 columns to the LPR2
-format first.
-
-<details>
-<summary>Try it yourself: runnable example on synthetic data (local R, not DST)</summary>
-
-::: {.callout-important}
-This example runs in **R on your own computer** (RStudio is optional), not on the DST server.
-The synthetic data package (`fiktive`) is not available on DST.
-Download R: [cran.r-project.org](https://cran.r-project.org/) · Download RStudio: [posit.co/download/rstudio-desktop](https://posit.co/download/rstudio-desktop/)
-It uses `open_dataset()` on local `synth_data/` folders; fastreg's `read_register()` is for a configured DST project, not ad-hoc local folders.
-:::
-
-The example extracts ischaemic heart disease (ICD-10 I20–I25), one kind of CVD (cardiovascular disease), from LPR2 and LPR3 combined: the LPR2 somatic and LPR3 steps from above (no open contacts or psychiatry), runnable locally on synthetic data. It follows the [one-outcome route](#one-outcome): specific codes are filtered out *before* `collect()`.
-
-The synthetic LPR data is generated with [`fiktive`](https://github.com/sara-schwartz/fiktive), installed as in [Practice run on synthetic data](first-extraction.qmd#preparation-install-fiktive-and-generate-synthetic-data). That page saves `bef` and `lpr_adm` only. Run the block below for the diagnosis tables. It uses the same `n`, window, and seed, so `lpr_adm` matches.
-
-```r
-# Install fiktive for the first time:
-# install.packages("remotes"); remotes::install_github("sara-schwartz/fiktive")
-
-library(fiktive)    # synthetic DST register data
-library(dplyr)      # filter, select, mutate, inner_join, bind_rows
-library(arrow)      # open_dataset, write_parquet
-
-# Preparation: generate synthetic data (run only once) -------------------------
-# One call, same n / window / seed as the Practice run page. Child tables only join their
-# parent when they share that population. LPR2 somatic contacts stop around
-# 2019-03 and lpr_a_diagnose starts in 2019, so the window covers both.
-schema <- load_registers_schema()
-pop <- generate_background_population(n = 60, seed = 1, schema = schema)
-tables <- generate_registers(
-  registers = c("lpr_adm", "lpr_diag", "lpr_a_kontakt", "lpr_a_diagnose"),
-  population = pop,
-  schema = schema,
-  from = as.Date("2015-01-01"),
-  to = as.Date("2020-12-31"),
-  seed = 1
-)
-
-dir.create("synth_data/lpr_adm",        recursive = TRUE, showWarnings = FALSE)
-dir.create("synth_data/lpr_diag",       recursive = TRUE, showWarnings = FALSE)
-dir.create("synth_data/lpr_a_kontakt",  recursive = TRUE, showWarnings = FALSE)
-dir.create("synth_data/lpr_a_diagnose", recursive = TRUE, showWarnings = FALSE)
-write_parquet(tables$lpr_adm,        "synth_data/lpr_adm/lpr_adm.parquet")
-write_parquet(tables$lpr_diag,       "synth_data/lpr_diag/lpr_diag.parquet")
-write_parquet(tables$lpr_a_kontakt,  "synth_data/lpr_a_kontakt/lpr_a_kontakt.parquet")
-write_parquet(tables$lpr_a_diagnose, "synth_data/lpr_a_diagnose/lpr_a_diagnose.parquet")
-```
-
-**The path is relative to your working directory** - check with `getwd()`.
-If you have already run the preparation block on [Practice run on synthetic data](first-extraction.qmd), `synth_data/bef/` and `synth_data/lpr_adm/` are already saved. This page still needs `lpr_diag`, `lpr_a_kontakt`, and `lpr_a_diagnose` from the block above.
-
-On this fixture `senere_afkraeftet` is never `"Ja"`, so the retracted-diagnosis filter below removes nothing. Keep it: that is the filter you use on real LPR3.
-
-```r
-# Extract CVD diagnoses (step 1 and step 2 above) ------------------------------
-# The ICD codes we are looking for - change these to your own outcome
-CVD_CODES <- c("I20", "I21", "I22", "I23", "I24", "I25")   # ischaemic heart disease
-
-# LPR2 somatic (up to March 2019) ----------------------------------------------
-lpr_adm  <- open_dataset("synth_data/lpr_adm/")  # LPR2 contact table - synthetic
-lpr_diag <- open_dataset("synth_data/lpr_diag/") # LPR2 diagnosis table - synthetic
-
-lpr2_cvd <- lpr_adm %>%
-  select(pnr, recnum, date_contact = d_inddto) %>%           # select only necessary columns
-  inner_join(
-    lpr_diag %>%
-      filter(c_diagtype %in% c("A", "B"),                    # only action and secondary diagnoses (%in% on text works on arrow; on read_register() use semi_join, see above)
-             substr(c_diag, 2, 4) %in% !!CVD_CODES) %>%       # !! puts the local R vector into the query
-      select(recnum, c_diag),                    # only join key and diagnosis code
-    by = "recnum"                                             # join key in LPR2
-  ) %>%
-  collect() %>%                                              # HERE data is fetched into R
-  mutate(icd3 = substr(c_diag, 2, 4))                        # save cleaned code as new column
-
-# LPR3 (February/March 2019 and onwards) ---------------------------------------
-lpr3_k <- open_dataset("synth_data/lpr_a_kontakt/") %>%  # LPR3 contact table - synthetic
-  filter(lprindberetningssystem == "LPR3")                # keep only LPR3-system rows, as in step 2
-lpr3_d <- open_dataset("synth_data/lpr_a_diagnose/") %>% # LPR3 diagnosis table - synthetic
-  filter(lprindberetningssystem == "LPR3")
-
-lpr3_cvd <- lpr3_k %>%
-  select(pnr, dw_ek_kontakt, date_contact = kont_starttidspunkt) %>%   # dw_ek_kontakt is join key to lpr_a_diagnose
-  inner_join(
-    lpr3_d %>%
-      filter(diag_kode_type %in% c("A", "B"),
-             is.na(senere_afkraeftet) | senere_afkraeftet != "Ja",  # exclude retracted diagnoses; on this fixture the synthetic flag is never "Ja", so the filter removes nothing
-             substr(diag_kode, 2, 4) %in% !!CVD_CODES) %>%   # !! puts the local R vector into the query
-      select(dw_ek_kontakt, c_diag = diag_kode),             # rename to c_diag for consistency with LPR2
-    by = "dw_ek_kontakt"                                     # join key in LPR3
-  ) %>%
-  collect() %>%                                              # fetch into R
-  mutate(
-    date_contact = as.Date(date_contact),                    # datetime → date
-    icd3         = substr(c_diag, 2, 4)                      # strip D-prefix: "DI21" → "I21"
-  )
-
-# Combine and save -------------------------------------------------------------
-all_cvd <- bind_rows(lpr2_cvd, lpr3_cvd)                   # stack LPR2 and LPR3
-
-nrow(all_cvd)                                               # check: number of diagnosis rows
-length(unique(all_cvd$pnr))                                 # check: number of unique individuals
-table(all_cvd$icd3)                                         # distribution across codes
-
-saveRDS(all_cvd, "synth_data/extract_cvd.rds")            # on DST: your project's datasets/ folder
-```
-
-</details>
+The function [`get_lpr_diagnoses()`](#reusable-function) in the next section
+does those steps in one call.
 
 ## `get_lpr_diagnoses()` - the whole pattern as one function {#reusable-function}
 
@@ -834,38 +619,32 @@ get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, icd8_codes = NULL,
 
 </details>
 
-**Use the function.** One call per extraction; only `CODES_REGEX` changes:
+**Use the function.** One call pulls every A and B diagnosis for the cohort
+into `all_dx`; save it once and reuse it:
 
 ```r
-cohort    <- readRDS("path/to/full_cohort.rds")
-pnr_list  <- unique(cohort$pnr)
+cohort      <- readRDS("path/to/full_cohort.rds") # your cohort: pnr + index_date, as in the Setup
+cohort_pnrs <- unique(cohort$pnr)
 
-# Fetch all A and B diagnoses for the cohort once (no icd_codes = everything)
+# all_dx: every A and B diagnosis for the cohort (no icd_codes = no filter on codes)
 all_dx <- get_lpr_diagnoses(
-  pnr_vector    = pnr_list,
+  pnr_vector    = cohort_pnrs,
   diagtypes     = c("A", "B")    # A=action, B=secondary. To also include grundmorbus, add "G" (LPR2 only): c("A", "B", "G")
 )
 # Returns: source | pnr | c_pattype | date_contact | date_end | c_diag | c_diagtype | icd3
 
-# Extract one outcome from all_dx - repeat per outcome (only if you pulled ALL, i.e. no icd_codes)
-CODES_REGEX <- "^D(S720|S721|S722)" # hip fracture (example study): starts with D, then S720, S721 or S722 (see "Match on c_diag" above)
-
-hip_fracture <- all_dx %>%
-  filter(grepl(CODES_REGEX, c_diag)) %>%
-  inner_join(cohort %>% select(pnr, index_date), by = "pnr",
-             relationship = "many-to-many") %>% # a pnr can have several diagnoses AND several index dates
-  filter(date_contact > index_date) %>%
-  group_by(pnr, index_date) %>% arrange(date_contact) %>% slice(1) %>% ungroup() %>%
-  select(pnr, index_date, event_date = date_contact)
-
-result <- cohort %>% distinct(pnr, index_date) %>% left_join(hip_fracture, by = c("pnr", "index_date")) # one row per person and index date
-saveRDS(result, "path/to/extract_hip_fracture.rds")
+saveRDS(all_dx, "path/to/all_dx.rds") # later scripts reuse it instead of querying LPR again
 ```
+
+`all_dx` is large: it holds every A and B diagnosis for your whole cohort in
+RAM. On a big cohort, save it and work from the `.rds`, and free the memory
+with `rm()` + `gc()` when you are done ([Read a
+register](extraction-step-by-step.qmd)).
 
 ::: {.callout-tip}
 **Two ways to call the function, depending on RAM.** For a few codes, pass them
 via `icd_codes`: they are filtered before `collect()`, so only those rows are
-pulled, e.g. `get_lpr_diagnoses(pnr_list, icd_codes = c("E11", "I50"))`. For
+pulled, e.g. `get_lpr_diagnoses(cohort_pnrs, icd_codes = c("E11", "I50"))`. For
 many different outcomes, pull everything once (omit `icd_codes`), save with
 `saveRDS()`, free memory with `rm()` + `gc()` ([Read a
 register](extraction-step-by-step.qmd)), then filter locally with `readRDS() %>%
@@ -873,6 +652,208 @@ filter(icd3 %in% ...)`, so you do not scan the registers again for each outcome.
 `icd3` covers ICD-10 only: ICD-8 rows have `icd3 = NA`, so match them on
 `c_diag`.
 :::
+
+### From `all_dx` to one outcome: first event per person {#first-event-per-person}
+
+`all_dx` has one row per diagnosis, so a person with five hip fracture contacts has
+five rows. An analysis dataset needs one row per person, with the date of
+their first qualifying diagnosis. The four lines from `group_by()` to
+`ungroup()` turn one into the other. [From event log to one row per
+person](#one-row-per-person) shows the other way of collapsing.
+
+**Match on `c_diag` when a code has more than three characters.** `icd3` holds
+only the first three characters of the code, so it can only select whole
+categories: `icd3 == "S72"` keeps every fracture of the femur, not only hip
+fractures (S72.0-S72.2). If every code on your list is a whole three-character
+category (E11, I21), `filter(icd3 %in% CODES)` works and is the easiest to
+read. If any code is more detailed, as hip fracture is, match on `c_diag` with a
+pattern, as below.
+
+```r
+library(dplyr) # filter, inner_join, group_by, arrange, slice, left_join
+
+CODES_REGEX <- "^D(S720|S721|S722)" # hip fracture (example study): ICD-10 S72.0-S72.2 - change to your outcome
+# How to read the pattern "^D(S720|S721|S722)":
+#   ^                 = "starts with"
+#   D                 = the letter D (LPR writes every ICD-10 code with a D in front)
+#   (S720|S721|S722)  = followed by one of the codes in the brackets; | means "or"
+# So: keep the diagnoses whose c_diag starts with DS720, DS721 or DS722.
+# Only the start is checked, so a longer code such as DS720A counts too.
+
+outcome <- all_dx %>%
+  # 1. Keep only the diagnoses that count as your outcome. Match on c_diag, not on
+  #    icd3: icd3 is only the first 3 characters ("S72" = every femur fracture).
+  filter(grepl(CODES_REGEX, c_diag)) %>%
+
+  # 2. Attach each person's index_date. inner_join also DROPS anyone who is not
+  #    in the cohort, so this filters and adds a column in one step.
+  inner_join(cohort %>% select(pnr, index_date), by = "pnr",
+             relationship = "many-to-many") %>% # a pnr can have several diagnoses AND several index dates
+
+  # 3. Keep only contacts AFTER index. This is what makes it an outcome rather
+  #    than pre-existing disease. For a baseline covariate use < instead
+  #    (strictly before index, see plan-your-study.qmd#baseline-before-index).
+  filter(date_contact > index_date) %>%
+
+  # 4. Reduce to the FIRST event per person and index date (a person matched
+  #    with replacement is in the cohort once per index date):
+  group_by(pnr, index_date) %>%  #    handle each person and index date separately
+  arrange(date_contact) %>%      #    oldest contact first
+  slice(1) %>%                   #    keep row 1 of each person = earliest contact
+  ungroup() %>%                  #    remove the grouping again (see note below)
+
+  # 5. Rename the surviving date to something that says what it is
+  select(pnr, index_date, event_date = date_contact)
+
+# Back onto the full cohort. left_join keeps EVERYONE, so people with no
+# diagnosis get NA in event_date - that is the correct value for "no event",
+# and they are censored at end of follow-up rather than dropped.
+result <- cohort %>%
+  distinct(pnr, index_date) %>%   # one row per person and index date
+  left_join(outcome, by = c("pnr", "index_date"))
+
+# Outcomes (outcomes.qmd) saves this table as extract_hip_fracture.rds, the file
+# Joins reads. Save another outcome under its own name, e.g. extract_<outcome>.rds.
+```
+
+**What `slice(1)` does.** `slice(n)` picks rows by position, not by value:
+`slice(1)` keeps the first row of each group. It only means "earliest"
+because `arrange(date_contact)` put the oldest first. With
+`arrange(desc(date_contact))` the same `slice(1)` gives you the latest
+contact instead. See [`slice()`](function-guide.qmd#slicen).
+
+Three things to check in this block:
+
+- **Keep the `ungroup()`:** a grouped table stays grouped, and every later
+  `mutate()` or `summarise()` then operates per person instead of on the
+  whole table, without telling you.
+- **Ties are broken arbitrarily:** if someone has two qualifying contacts on the
+  same date, `slice(1)` keeps whichever row came first. That does not matter for
+  a first-event date, since the date is the same, but it does if you also keep
+  columns that differ between the two rows, such as the hospital or the specific
+  ICD code.
+- **Repeated `pnr` in the cohort:** step 4 groups on `pnr` and `index_date`,
+  and the final `left_join()` uses both. A person who is in the cohort once
+  per index date (e.g. a comparison group matched with replacement) gets the
+  first event after each of their own index dates. See [the callout on
+  repeated `pnr` on Comparison cohort](comparison-cohort.qmd#pnr-not-safe-key).
+
+Excluding prevalent cases (people who already had the diagnosis before the index
+date) happens in [Build your study population](build-study-population.qmd#step-3),
+and for both groups in [Comparison cohort](comparison-cohort.qmd), before
+`full_cohort.rds` is saved. If your file comes from one of those two pages, it
+already has them removed for the outcome used there.
+
+Using duckplyr instead of dplyr? `union_all()` combines before `collect()` and
+needs identical column names and types, so rename the LPR3 columns to the LPR2
+format first.
+
+<details>
+<summary>Try it yourself: runnable example on synthetic data (local R, not DST)</summary>
+
+::: {.callout-important}
+This example runs in **R on your own computer** (RStudio is optional), not on the DST server.
+The synthetic data package (`fiktive`) is not available on DST.
+Download R: [cran.r-project.org](https://cran.r-project.org/) · Download RStudio: [posit.co/download/rstudio-desktop](https://posit.co/download/rstudio-desktop/)
+It uses `open_dataset()` on local `synth_data/` folders; fastreg's `read_register()` is for a configured DST project, not ad-hoc local folders.
+:::
+
+The example extracts ischaemic heart disease (ICD-10 I20–I25), one kind of CVD (cardiovascular disease), from LPR2 and LPR3 combined: the LPR2 somatic and LPR3 steps from above (no open contacts or psychiatry), runnable locally on synthetic data. It follows the [one-outcome route](#one-outcome): specific codes are filtered out *before* `collect()`.
+
+The synthetic LPR data is generated with [`fiktive`](https://github.com/sara-schwartz/fiktive), installed as in [Practice run on synthetic data](first-extraction.qmd#preparation-install-fiktive-and-generate-synthetic-data). That page saves `bef` and `lpr_adm` only. Run the block below for the diagnosis tables. It uses the same `n`, window, and seed, so `lpr_adm` matches.
+
+```r
+# Install fiktive for the first time:
+# install.packages("remotes"); remotes::install_github("sara-schwartz/fiktive")
+
+library(fiktive)    # synthetic DST register data
+library(dplyr)      # filter, select, mutate, inner_join, bind_rows
+library(arrow)      # open_dataset, write_parquet
+
+# Preparation: generate synthetic data (run only once) -------------------------
+# One call, same n / window / seed as the Practice run page. Child tables only join their
+# parent when they share that population. LPR2 somatic contacts stop around
+# 2019-03 and lpr_a_diagnose starts in 2019, so the window covers both.
+schema <- load_registers_schema()
+pop <- generate_background_population(n = 60, seed = 1, schema = schema)
+tables <- generate_registers(
+  registers = c("lpr_adm", "lpr_diag", "lpr_a_kontakt", "lpr_a_diagnose"),
+  population = pop,
+  schema = schema,
+  from = as.Date("2015-01-01"),
+  to = as.Date("2020-12-31"),
+  seed = 1
+)
+
+dir.create("synth_data/lpr_adm",        recursive = TRUE, showWarnings = FALSE)
+dir.create("synth_data/lpr_diag",       recursive = TRUE, showWarnings = FALSE)
+dir.create("synth_data/lpr_a_kontakt",  recursive = TRUE, showWarnings = FALSE)
+dir.create("synth_data/lpr_a_diagnose", recursive = TRUE, showWarnings = FALSE)
+write_parquet(tables$lpr_adm,        "synth_data/lpr_adm/lpr_adm.parquet")
+write_parquet(tables$lpr_diag,       "synth_data/lpr_diag/lpr_diag.parquet")
+write_parquet(tables$lpr_a_kontakt,  "synth_data/lpr_a_kontakt/lpr_a_kontakt.parquet")
+write_parquet(tables$lpr_a_diagnose, "synth_data/lpr_a_diagnose/lpr_a_diagnose.parquet")
+```
+
+**The path is relative to your working directory** - check with `getwd()`.
+If you have already run the preparation block on [Practice run on synthetic data](first-extraction.qmd), `synth_data/bef/` and `synth_data/lpr_adm/` are already saved. This page still needs `lpr_diag`, `lpr_a_kontakt`, and `lpr_a_diagnose` from the block above.
+
+On this fixture `senere_afkraeftet` is never `"Ja"`, so the retracted-diagnosis filter below removes nothing. Keep it: that is the filter you use on real LPR3.
+
+```r
+# Extract CVD diagnoses (step 1 and step 2 above) ------------------------------
+# The ICD codes we are looking for - change these to your own outcome
+CVD_CODES <- c("I20", "I21", "I22", "I23", "I24", "I25")   # ischaemic heart disease
+
+# LPR2 somatic (up to March 2019) ----------------------------------------------
+lpr_adm  <- open_dataset("synth_data/lpr_adm/")  # LPR2 contact table - synthetic
+lpr_diag <- open_dataset("synth_data/lpr_diag/") # LPR2 diagnosis table - synthetic
+
+lpr2_cvd <- lpr_adm %>%
+  select(pnr, recnum, date_contact = d_inddto) %>%           # select only necessary columns
+  inner_join(
+    lpr_diag %>%
+      filter(c_diagtype %in% c("A", "B"),                    # only action and secondary diagnoses (%in% on text works on arrow; on read_register() use semi_join, see above)
+             substr(c_diag, 2, 4) %in% !!CVD_CODES) %>%       # !! puts the local R vector into the query
+      select(recnum, c_diag),                    # only join key and diagnosis code
+    by = "recnum"                                             # join key in LPR2
+  ) %>%
+  collect() %>%                                              # HERE data is fetched into R
+  mutate(icd3 = substr(c_diag, 2, 4))                        # save cleaned code as new column
+
+# LPR3 (February/March 2019 and onwards) ---------------------------------------
+lpr3_k <- open_dataset("synth_data/lpr_a_kontakt/") %>%  # LPR3 contact table - synthetic
+  filter(lprindberetningssystem == "LPR3")                # keep only LPR3-system rows, as in step 2
+lpr3_d <- open_dataset("synth_data/lpr_a_diagnose/") %>% # LPR3 diagnosis table - synthetic
+  filter(lprindberetningssystem == "LPR3")
+
+lpr3_cvd <- lpr3_k %>%
+  select(pnr, dw_ek_kontakt, date_contact = kont_starttidspunkt) %>%   # dw_ek_kontakt is join key to lpr_a_diagnose
+  inner_join(
+    lpr3_d %>%
+      filter(diag_kode_type %in% c("A", "B"),
+             is.na(senere_afkraeftet) | senere_afkraeftet != "Ja",  # exclude retracted diagnoses; on this fixture the synthetic flag is never "Ja", so the filter removes nothing
+             substr(diag_kode, 2, 4) %in% !!CVD_CODES) %>%   # !! puts the local R vector into the query
+      select(dw_ek_kontakt, c_diag = diag_kode),             # rename to c_diag for consistency with LPR2
+    by = "dw_ek_kontakt"                                     # join key in LPR3
+  ) %>%
+  collect() %>%                                              # fetch into R
+  mutate(
+    date_contact = as.Date(date_contact),                    # datetime → date
+    icd3         = substr(c_diag, 2, 4)                      # strip D-prefix: "DI21" → "I21"
+  )
+
+# Combine and save -------------------------------------------------------------
+all_cvd <- bind_rows(lpr2_cvd, lpr3_cvd)                   # stack LPR2 and LPR3
+
+nrow(all_cvd)                                               # check: number of diagnosis rows
+length(unique(all_cvd$pnr))                                 # check: number of unique individuals
+table(all_cvd$icd3)                                         # distribution across codes
+
+saveRDS(all_cvd, "synth_data/extract_cvd.rds")            # on DST: your project's datasets/ folder
+```
+
+</details>
 
 ## From event log to one row per person {#one-row-per-person}
 
@@ -896,7 +877,7 @@ library(tidyr) # replace_na
 diagnosis_flags <- all_dx %>%
   inner_join(cohort %>% distinct(pnr, index_date), by = "pnr",
              relationship = "many-to-many") %>% # attach index_date (every index date the person has); a pnr can have several diagnoses AND several index dates
-  filter(date_contact <= index_date) %>% # on or before index only (baseline covariate)
+  filter(date_contact < index_date) %>% # before index only (baseline covariate)
   mutate(
     # icd3 is NA for ICD-8 rows (before 1994): add an ICD-8 pattern on c_diag if your lookback reaches that far
     dx_diabetes = icd3 %in% c("E10", "E11", "E12", "E13", "E14"), # diabetes mellitus, as in the Setup
@@ -905,7 +886,7 @@ diagnosis_flags <- all_dx %>%
   )
 
 # 2. Collapse to one row per person and index date: any() = at least one in that window?
-#    index_date is in the grouping because the window "on or before index" is
+#    index_date is in the grouping because the window "before index" is
 #    different for each index date the person has.
 diagnosis_flags_collapsed <- diagnosis_flags %>%
   group_by(pnr, index_date) %>%
@@ -929,22 +910,14 @@ repeated `pnr` on Comparison cohort](comparison-cohort.qmd#pnr-not-safe-key).
 
 ## Remove unwanted diagnoses {#clean-diagnoses}
 
-A few codes record why a person was at the hospital rather than a disease of
-their own, and some studies remove them from both outcomes and comorbidity:
-
-- **"Healthy companion":** someone admitted as a companion to another patient,
-  e.g. a parent, ICD-10 `DZ763`. Related contact/observation codes with no
-  disease: `DZ032`, `DZ038`, `DZ039`.
-
-```r
-all_dx <- all_dx %>%
-  filter(!substr(toupper(c_diag), 1, 5) %in% c("DZ763", "DZ032", "DZ038", "DZ039"))
-```
-
-What to remove depends on your project and question: `DZ03*` (observation for
-suspected disease) is genuinely relevant in some studies and should be kept
-there. The pattern is adapted from [the Plana-Ripoll group's code on
-OSF (Open Science Framework)](https://osf.io/zhfyp/overview); verify against your own data.
+Some studies remove hospital contacts that record why a person was there rather
+than a disease of their own, such as a healthy companion (ICD-10 `DZ763`) or
+observation for a suspected disease that was ruled out (`DZ032`, `DZ038`,
+`DZ039`): [the Plana-Ripoll group's script psyc2021.R on OSF (Open Science
+Framework)](https://osf.io/zhfyp/overview) removes the whole contact when its
+action diagnosis is one of these codes, not only that diagnosis row. `all_dx`
+on this page has no contact key (`get_lpr_diagnoses()` drops `recnum` and
+`dw_ek_kontakt`), so the guide shows no code for it.
 
 ## Next steps
 

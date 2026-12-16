@@ -675,9 +675,8 @@ with `semi_join(tibble(atc = my_atc), by = "atc", copy = TRUE)` instead, or use
 `%in%` after `collect()` ([why, and which forms
 work](extraction-step-by-step.qmd#in-text-column)).
 
-::: {.callout-note}
-**Sending a local list into a lazy query - two ways.** The register is not in R
-yet. `filter(c_diag %in% my_codes)` usually works anyway - dbplyr (which
+::: {.callout-note collapse="true" title="Sending a local list into a lazy query - two ways"}
+The register is not in R yet. `filter(c_diag %in% my_codes)` usually works anyway - dbplyr (which
 turns dplyr code into SQL, the database query language) and arrow
 use the local vector when no column is called `my_codes` - but if a column has
 that name, the column wins and you quietly get the wrong rows.
@@ -718,8 +717,9 @@ group_by(pnr) %>% # group per person
 ```
 
 Use `slice()` on data that are already in R. On a lazy table (before
-`collect()`) what happens depends on how the table was opened:
+`collect()`) what happens depends on how the table was opened.
 
+::: {.callout-note collapse="true" title="`slice()` on a lazy table: DuckDB, arrow and duckplyr"}
 - A DuckDB table through dbplyr (`read_register()` in fastreg 0.14.2 or older)
   stops with "`slice()` is not supported on database backends". Use
   `slice_min()` or `slice_max()` with `with_ties = FALSE` instead (see below):
@@ -732,6 +732,7 @@ Use `slice()` on data that are already in R. On a lazy table (before
   a million values, which almost every register is.
 
 On arrow and duckplyr, filter first, `collect()`, and slice in R.
+:::
 
 **`slice_max(column, n = 1)`** and **`slice_sample(n = 1)`** do a similar job
 without a separate `arrange()` step: `slice_max(date_contact, n = 1)` keeps the
@@ -935,7 +936,7 @@ matching row of `x` is repeated once per match (row explosion). Do not wait for
 a warning: on data frames in R, dplyr gives a `many-to-many relationship`
 warning only when both tables repeat the key, and none when only `y` does. A
 join made before `collect()` gives no warning in either case. So get `y` down
-to one row per key first ([Long ↔ wide format](long-wide.qmd)), and compare
+to one row per key first ([Collapse and reshape: slice and pivot](long-wide.qmd)), and compare
 the row count before and after the join ([Validate your
 join](joins.qmd#validate-your-join)).
 
@@ -987,29 +988,16 @@ bef_akm <- bef %>%
 **Check "one row per person per year", do not assume it.** BEF has been
 delivered quarterly since 2008, so one `year` can hold up to four rows per
 person ([DST pitfalls 5](dst-pitfalls.qmd#bef-snapshot)), and the year key does
-not remove them: a person with two 2018 rows still doubles. Count first, then
-keep the row that applies on the date you need ([which row applies on a
-date](dst-pitfalls.qmd#bef-row-at-date)). For one row per person per year, that
-is the latest snapshot in the year. When another register fixes the date, use
-that date: FAIK assigns family income to the family on 31 December, so
-[Socioeconomic variables](socioeconomic-variables.qmd#faik-income) keeps the
-December snapshot.
+not remove them: a person with two 2018 rows still doubles. Count first, and if
+any person has more than one row in a year, keep the row that applies on the
+date you need, as shown in [which row applies on a
+date](dst-pitfalls.qmd#bef-row-at-date).
 
 ```r
 # n > 1 means the same person appears more than once in one year. bef is the
 # lazy register (read_register("bef")): the counting runs in the database, and
 # collect() fetches only the final number into R.
 bef %>% count(pnr, year) %>% filter(n > 1) %>% count() %>% collect()
-
-# One row per person-year: the latest snapshot in each year, not an arbitrary one.
-# collect() first: a grouped slice_max() stops on arrow and duckplyr tables (see slice()).
-bef_year <- bef %>%
-  semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>% # the cohort only
-  select(pnr, year, referencetid, kom) %>%  # kom (municipality) as the example
-  collect() %>%
-  group_by(pnr, year) %>%
-  slice_max(referencetid, n = 1, with_ties = FALSE) %>%
-  ungroup()
 ```
 
 Duplicates in the table you join on give more rows than you started with;
@@ -1039,8 +1027,7 @@ bind_rows(lpr2 = lpr2_dm, lpr3 = lpr3_dm, .id = "source") # .id: a column saying
 
 `pivot_wider()` and `pivot_longer()` (below) are explained briefly here as
 functions; for when to reshape at all, and the `group_by() + slice()`
-alternative that avoids it for most cohort work, see [Long ↔ wide
-format](long-wide.qmd).
+alternative that avoids it for most cohort work, see [Collapse and reshape: slice and pivot](long-wide.qmd).
 
 ### `pivot_wider(names_from = col, values_from = col)`
 
@@ -1248,7 +1235,7 @@ smallest/largest for each element.
 `pmin(death_date, study_end)` selects for each person what came first.
 
 ```r {.fragment}
-pmin(death_date, as.Date("2024-12-31"), na.rm = TRUE) # censoring date: either death date or study end date (na.rm: NA death = alive)
+pmin(death_date, as.Date("2022-12-31"), na.rm = TRUE) # censoring date: either death date or study end date (na.rm: NA death = alive)
 ```
 
 ::: {.callout-tip title="Dates across the guide"}
@@ -1400,7 +1387,7 @@ have several rows ([the join key](data-manipulation.qmd#join-key)).
 
 **What do you do if it stops?** Then the table you joined on has more than one
 row for some key. Find those keys, and reduce that table to one row per key
-before the join ([Long ↔ wide format](long-wide.qmd)):
+before the join ([Collapse and reshape: slice and pivot](long-wide.qmd)):
 
 ```r {.fragment}
 ses_data %>% count(pnr, index_date) %>% filter(n > 1) # the keys that repeat

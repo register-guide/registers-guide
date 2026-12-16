@@ -1,8 +1,8 @@
 ---
-title: "Medication (ATC)"
+title: "Prescriptions (LMDB)"
 subtitle: "Turn dispensed prescriptions in LMDB (the prescription register) into a first-dispensing date, a user flag or exposure time for your cohort"
 date: last-modified
-pagetitle: "Medication (ATC) from LMDB"
+pagetitle: "Prescriptions (LMDB): medication by ATC code"
 description: "Extract drug exposure from LMDB, the Danish Prescription Register, in R: filter ATC codes for your cohort, define users, and tell products apart with vnr."
 ---
 
@@ -15,7 +15,7 @@ baseline and the first dispensing after index, ready to join onto the cohort.
 **Before this page:** `path/to/full_cohort.rds`, your cohort with `pnr` (the pseudonymised person ID) and `index_date` ([Comparison cohort](comparison-cohort.qmd), [Case-control](case-control.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group).
 
 Looking for medication given in hospital (the Hospital Medication Register,
-SMR)? That is on [Hospital medication (SMR)](hospital-medication.qmd).
+SMR)? That is on [Medicine given in hospital (SMR)](hospital-medication.qmd).
 
 Prescriptions are in LMDB (Lægemiddeldatabasen). In the literature the same
 data are described as the Danish National Prescription Registry, the part of
@@ -92,7 +92,7 @@ dispensings, and the role is decided by where `eksd` falls relative to
   | -------------------------------------- | --------------------------------------------- | ---------------------------------------------- | ----------------------------------------- |
   | **Exposure**                           | The date exposure starts                      | First `eksd` = the person's index date         | [Build your study population](build-study-population.qmd) |
   | **Exposure** (case-control)            | `eksd < index_date` (e.g. the 365 days before) | Ever/never in that window, one row per `pnr` and `index_date` | [Case-control](case-control.qmd#what-now) |
-  | **Covariate** (medication at baseline) | `eksd <= index_date` (e.g. 6-12 months before) | Ever/never or a count in a window before index | [Comorbidity](comorbidity.qmd)        |
+  | **Covariate** (medication at baseline) | `eksd < index_date` (e.g. 6-12 months before) | Ever/never or a count in a window before index | [Comorbidity](comorbidity.qmd)        |
   | **Outcome** (new treatment)            | `eksd > index_date`                           | First `eksd` after index                       | [Outcomes](outcomes.qmd)              |
   | **Time-varying** (on/off treatment)    | Changes during follow-up                      | Start/stop format                              | [Time-varying](time-varying.qmd)      |
 
@@ -147,7 +147,7 @@ regular expression as in LPR: `grepl("^A10BJ|^A10BA", atc)`. Code matching
 (regex, `%in%` with a code list, `!!`) is explained in [Extract from
 LPR](extract-from-lpr.qmd) and [Functions:
 overview](function-guide.qmd#filter-conditions). Reducing to one row per
-person is explained in [Long ↔ wide format](long-wide.qmd). Here it is
+person is explained in [Collapse and reshape: slice and pivot](long-wide.qmd). Here it is
 `slice(1)` for the first dispensing ever, which is what you need when the first
 dispensing defines the index date. For a covariate or an outcome, the dispensing
 has to be placed relative to the index date, which is the next step.
@@ -170,10 +170,10 @@ cohort <- readRDS("path/to/full_cohort.rds") %>%
 rx_by_index <- cohort %>%
   inner_join(medication_rx, by = "pnr", relationship = "many-to-many")
 
-# Covariate: any fill in the year before index. A fill ON the index day counts
-# as baseline here; decide this once and write it into your methods.
+# Covariate: any fill in the year before index. Strictly before (<): a fill on
+# the index day is often the exposure itself (plan-your-study.qmd#baseline-before-index)
 baseline_use <- rx_by_index %>%
-  filter(eksd <= index_date, eksd > index_date - 365) %>%
+  filter(eksd < index_date, eksd > index_date - 365) %>%
   distinct(pnr, index_date) %>%
   mutate(rx_baseline = TRUE)
 
@@ -419,22 +419,6 @@ lmdb %>%
 **In doubt? Use `grepl()` with `^`.** It works for every code length.
 :::
 
-::: {.callout-note collapse="true" title="Does it save memory to filter on `atc2` first? (No)"}
-It is a reasonable thing to wonder, since `atc2` is the short column, but the
-filter runs before anything is loaded: nothing reaches your memory until `collect()`, and what
-lands there is the rows that survived, which are the same rows either way.
-`substr(atc, 1, 3)` gives you exactly what `atc2` contains, so the two are the
-same query.
-
-There is a practical catch as well. Comorbidity definitions often need more than
-three characters (`A10BA` rather than `A10`), and `atc2` cannot narrow that far.
-You would filter on `atc2`, then bring in `atc` afterwards to get down to the
-codes you actually wanted: two steps for a result one step gives you. And if a
-code longer than three characters is compared against `atc2` on its own, it
-matches nothing and returns no rows without an error, so it is worth doing in
-one step on `atc`.
-:::
-
 ### What the level columns are for: grouping {#atc-level-grouping}
 
 When you want a descriptive breakdown by therapeutic subgroup, `atc2` is a
@@ -632,7 +616,7 @@ exposure.
   DST's own column labels and period coverage
 - [Algorithms & special packages](packages-overview.qmd): `heaven` for exposure
   windows; OSDC (Open Source Diabetes Classifier) and NMI (Nordic Multimorbidity Index) already use ATC codes
-- [Hospital medication (SMR)](hospital-medication.qmd): medication given at
+- [Medicine given in hospital (SMR)](hospital-medication.qmd): medication given at
   public hospitals, which LMDB does not hold
 - [Time-varying variables](time-varying.qmd): on/off treatment over time
 - [Join extracts and define follow-up](joins.qmd): the next step,

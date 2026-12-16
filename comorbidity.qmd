@@ -11,7 +11,7 @@ covariate. It helps you decide between adjusting for individual conditions and
 adjusting for one combined measure, and whether to define a condition from
 hospital diagnoses, dispensed prescriptions or both. It then shows the
 extraction of diagnoses before index. For the prescription half of a condition
-it builds on [Medication (ATC)](medication.qmd). You end with one 0/1 flag
+it builds on [Prescriptions (LMDB)](medication.qmd). You end with one 0/1 flag
 per condition per person and index date (`extract_comorbidity.rds`), or a
 Charlson score (`extract_charlson.rds`).
 
@@ -101,8 +101,8 @@ define hypertension differently are not measuring the same variable.
 
 Filter LPR to your cohort and to the time before index, then reduce to one row
 per person and index date per condition ([the join
-key](data-manipulation.qmd#join-key)). The code below keeps everything on or before the
-index date; add a lower limit if your definition uses a fixed lookback. `read_register()` assumes [fastreg is pointed at your
+key](data-manipulation.qmd#join-key)). The code below keeps everything strictly before the
+index date ([why `<`, not `<=`](plan-your-study.qmd#baseline-before-index)); add a lower limit if your definition uses a fixed lookback. `read_register()` assumes [fastreg is pointed at your
 registers](parquet-and-fastreg.qmd#fastreg-paths).
 
 ```r
@@ -123,7 +123,7 @@ codes <- c("I21", "I50", "J44")
 diagnoses_before_index <- get_lpr_diagnoses(unique(cohort$pnr), icd_codes = codes) %>%
   inner_join(keys, by = "pnr",
              relationship = "many-to-many") %>% # a pnr can have several diagnoses AND several index dates
-  filter(date_contact <= index_date) # on or before index = baseline
+  filter(date_contact < index_date) # before index = baseline
 
 # One 0/1 flag per condition: any() = at least one diagnosis in that person's window
 comorbidity <- diagnoses_before_index %>%
@@ -175,31 +175,39 @@ D-prefix: EpiForsk expects codes in the form `DG30`, and a code without it
 Network where R packages are published, and 0.2.3 on GitHub).
 
 `charlson_score()` returns three scores, and they are not interchangeable. Use
-`CCI_Christiensen` (the package's spelling of [Christensen et al.
+`CCI_Christiensen`, not `CCI_Quan`: EpiForsk's `CCI_Quan` leaves common cancers
+out of its cancer group (details in the note below).
+
+::: {.callout-note collapse="true" title="The three scores: code lists, weights and the cancer group"}
+`CCI_Christiensen` is the package's spelling of [Christensen et al.
 2011](https://doi.org/10.2147/CLEP.S20247): the ICD-8 and ICD-10 list in its
-Appendix Table A). Its ICD-10 codes are the ones validated in LPR by [Thygesen
+Appendix Table A. Its ICD-10 codes are the ones validated in LPR by [Thygesen
 et al. 2011](https://doi.org/10.1186/1471-2288-11-83) (positive predictive value
-98% for first-listed diagnoses, Table 1). Do not use `CCI_Quan`: in EpiForsk's code its cancer
-group leaves out C00-C19 (for example oesophagus, stomach and colon) and
+98% for first-listed diagnoses, Table 1). In EpiForsk's code the cancer group
+of `CCI_Quan` leaves out C00-C19 (for example oesophagus, stomach and colon) and
 C60-C69 (for example prostate, kidney and bladder), which Quan's own list
 includes. The package source shows this in
 [`R/aso_charlson_score.R`](https://github.com/ssi-dk/EpiForsk/blob/7be87437ac348302528c20d547d102aa2b4c3330/R/aso_charlson_score.R)
-(0.2.3 on GitHub; the same in 0.2.2 on CRAN). `CCI_Quan` and `CCI_Christiensen` use Charlson's original
-weights, as tabulated in Christensen et al. 2011 (Appendix Table A).
-`CCI_Charlson_Deyo` uses the weights of [Sundararajan et al.
+(0.2.3 on GitHub; the same in 0.2.2 on CRAN).
+
+`CCI_Quan` and `CCI_Christiensen` use Charlson's original weights, as tabulated
+in Christensen et al. 2011 (Appendix Table A). `CCI_Charlson_Deyo` uses the
+weights of [Sundararajan et al.
 2004](https://doi.org/10.1016/j.jclinepi.2004.03.012) (Table 1), which give
 metastatic cancer 3 points instead of 6. All three scores count any tumour,
 leukaemia and lymphoma as one cancer group worth 2 points, as Sundararajan's
 table does; Christensen's table lists them as three conditions worth 2 points
-each.
+each. So in EpiForsk a person with both a lymphoma and a solid tumour gets 2
+points for cancer, not 4: the code has one cancer flag for all three.
+:::
 
 The lookback reads LPR2 (somatic and psychiatric) and LPR3 (the patient register from 2019), because LPR2 ends
 in March 2019 and an index date after that would otherwise miss most
 diagnoses. The LPR3 tables are filtered with `lprindberetningssystem == "LPR3"`
 as on [Extract from LPR](extract-from-lpr.qmd#reusable-function); read [the warning about that
 filter](extract-from-lpr.qmd#lpr3-filter-caveat) before you use it. The
-window here runs up to, but not including, the index date; the general pattern
-above keeps the index date itself. Pick one and use it for every covariate.
+window here runs up to, but not including, the index date, as in every block
+on this page ([why `<`, not `<=`](plan-your-study.qmd#baseline-before-index)).
 The lookback leaves out LPR2's open contacts (`uaf_adm`, `uaf_diag`), which
 `get_lpr_diagnoses()` reads by default, so the two routes on this page start
 from slightly different data. Add them as a fourth source if you want them,
@@ -358,7 +366,7 @@ code lists to contribute, [get in touch](contribute.qmd).
 
 ## See also
 
-- [Medication (ATC)](medication.qmd): the prescription half of a condition
+- [Prescriptions (LMDB)](medication.qmd): the prescription half of a condition
   definition
 - [Algorithms & special packages](packages-overview.qmd): Charlson functions
   in `heaven` and `EpiForsk`

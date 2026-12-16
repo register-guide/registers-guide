@@ -52,6 +52,42 @@ are not the same thing:
 
 A study period that crosses early 2019 needs both systems, combined.
 
+### Contact table and diagnosis table: every extract is a join {#contact-and-diagnosis-tables}
+
+LPR splits each hospital contact into two tables. The **contact register**
+(e.g. `lpr_adm`) has one row per contact with `pnr`, dates and hospital, but not
+the diagnoses. The **diagnosis register** (e.g. `lpr_diag`) has one row per
+diagnosis with the ICD code, but neither `pnr` nor a date. One contact can have
+several diagnoses. You join the two on the contact key (`recnum` in LPR2,
+`dw_ek_kontakt` in LPR3) to get `pnr`, date and diagnosis in one table. The
+recipes in [Extract from LPR](extract-from-lpr.qmd) are built on that join.
+
+**Checklist: the tables for each period.** Join each contact table to its
+diagnosis table on the key, then stack the periods your study needs. The column
+names are in the table below.
+
+- **LPR2 somatic (1977 to 31 March 2019):** `lpr_adm` + `lpr_diag`, key
+  `recnum`. Add the last year of the open-contact tables `uaf_adm` +
+  `uaf_diag`, same structure ([why](#lpr2-open-contacts)).
+- **LPR2 psychiatric (1995 to 31 March 2019):** `t_psyk_adm` + `t_psyk_diag`,
+  key `recnum`; check the column names first (footnote ¹ ³ under the table, and
+  [Psychiatry](#psychiatry)).
+- **LPR3 (February or March 2019 onwards):** `lpr_a_kontakt` +
+  `lpr_a_diagnose`, key `dw_ek_kontakt`. Filter both on the reporting system
+  ([why, and when that drops real contacts](#lpr-a-format)) and drop retracted
+  diagnoses ([`senere_afkraeftet`](#retracted-diagnoses)).
+- **Every period:** choose the diagnosis types, usually A and B for outcomes
+  ([Diagnosis types](#diagtype)).
+
+Operations and procedures work the same way for the person: `lpr_sksopr`
+(LPR2) has the SKS (the Danish health care classification system) code, the
+operation date `d_odto` and `recnum`, but not `pnr`, so it is joined to
+`lpr_adm` on `recnum` to find who had the operation. LPR3's procedures are in
+`lpr_a_procregistrering`. The recipe for both is on
+[Procedures](procedures.qmd).
+
+### The tables in each period {#lpr-period-table}
+
   |                        | LPR2 somatic                    | LPR2 psychiatric         | LPR3                                 |
   | ---------------------- | ------------------------------- | ------------------------ | ------------------------------------ |
   | **Period**             | 1977 to 31 March 2019           | 1995 to 31 March 2019    | February or March 2019 and onwards   |
@@ -101,23 +137,6 @@ page 4). Their `recnum` can differ as well: Sundhedsdatastyrelsen states that
 `recnum` is unique only within one update of the register
 ([Sundhedsdatastyrelsen's LPR
 documentation](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=5)).
-
-### Contact table and diagnosis table: every extract is a join {#contact-and-diagnosis-tables}
-
-LPR splits each hospital contact into two tables. The **contact register**
-(e.g. `lpr_adm`) has one row per contact with `pnr`, dates and hospital, but not
-the diagnoses. The **diagnosis register** (e.g. `lpr_diag`) has one row per
-diagnosis with the ICD code, but neither `pnr` nor a date. One contact can have
-several diagnoses. You join the two on the contact key (`recnum` in LPR2,
-`dw_ek_kontakt` in LPR3) to get `pnr`, date and diagnosis in one table. The
-recipes in [Extract from LPR](extract-from-lpr.qmd) are built on that join.
-
-Operations and procedures work the same way for the person: `lpr_sksopr`
-(LPR2) has the SKS (the Danish health care classification system) code, the
-operation date `d_odto` and `recnum`, but not `pnr`, so it is joined to
-`lpr_adm` on `recnum` to find who had the operation. LPR3's procedures are in
-`lpr_a_procregistrering`. The recipe for both is on
-[Procedures](procedures.qmd).
 
 ### An LPR2 diagnosis has no date of its own {#lpr2-diagnosis-date}
 
@@ -675,10 +694,10 @@ and some course elements were marked as transferred without being so (same
 report).
 :::
 
-The visible effect, for a count-based analysis, is a spike in the number of
-diagnoses around 2019-2020, present for most diagnoses, and visible even if
-you restrict to the primary (action) diagnosis. It overlaps with COVID-19 in
-2020, which makes the period even harder to interpret.
+The visible effect, for a count-based analysis, can be a spike in the number
+of diagnoses around 2019-2020, and it can show even if you restrict to the
+primary (action) diagnosis. It overlaps with COVID-19 in 2020, which makes the
+period even harder to interpret.
 
 ### Check your own diagnoses across the transition
 
@@ -699,9 +718,7 @@ all_dx %>%
 # plot n against contact_year and look for a jump around 2019-2020
 ```
 
-Most diagnoses show the spike. A few are stable across the transition (type 1
-diabetes, for example) and make a useful sanity check: if even a stable
-diagnosis jumps in your data, something else is wrong.
+Any diagnosis can show the spike, so check each one your study uses.
 
 For inspiration and for evaluating diagnostic stability across the transition,
 see
