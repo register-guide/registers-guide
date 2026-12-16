@@ -337,7 +337,17 @@ contact).
 
 LPR3 (the patient register from 2019) has two diagnosis types, and the table holds both: A (aktionsdiagnose, main
 diagnosis) and B (bidiagnose, secondary diagnosis). G (grundmorbus, underlying
-condition) is an LPR2 (the patient register up to 2019) type and is not reported in LPR3. The six LPR2 types and
+condition) is an LPR2 (the patient register up to 2019) type and is not reported in LPR3. Expect rows
+for add-on codes (tillægskoder) to those diagnoses too. Sundhedsdatastyrelsen
+(the Danish Health Data Authority) says so for its research version of LPR3,
+LPR3_F: "Tillægskoderne har sin egen
+række i tabellen diagnoser" (the add-on codes have their own row in the
+diagnosis table), and a parent code shows which diagnosis each one belongs to
+([Vejledning til
+LPR3_F](https://cdn.sundhedsdatastyrelsen.dk/sundhedsdatastyrelsen/media/16364/Vejledning%20til%20LPR3_F.pdf),
+section 3.3, page 6). `lpr_a_diagnose` has the same pair of columns,
+`diag_parent_kode` and `diag_parent_kode_type` ([DST's variable
+list](https://www.dst.dk/extranet/ForskningVariabellister/LPR_A_DIAGNOSE%20-%20Landspatientregistret%20%28LPR3%29%20-Diagnoseoplysning.html)). The six LPR2 types and
 their years are in [Understand LPR (the National Patient Register)](understand-lpr.qmd#diagtype). So you still
 choose the types yourself with a filter on `diag_kode_type`. It is a text
 column, so the filter is a `semi_join()`: `%in%` directly on a text column
