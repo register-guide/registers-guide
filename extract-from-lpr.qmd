@@ -910,22 +910,14 @@ repeated `pnr` on Comparison cohort](comparison-cohort.qmd#pnr-not-safe-key).
 
 ## Remove unwanted diagnoses {#clean-diagnoses}
 
-A few codes record why a person was at the hospital rather than a disease of
-their own, and some studies remove them from both outcomes and comorbidity:
-
-- **"Healthy companion":** someone admitted as a companion to another patient,
-  e.g. a parent, ICD-10 `DZ763`. Related contact/observation codes with no
-  disease: `DZ032`, `DZ038`, `DZ039`.
-
-```r
-all_dx <- all_dx %>%
-  filter(!substr(toupper(c_diag), 1, 5) %in% c("DZ763", "DZ032", "DZ038", "DZ039"))
-```
-
-What to remove depends on your project and question: `DZ03*` (observation for
-suspected disease) is genuinely relevant in some studies and should be kept
-there. The pattern is adapted from [the Plana-Ripoll group's code on
-OSF (Open Science Framework)](https://osf.io/zhfyp/overview); verify against your own data.
+Some studies remove hospital contacts that record why a person was there rather
+than a disease of their own, such as a healthy companion (ICD-10 `DZ763`) or
+observation for a suspected disease that was ruled out (`DZ032`, `DZ038`,
+`DZ039`): [the Plana-Ripoll group's script psyc2021.R on OSF (Open Science
+Framework)](https://osf.io/zhfyp/overview) removes the whole contact when its
+action diagnosis is one of these codes, not only that diagnosis row. `all_dx`
+on this page has no contact key (`get_lpr_diagnoses()` drops `recnum` and
+`dw_ek_kontakt`), so the guide shows no code for it.
 
 ## Next steps
 
