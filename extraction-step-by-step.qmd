@@ -112,7 +112,9 @@ result <- large_register %>%
   filter(year == 2020) %>% # keep only the rows you need
   select(pnr, koen, foed_dag) %>% # keep only the columns you use
   collect() # only now is data moved into R
+```
 
+```r {.wrong}
 # WRONG - fetches all rows and all columns into RAM first, then filters
 result <- large_register %>%
   collect() %>% # everything into RAM - can crash the session

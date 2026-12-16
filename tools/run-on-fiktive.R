@@ -49,6 +49,9 @@
 #   - Blocks marked ```{.r .fragment}: a piece of code shown on its own, such
 #     as one mutate() line out of a pipeline, that is not meant to run by
 #     itself. check-guide still parses both kinds.
+#   - Blocks marked ```{.r .wrong}: a deliberately wrong example shown next to
+#     the right way. Some stop with an error on purpose. The class also lets a
+#     tool that turns a page into a script leave the block out.
 #   - Lines that install packages (install.packages, remotes::, pak::) are
 #     commented out: they need the internet and change the library, and they
 #     are not what is being tested.
@@ -248,7 +251,7 @@ run_page_blocks <- function(blocks, setup, data_dir, work_dir, root) {
     other_setup <- file.path(root, "tools", "fiktive-setup", sub("\\.qmd$", ".R", page))
     if (file.exists(other_setup)) eval(parse(other_setup), envir = globalenv())
     for (b in extract_blocks(readLines(file.path(root, page), warn = FALSE))) {
-      if (is_r_block(b$info) && !grepl("dst-only|fragment", b$info)) {
+      if (is_r_block(b$info) && !grepl("dst-only|fragment|wrong", b$info)) {
         eval(parse(text = b$code), envir = globalenv())
         # up_to: stop after the block that contains this text
         if (!is.null(up_to) && any(grepl(up_to, b$code, fixed = TRUE))) break
@@ -274,7 +277,7 @@ run_page_blocks <- function(blocks, setup, data_dir, work_dir, root) {
 run_page <- function(page) {
   lines <- readLines(file.path(ROOT, page), warn = FALSE)
   r_blocks <- Filter(function(b) is_r_block(b$info), extract_blocks(lines))
-  not_run <- vapply(r_blocks, function(b) grepl("dst-only|fragment", b$info), logical(1))
+  not_run <- vapply(r_blocks, function(b) grepl("dst-only|fragment|wrong", b$info), logical(1))
   blocks <- r_blocks[!not_run]
 
   setup_file <- file.path(SETUP_DIR, sub("\\.qmd$", ".R", page))
