@@ -419,22 +419,6 @@ lmdb %>%
 **In doubt? Use `grepl()` with `^`.** It works for every code length.
 :::
 
-::: {.callout-note collapse="true" title="Does it save memory to filter on `atc2` first? (No)"}
-It is a reasonable thing to wonder, since `atc2` is the short column, but the
-filter runs before anything is loaded: nothing reaches your memory until `collect()`, and what
-lands there is the rows that survived, which are the same rows either way.
-`substr(atc, 1, 3)` gives you exactly what `atc2` contains, so the two are the
-same query.
-
-There is a practical catch as well. Comorbidity definitions often need more than
-three characters (`A10BA` rather than `A10`), and `atc2` cannot narrow that far.
-You would filter on `atc2`, then bring in `atc` afterwards to get down to the
-codes you actually wanted: two steps for a result one step gives you. And if a
-code longer than three characters is compared against `atc2` on its own, it
-matches nothing and returns no rows without an error, so it is worth doing in
-one step on `atc`.
-:::
-
 ### What the level columns are for: grouping {#atc-level-grouping}
 
 When you want a descriptive breakdown by therapeutic subgroup, `atc2` is a
