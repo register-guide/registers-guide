@@ -276,6 +276,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./birth-and-fertility-tables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Birth and fertility tables</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./find-a-variable.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Find a variable</span></a>
   </div>
@@ -774,7 +780,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <p>For 1997-2018 DST delivers stillbirths in a separate table, <code>mfrdfoed</code>, and does not say whether they also have rows in <code>mfr</code>, so check that in your own delivery (<a href="./register-reference.html#mfrdfoed">MFRDFOED</a> in Registers and variables).</p>
 <p><code>gestationsalder_dage</code> (1997-2018) and <code>gestationsalder</code> (2019 onwards) are in <strong>days</strong>, so divide by 7 for weeks. SDS gives the example 283 days for 40 weeks and 3 days (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>).</p>
-<p>Before 1997 gestational age is in <code>lprmfrlf</code>/<code>lprmfrdf</code>: from 1978 in completed weeks (<code>v_svlangde</code>), not days, and before 1978 only as term and preterm groups (see <a href="#early-years">Births before 1978</a>). The fertility datasets (<a href="./register-reference.html#ftbarn"><code>ftbarn</code>, <code>ftforael</code></a>) do not hold it.</p>
+<p>Before 1997 gestational age is in <code>lprmfrlf</code>/<code>lprmfrdf</code>: from 1978 in completed weeks (<code>v_svlangde</code>), not days, and before 1978 only as term and preterm groups (see <a href="#early-years">Births before 1978</a>). The fertility datasets (<a href="./birth-and-fertility-tables.html#ftbarn"><code>ftbarn</code>, <code>ftforael</code></a>) do not hold it.</p>
 <p><strong>Two things change in 2019.</strong></p>
 <ul>
 <li><strong>The population.</strong> Up to 2018 the register holds births in Denmark to mothers with a Danish CPR (the Civil Registration System) number. From 2019 it holds births in Denmark whether or not the mother has one, but only births reported to SDS: a birth that was not reported, or whose report has errors, is not in the register (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>, sheet “Register”). A study that crosses 2019 therefore compares two populations. A mother without a CPR number is registered on a substitute number, and <code>ercprnummergyldigt_mor</code> says which kind of number it is, so check it before you join on the mother’s number.</li>
@@ -931,7 +937,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>DST’s fertility datasets hold their own parity columns. <code>medicinsk_paritet</code> in <code>ftforael</code> is the child’s birth number for the mother. Stillbirths count and a multiple birth counts as one. DST adds that children not known in the registers are not counted, such as children born abroad who never received a CPR number, and children born before 1960 (<a href="https://www.dst.dk/da/Statistik/dokumentation/Times/fertilitetsdatabasen/medicinsk-paritet">DST, MEDICINSK_PARITET</a>). DST gives no definition of the other parity columns beyond a short label, see <a href="./register-reference.html#ftbarn">the column table</a>. <code>paritet</code> in <code>ftforael</code> is “the mother’s delivery number as stated in the MFR” (<a href="https://www.dst.dk/da/Statistik/dokumentation/Times/fertilitetsdatabasen/paritet">DST, PARITET</a>).</p>
+<p>DST’s fertility datasets hold their own parity columns. <code>medicinsk_paritet</code> in <code>ftforael</code> is the child’s birth number for the mother. Stillbirths count and a multiple birth counts as one. DST adds that children not known in the registers are not counted, such as children born abroad who never received a CPR number, and children born before 1960 (<a href="https://www.dst.dk/da/Statistik/dokumentation/Times/fertilitetsdatabasen/medicinsk-paritet">DST, MEDICINSK_PARITET</a>). DST gives no definition of the other parity columns beyond a short label, see <a href="./birth-and-fertility-tables.html#ftbarn">the column table</a>. <code>paritet</code> in <code>ftforael</code> is “the mother’s delivery number as stated in the MFR” (<a href="https://www.dst.dk/da/Statistik/dokumentation/Times/fertilitetsdatabasen/paritet">DST, PARITET</a>).</p>
 <p>If you count parity from <code>ftbarn</code>, keep presumed biological mothers first: codes 21 to 23 of <code>mor_foed_adop</code> (<a href="https://www.dst.dk/da/Statistik/dokumentation/Times/fertilitetsdatabasen/mor-foed-adop">DST, MOR_FOED_ADOP</a>). Children born 2019 to 2023 are the exception: DST’s corrected version sets the column to 99 (unknown) for them, so that filter drops every child born in those years (<a href="./family-links.html#adoption">the warning in Family links</a>). Keep code 99 for those years, or take the mother from the MFR, and report which you did. What the codes mean, and what they cannot tell you, is under <a href="./family-links.html#adoption">Adoption</a> in Family links.</p>
 </div>
 </div>
