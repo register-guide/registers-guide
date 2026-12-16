@@ -15,6 +15,7 @@ cohort <- readRDS("path/to/analysis.rds") %>%
     nmi = coalesce(nmi, 0) + rpois(n(), 3),
     exposed = exposure,
     inn = index_date, out = censor_date, event = outcome,
+    case = outcome, # incidenceMatch(event = "case"): 1 for case, 0 for potential control
     time = followup_years,
     birth_date = foed_dag, koen = sex, birth_year = format(foed_dag, "%Y"),
     event_date = if_else(outcome == 1, censor_date, as.Date(NA)), end_date = censor_date
