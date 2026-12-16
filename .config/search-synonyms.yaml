@@ -136,7 +136,10 @@ groups:
   # --- Other health registers -----------------------------------------------
   # The compounds are listed because "kræft" plus "diagnoser" is more than six letters.
   - [kræft, kraeft, kræftdiagnose, kræfttilfælde, cancer, cancerdiagnose, cancertilfælde, tumour, tumor, cancerregist, incident cancer, first-time cancer]
-  - [fødsel, foedsel, birth, gravid, pregnancy, mfr, foedselsregist, gestation]
+  - [fødsel, foedsel, birth, gravid, pregnancy, mfr, foedselsregist]
+  # Gestational age has its own group: in the birth line above, "gestation"
+  # pulled in every birth word, and "svangerskabsalder" found nothing at all.
+  - [svangerskabsalder, svangerskabslængde, gestationsalder, gestational age, gestation, preterm, præterm]
   # DST's fertility data ("Fertilitetsdatabasen"): ftbarn, ftforael, ftnaevn.
   # The full compound is listed because it is too long for the stem to reach.
   - [fertilitet, fertilitetsdatabase, fertility, ftbarn, ftforael]
@@ -290,8 +293,9 @@ groups:
   # matches "outcome".
   - [eksport, export, repatriation, take data out, hjemtagelse, udlevering, resultater ud, tabeller ud, resultater hjem, outputkontrol, output control, results home, get results out]
   # The rule that small counts may not leave DST. "Diskretionering" is DST's
-  # own word for it, the guide says "small cells" and "cell size".
-  - [diskretion, små tal, small numbers, small counts, small cells, cell size, hidden number]
+  # own word for it, the guide says "small cells" and "cell size". "Færre end 5"
+  # and "fewer than 5" are how readers phrase the rule itself.
+  - [diskretion, små tal, small numbers, small counts, small cells, cell size, hidden number, færre end 5, fewer than 5]
   - [udtræk, udtraek, extraction, extract, order data, bestille data, ny leverance]
   - [parquet, sas, sas7bdat, file format, file type, filformat, filtype, convert, konverter, arrow]
   - [synteti, synthetic, fake data, testdata, fiktive, øvedata, oevedata]
