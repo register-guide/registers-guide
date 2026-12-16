@@ -137,7 +137,9 @@ classification pipeline from Parquet" in the [getting-started
 guide](https://steno-aarhus.github.io/osdc/articles/osdc.html). It reads each
 raw register and renames and converts the columns to what osdc expects. Its
 table and column names are from one delivery, so check them against your own
-first. Three things to add or keep:
+first, and read [Results are text](laboratory-results.qmd#value-is-text)
+before you convert lab values to numbers. The example stops unless duckdb is
+1.5.4 or newer. Three things to add or keep:
 
 - **Open the files with DuckDB, not `read_register()`.** osdc accepts only a
   DuckDB table (class `tbl_duckdb_connection`). The example opens each folder
@@ -166,7 +168,7 @@ patterns. A person's type can therefore depend on events that had not
 happened on your [index date](build-study-population.qmd). If you use the
 type as a baseline variable, you classify people with information from the
 future (look-ahead misclassification). This applies to any diabetes
-population someone else has already run for your project, since it is run on
+population someone else has already run for your project, if it was run on
 all years: ask which data years it used.
 
 To avoid it, classify on data from before the index date only. If everyone
