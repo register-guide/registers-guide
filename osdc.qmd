@@ -121,10 +121,10 @@ vignette](https://steno-aarhus.github.io/osdc/articles/algorithm.html) and the
 ## Run osdc on your project {#run-osdc}
 
 `osdc` is on CRAN (the Comprehensive R Archive Network, where R packages are
-published). Whether it can be installed has not been checked on every
-project, so check on your own server first with `"osdc" %in%
-rownames(available.packages())`, then install it with
-`install.packages("osdc")`. `install.packages()` does not update packages
+published) and available on DST: install it with `install.packages("osdc")`.
+Which registers and columns it needs is in [The registers osdc
+needs](#registers-osdc-needs), and `osdc::registers()` lists them for the
+version you have. `install.packages()` does not update packages
 that are already installed, so if `library("osdc")` stops with a version
 error, install the package it names again (osdc 0.11.3 needs, for example,
 dplyr 1.2.0 or newer). The pre-installed packages on DST may be too old for
