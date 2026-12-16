@@ -71,9 +71,14 @@ DuckDB, a database engine, and nothing is read into R until `collect()`
 ([lazy queries](function-guide.qmd#lazy-query)). So the filter runs in DuckDB,
 and only the pool is read into R.
 
+People with `koen` 9 get `NA` for sex and are left out of the pool before
+matching: sex is a matching variable, `incidenceMatch()` stops when a matching
+variable is `NA`, and 9 means unknown, not female. Report the number left out
+(the `count(sex)` line) in your flow of participants.
+
 ```r
 # Step 0: the pool for case-control --------------------------------------------
-library(dplyr)     # group_by, slice_min, semi_join, collect
+library(dplyr)     # group_by, slice_min, semi_join, collect, case_when, count
 library(lubridate) # year()
 
 source("00_population.R")  # persons, migrations, residence_spells() (Build your study population, Step 1)
@@ -100,9 +105,15 @@ pool <- persons %>%
   mutate(
     foed_dag   = as.Date(foed_dag),
     death_date = as.Date(death_date),
-    sex        = if_else(koen == 1L, "Male", "Female")    # the sex code (1/2) as readable text
+    sex        = case_when(koen == 1L ~ "Male",           # the sex code as readable text;
+                           koen == 2L ~ "Female")         # 9 (not stated) becomes NA
   ) %>%
   left_join(first_outcome, by = "pnr")                    # NA = no outcome
+
+# incidenceMatch() stops on NA in a matching variable, and 9 means unknown, not
+# female, so people with unknown sex are left out. Report how many.
+pool %>% count(sex)
+pool <- pool %>% filter(!is.na(sex))
 
 # Residence spells for everyone in the pool: one row per period of residence in
 # Denmark, made by residence_spells() from Build your study population, Step 1
