@@ -101,6 +101,7 @@ register, one topic. Example of what you typically have:
   | `extract_medication.rds` | Medication use around index ([Medication](medication.qmd#index-date)) | `pnr`, `index_date`, `rx_baseline` (`FALSE` = no fill in the year before index), `first_rx_after` |
   | `extract_comorbidity.rds` | Conditions before index ([Comorbidity](comorbidity.qmd#the-extraction-pattern)) | `pnr`, `index_date`, one `dx_` flag per condition (0 = no diagnosis) |
   | `extract_charlson.rds`   | Charlson Comorbidity Index before index ([Comorbidity](comorbidity.qmd#charlson)) | `pnr`, `index_date`, `charlson` (0 = no diagnosis in the lookback) |
+  | `extract_laboratory_baseline.rds` | Latest laboratory result per code before index ([Laboratory results](laboratory-results.qmd#baseline)) | `pnr`, `index_date`, `value_<code>`, `unit_<code>`, `samplingdate_<code>` (no row = no result in the window) |
 
 The goal of these pages is to assemble them into one dataset with `left_join()` -
 one new column per file. The cohort is the backbone: each extract is joined on
