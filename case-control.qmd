@@ -341,7 +341,13 @@ measured at index](joins.qmd#attach-covariates). Skip the outcome, death and
 emigration joins, the follow-up time and the final `select()`, which are for
 cohorts. From [Validate your join](joins.qmd#validate-your-join), run Checks 1
 and 4, and Check 3 with each covariate extract in place of `hip_fracture`.
-Check 2 is for the outcome. Name the joined table `cc` (`cc <- cohort`).
+Check 2 is for the outcome. Name the joined table `cc` and save it, so
+Regression starts from a file:
+
+```r {.fragment}
+cc <- cohort                            # the cohort with exposure and covariates joined on
+saveRDS(cc, "path/to/cc_analysis.rds")  # Regression reads it for conditional logistic regression
+```
 
 ## Analysis: conditional logistic regression
 
@@ -350,8 +356,8 @@ The analysis itself belongs to
 here only briefly, so you know where this leads. Matched case-control data are
 analysed with conditional logistic regression (`survival::clogit()` with a
 `strata(match_id)` term), so the matching is respected. With incidence-density
-sampling, the matched odds ratio estimates the rate/hazard ratio. The table
-`cc` from above has the three columns it needs: `case`, `exposure` and
+sampling, the matched odds ratio estimates the rate/hazard ratio. The file
+`cc_analysis.rds` from above has the three columns it needs: `case`, `exposure` and
 `match_id` (Step 3 renamed Route A's `case.id` and Route B's `Set` to
 `match_id`).
 
