@@ -178,6 +178,15 @@ population](build-study-population.qmd) (Steps 2 to 4). After Step 4 there,
 `exposed` already has the date of birth, the sex code and the age at index.
 Here you only add the variables you match on.
 
+**Unknown sex.** DST's sex code `koen` has 9 for not stated, besides 1 (male)
+and 2 (female) ([DST's classification
+KOEN](https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/koen)). The
+code below turns 9 into `NA` and leaves those people out before matching: sex
+is a matching variable, `exposureMatch()` stops when a matching variable is
+`NA`, and counting 9 as female would match them on a sex they may not have.
+Report the number left out (the `count(sex)` line) in your flow of
+participants.
+
 **Age at index.** The exposed got `age_at_index` from `eligible_on()` there,
 as exact calendar years with `time_length(interval(foed_dag, index_date),
 "years")`: 18.0 on the 18th birthday, where days / 365.25 can give 17.9986
@@ -190,7 +199,7 @@ follow-up](joins.qmd#derived-variables-create-new-columns).
 
 ```r
 # Step 1: prepare the exposed for matching -------------------------------------
-library(dplyr)     # mutate, distinct
+library(dplyr)     # mutate, case_when, count, filter, distinct
 library(lubridate) # year(); interval() and time_length() for age in Steps 3 and 4
 
 source("00_population.R")  # persons, migrations, residence_spells(), eligible_on() (Build your study population, Step 1)
@@ -200,8 +209,14 @@ RATIO <- 5L        # comparison persons per exposed
 exposed <- readRDS("path/to/exposed.rds") %>%   # the exposed after Step 4 on Build your study population
   mutate(
     birth_year = year(foed_dag),                          # matching variable
-    sex        = if_else(koen == 1L, "Male", "Female")    # the sex code (1/2) as readable text (matching variable)
+    sex        = case_when(koen == 1L ~ "Male",       # the sex code as readable text (matching variable);
+                           koen == 2L ~ "Female")     # 9 (not stated) becomes NA
   )
+
+# exposureMatch() stops on NA in a matching variable, and 9 means unknown, not
+# female, so people with unknown sex are left out. Report how many.
+exposed %>% count(sex)
+exposed <- exposed %>% filter(!is.na(sex))
 
 stopifnot(n_distinct(exposed$pnr) == nrow(exposed))  # STOPS with an error if NOT one row per person
 ```
@@ -295,7 +310,9 @@ saveRDS(exp_dt,  "path/to/exposure_dates.rds")    # first exposure per person
 
 The date of death is already in the person table (`persons`, Step 1 on Build
 your study population), and residence comes from the migration events at match
-time, because the answer depends on the index date.
+time, because the answer depends on the index date. Nobody with unknown sex
+(`koen` 9) gets into the pool: the strata come from the exposed, and Step 1 left
+those people out.
 
 ### Code: build the pool {#code-build-the-pool}
 
@@ -323,7 +340,7 @@ pool <- persons %>%
   mutate(
     foed_dag   = as.Date(foed_dag),
     death_date = as.Date(death_date),
-    sex        = if_else(koen == 1L, "Male", "Female")             # same coding as the exposed
+    sex        = case_when(koen == 1L ~ "Male", koen == 2L ~ "Female") # same coding as the exposed
   ) %>%
   left_join(outcome, by = "pnr") %>%           # first outcome;  NA = never outcome
   left_join(exp_dt,  by = "pnr")               # first exposure; NA = never exposed
