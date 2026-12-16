@@ -52,15 +52,10 @@ We recommend keeping "Missing" as its own category as the default, and
 multiple imputation as a sensitivity analysis. That is this guide's choice,
 not a rule from SEPLINE.
 
-- **What SEPLINE says:** SEPLINE, the national guideline the [socioeconomic
-  recipes](socioeconomic-variables.qmd#missing) follow, recommends looking at
-  people with missing values separately in relation to the outcome, because
-  they "may constitute a vulnerable group". It allows more than one way to
-  handle them: a separate category (for education when the study has the
-  power for it, otherwise complete-case analysis; for income as "missing"),
-  and imputation for both ([Hjorth et al. 2025](https://doi.org/10.2147/CLEP.S520772),
-  *Clin Epidemiol*: Introduction, the education section with Table 2, and
-  Table 8 for income).
+- **What SEPLINE says:** SEPLINE, the national guideline the socioeconomic
+  recipes follow, asks you to look at people with missing values separately and
+  allows a separate category, complete-case analysis or imputation (details and
+  sources under [Missing is a category](socioeconomic-variables.qmd#missing)).
 - **Why the category is our default:** it keeps those people in the analysis
   and lets you look at them as a group. The recipes code them that way, so
   `education_cat` and `income_cat` have no `NA`.
@@ -77,8 +72,9 @@ not a rule from SEPLINE.
   reasons (see the categories under [Education](socioeconomic-variables.qmd#education)).
   Imputation treats them all as gaps that the other variables can predict.
   That is a poor fit for a value that was never collected: SEPLINE notes that
-  education is missing for most people born in or before 1920 (education
-  section). If your cohort includes them, decide for that group separately.
+  education is missing for most people born in or before 1920 ([Hjorth et al.
+  2025](https://doi.org/10.2147/CLEP.S520772), education section). If your
+  cohort includes them, decide for that group separately.
 :::
 
 ## Inspect missingness
