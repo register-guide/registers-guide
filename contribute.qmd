@@ -9,8 +9,8 @@ description: "How to contribute to the guide: share recurring problems, methods 
 ---
 
 Use this page if you have code, knowledge or a correction that other register
-researchers could use. It lists what the guide is missing most, and how to send
-it: the feedback box, email or GitHub. "We" are the people who
+researchers could use. It says how to send it (the feedback box, email or
+GitHub) and lists what the guide is missing most. "We" are the people who
 maintain the guide; [About this guide](about.qmd) lists who has contributed so far.
 
 Many researchers have solved the same problems, each in their own project,
@@ -19,7 +19,50 @@ help most: **knowledge** (recurring problems, methods and packages we should
 cover) and **code** (concrete, reusable solutions). Nothing needs to be
 finished: drafts and good pointers help too.
 
-## Share your knowledge
+## How to contribute
+
+::: {.callout-important}
+## Before you send anything
+
+- Nothing from DST: no microdata, no `pnr` values, no output that has not
+  passed DST's output control, no screenshots from the research machines.
+  Code is fine; show its result on made-up or synthetic data.
+- No copyrighted PDFs.
+- The guide is published under CC BY 4.0 (free to reuse with attribution), and
+  what we add from you is published under it too.
+:::
+
+Pick whichever suits you:
+
+- **A typo or a wrong fact:** use the feedback box at the bottom of the page,
+  or click **"Report an issue"** in the page's right-hand margin to open a
+  GitHub issue.
+- **Email us (easiest):** [saras@clin.au.dk](mailto:saras@clin.au.dk). Send
+  code, a draft, or just an idea, and we'll look at it. You need neither git nor
+  GitHub.
+- **Open a pull request on GitHub (if you're comfortable with it):** The guide's
+  *source files* live in a GitHub repository:
+  [github.com/register-guide/registers-guide](https://github.com/register-guide/registers-guide).
+  Every page in the guide is a `.qmd` file, and the website itself is built
+  automatically from them. A *pull request* is a proposal of concrete changes to
+  those files that we can review and merge.
+
+<details>
+<summary>How do I send a pull request? (step by step)</summary>
+
+A pull request is **only a proposal**: you cannot change the guide directly. We are notified, review the change, and merge it when it's ready.
+
+1. **Create a (free) GitHub account** if you don't have one.
+2. **Open the file.** On the page you want to change, click **"Edit this page"** in the right-hand margin (under the table of contents). It opens that page's `.qmd` file in GitHub's editor. One exception: the column tables on [Registers and variables](register-reference.qmd) are generated from `schema/registers/<register>.yaml`, so edit that file, or just email us the correction.
+3. **Fork when asked.** If you don't have write access (outside contributors don't), GitHub first asks you to click **"Fork this repository"**. That makes a **fork** - your own copy of the project - and your changes are saved there, not in the original.
+4. **Make the change**, click **"Commit changes..."** and then **"Propose changes"**. Write a short title and description and click **"Create pull request"**. To add a brand-new page instead, use **"Add file" → "Create new file"** at the top of the [file list](https://github.com/register-guide/registers-guide) - that is sent as a pull request too.
+5. We **review**, comment if needed, and **merge** when it's ready - and the website updates automatically.
+
+Everything can be done in the browser; you don't need to install git. The pull request form has a checklist and a link to our contributing document, which describe our own local setup. You can leave both: we run the checks. If you prefer email, that's perfectly fine.
+
+</details>
+
+## Knowledge we are missing {#share-your-knowledge}
 
 Where do register researchers keep hitting the same things? Point us in the
 right direction:
@@ -54,7 +97,7 @@ The National Centre for Register-based Research (NCRR, Aarhus University) works 
 of it. If you know what it contains or how it is obtained, we would like to hear
 from you.
 
-## Share your code
+## Code we are missing {#share-your-code}
 
 Concrete, reusable solutions. It does not need to be validated - we are happy to
 work on from a draft:
@@ -108,46 +151,3 @@ welcome.
 
 If you have something else that solves a general problem in register data, get
 in touch as well.
-
-## How to contribute
-
-::: {.callout-important}
-## Before you send anything
-
-- Nothing from DST: no microdata, no `pnr` values, no output that has not
-  passed DST's output control, no screenshots from the research machines.
-  Code is fine; show its result on made-up or synthetic data.
-- No copyrighted PDFs.
-- The guide is published under CC BY 4.0 (free to reuse with attribution), and
-  what we add from you is published under it too.
-:::
-
-Pick whichever suits you:
-
-- **A typo or a wrong fact:** use the feedback box at the bottom of the page,
-  or click **"Report an issue"** in the page's right-hand margin to open a
-  GitHub issue.
-- **Email us (easiest):** [saras@clin.au.dk](mailto:saras@clin.au.dk). Send
-  code, a draft, or just an idea, and we'll look at it. You need neither git nor
-  GitHub.
-- **Open a pull request on GitHub (if you're comfortable with it):** The guide's
-  *source files* live in a GitHub repository:
-  [github.com/register-guide/registers-guide](https://github.com/register-guide/registers-guide).
-  Every page in the guide is a `.qmd` file, and the website itself is built
-  automatically from them. A *pull request* is a proposal of concrete changes to
-  those files that we can review and merge.
-
-<details>
-<summary>How do I send a pull request? (step by step)</summary>
-
-A pull request is **only a proposal**: you cannot change the guide directly. We are notified, review the change, and merge it when it's ready.
-
-1. **Create a (free) GitHub account** if you don't have one.
-2. **Open the file.** On the page you want to change, click **"Edit this page"** in the right-hand margin (under the table of contents). It opens that page's `.qmd` file in GitHub's editor. One exception: the column tables on [Registers and variables](register-reference.qmd) are generated from `schema/registers/<register>.yaml`, so edit that file, or just email us the correction.
-3. **Fork when asked.** If you don't have write access (outside contributors don't), GitHub first asks you to click **"Fork this repository"**. That makes a **fork** - your own copy of the project - and your changes are saved there, not in the original.
-4. **Make the change**, click **"Commit changes..."** and then **"Propose changes"**. Write a short title and description and click **"Create pull request"**. To add a brand-new page instead, use **"Add file" → "Create new file"** at the top of the [file list](https://github.com/register-guide/registers-guide) - that is sent as a pull request too.
-5. We **review**, comment if needed, and **merge** when it's ready - and the website updates automatically.
-
-Everything can be done in the browser; you don't need to install git. The pull request form has a checklist and a link to our contributing document, which describe our own local setup. You can leave both: we run the checks. If you prefer email, that's perfectly fine.
-
-</details>
