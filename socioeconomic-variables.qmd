@@ -648,7 +648,11 @@ efterløn recipients (`323`, so D: Retired), most of whom should have been
 self-employed (A: Working). DST also notes that version 2 for 2004 has errors
 in how the self-employed are split by number of employees (`socio13`
 111-114); all of those codes are in A1.1, so this recipe's groups are not
-affected by that one. Check which versions your delivery holds:
+affected by that one. The 2021 error is of another kind: an error in DST's
+production system left the self-employed and assisting spouses without
+industry (branche) information in version 1 (register history, 24/04/2023).
+DST says nothing about `socio13` there, so version 1 for 2021 is harmless for
+this recipe. Check which versions your delivery holds:
 
 ```r
 akm %>% count(year, version) %>% arrange(year) %>% collect()
@@ -658,10 +662,12 @@ akm %>% count(year, version) %>% arrange(year) %>% collect()
   data. Nothing to do.
 - **Versions 1 and 2 for the same years:** each person-year then has more than
   one row. Keep the highest version, as in "Check your AKM" below.
-- **Version 1 only for any of those years:** the errors are in your data, and
+- **Version 1 only for any of 1991-2014:** the errors are in your data, and
   the recipe cannot correct them. Ask whoever manages your project's data
-  whether version 2 can be added. If not, and your baseline years fall in
-  1991-2014, report the efterløn misclassification as a limitation.
+  whether version 2 can be added. If not, report the efterløn
+  misclassification as a limitation.
+- **Version 1 only for 2021:** nothing to do for this recipe, which does not
+  use industry.
 - **No `version` column:** you cannot tell from your data which version you
   have. `VERSION` is in [DST's variable list for
   AKM](https://www.dst.dk/extranet/ForskningVariabellister/AKM%20-%20Arbejdsklassifikationsmodulet.html)
