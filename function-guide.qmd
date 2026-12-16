@@ -935,7 +935,7 @@ matching row of `x` is repeated once per match (row explosion). Do not wait for
 a warning: on data frames in R, dplyr gives a `many-to-many relationship`
 warning only when both tables repeat the key, and none when only `y` does. A
 join made before `collect()` gives no warning in either case. So get `y` down
-to one row per key first ([Long ↔ wide format](long-wide.qmd)), and compare
+to one row per key first ([Collapse and reshape: slice and pivot](long-wide.qmd)), and compare
 the row count before and after the join ([Validate your
 join](joins.qmd#validate-your-join)).
 
@@ -1039,8 +1039,7 @@ bind_rows(lpr2 = lpr2_dm, lpr3 = lpr3_dm, .id = "source") # .id: a column saying
 
 `pivot_wider()` and `pivot_longer()` (below) are explained briefly here as
 functions; for when to reshape at all, and the `group_by() + slice()`
-alternative that avoids it for most cohort work, see [Long ↔ wide
-format](long-wide.qmd).
+alternative that avoids it for most cohort work, see [Collapse and reshape: slice and pivot](long-wide.qmd).
 
 ### `pivot_wider(names_from = col, values_from = col)`
 
@@ -1400,7 +1399,7 @@ have several rows ([the join key](data-manipulation.qmd#join-key)).
 
 **What do you do if it stops?** Then the table you joined on has more than one
 row for some key. Find those keys, and reduce that table to one row per key
-before the join ([Long ↔ wide format](long-wide.qmd)):
+before the join ([Collapse and reshape: slice and pivot](long-wide.qmd)):
 
 ```r {.fragment}
 ses_data %>% count(pnr, index_date) %>% filter(n > 1) # the keys that repeat
