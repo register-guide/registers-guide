@@ -9,10 +9,9 @@ on our GitHub repository.
 
 ## :pencil2: Adding or modifying content
 
-If you would like to contribute content, please check out our
-[guidebook](https://guidebook.seedcase-project.org/) for more specific details
-on how we work and develop. It is a regularly evolving document, so is at
-various states of completion.
+If you would like to contribute content, the [Want to
+help?](https://registerguide.org/contribute.html) page describes the ways to do
+it, including a pull request made entirely in the browser.
 
 To contribute to the `registers-guide`, you first need to install
 [uv](https://docs.astral.sh/uv/) and
@@ -48,18 +47,17 @@ terminal so that the working directory is the root of this project
 (`registers-guide/`) and running:
 
 ```bash
-just run-all
+just check-all
 ```
 
-When committing changes, please try to follow [Conventional
-Commits](https://decisions.seedcase-project.org/why-conventional-commits/) as
-Git messages. Using this convention allows us to be able to automatically create
-a release based on the commit message by using
-[Commitizen](https://decisions.seedcase-project.org/why-semantic-release-with-commitizen/).
-If you don't use Conventional Commits when making a commit, we will revise the
-pull request title to follow that format. That's because we use squash merges
-when merging pull requests, so all other commits in the pull request will be
-squashed into one commit.
+This runs the spelling, link and guide checks without changing any files.
+`just run-all` also reformats every Markdown file and rebuilds the website, so
+it can touch files your pull request did not change.
+
+Give your pull request a short title that says what changed. We squash-merge
+pull requests, so the title becomes the single commit message on `main`.
+Conventional Commit prefixes such as `docs:` or `fix:` are allowed but not
+required.
 
 ## Pages as R scripts
 
@@ -91,10 +89,10 @@ This is a description of some of the files in this repository.
 
 - `.copier-answers.yml`: Contains the answers you gave when copying the project
   from the template. **You should not modify this file directly.**
-- `.github/`: Contains GitHub-specific files, such as issue and pull request
-  templates, workflows,
+- `.github/`: Contains GitHub-specific files: the pull request template,
+  workflows,
   [dependabot](https://docs.github.com/en/code-security/tutorials/secure-your-dependencies/dependabot-quickstart-guide)
-  configuration, pull request templates, and a
+  configuration and a
   [CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)
   file.
 - `_quarto.yml`: Quarto configuration file for the website, including settings
@@ -113,15 +111,9 @@ This is a description of some of the files in this repository.
     formatting Markdown files in the project.
   - `lychee.toml`: [lychee](https://lychee.cli.rs) configuration for checking
     that external links still resolve.
-  - `cliff.toml`: [git-cliff](https://git-cliff.org) configuration file for
-    creating the changelog.
 - `.editorconfig`: Editor configuration file for
   [EditorConfig](https://editorconfig.org/) to maintain consistent coding styles
   across different editors and IDEs.
-- `.zenodo.json`: Structured citation metadata for your project when archived on
-  [Zenodo](https://zenodo.org/). This is used to add the metadata to Zenodo when
-  a GitHub release has been uploaded to Zenodo.
 - `justfile`: [`just`](https://just.systems/man/en/) configuration file for
   scripting project tasks.
-- `CHANGELOG.md`: Changelog file for tracking changes in the project.
 - `CONTRIBUTING.md`: Guidelines for contributing to the project.
