@@ -1,0 +1,100 @@
+---
+title: "Birth and fertility tables"
+subtitle: "Every column of DST's fertility datasets and of the Medical Birth Register's satellite tables from 2019"
+date: last-modified
+description: "Column tables for FTBARN, FTFORAEL and FTNAEVN (DST's fertility data from 1973) and for the ten Barn_*/Mor_* satellite tables of the Medical Birth Register from 2019."
+---
+
+This page holds the column tables for two groups of birth-related datasets
+that few studies need column by column: DST's fertility data from 1973
+(`ftbarn`, `ftforael`, `ftnaevn`) and the ten satellite tables of the Medical
+Birth Register (MFR) from 2019. They are long, so they have a page of their
+own. What each register is, and how the birth registers fit together over
+time, is on [Registers and variables](register-reference.qmd#mfr). How to use
+gestational age, birth weight, parity and multiple births in an analysis is on
+[Pregnancy and birth variables](pregnancy-and-birth.qmd).
+
+The column names here are checked against the published sources, not against
+a delivery, so confirm them against your own files with `colnames()`.
+
+## FTBARN / FTFORAEL / FTNAEVN - fertility data from 1973 {#ftbarn}
+
+What the three datasets are, and how they overlap with the birth registers,
+is on [Registers and variables](register-reference.qmd#ftbarn).
+
+::: {.callout-warning}
+**DST's variable-list pages for these three give a short Danish label for
+some columns and none at all for others, and no value definitions.** A few
+columns are defined on DST's own documentation pages instead:
+`mor_foed_adop` and `far_foed_adop` (the value set below, and
+[Adoption](family-links.qmd#adoption) in Family links), `flerfold` (1 single,
+2 twin, 3 triplet, 4 quadruplet, [DST,
+FLERFOLD](https://www.dst.dk/da/Statistik/dokumentation/Times/fertilitetsdatabasen/flerfold)),
+and `paritet` and `medicinsk_paritet` in `ftforael` ([Pregnancy and
+birth](pregnancy-and-birth.qmd#parity-ftforael)). For the other coded columns
+(`koen`, `levende_eller_doedfoedt`, `cprtype`, `mor_far`, and more) no source
+defines the values, so there is no lookup here. Confirm actual values with
+`count()`/`table()` on real data before writing code that filters or recodes
+on any of them.
+:::
+
+`ftforael`'s four parity/spacing variants
+(`demografisk_`/`enkelt_`/`familie_`/`medicinsk_paritet`, and the matching
+`_spacing` columns) are not further defined by DST relative to each other or
+to the simpler `paritet` column (see [the note on
+`paritet`](#var-ftforael-paritet) in the table below). Check what each one
+counts in your own data before you pick one for an analysis.
+
+{{< include _generated/ftbarn-columns.md >}}
+
+{{< include _generated/ftforael-columns.md >}}
+
+{{< include _generated/ftnaevn-columns.md >}}
+
+## MFR from 2019: the ten satellite tables {#mfr-satellites}
+
+The main table from 2019, `Nyfoedte`, is described on [Registers and
+variables](register-reference.qmd#mfr-nyfoedte). The ten satellite tables
+are the same idea as `lpr_a_kontakt`/`lpr_a_diagnose`/`lpr_a_procregistrering`,
+scoped to birth-related contacts and split by child (`Barn_*`) vs mother
+(`Mor_*`). Join `Barn_*` tables to `Nyfoedte` via `dw_ek_nyfoedt`, `Mor_*`
+tables via `dw_ek_foedsel`.
+
+### Barn_Forloeb / Mor_Forloeb - course elements {#mfr-forloeb}
+
+{{< include _generated/mfr_barn_forloeb-columns.md >}}
+
+{{< include _generated/mfr_mor_forloeb-columns.md >}}
+
+### Barn_Kontakter / Mor_Kontakter - contacts {#mfr-kontakter}
+
+{{< include _generated/mfr_barn_kontakter-columns.md >}}
+
+{{< include _generated/mfr_mor_kontakter-columns.md >}}
+
+### Barn_Diagnoser / Mor_Diagnoser - diagnoses {#mfr-diagnoser}
+
+{{< include _generated/mfr_barn_diagnoser-columns.md >}}
+
+{{< include _generated/mfr_mor_diagnoser-columns.md >}}
+
+### Barn_Procedurer / Mor_Procedurer - procedures {#mfr-procedurer}
+
+{{< include _generated/mfr_barn_procedurer-columns.md >}}
+
+{{< include _generated/mfr_mor_procedurer-columns.md >}}
+
+### Barn_Resultater / Mor_Resultater - results {#mfr-resultater}
+
+::: {.callout-warning}
+**`resultatvaerdi` is polymorphic.** Depending on `resultattype`, it holds an
+SKS code, an integer, a boolean, a decimal, a datetime, or a text string.
+`Nyfoedte`'s own resolved columns (`vaegt_barn`, `apgarscore`,
+`tobaksforbrug`'s `RGAB*` codes, the SKS smoking codes used from 2019, see
+[Nyfoedte](register-reference.qmd#mfr-nyfoedte), and more) are all built from rows in these
+two tables. Branch on `resultattype` before parsing `resultatvaerdi`.
+:::
+
+{{< include _generated/mfr_barn_resultater-columns.md >}}
+
+{{< include _generated/mfr_mor_resultater-columns.md >}}
