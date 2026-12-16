@@ -292,7 +292,7 @@ run_page <- function(page) {
   }
 
   if (!length(blocks)) {
-    return(row("skipped", note = if (any(not_run)) "only DST-only or fragment blocks" else "no R blocks"))
+    return(row("skipped", note = if (any(not_run)) "only DST-only, fragment or wrong blocks" else "no R blocks"))
   }
 
   res <- tryCatch(
