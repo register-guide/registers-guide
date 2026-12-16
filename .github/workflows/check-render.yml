@@ -39,9 +39,9 @@ jobs:
       - name: Set up Quarto
         uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2.2.0
 
-      # The search index is listed under resources in _quarto.yml, so it must
-      # exist before rendering, as in the real build. Same three steps as in
-      # build-website.yml.
+      # The search index and the code usage list are listed under resources in
+      # _quarto.yml, so they must exist before rendering, as in the real build.
+      # Same steps as in build-website.yml.
       - name: Set up R
         uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
 
@@ -52,6 +52,11 @@ jobs:
         run: |
           Rscript tools/build-search-index.R
           test -s assets/search-index.json
+
+      - name: Build the code usage list
+        run: |
+          Rscript tools/build-code-usage.R
+          test -s assets/code-usage.json
 
       # Fails the check if any page does not render.
       - name: Render the site (not published)

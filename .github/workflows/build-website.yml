@@ -75,6 +75,14 @@ jobs:
           Rscript tools/build-search-index.R
           test -s assets/search-index.json
 
+      # The pages whose code examples use each column, shown under the column
+      # on Find a variable and in the column card. Built here for the same
+      # reason as the search index, and also before the render step.
+      - name: Build the code usage list
+        run: |
+          Rscript tools/build-code-usage.R
+          test -s assets/code-usage.json
+
       # The People list on the about page: everyone with a commit, plus the text
       # in includes/contributors.yml. Written before the render step, which
       # includes it. Uses R and the yaml package from the steps above. If

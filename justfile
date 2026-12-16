@@ -16,6 +16,11 @@ build-schema-tables:
 build-search-index:
   Rscript tools/build-search-index.R
 
+# Build the list of pages whose code uses each column, for a LOCAL preview of
+# the "Used in code examples on" line. The website build makes it itself.
+build-code-usage:
+  Rscript tools/build-code-usage.R
+
 # Measure how well the two searches rank: runs the queries in
 # tools/search-queries.csv through "Search by meaning" and those in
 # tools/variable-queries.csv through "Find a variable", each with the page's
