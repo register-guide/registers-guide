@@ -298,6 +298,13 @@ The blue steps are lazy: they only build up a query. Data moves into R only at
 `collect()` (orange), which is why `filter()` and `select()` must come before
 it.
 
+The optional `inner_join()` links the register to another table while the
+query is still lazy; how joins work is in [Join - assemble
+tables](function-guide.qmd#join-assemble-tables). The green step saves the
+collected data with `saveRDS()` in a folder such as `datasets/`, so the next
+script can read it back with `readRDS()` instead of reading the register again
+([Run scripts top to bottom](good-coding-practice.qmd#run-top-to-bottom)).
+
 []{#arrow-vs-duckdb}
 
 <details>
