@@ -89,10 +89,10 @@ This is a description of some of the files in this repository.
 
 - `.copier-answers.yml`: Contains the answers you gave when copying the project
   from the template. **You should not modify this file directly.**
-- `.github/`: Contains GitHub-specific files, such as issue and pull request
-  templates, workflows,
+- `.github/`: Contains GitHub-specific files: the pull request template,
+  workflows,
   [dependabot](https://docs.github.com/en/code-security/tutorials/secure-your-dependencies/dependabot-quickstart-guide)
-  configuration, pull request templates, and a
+  configuration and a
   [CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)
   file.
 - `_quarto.yml`: Quarto configuration file for the website, including settings
