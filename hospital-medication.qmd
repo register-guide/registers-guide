@@ -179,12 +179,16 @@ file without a year in its name, fastreg before 0.15.2 cannot find it by name:
 see [When `read_register()` cannot find the
 register](parquet-and-fastreg.qmd#when-read-register-fails). The sketch also
 counts the rows with dose 0, so you can see where and when they occur in your
-delivery.
+delivery. `d_adm` comes back in UTC (fastreg 0.14.1, through DuckDB), so an
+administration at 00:30 on 1 March 2023, Danish time, would count in February:
+look at a few values first, and convert to Danish time with `with_tz()` before
+you take the month.
 
 ```r
 library(fastreg) # read_register
 library(dplyr)   # filter, select, collect, mutate, count
 library(ggplot2) # ggplot, geom_col, facet_wrap
+library(lubridate) # with_tz
 
 smr <- read_register("smr") # your SMR table's name; SMR comes from SDS, not DST
 
@@ -194,7 +198,8 @@ smr_counts <- smr %>%
   select(k_region_id, d_adm, v_adm_dosis, c_slettet) %>% # no c_slettet in your delivery: drop it here
   collect() %>%
   filter(c_slettet == 0) %>%                  # ... and drop this line
-  mutate(month = as.Date(format(d_adm, "%Y-%m-01"))) %>% # first day of the month of d_adm
+  mutate(d_adm = with_tz(d_adm, "Europe/Copenhagen"),    # UTC -> Danish time, so the month is the Danish one
+         month = as.Date(format(d_adm, "%Y-%m-01"))) %>% # first day of the month of d_adm
   count(k_region_id, month,
         dose_0 = v_adm_dosis == 0)            # administrations per region and month, dose 0 or not
 
