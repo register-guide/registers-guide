@@ -185,6 +185,11 @@ Many R functions drop rows with `NA` themselves (listwise deletion). It is
 simple, but can give **bias and loss of power** if the data are not missing
 completely at random.
 
+Dropping people with "Missing" education or income, as here, is the
+complete-case variant SEPLINE mentions (for education, when the study lacks the
+power for a separate category). It is not this guide's default: the [box
+above](#missing-ses) keeps "Missing" as its own category.
+
 ```r
 library(tidyr) # drop_na()
 
