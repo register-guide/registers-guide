@@ -1,13 +1,13 @@
 ---
 title: "DST pitfalls"
-subtitle: "14 mistakes with Statistics Denmark (DST) registers that are easy to make and hard to notice"
+subtitle: "13 mistakes with Statistics Denmark (DST) registers that are easy to make and hard to notice"
 date: last-modified
 pagetitle: "Pitfalls with Statistics Denmark (DST) data"
 description: "Common errors with Danish registers at Statistics Denmark (DST): DODSAARS ends in 2001, BEF is a status snapshot, date formats and immortal time bias."
 ---
 
 Use this page as a checklist before you trust a result, and come back to it when
-a number looks too good or too small. It lists 14 mistakes that are easy to make
+a number looks too good or too small. It lists 13 mistakes that are easy to make
 with DST (Statistics Denmark) registers and hard to notice: most of them give no error message, and
 the result is just wrong. Each one says what goes wrong, how to check your own
 data, and what to do instead. If your code stopped with an error, go to
@@ -33,7 +33,7 @@ population](build-study-population.qmd#save-cohort)).
   | a `select()` or join stops because `pnr` is missing           | [3. Column names must be in lower case](#tolower)                                                   |
   | a date filter keeps no rows, or every row                     | [4. Date columns are not always in Date format](#4-date-columns-are-not-always-in-date-format)      |
   | a filter on a local list of values stops with an error or keeps every row | [8. `!!` (bang-bang) forgotten](#bang-bang)                                             |
-  | a filter on `year` returns everything or nothing              | [11. `year` is a folder name, not a date](#year-is-not-a-date)                                      |
+  | a filter on `year` returns everything or nothing              | [10. `year` is a folder name, not a date](#year-is-not-a-date)                                      |
   | the distribution from `table()` looks complete                | [`table()` hides missing values (`NA`) by default](inspect-data.qmd#table-hides-na)                 |
   | a filter returns zero rows and no error                       | [No error, but zero rows](troubleshooting.qmd#zero-rows)                                            |
   | a filter on `atc2` finds no prescriptions                     | [Filtering on `atc2` instead of `atc`](medication.qmd#atc-columns)                                  |
@@ -43,7 +43,6 @@ population](build-study-population.qmd#save-cohort)).
   | If ...                                                          | Trap                                                                                                                |
   | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
   | a code list built for one register matches nothing in another   | [7. Categorical codes are not consistent across registers](#categorical-codes-are-not-consistent-across-registers)  |
-  | you adjust for `nmi_count` where you meant `nmi`                | [9. `nmi_count` is not `nmi`](#nmi-count)                                                                           |
   | the row count grows after a `left_join()`                       | [Validate your join](joins.qmd#validate-your-join)                                                                  |
   | the same `pnr` is in your cohort more than once                 | [Joining on `pnr` alone after matching with replacement](comparison-cohort.qmd#pnr-not-safe-key)                    |
   | a join on `familie_id` multiplies your rows                     | [FAIK (the family income register) can repeat a family's row](register-reference.qmd#faik)                          |
@@ -55,8 +54,8 @@ population](build-study-population.qmd#save-cohort)).
   | If ...                                                                    | Trap                                                                                                |
   | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
   | you assume `lpr_a_diagnose` holds main diagnoses only                     | [6. The "a" in `lpr_a_diagnose` does not mean A-type diagnoses](#lpr-a-not-a-diagnoses)             |
-  | contacts are counted twice when you combine `lpr_adm` and `lpr_a_kontakt` | [13. `lpr_a_kontakt`/`lpr_a_diagnose` are not pure LPR3](#lpr-a-not-pure-lpr3)                      |
-  | diagnoses are missing although you read `lpr_adm`                         | [14. LPR2 contacts that never closed are not in `lpr_adm`](#lpr2-open-contacts)                     |
+  | contacts are counted twice when you combine `lpr_adm` and `lpr_a_kontakt` | [12. `lpr_a_kontakt`/`lpr_a_diagnose` are not pure LPR3](#lpr-a-not-pure-lpr3)                      |
+  | diagnoses are missing although you read `lpr_adm`                         | [13. LPR2 contacts that never closed are not in `lpr_adm`](#lpr2-open-contacts)                     |
   | your `lpr_adm` files end before 31 March 2019                             | [Check your LPR2 files before you rely on the LPR3 filter](extract-from-lpr.qmd#lpr3-filter-caveat) |
   | you count diagnoses or contacts across 2019                               | [Diagnosis counts jump around 2019-2020](understand-lpr.qmd#lpr3-spike)                             |
   | your code list matches no diagnoses before 1994                           | [Before 1994 the diagnosis codes are in another classification](understand-lpr.qmd#icd8)            |
@@ -68,8 +67,8 @@ population](build-study-population.qmd#save-cohort)).
   | survival looks too good in a study that runs past 2001                  | [1. Four death registers](#death-registers)                                     |
   | you use a year of BEF (the population register) to decide who was alive | [5. BEF is a status snapshot](#bef-snapshot)                                    |
   | you censor at a person's first emigration ever                          | [The first exit after index](death-and-emigration.qmd#emigration)               |
-  | an effect estimate looks too good                                       | [10. Immortal time bias](#immortal-time-bias)                                   |
-  | your count does not match a published total                             | [12. Published totals for the same thing do not agree](#published-totals)       |
+  | an effect estimate looks too good                                       | [9. Immortal time bias](#immortal-time-bias)                                   |
+  | your count does not match a published total                             | [11. Published totals for the same thing do not agree](#published-totals)       |
   | you hid a small cell but kept the total                                 | [A hidden number must not be possible to work out](export.qmd#back-calculation) |
 
 ## 1. Four death registers - `dodsaars` stops in 2001 {#death-registers}
@@ -263,7 +262,7 @@ A person is in a BEF file only if they were alive and living in Denmark on that
 file's reference date. DST's file `BEF202012` is the status on 31 December 2020,
 so a person who died in June 2020 is in `BEF201912` and `BEF202003`, but not in
 `BEF202006` or any later file. The `year` column does not say which of these
-files a row came from ([pitfall 11](#year-is-not-a-date)), so a filter on
+files a row came from ([pitfall 10](#year-is-not-a-date)), so a filter on
 `year` can tell you neither who was alive on a date nor which snapshot you have.
 
 ### Which row applies on a date {#bef-row-at-date}
@@ -406,20 +405,7 @@ of `!!` is in [Functions:
 overview](function-guide.qmd#bang-bang-two-exclamation-marks).
 :::
 
-## 9. `nmi_count` is not `nmi` {#nmi-count}
-
-If your dataset has both a Nordic Multimorbidity Index (NMI) score and a count
-of conditions, they are not the same variable and are not interchangeable:
-
-  | Variable    | What it is                                                                                                                                                                                                 | Source                  |
-  | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-  | `nmi`       | Weighted score that predicts mortality: the Nordic Multimorbidity Index (Kristensen et al., *Clin Epidemiol* 2022). 50 predictors with individual weights; lung cancer counts e.g. 19 points, type 2 diabetes 2. | See [NMI page](nmi.qmd) |
-  | `nmi_count` | Unweighted count of the number of conditions a person has been diagnosed with                                                                                                                              | Calculated separately   |
-
-If you use `nmi_count` in your regression model instead of `nmi`, you are
-adjusting for something different than you think - and you get no error message.
-
-## 10. Immortal time bias - exposure defined using the future {#immortal-time-bias}
+## 9. Immortal time bias - exposure defined using the future {#immortal-time-bias}
 
 **Immortal time** is follow-up during which, because of how exposure is defined,
 the outcome could not occur. **Immortal time bias** arises when that time is
@@ -476,7 +462,7 @@ person having survived to see it. Background: [Suissa
 pharmaco-epidemiology", *Am J Epidemiol* 167(4):492-499, and Hernán & Robins,
 [*Causal Inference: What If*](https://miguelhernan.org/whatifbook).
 
-## 11. `year` is a folder name, not a date {#year-is-not-a-date}
+## 10. `year` is a folder name, not a date {#year-is-not-a-date}
 
 In a register converted to parquet with fastreg, `year` says which yearly file a
 row came from. Filtering on it is fast, because only the files for those years
@@ -507,7 +493,7 @@ explained in [Understand LPR](understand-lpr.qmd#lpr-a-format). How the `year`
 column is made is in [Reading a register that is split by
 year](file-formats.qmd#year-column).
 
-## 12. Published totals for the same thing do not agree {#published-totals}
+## 11. Published totals for the same thing do not agree {#published-totals}
 
 Official publications can give more than one number for what sounds like the
 same thing, because the underlying population differs. For 2005,
@@ -528,7 +514,7 @@ in your code. Check what the publication actually counted before assuming your
 extraction is wrong.
 :::
 
-## 13. `lpr_a_kontakt`/`lpr_a_diagnose` are not pure LPR3 {#lpr-a-not-pure-lpr3}
+## 12. `lpr_a_kontakt`/`lpr_a_diagnose` are not pure LPR3 {#lpr-a-not-pure-lpr3}
 
 The name suggests these tables hold LPR3 data only. They do not: LPR_A also
 carries older LPR1, LPR2 and MiniPAS (private-hospital) rows, reloaded into
@@ -545,7 +531,7 @@ check on your own delivery, including that both tables have the column, is in
 [Extract from
 LPR](extract-from-lpr.qmd#lpr3-filter-caveat).
 
-## 14. LPR2 contacts that never closed are not in `lpr_adm` {#lpr2-open-contacts}
+## 13. LPR2 contacts that never closed are not in `lpr_adm` {#lpr2-open-contacts}
 
 `lpr_adm` and `lpr_diag` hold closed contacts only. A contact that was still
 open is in separate tables, `uaf_adm` and `uaf_diag`, and one that never closed

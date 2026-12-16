@@ -75,7 +75,7 @@ proc_lpr2 <- read_register("lpr_sksopr") %>%
 # LPR3 procedures (from 2019): the code and time are in lpr_a_procregistrering,
 # the person in lpr_a_kontakt, joined on dw_ek_kontakt.
 proc_lpr3 <- read_register("lpr_a_procregistrering") %>%
-  filter(lprindberetningssystem == "LPR3") %>%   # read pitfall 13 before you rely on this filter
+  filter(lprindberetningssystem == "LPR3") %>%   # read pitfall 12 before you rely on this filter
   semi_join(tibble(proc_kode = SKS_CODES), by = "proc_kode", copy = TRUE) %>%
   select(dw_ek_kontakt, proc_date = proc_starttidspunkt, proc_code = proc_kode) %>%
   inner_join(
@@ -97,7 +97,7 @@ saveRDS(procedures, "path/to/extract_procedures.rds")
 For examinations and treatments before 2019, run the LPR2 block again with
 `lpr_sksube` in place of `lpr_sksopr`: the two tables have the same columns.
 The `filter(lprindberetningssystem == "LPR3")` lines follow [pitfall
-13](dst-pitfalls.qmd#lpr-a-not-pure-lpr3): the LPR_A tables (DST's `lpr_a_*`
+12](dst-pitfalls.qmd#lpr-a-not-pure-lpr3): the LPR_A tables (DST's `lpr_a_*`
 patient-register tables) also hold LPR2 contacts, which `lpr_adm` already
 gives you.
 

@@ -166,7 +166,7 @@ When you are done with all recipes, close the connection with
 **`year` is the folder a row came from.** It comes from the parquet folder
 names, not from DST, so check the name in your own files ([reading a register
 that is split by year](file-formats.qmd#year-column), and [DST pitfall
-11](dst-pitfalls.qmd#year-is-not-a-date)). Never assign to it
+10](dst-pitfalls.qmd#year-is-not-a-date)). Never assign to it
 (`mutate(year = ...)`): every recipe joins on person plus year, and overwriting
 it breaks those joins without an error.
 :::
