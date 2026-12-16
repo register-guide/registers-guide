@@ -32,6 +32,10 @@ register) fetched into R, with columns such as `pnr` (the person identifier),
 `civst` (marital status).
 To follow along, make it from your own project's BEF. Reading a register by
 name is set up on [Set up register reading](parquet-and-fastreg.qmd).
+The column names are in lower case, as everywhere in the guide. Typed in upper
+case they do not stop with an error: `bef_data$PNR` gives `NULL` with only a
+warning, and the code after it goes wrong without saying why ([Column names in
+lower case](parquet-and-fastreg.qmd#lower-case-names)).
 
 ```r
 library(fastreg) # read_register()
