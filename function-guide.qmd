@@ -147,7 +147,9 @@ by line, so a trailing `%>%` signals "more is coming":
 bef <- bef %>%
   filter(year == 2015) %>%
   collect()
+```
 
+```r {.no-check .wrong}
 # Fails - R thinks the expression ended after "bef":
 bef <- bef
   %>% filter(year == 2015)

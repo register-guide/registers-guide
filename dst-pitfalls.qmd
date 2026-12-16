@@ -224,11 +224,13 @@ server:
 - Comparing the column with a datetime created before the pipe gave the same,
   correct count on both.
 
-```r {.fragment}
+```r {.fragment .wrong}
 # Wrong on a lazy table - a date where the column is a datetime
 filter(as.Date(kont_starttidspunkt) >= as.Date("2023-01-01")) # 0 rows or an error, see the list above
 filter(kont_starttidspunkt >= as.Date("2023-01-01")) # kept EVERY row on a read_parquet_duckdb() table (synthetic data, duckplyr 1.2.1, duckdb 1.5.2)
+```
 
+```r {.fragment}
 # Right - make the cut-off a datetime first, then compare datetime with datetime
 cutoff <- as.POSIXct("2023-01-01", tz = "UTC")
 filter(kont_starttidspunkt >= cutoff)
@@ -396,10 +398,14 @@ or a confusing message.
 ```r
 # Example: a year list against bef (the principle applies to any local R vector)
 year <- c(2018, 2019, 2020) # local R vector - unluckily named like the column
+```
 
+```r {.wrong}
 # WRONG - "year" is taken to be the column, so this compares the column with itself
 bef %>% filter(year %in% year) # read_register() on fastreg 0.14.1: "Binder Error: No function matches ... contains"; data in R: keeps every row
+```
 
+```r
 # CORRECT - !! says: "use the local R vector"
 bef %>% filter(year %in% !!year)
 ```

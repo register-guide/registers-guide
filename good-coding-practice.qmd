@@ -137,7 +137,7 @@ overview](https://www.dst.dk/ext/14541147055/0/forskning/Hardware-og-software-pa
 
 The name should describe what the object *contains*.
 
-```r
+```r {.wrong}
 # Bad - what are a and b?
 a <- read_csv("data.csv")
 b <- lm(bmi ~ age, data = a)
@@ -164,7 +164,7 @@ age_at_index
 hip_fracture_date
 ```
 
-```r {.fragment}
+```r {.fragment .wrong}
 # Avoid mixing styles
 BodyMassIndex # PascalCase
 bodyMassIndex # camelCase
@@ -189,7 +189,7 @@ colleague or yourself in six months. Three things to get into the habit of:
 **Comment the "why", not the "what".** The code already shows *what* happens. A
 good comment explains *why* - the decision behind it.
 
-```r
+```r {.wrong}
 # Bad - the comment just repeats the code
 # Calculate BMI
 data$bmi <- data$weight / data$height^2
@@ -291,7 +291,7 @@ does not read like that, the script does not follow the structure.
 A "magic number" is a value in the middle of your code whose meaning is unclear.
 Give it a name instead:
 
-```r
+```r {.wrong}
 # Bad - why 18? what if the cutoff changes?
 data <- data %>%
   filter(age >= 18)
@@ -315,7 +315,7 @@ argument stands out clearly. Both versions below run identically - the
 difference is entirely in what happens when a human, or a diff, has to read
 them:
 
-```r {.no-check}
+```r {.no-check .wrong}
 # Bad - one long line. You have to scroll sideways to see what is in the model,
 # and a diff shows the whole line as changed when you add one covariate.
 model <- glm(outcome ~ age + sex + bmi + smoking + education + income + physical_activity + energy_intake + alcohol, data = data, family = binomial())
@@ -344,7 +344,7 @@ If you copy the same code more than a few times - e.g. a Table 1 for each
 exposure group - write a function. Functions reduce errors: fix something once,
 and it is fixed everywhere.
 
-```r
+```r {.wrong}
 # Bad - the same call repeated, easy to make a mistake in one of them
 table1_a <- gtsummary::tbl_summary(
   data_a,
@@ -523,7 +523,7 @@ error forward into your models.
 Avoid overwriting the same object again and again. It makes debugging hard,
 because `data` means something different depending on how far you have got:
 
-```r
+```r {.wrong}
 # Bad - the same name overwritten all the way down
 data <- read_csv("data.csv")
 data <- filter(data, age >= 18)
