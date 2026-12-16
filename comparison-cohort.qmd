@@ -687,7 +687,10 @@ exposed person. This matters when the analysis must respect the matching:
 stratified or conditional analysis (e.g. stratified Cox by matched set, or
 conditional logistic regression in [case-control](case-control.qmd)), or at
 least clustered standard errors. Without `match_id` you cannot run a correct
-matched analysis. See [Analysis](analysis.qmd).
+matched analysis. See [Analysis](analysis.qmd). The two Cox analyses (stratified
+on `match_id`, or unstratified with clustered standard errors) estimate
+different hazard ratios; [Time-to-event](time-to-event.qmd#matched-main-analysis)
+shows both and how to pick the main one.
 
 ## Without matching: an unmatched comparison group
 

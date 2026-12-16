@@ -163,6 +163,23 @@ coxph(Surv(time_days, outcome) ~ exposure + strata(match_id), data = df, cluster
   tbl_regression(exponentiate = TRUE) # factors matched on exactly are constant within a set, so the strata already handle them
 ```
 
+[**Stratified or not: which one is your main analysis?**]{#matched-main-analysis}
+Both are used, and they estimate different things. The model stratified on
+`match_id` estimates a hazard ratio *within* matched sets (a conditional hazard
+ratio). The unstratified model (`cluster = pnr` when people repeat) estimates a
+hazard ratio across the matched sets rather than within them. With exposure as
+the only term, that is a marginal hazard ratio. With covariates such as
+`age + sex` it is conditional on those covariates (see
+[Regression](regression.qmd), OR and HR are non-collapsible), but still not
+within matched sets. A hazard ratio does not average in a simple way across
+groups (it is non-collapsible), so the estimates can differ even without
+confounding, and the marginal one depends more on the censoring pattern
+([Shinozaki et al. 2017](https://doi.org/10.1186/s12982-017-0060-8)). Choose
+one as your main analysis in the protocol, before you see the results, and
+report the other as a sensitivity analysis. If you also adjust for confounders
+you did not match on, keep the matching factors in the unstratified model
+([Sjölander & Greenland 2013](https://doi.org/10.1002/sim.5879)).
+
 ::: {.callout-note}
 **What is your time scale?** The time axis (what the x-axis shows on e.g. a
 Kaplan-Meier curve) is a choice. By default it is **time since index** - how
