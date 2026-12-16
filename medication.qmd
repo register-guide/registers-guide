@@ -92,7 +92,7 @@ dispensings, and the role is decided by where `eksd` falls relative to
   | -------------------------------------- | --------------------------------------------- | ---------------------------------------------- | ----------------------------------------- |
   | **Exposure**                           | The date exposure starts                      | First `eksd` = the person's index date         | [Build your study population](build-study-population.qmd) |
   | **Exposure** (case-control)            | `eksd < index_date` (e.g. the 365 days before) | Ever/never in that window, one row per `pnr` and `index_date` | [Case-control](case-control.qmd#what-now) |
-  | **Covariate** (medication at baseline) | `eksd <= index_date` (e.g. 6-12 months before) | Ever/never or a count in a window before index | [Comorbidity](comorbidity.qmd)        |
+  | **Covariate** (medication at baseline) | `eksd < index_date` (e.g. 6-12 months before) | Ever/never or a count in a window before index | [Comorbidity](comorbidity.qmd)        |
   | **Outcome** (new treatment)            | `eksd > index_date`                           | First `eksd` after index                       | [Outcomes](outcomes.qmd)              |
   | **Time-varying** (on/off treatment)    | Changes during follow-up                      | Start/stop format                              | [Time-varying](time-varying.qmd)      |
 
@@ -170,10 +170,10 @@ cohort <- readRDS("path/to/full_cohort.rds") %>%
 rx_by_index <- cohort %>%
   inner_join(medication_rx, by = "pnr", relationship = "many-to-many")
 
-# Covariate: any fill in the year before index. A fill ON the index day counts
-# as baseline here; decide this once and write it into your methods.
+# Covariate: any fill in the year before index. Strictly before (<): a fill on
+# the index day is often the exposure itself (plan-your-study.qmd#baseline-before-index)
 baseline_use <- rx_by_index %>%
-  filter(eksd <= index_date, eksd > index_date - 365) %>%
+  filter(eksd < index_date, eksd > index_date - 365) %>%
   distinct(pnr, index_date) %>%
   mutate(rx_baseline = TRUE)
 

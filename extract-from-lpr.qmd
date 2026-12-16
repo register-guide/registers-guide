@@ -502,8 +502,8 @@ outcome <- all_dx %>%
              relationship = "many-to-many") %>% # a pnr can have several diagnoses AND several index dates
 
   # 3. Keep only contacts AFTER index. This is what makes it an outcome rather
-  #    than pre-existing disease. Use <= instead for a baseline covariate
-  #    (convention: on or before index = prevalent, after index = outcome).
+  #    than pre-existing disease. For a baseline covariate use < instead
+  #    (strictly before index, see plan-your-study.qmd#baseline-before-index).
   filter(date_contact > index_date) %>%
 
   # 4. Reduce to the FIRST event per person and index date (a person matched
@@ -896,7 +896,7 @@ library(tidyr) # replace_na
 diagnosis_flags <- all_dx %>%
   inner_join(cohort %>% distinct(pnr, index_date), by = "pnr",
              relationship = "many-to-many") %>% # attach index_date (every index date the person has); a pnr can have several diagnoses AND several index dates
-  filter(date_contact <= index_date) %>% # on or before index only (baseline covariate)
+  filter(date_contact < index_date) %>% # before index only (baseline covariate)
   mutate(
     # icd3 is NA for ICD-8 rows (before 1994): add an ICD-8 pattern on c_diag if your lookback reaches that far
     dx_diabetes = icd3 %in% c("E10", "E11", "E12", "E13", "E14"), # diabetes mellitus, as in the Setup
@@ -905,7 +905,7 @@ diagnosis_flags <- all_dx %>%
   )
 
 # 2. Collapse to one row per person and index date: any() = at least one in that window?
-#    index_date is in the grouping because the window "on or before index" is
+#    index_date is in the grouping because the window "before index" is
 #    different for each index date the person has.
 diagnosis_flags_collapsed <- diagnosis_flags %>%
   group_by(pnr, index_date) %>%

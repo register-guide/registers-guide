@@ -101,8 +101,8 @@ define hypertension differently are not measuring the same variable.
 
 Filter LPR to your cohort and to the time before index, then reduce to one row
 per person and index date per condition ([the join
-key](data-manipulation.qmd#join-key)). The code below keeps everything on or before the
-index date; add a lower limit if your definition uses a fixed lookback. `read_register()` assumes [fastreg is pointed at your
+key](data-manipulation.qmd#join-key)). The code below keeps everything strictly before the
+index date ([why `<`, not `<=`](plan-your-study.qmd#baseline-before-index)); add a lower limit if your definition uses a fixed lookback. `read_register()` assumes [fastreg is pointed at your
 registers](parquet-and-fastreg.qmd#fastreg-paths).
 
 ```r
@@ -123,7 +123,7 @@ codes <- c("I21", "I50", "J44")
 diagnoses_before_index <- get_lpr_diagnoses(unique(cohort$pnr), icd_codes = codes) %>%
   inner_join(keys, by = "pnr",
              relationship = "many-to-many") %>% # a pnr can have several diagnoses AND several index dates
-  filter(date_contact <= index_date) # on or before index = baseline
+  filter(date_contact < index_date) # before index = baseline
 
 # One 0/1 flag per condition: any() = at least one diagnosis in that person's window
 comorbidity <- diagnoses_before_index %>%
@@ -198,8 +198,8 @@ in March 2019 and an index date after that would otherwise miss most
 diagnoses. The LPR3 tables are filtered with `lprindberetningssystem == "LPR3"`
 as on [Extract from LPR](extract-from-lpr.qmd#reusable-function); read [the warning about that
 filter](extract-from-lpr.qmd#lpr3-filter-caveat) before you use it. The
-window here runs up to, but not including, the index date; the general pattern
-above keeps the index date itself. Pick one and use it for every covariate.
+window here runs up to, but not including, the index date, as in every block
+on this page ([why `<`, not `<=`](plan-your-study.qmd#baseline-before-index)).
 The lookback leaves out LPR2's open contacts (`uaf_adm`, `uaf_diag`), which
 `get_lpr_diagnoses()` reads by default, so the two routes on this page start
 from slightly different data. Add them as a fourth source if you want them,

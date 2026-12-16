@@ -110,6 +110,13 @@ bias](dst-pitfalls.qmd#immortal-time-bias). [Build your study
 population](build-study-population.qmd#step-4) shows how to apply the
 eligibility rules on the index date.
 
+[]{#baseline-before-index}
+A baseline covariate counts only events strictly before the index date
+(`< index_date`, not `<=`). A prescription or diagnosis on the index day is
+often the exposure itself, so it does not describe the person before
+follow-up starts. The code examples in the guide
+use `<` for every baseline covariate.
+
 Death ends follow-up, but for any outcome other than death from all causes it
 is a competing event, not ordinary censoring: a person who has died cannot get
 the outcome later. Decide now whether you estimate a cause-specific hazard ratio
