@@ -26,8 +26,9 @@ date](death-and-emigration.qmd#emigration)); `path/to/extract_ses.rds`
 `path/to/extract_nmi.rds` ([Nordic Multimorbidity Index](nmi.qmd));
 `path/to/extract_medication.rds` ([Medication](medication.qmd#index-date));
 `path/to/extract_comorbidity.rds` and `path/to/extract_charlson.rds`
-([Comorbidity](comorbidity.qmd)). Drop the lines for the files your study does
-not have.
+([Comorbidity](comorbidity.qmd)); `path/to/extract_laboratory_baseline.rds`
+([Laboratory results](laboratory-results.qmd#baseline)). Drop the lines for the
+files your study does not have.
 
 Every extract has to be made from the same `full_cohort.rds` you join it onto.
 If you rebuild the cohort, run the extract pages again first: a person or an
@@ -110,9 +111,9 @@ Death is joined on `pnr` alone, and the outcome and emigration on `pnr` +
 ## Attach covariates measured at index {#attach-covariates}
 
 Sex and date of birth are already on the cohort. Socioeconomic position, the
-NMI (Nordic Multimorbidity Index) score, medication use and comorbidity are
-measured relative to the index date, so they are joined on `pnr` +
-`index_date`. `distinct()` makes sure each extract has one row per key before
+NMI (Nordic Multimorbidity Index) score, medication use, comorbidity and the
+latest laboratory result are measured relative to the index date, so they are
+joined on `pnr` + `index_date`. `distinct()` makes sure each extract has one row per key before
 the join: the same person can be drawn into two matched sets on the same date,
 and two identical rows on each side would otherwise become four.
 
@@ -122,7 +123,10 @@ index date in the cohort, with `FALSE` or 0 for no fill or no diagnosis
 [Comorbidity](comorbidity.qmd#the-extraction-pattern)). So an `NA` in
 `rx_baseline`, a `dx_` flag or `charlson` after the join is not "no diagnosis":
 the extract was made from another version of the cohort, and the page that
-made it has to be run again (see above).
+made it has to be run again (see above). The laboratory file is different: it
+has a row only for people with a result in the window, so `NA` in a `value_`
+column means no result before index, which is missing data, not a normal value
+([Laboratory results](laboratory-results.qmd#baseline)).
 
 ```r
 ses_data <- readRDS("path/to/extract_ses.rds") %>%    # education_cat, occupation_cat, income_cat
@@ -135,13 +139,16 @@ comorbidity_data <- readRDS("path/to/extract_comorbidity.rds") %>% # one 0/1 dx_
   distinct(pnr, index_date, .keep_all = TRUE)
 charlson_data <- readRDS("path/to/extract_charlson.rds") %>%    # Charlson score
   distinct(pnr, index_date, .keep_all = TRUE)
+lab_data <- readRDS("path/to/extract_laboratory_baseline.rds") %>% # latest result per code before index
+  distinct(pnr, index_date, .keep_all = TRUE)
 
 cohort <- cohort %>%
   left_join(ses_data, by = c("pnr", "index_date")) %>%
   left_join(nmi_data, by = c("pnr", "index_date")) %>%
   left_join(medication_data, by = c("pnr", "index_date")) %>%
   left_join(comorbidity_data, by = c("pnr", "index_date")) %>%
-  left_join(charlson_data, by = c("pnr", "index_date"))
+  left_join(charlson_data, by = c("pnr", "index_date")) %>%
+  left_join(lab_data, by = c("pnr", "index_date"))
 stopifnot(nrow(cohort) == n_start)   # a join that multiplied rows stops here
 sum(is.na(cohort$charlson))          # 0, or the extract was made from another cohort (see above)
 ```
@@ -375,6 +382,7 @@ cohort_final <- cohort %>%
     rx_baseline, # rx_baseline, the dx_ flags and charlson: from Attach covariates above
     starts_with("dx_"),
     charlson,
+    starts_with("value_"), # latest laboratory result per code (Attach covariates above), text until you convert it
     any_of("match_id") # the matched set, if you matched (Time to event: strata(match_id))
   )
 

@@ -15,3 +15,7 @@ if (!file.exists("path/to/extract_medication.rds")) {
 if (!file.exists("path/to/extract_charlson.rds")) {
   run_page_first("comorbidity.qmd", up_to = "path/to/extract_charlson.rds")
 }
+# The same for the laboratory baseline file, which laboratory-results.qmd saves.
+if (!file.exists("path/to/extract_laboratory_baseline.rds")) {
+  run_page_first("laboratory-results.qmd", up_to = "path/to/extract_laboratory_baseline.rds")
+}
