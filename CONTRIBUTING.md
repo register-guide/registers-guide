@@ -61,6 +61,21 @@ pull request title to follow that format. That's because we use squash merges
 when merging pull requests, so all other commits in the pull request will be
 squashed into one commit.
 
+## Pages as R scripts
+
+The [regguide](https://github.com/register-guide/regguide) R package turns the
+code on a page into one R script, so it can be opened on Statistics Denmark's
+machines with `regguide::script("joins")`. Two things in a page decide what
+goes into its script:
+
+- `script:` in the page's front matter. `script: recipe` is a page whose code
+  is written to run top to bottom; `script: examples` is a collection of
+  separate examples. A page without the field gets no script.
+- The class on a code block. `{.wrong}` marks a deliberately wrong example,
+  shown next to the right way; it is left out of the script, so give it a
+  block of its own. `{.fragment}` and `{.no-check}` blocks are commented out,
+  and `{.dst-only}` blocks are kept.
+
 ## License of contributions
 
 By contributing, you agree that your text is licensed under CC BY 4.0 and your
