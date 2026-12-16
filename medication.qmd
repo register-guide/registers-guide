@@ -1,8 +1,8 @@
 ---
-title: "Medication (ATC)"
+title: "Prescriptions (LMDB)"
 subtitle: "Turn dispensed prescriptions in LMDB (the prescription register) into a first-dispensing date, a user flag or exposure time for your cohort"
 date: last-modified
-pagetitle: "Medication (ATC) from LMDB"
+pagetitle: "Prescriptions (LMDB): medication by ATC code"
 description: "Extract drug exposure from LMDB, the Danish Prescription Register, in R: filter ATC codes for your cohort, define users, and tell products apart with vnr."
 ---
 
@@ -15,7 +15,7 @@ baseline and the first dispensing after index, ready to join onto the cohort.
 **Before this page:** `path/to/full_cohort.rds`, your cohort with `pnr` (the pseudonymised person ID) and `index_date` ([Comparison cohort](comparison-cohort.qmd), [Case-control](case-control.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group).
 
 Looking for medication given in hospital (the Hospital Medication Register,
-SMR)? That is on [Hospital medication (SMR)](hospital-medication.qmd).
+SMR)? That is on [Medicine given in hospital (SMR)](hospital-medication.qmd).
 
 Prescriptions are in LMDB (Lægemiddeldatabasen). In the literature the same
 data are described as the Danish National Prescription Registry, the part of
@@ -616,7 +616,7 @@ exposure.
   DST's own column labels and period coverage
 - [Algorithms & special packages](packages-overview.qmd): `heaven` for exposure
   windows; OSDC (Open Source Diabetes Classifier) and NMI (Nordic Multimorbidity Index) already use ATC codes
-- [Hospital medication (SMR)](hospital-medication.qmd): medication given at
+- [Medicine given in hospital (SMR)](hospital-medication.qmd): medication given at
   public hospitals, which LMDB does not hold
 - [Time-varying variables](time-varying.qmd): on/off treatment over time
 - [Join extracts and define follow-up](joins.qmd): the next step,
