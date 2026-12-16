@@ -124,8 +124,11 @@ vignette](https://steno-aarhus.github.io/osdc/articles/algorithm.html) and the
 published). Whether it can be installed has not been checked on every
 project, so check on your own server first with `"osdc" %in%
 rownames(available.packages())`, then install it with
-`install.packages("osdc")`. The pre-installed packages on DST may be too old
-for osdc, so install current duckplyr and duckdb
+`install.packages("osdc")`. `install.packages()` does not update packages
+that are already installed, so if `library("osdc")` stops with a version
+error, install the package it names again (osdc 0.11.3 needs, for example,
+dplyr 1.2.0 or newer). The pre-installed packages on DST may be too old for
+osdc, so install current duckplyr and duckdb
 ([how](log-in-dst.qmd#update-duckplyr); [when
 again](parquet-and-fastreg.qmd#how-often)).
 
