@@ -397,7 +397,8 @@ together. Besides a unique row id (`spell_id`) and the matching variables,
 
 - `case_flag`, passed to the argument `event`: 1 for a case (the exposed
   person, on the residence spell that contains their index date), 0 for a
-  potential control. Do not name the column `event` itself: from heaven
+  potential control. The exposed person's earlier spells stay in with 0, so
+  they can be controls for earlier cases while they lived here. Do not name the column `event` itself: from heaven
   2026.10.26 on, `matchReport()` then stops with an error, because inside it the
   name `event` picks up the column instead of the column name. Versions from
   August 2022 to September 2026 did the opposite: a column named `event`
@@ -439,16 +440,10 @@ all_persons <- pool %>%
   left_join(exposed %>% select(pnr, index_date), by = "pnr") %>%   # NA for the never-exposed
   mutate(
     spell_id = paste(pnr, spell_start),            # one id per row (exposureMatch needs a unique id)
-    # Entry: the date the person first meets the SAME criteria as the exposed in
-    # Step 4 on Build your study population, within this spell (age >= 18 and 5
-    # years continuous residence, counted in calendar years as time_length() does).
-    # Passed as a date.term below. Minus one day, because date.terms compare with a
-    # strict <: a control on their 18th birthday is then eligible, as the exposed are.
+    # eligible_from: the day before the Step 4 criteria are met in this spell (see 3A.1)
     eligible_from = pmax(add_with_rollback(foed_dag,    years(18), roll_to_first = TRUE),    # 18th birthday (adapt)
                          add_with_rollback(spell_start, years(5),  roll_to_first = TRUE)) - 1,  # 5 years in this spell
-    # case_flag = 1 only on the exposed person's spell that contains the index date (resident
-    # ON index). Their earlier spells stay in as case_flag = 0, so they can be
-    # controls for earlier cases while they lived here.
+    # case_flag: 1 on the exposed person's spell that contains the index date (see 3A.1)
     case_flag = as.integer(!is.na(index_date) & spell_start <= index_date &
                          (is.na(spell_end) | spell_end > index_date))
   ) %>%
@@ -457,10 +452,9 @@ all_persons <- pool %>%
     pnr,                                           # person id (kept)
     case_flag,                                     # 1 = case (exposed), 0 = potential control
     sex, birth_year,                               # matching variables (kept)
-    case_index = if_else(case_flag == 1L, index_date, as.Date(NA)),  # the case index = exposure date; NA for controls
-    # pmin = the earliest date. A case row stops at the case's own index (exposureMatch does that).
+    case_index = if_else(case_flag == 1L, index_date, as.Date(NA)),  # the case's index date; NA for controls (see 3A.1)
     end_fu     = pmin(spell_end, death_date, exposure_date,
-                      first_outcome_date, STUDY_END, na.rm = TRUE),  # na.rm: ignore missing dates
+                      first_outcome_date, STUDY_END, na.rm = TRUE),  # last day as a control: the earliest of these (see 3A.1)
     eligible_from = if_else(case_flag == 1L,
                             pmin(eligible_from, index_date - 1),     # met in Step 4; strictly before index, as date.terms compare with <
                             eligible_from)
