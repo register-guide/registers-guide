@@ -57,4 +57,5 @@ described on the [About page](https://registerguide.org/about.html).
 
 ## Licensing
 
-This project is licensed under the [CC-BY-4.0 License](LICENSE.md).
+The text is licensed under CC BY 4.0 and the code under the MIT license, see
+[LICENSE.md](LICENSE.md).
