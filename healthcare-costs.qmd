@@ -337,8 +337,9 @@ costs; emigration and the end of the data censor them ([Censored
 costs](analysing-costs.qmd#censoring)). It is not the `censor_date` from Join
 extracts, which also stops at the outcome event: costs after the outcome would
 be lost. If a comparison person who later becomes exposed is censored at
-`crossover_date` on Join extracts, stop their cost window there too (the
-column is in `full_cohort.rds`, not in `analysis.rds`).
+`crossover_date` on Join extracts, stop their cost window there too. The
+column is in `full_cohort.rds`, not in `analysis.rds`, so the code below joins
+it on.
 
 A course that was under way on the index date, such as the admission in which
 the index diagnosis was made, usually ends after the index date and then counts
@@ -370,10 +371,17 @@ HORIZON_YEARS <- 5                       # the horizon of your estimand (Analysi
 study_end     <- as.Date("2022-12-31")   # the same study_end as on Join extracts
 COUNT_INDEX_COURSE <- TRUE               # FALSE: leave out the course under way at index
 
+# crossover_date from Comparison cohort: the day a comparison person became
+# exposed (NA for everyone else). No crossover_date (no comparison group)? Leave
+# out this join and crossover_date in pmin() below
+cohort <- cohort %>%
+  left_join(readRDS("path/to/full_cohort.rds") %>% distinct(pnr, index_date, crossover_date),
+            by = c("pnr", "index_date"))
+
 # The end of the cost window. Not censor_date, which also stops at the outcome
 cohort <- cohort %>%
   mutate(cost_end = pmin(index_date + round(365.25 * HORIZON_YEARS), # end of the horizon
-                         death_date, emigration_date, study_end, na.rm = TRUE))
+                         death_date, emigration_date, crossover_date, study_end, na.rm = TRUE))
 
 # price_index: one row per year with the columns year and index, taken from
 # StatBank PRIS8 or the Danish Regions' health price index (see Analysing costs)
