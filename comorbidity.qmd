@@ -175,23 +175,31 @@ D-prefix: EpiForsk expects codes in the form `DG30`, and a code without it
 Network where R packages are published, and 0.2.3 on GitHub).
 
 `charlson_score()` returns three scores, and they are not interchangeable. Use
-`CCI_Christiensen` (the package's spelling of [Christensen et al.
+`CCI_Christiensen`, not `CCI_Quan`: EpiForsk's `CCI_Quan` leaves common cancers
+out of its cancer group (details in the note below).
+
+::: {.callout-note collapse="true" title="The three scores: code lists, weights and the cancer group"}
+`CCI_Christiensen` is the package's spelling of [Christensen et al.
 2011](https://doi.org/10.2147/CLEP.S20247): the ICD-8 and ICD-10 list in its
-Appendix Table A). Its ICD-10 codes are the ones validated in LPR by [Thygesen
+Appendix Table A. Its ICD-10 codes are the ones validated in LPR by [Thygesen
 et al. 2011](https://doi.org/10.1186/1471-2288-11-83) (positive predictive value
-98% for first-listed diagnoses, Table 1). Do not use `CCI_Quan`: in EpiForsk's code its cancer
-group leaves out C00-C19 (for example oesophagus, stomach and colon) and
+98% for first-listed diagnoses, Table 1). In EpiForsk's code the cancer group
+of `CCI_Quan` leaves out C00-C19 (for example oesophagus, stomach and colon) and
 C60-C69 (for example prostate, kidney and bladder), which Quan's own list
 includes. The package source shows this in
 [`R/aso_charlson_score.R`](https://github.com/ssi-dk/EpiForsk/blob/7be87437ac348302528c20d547d102aa2b4c3330/R/aso_charlson_score.R)
-(0.2.3 on GitHub; the same in 0.2.2 on CRAN). `CCI_Quan` and `CCI_Christiensen` use Charlson's original
-weights, as tabulated in Christensen et al. 2011 (Appendix Table A).
-`CCI_Charlson_Deyo` uses the weights of [Sundararajan et al.
+(0.2.3 on GitHub; the same in 0.2.2 on CRAN).
+
+`CCI_Quan` and `CCI_Christiensen` use Charlson's original weights, as tabulated
+in Christensen et al. 2011 (Appendix Table A). `CCI_Charlson_Deyo` uses the
+weights of [Sundararajan et al.
 2004](https://doi.org/10.1016/j.jclinepi.2004.03.012) (Table 1), which give
 metastatic cancer 3 points instead of 6. All three scores count any tumour,
 leukaemia and lymphoma as one cancer group worth 2 points, as Sundararajan's
 table does; Christensen's table lists them as three conditions worth 2 points
-each.
+each. So in EpiForsk a person with both a lymphoma and a solid tumour gets 2
+points for cancer, not 4: the code has one cancer flag for all three.
+:::
 
 The lookback reads LPR2 (somatic and psychiatric) and LPR3 (the patient register from 2019), because LPR2 ends
 in March 2019 and an index date after that would otherwise miss most
