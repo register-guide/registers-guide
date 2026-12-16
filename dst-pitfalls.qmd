@@ -518,13 +518,19 @@ year](file-formats.qmd#year-column).
 ## 11. Published totals for the same thing do not agree {#published-totals}
 
 Official publications can give more than one number for what sounds like the
-same thing, because the underlying population differs. For 2005,
-*Hospital statistics 2005* reports 6,336,000 outpatient visits; the web-based
-*Health data* retrieval system reports 1,894,441 outpatient contacts for the
-same year, a difference of more than 3-fold. The first includes psychiatric
-wards and excludes private hospitals, the second does the opposite ([Lynge et al.
+same thing, for two reasons ([Lynge et al.
 2011](https://doi.org/10.1177/1403494811401482), "The Danish National Patient
-Register", *Scand J Public Health* 39(Suppl 7):30-33).
+Register", *Scand J Public Health* 39(Suppl 7):30-33, pp. 31-32):
+
+- **Different definitions.** For 2005, *Hospital statistics 2005* reports
+  6,336,000 outpatient visits. The web-based *Health data* retrieval system
+  has no outpatient visits, only outpatient contacts: 1,894,441 for the same
+  year. A visit is not a contact, so the two numbers do not measure the same
+  thing.
+- **Different coverage, same definition.** For 2005, *Hospital statistics*
+  reports 1,205,000 discharges and 981,000 emergency room contacts, *Health
+  data* 1,180,164 and 933,610. The first includes psychiatric wards and
+  excludes private hospitals, the second does the opposite.
 
 ::: {.callout-warning}
 **Do not use a published aggregate as ground truth for your own extraction
