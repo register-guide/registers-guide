@@ -103,6 +103,79 @@ set.seed(2026) # the same 10,000 rows every run (an .rds file keeps its row orde
 vis_miss(slice_sample(df_na, n = 10000)) # a "map" of where values are missing, on a random 10,000 rows (vis_miss stops above 900,000 cells)
 ```
 
+## When can you use imputation? {#when-can-you-use-it}
+
+Imputation makes most sense when a non-trivial share of the data is missing
+*and* complete-case would either be biased or waste too many rows. If
+complete-case is already unbiased (see the regression case below), the main gain
+from imputation is power, not correctness.
+
+mice rests on the **MAR** assumption (*missing at random*). MAR does not mean
+the gaps are pure chance. It means that the *reason* a value is missing lies in
+something you **have** measured, not in the missing value itself.
+
+Analogy: suppose older patients more often skip a question. As long as you have
+age recorded, this is no problem - within each age group, those missing the
+answer resemble those who answered, and mice can fill in from the observed ones.
+The gap is due to age (which you have), not the missing answer itself. The
+assumption cannot be tested in the data, only judged on substantive grounds.
+
+- **Missing covariates:** the classic use. Here, include the **outcome** in the
+  imputation model. It sounds backwards, but it is necessary: leave the outcome
+  out and you pull the covariate-outcome association artificially toward null.
+  Including the outcome adds no extra assumption, it simply respects the
+  association you will later estimate. For a Cox model, see [With a Cox
+  model](#cox-model) below.
+- **Missing exposure:** here it is more uncertain. In principle exposure can be
+  imputed like any other variable, but it is more fragile, and whether it is
+  defensible at all depends heavily on the situation and on how well the
+  exposure can be predicted from the other data. Seek specific guidance before
+  doing it.
+- **Missing outcome:** here imputation gains least. If you impute *only* the
+  outcome from the same variables already in the analysis model, you typically
+  end up with the same result as complete-case. A real gain requires extra
+  auxiliary variables that predict the outcome. An alternative is **inverse
+  probability of censoring weighting** (IPCW), see [IP weighting](weighting-iptw.qmd).
+
+::: {.callout-important}
+**The MAR assumption is what matters, not the percentage.** mice only corrects
+bias if missingness is **MAR**: that the *reason* a value is missing lies in the
+observed data. If a variable is missing precisely because of the value that is
+missing (for example, the sickest patients never get it measured), the data are
+**MNAR** (*missing not at random*), and then mice can introduce its own bias and
+give false precision.
+
+This is why imputation is not automatically better than just accepting some
+missing:
+
+- Under **MCAR** (*missing completely at random*) complete-case is already
+  unbiased, just less efficient.
+- In a regression model, complete-case is in fact unbiased when missingness does
+  not depend on the **outcome** given the covariates, even when it is not MCAR.
+  (Analysing only the observed means conditioning on being observed. For odds
+  ratios, complete-case is also unbiased when missingness depends on the
+  outcome alone, not on the covariates - only the intercept is biased.)
+- mice is only as good as the imputation model you give it. Pick the wrong
+  variables to predict the missing values, and the filled-in values, and hence
+  your result, will be wrong too. mice invents no information; it only exploits
+  the associations that are already in the data.
+:::
+
+## How much missing is okay?
+
+No percentage decides it on its own. 5% and 40% are rules of thumb, not
+cut-offs: a guide for randomised trials gives complete-case analysis as an
+option below about 5% missing (if no group is likely to be lost selectively),
+and calls results with "more than 40%" missing on important variables
+hypothesis-generating ([Jakobsen et al.
+2017](https://doi.org/10.1186/s12874-017-0442-1)). What matters is the
+mechanism and how well the missing values can be predicted from the rest. In
+practice: report how much is missing per variable (STROBE, Strengthening
+the Reporting of Observational Studies in Epidemiology, item 14b), treat results with very high
+missingness on a key variable as hypothesis-generating, and run complete-case
+and mice side by side as a sensitivity analysis. If they point
+the same way, you stand on firmer ground.
+
 ## Approach 1: complete-case
 
 Many R functions drop rows with `NA` themselves (listwise deletion). It is
@@ -246,79 +319,6 @@ more the imputed values disagree from dataset to dataset, the larger that
 contribution, and the wider the confidence interval. That is exactly the point:
 if there is little in the observed data to impute from, the uncertainty should
 reflect it.
-
-### When can you use it?
-
-Imputation makes most sense when a non-trivial share of the data is missing
-*and* complete-case would either be biased or waste too many rows. If
-complete-case is already unbiased (see the regression case below), the main gain
-from imputation is power, not correctness.
-
-mice rests on the **MAR** assumption (*missing at random*). MAR does not mean
-the gaps are pure chance. It means that the *reason* a value is missing lies in
-something you **have** measured, not in the missing value itself.
-
-Analogy: suppose older patients more often skip a question. As long as you have
-age recorded, this is no problem - within each age group, those missing the
-answer resemble those who answered, and mice can fill in from the observed ones.
-The gap is due to age (which you have), not the missing answer itself. The
-assumption cannot be tested in the data, only judged on substantive grounds.
-
-- **Missing covariates:** the classic use. Here, include the **outcome** in the
-  imputation model. It sounds backwards, but it is necessary: leave the outcome
-  out and you pull the covariate-outcome association artificially toward null.
-  Including the outcome adds no extra assumption, it simply respects the
-  association you will later estimate. For a Cox model, see [With a Cox
-  model](#cox-model) below.
-- **Missing exposure:** here it is more uncertain. In principle exposure can be
-  imputed like any other variable, but it is more fragile, and whether it is
-  defensible at all depends heavily on the situation and on how well the
-  exposure can be predicted from the other data. Seek specific guidance before
-  doing it.
-- **Missing outcome:** here imputation gains least. If you impute *only* the
-  outcome from the same variables already in the analysis model, you typically
-  end up with the same result as complete-case. A real gain requires extra
-  auxiliary variables that predict the outcome. An alternative is **inverse
-  probability of censoring weighting** (IPCW), see [IP weighting](weighting-iptw.qmd).
-
-::: {.callout-important}
-**The MAR assumption is what matters, not the percentage.** mice only corrects
-bias if missingness is **MAR**: that the *reason* a value is missing lies in the
-observed data. If a variable is missing precisely because of the value that is
-missing (for example, the sickest patients never get it measured), the data are
-**MNAR** (*missing not at random*), and then mice can introduce its own bias and
-give false precision.
-
-This is why imputation is not automatically better than just accepting some
-missing:
-
-- Under **MCAR** (*missing completely at random*) complete-case is already
-  unbiased, just less efficient.
-- In a regression model, complete-case is in fact unbiased when missingness does
-  not depend on the **outcome** given the covariates, even when it is not MCAR.
-  (Analysing only the observed means conditioning on being observed. For odds
-  ratios, complete-case is also unbiased when missingness depends on the
-  outcome alone, not on the covariates - only the intercept is biased.)
-- mice is only as good as the imputation model you give it. Pick the wrong
-  variables to predict the missing values, and the filled-in values, and hence
-  your result, will be wrong too. mice invents no information; it only exploits
-  the associations that are already in the data.
-:::
-
-### How much missing is okay?
-
-No percentage decides it on its own. 5% and 40% are rules of thumb, not
-cut-offs: a guide for randomised trials gives complete-case analysis as an
-option below about 5% missing (if no group is likely to be lost selectively),
-and calls results with "more than 40%" missing on important variables
-hypothesis-generating ([Jakobsen et al.
-2017](https://doi.org/10.1186/s12874-017-0442-1)). What matters is the
-mechanism and how well the missing values can be predicted from the rest. In
-practice: report how much is missing per variable (STROBE, Strengthening
-the Reporting of Observational Studies in Epidemiology, item 14b), treat results with very high
-missingness on a key variable as hypothesis-generating, and run complete-case
-and mice side by side as a sensitivity analysis. If they point
-the same way, you stand on firmer ground.
 
 The analysis models themselves are in [Analysis](analysis.qmd); fit them inside
 `with(imp, ...)` and pool as above.
