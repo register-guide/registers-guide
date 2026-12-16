@@ -105,13 +105,6 @@ table1 %>%           # take the already-built table ...
 
 </details>
 
-## Crude incidence rate {#crude-rate}
-
-Register papers often report the crude incidence rate per exposure group
-(events per 1000 person-years) alongside Table 1. The code, with an exact 95%
-confidence interval, is on [Rates and rate ratios
-(Poisson)](rates-poisson.qmd#crude-rate).
-
 ## Export the table (for output control)
 
 Anything leaving DST must go through output control, and the rules are on
@@ -175,6 +168,13 @@ route (no extra packages needed) or contact your data manager.
 `finalfit::summary_factorlist()` builds a similar baseline table and is popular
 in epidemiology. `gtsummary` is used here because exporting to Excel and Word is
 straightforward.
+
+## Crude incidence rate {#crude-rate}
+
+Register papers often report the crude incidence rate per exposure group
+(events per 1000 person-years) alongside Table 1. The code, with an exact 95%
+confidence interval, is on [Rates and rate ratios
+(Poisson)](rates-poisson.qmd#crude-rate).
 
 ::: {.callout-tip title="Further information"}
 Further depth in *The Epidemiologist R Handbook*:
