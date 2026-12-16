@@ -413,12 +413,26 @@ If your design needs biological siblings, use the groups from Step 2 to decide
 which children to keep, and say so in your methods. A child with code 11-18 or
 35 for a parent is presumed not to be that parent's biological child. Step 3c
 below drops such a child altogether, not only for that parent, because code 12
-may concern the other parent. It keeps the "unknown" group, and it also drops a
-child with a co-mother (code 14) from its maternal siblings. To keep only
-children whose mother and father are both "presumed biological", change the
-filter. The markers describe `mor1` and `far1`, so 3c also counts how often
-the parent from Step 1 is someone else; for those children the marker says
-nothing about the parent you use.
+may concern the other parent. It keeps the "unknown" group.
+
+Be aware of what the rule does with code 14. A child with a co-mother has code
+14 in the father's column, so 3c also drops that child from its siblings on
+the mother's side, although code 14 says nothing about the mother. The
+rule costs statistical power, not validity: you lose pairs, but the pairs you
+keep are no less likely to be biological siblings. It does mean that children
+with a co-mother or an adoption are missing from the analysis, so say so when
+you describe who your results apply to.
+
+To lose fewer children, use a rule per parent: skip the filter in 3c and
+judge each pair by the parent it shares. In 3e, a pair then shares the mother
+only if neither child's `mother_relation` is in `adoption_groups`, and the
+father only if neither child's `father_relation` is, so full siblings with a
+marked father become a maternal pair. A code 12 can then concern the parent
+you keep. To keep only children whose mother and father are both "presumed
+biological", change the filter in 3c instead. The
+markers describe `mor1` and `far1`, so 3c also counts how often the parent
+from Step 1 is someone else; for those children the marker says nothing about
+the parent you use.
 
 ```r
 # Step 3: sibling pairs and their type ----------------------------------------
@@ -438,7 +452,8 @@ family <- parents_from_bef(union(cohort_pnrs, family_pnrs))
 
 # 3c (if your design needs biological siblings): Step 2's groups for everyone
 # in `family`, not only the cohort. A child with an adoption marker for either
-# parent is dropped for both parents, because code 12 may concern the other one
+# parent is dropped for both parents, because code 12 may concern the other one.
+# A child with a co-mother (code 14) is therefore dropped on the mother's side too
 adoption_groups <- c("presumed non-biological", "adopted, born abroad or before 1973")
 family_relation <- read_register("ftbarn") %>%
   semi_join(tibble(pnr = family$pnr), by = "pnr", copy = TRUE) %>%
