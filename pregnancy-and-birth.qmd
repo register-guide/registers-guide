@@ -37,10 +37,15 @@ documentation from
 2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx),
 sheet "Register"). For the first era DST holds `lprmfrlf`
 (live births) and `lprmfrdf` (stillbirths), with gestational age in weeks from
-1978 (`v_svlangde`) and birth weight in grams (`v_vagt`) ([DST, variable
-list](https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRLF%20-%20Levendef%C3%B8dte%20ud%20fra%20LPR.html); see [Family links](family-links.qmd#mfr)).
-The variable list documents only the 1996 version, so check which birth years
-your delivery holds. The table below shows
+1978 (`v_svlangde`) and birth weight in grams (`v_vagt`). In both, the mother's
+number is in `v_mcpr`; in `lprmfrlf` the child's is in `k_bcpr`, and the
+stillbirth table has no child number ([DST, variable list for
+`lprmfrlf`](https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRLF%20-%20Levendef%C3%B8dte%20ud%20fra%20LPR.html)
+and [for
+`lprmfrdf`](https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRDF%20-%20D%C3%B8df%C3%B8dte%20ud%20fra%20LPR.html)).
+DST's variable lists document both tables for one year only, 1996, and do not
+say which birth years they cover, so count the birth years in your delivery
+before you use them. The table below shows
 the other two eras ([Bliddal et al.
 2018](https://doi.org/10.1007/s10654-018-0356-1);
 [SDS, register page](https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/)).
@@ -49,6 +54,7 @@ the other two eras ([Bliddal et al.
 | ----------------------- | ------------------------------------ | ----------------------------------- |
 | Child's pnr             | `cpr_barn`                           | `cprnummer_barn`                    |
 | Mother's pnr            | `cpr_moder`                          | `cprnummer_mor`                     |
+| Father's pnr            | `cpr_fader`                          | `cprnummer_far`                     |
 | Birth date              | `foedselsdato`                       | `foedselsdato_barn`                 |
 | Child's sex             | `koen_barn`                          | `koen_barn` (K, M, Ukendt)          |
 | Live or stillborn       | `levende_eller_doedfoedt`            | `levendefoedtdoedfoedt` (1 live, 2 stillborn) |
@@ -88,8 +94,14 @@ preterm groups (see [Births before 1978](#early-years)). The fertility datasets 
 
 - **The population.** Up to 2018 the register holds births in Denmark to
   mothers with a Danish CPR (the Civil Registration System) number. From 2019 it holds births in Denmark
-  whether or not the mother has one, so a study that crosses 2019 compares two
-  populations ([Family links](family-links.qmd#mfr)).
+  whether or not the mother has one, but only births reported to SDS: a birth
+  that was not reported, or whose report has errors, is not in the register
+  ([SDS, documentation from
+  2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx),
+  sheet "Register"). A study that crosses 2019 therefore compares two
+  populations. A mother without a CPR number is registered on a substitute
+  number, and `ercprnummergyldigt_mor` says which kind of number it is, so check
+  it before you join on the mother's number.
 - **Missing values.** In the 2019 table numeric fields such as `vaegt_barn`
   and `paritet` use -1 for "not stated", not `NA`. Recode -1 to `NA` before you
   compute anything, or a mean is pulled down ([the Nyfoedte
