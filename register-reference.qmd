@@ -22,7 +22,7 @@ see [Pitfalls](dst-pitfalls.qmd).
 ::: {.callout-important}
 **A starting point, not an authority.** This page can be out of date or simply
 wrong, and your own delivery may differ from it. Verify against your files with
-`colnames()` (see [Inspect and understand your data](inspect-data.qmd)) before
+`colnames()` (see [Inspect your data](inspect-data.qmd)) before
 you rely on anything here. Found a mistake? [Open an
 issue](https://github.com/register-guide/registers-guide/issues) or use the
 feedback box on this page. Corrections are welcome.
@@ -44,7 +44,7 @@ knowing about them and a link to the register's own documentation. The **Often
 used** column is the handful of columns most studies reach for, not the full
 list. Click a column's name to read what the guide says about that one column;
 a column with nothing of its own to note leads to the section that covers its
-register. SMR is explained on [Hospital medication](hospital-medication.qmd), so its
+register. SMR is explained on [Medicine given in hospital (SMR)](hospital-medication.qmd), so its
 name leads there instead.
 
 <details>
@@ -383,8 +383,8 @@ yourself.
 
 ::: {.callout-warning}
 **If you forget to query the psychiatric registers** for the period 1995-2019,
-you miss all dementia diagnoses (F00-F03) recorded at geriatric psychiatry
-outpatient clinics and memory clinics. Those patients will appear dementia-free
+you miss the dementia diagnoses (F00-F03) made in psychiatry, for example at
+geriatric psychiatry outpatient clinics. Those patients will appear dementia-free
 and remain in the cohort as false negatives.
 :::
 
@@ -523,7 +523,7 @@ medicine and medicine given during a hospital admission are not in it
 full code: `atc2` holds three characters, so `grepl("N02A", atc2)` matches
 nothing and returns zero rows without an error. Filter on `atc` and keep the
 level columns for grouping. Details, and a check you can run on your own
-extract, are in [Medication (ATC)](medication.qmd#atc-columns).
+extract, are in [Prescriptions (LMDB)](medication.qmd#atc-columns).
 :::
 
 <details>
@@ -538,7 +538,7 @@ often nonspecific. The dosage code `doso`, also from 1 April 2004, was recorded
 on 0.06% of the prescriptions in Harbi & Pottegård's sample from February 2019
 and 2020 (p. 2), while Sundhedsdatastyrelsen's
 [documentation](https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=14)
-gives about 57% filled in 2012. See [Medication (ATC)](medication.qmd) for how
+gives about 57% filled in 2012. See [Prescriptions (LMDB)](medication.qmd) for how
 to handle this.
 
 </details>

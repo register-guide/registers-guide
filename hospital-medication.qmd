@@ -1,5 +1,5 @@
 ---
-title: "Hospital medication (SMR)"
+title: "Medicine given in hospital (SMR)"
 subtitle: "What to check before you use the Hospital Medication Register, medication given at public hospitals from May 2018"
 date: last-modified
 pagetitle: "Hospital medication (SMR, Sygehusmedicinregisteret)"
@@ -7,7 +7,7 @@ description: "The Danish Hospital Medication Register (SMR) from the Danish Heal
 ---
 
 Use this page if your study needs medication given in hospital, which is not in
-the prescription register LMDB (see [Medication (ATC)](medication.qmd#coverage)).
+the prescription register LMDB (see [Prescriptions (LMDB)](medication.qmd#coverage)).
 Cancer drugs and biologics given at a hospital are typical examples. The
 Hospital Medication Register (Sygehusmedicinregisteret, SMR) is not a DST (Statistics Denmark) register.
 It is held by the Danish Health Data Authority (Sundhedsdatastyrelsen, SDS),
@@ -28,7 +28,7 @@ before you rely on them.
 :::
 
 Looking for prescriptions dispensed at community pharmacies, the ones in LMDB?
-That is on [Medication (ATC)](medication.qmd).
+That is on [Prescriptions (LMDB)](medication.qmd).
 
 ## What SMR holds {#what-smr-holds}
 
@@ -129,10 +129,8 @@ What changes in your data at the move
   17 from 1 July 2022 to 21 August 2023) of component rows with dose 0 from
   Hovedstaden and Sjælland (Table 13). The declaration also gives two end
   dates for Nordjylland's dose 0: April 2025 in Table 13 and March 2022 in
-  section 4.1.18. In one project's delivery from
-  June 2026, Hovedstaden and Sjælland also had rows with dose 0, and
-  Syddanmark still had them after September 2025, so count them per region
-  and month in your own delivery rather than relying on the dates above.
+  section 4.1.18. Count them per region and month in your own delivery
+  rather than relying on the dates above.
 - **A new administration key.** Under 2.0 `k_adm_id` is a new synthetic key.
   SDS writes that it "Er ikke kompatibel, med nøglen i version 1.x." (is not
   compatible with the key in version 1.x). Do not use
@@ -181,7 +179,12 @@ file without a year in its name, fastreg before 0.15.2 cannot find it by name:
 see [When `read_register()` cannot find the
 register](parquet-and-fastreg.qmd#when-read-register-fails). The sketch also
 counts the rows with dose 0, so you can see where and when they occur in your
-delivery.
+delivery. `d_adm` comes back labelled UTC (Coordinated Universal Time), but
+on files converted with fastreg the clock time is the one in the SAS file, so
+take the month as it is. Look at a few values first: only if administrations
+cluster an hour or two before normal working hours are the values real UTC
+times, and only then convert with
+`lubridate::with_tz(d_adm, "Europe/Copenhagen")` before you take the month.
 
 ```r
 library(fastreg) # read_register
@@ -215,7 +218,7 @@ see [Output control and export](export.qmd).
 
 ## See also
 
-- [Medication (ATC)](medication.qmd): prescriptions dispensed at pharmacies
+- [Prescriptions (LMDB)](medication.qmd): prescriptions dispensed at pharmacies
   (LMDB), and how to filter on ATC codes
 - [SDS's data declaration for SMR, June
   2026](https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf):

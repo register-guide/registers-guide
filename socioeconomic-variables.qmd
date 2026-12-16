@@ -166,7 +166,7 @@ When you are done with all recipes, close the connection with
 **`year` is the folder a row came from.** It comes from the parquet folder
 names, not from DST, so check the name in your own files ([reading a register
 that is split by year](file-formats.qmd#year-column), and [DST pitfall
-11](dst-pitfalls.qmd#year-is-not-a-date)). Never assign to it
+10](dst-pitfalls.qmd#year-is-not-a-date)). Never assign to it
 (`mutate(year = ...)`): every recipe joins on person plus year, and overwriting
 it breaks those joins without an error.
 :::
@@ -273,16 +273,10 @@ tables](formatting-tables.qmd#education-level).
 
 Step 4 builds the lookup from code to main area.
 
-**Format, L1L5 where SEPLINE's example is L1L2:** SEPLINE (Table 3, as
-corrected in 2026) formats `hfaudd` with DST's newest `AUDD..._HOVED_...`
-format and reads the main area from the first two digits of the *formatted*
-value, not of `hfaudd` itself. Its example is `$AUDD2023_HOVED_L1L2_KT`, found
-on DST's servers under the desktop shortcut "DST – Formater", "Uddannelser
-(DISCED - Hovedområder med historik)" (corrigendum, Table 3 note a). This
-recipe uses the `L1L5` format of the same dimension, which returns the
-two-digit main area directly, and gives the same main area. Why the two
-routes agree, and how to read the file names: [The five
-levels](formatting-tables.qmd#disced-levels).
+**Format, L1L5 where SEPLINE's example is L1L2:** this recipe uses the `L1L5`
+format, which returns the main area directly, where SEPLINE converts with
+`$AUDD2023_HOVED_L1L2_KT` and takes the first two digits, and both give the
+same main area ([The five levels](formatting-tables.qmd#disced-levels)).
 
 Use DST's format on the server, which is what SEPLINE names. The `heaven` tab
 gives the same kind of table outside DST, for testing the code. Both make
@@ -654,7 +648,11 @@ efterløn recipients (`323`, so D: Retired), most of whom should have been
 self-employed (A: Working). DST also notes that version 2 for 2004 has errors
 in how the self-employed are split by number of employees (`socio13`
 111-114); all of those codes are in A1.1, so this recipe's groups are not
-affected by that one. Check which versions your delivery holds:
+affected by that one. The 2021 error is of another kind: an error in DST's
+production system left the self-employed and assisting spouses without
+industry (branche) information in version 1 (register history, 24/04/2023).
+DST says nothing about `socio13` there, so version 1 for 2021 is harmless for
+this recipe. Check which versions your delivery holds:
 
 ```r
 akm %>% count(year, version) %>% arrange(year) %>% collect()
@@ -664,10 +662,12 @@ akm %>% count(year, version) %>% arrange(year) %>% collect()
   data. Nothing to do.
 - **Versions 1 and 2 for the same years:** each person-year then has more than
   one row. Keep the highest version, as in "Check your AKM" below.
-- **Version 1 only for any of those years:** the errors are in your data, and
+- **Version 1 only for any of 1991-2014:** the errors are in your data, and
   the recipe cannot correct them. Ask whoever manages your project's data
-  whether version 2 can be added. If not, and your baseline years fall in
-  1991-2014, report the efterløn misclassification as a limitation.
+  whether version 2 can be added. If not, report the efterløn
+  misclassification as a limitation.
+- **Version 1 only for 2021:** nothing to do for this recipe, which does not
+  use industry.
 - **No `version` column:** you cannot tell from your data which version you
   have. `VERSION` is in [DST's variable list for
   AKM](https://www.dst.dk/extranet/ForskningVariabellister/AKM%20-%20Arbejdsklassifikationsmodulet.html)
