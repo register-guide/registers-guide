@@ -61,6 +61,13 @@ pull request title to follow that format. That's because we use squash merges
 when merging pull requests, so all other commits in the pull request will be
 squashed into one commit.
 
+## License of contributions
+
+By contributing, you agree that your text is licensed under CC BY 4.0 and your
+code under the MIT license, as described in [LICENSE.md](LICENSE.md). If you
+add code or text adapted from another source, say where it comes from and under
+which license, next to it on the page or in the file.
+
 ## :file_folder: Explanation of files and folders
 
 This is a description of some of the files in this repository.

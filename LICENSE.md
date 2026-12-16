@@ -1,3 +1,17 @@
+# License
+
+The Register Guide uses two licenses, one for the text and one for the code:
+
+- **Text:** the written content of the guide (registerguide.org) is licensed
+  under the Creative Commons Attribution 4.0 International license (CC BY 4.0),
+  given in full below.
+- **Code:** the code in the guide's code blocks and the code files in this
+  repository are licensed under the MIT license, given at the end of this file.
+  You can copy the code into your own scripts and packages.
+
+Material that the guide marks as taken or adapted from another source keeps
+the license of that source.
+
 # Creative Commons Attribution 4.0 International
 
 Creative Commons Corporation (“Creative Commons”) is not a law firm and
@@ -367,3 +381,25 @@ d.  Nothing in this Public License constitutes or may be interpreted as
 > not form part of the public licenses.
 >
 > Creative Commons may be contacted at creativecommons.org
+
+# MIT License
+
+Copyright (c) 2026 Register Guide authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
