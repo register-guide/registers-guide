@@ -103,10 +103,8 @@ cohort <- cohort %>%
 stopifnot(nrow(cohort) == n_start)   # a join that multiplied rows stops here
 ```
 
-The date of death is one date per person, so `pnr` alone is the right key. The
-outcome and the emigration date depend on the index date, so they are keyed on
-`pnr` **and** `index_date`: a person who was drawn as a comparison person on two
-different dates then gets the right event and exit for each of them.
+Death is joined on `pnr` alone, and the outcome and emigration on `pnr` +
+`index_date` ([why the keys differ](death-and-emigration.qmd#emigration)).
 
 ## Attach covariates measured at index {#attach-covariates}
 
