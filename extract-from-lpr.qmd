@@ -523,7 +523,8 @@ result <- cohort %>%
   distinct(pnr, index_date) %>%   # one row per person and index date
   left_join(outcome, by = c("pnr", "index_date"))
 
-saveRDS(result, "path/to/extract_hip_fracture.rds")   # change filename for each new outcome
+# Outcomes (outcomes.qmd) saves this table as extract_hip_fracture.rds, the file
+# Joins reads. Save another outcome under its own name, e.g. extract_<outcome>.rds.
 ```
 
 **What `slice(1)` does.** `slice(n)` picks rows by position, not by value:
@@ -859,7 +860,6 @@ hip_fracture <- all_dx %>%
   select(pnr, index_date, event_date = date_contact)
 
 result <- cohort %>% distinct(pnr, index_date) %>% left_join(hip_fracture, by = c("pnr", "index_date")) # one row per person and index date
-saveRDS(result, "path/to/extract_hip_fracture.rds")
 ```
 
 ::: {.callout-tip}
