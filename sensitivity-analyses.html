@@ -340,12 +340,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./outcomes.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Outcomes: first hospital diagnosis after index</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="./understand-lpr.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Hospital contacts (LPR): about the register</span></a>
   </div>
@@ -354,6 +348,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="./extract-from-lpr.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Hospital diagnoses (LPR): extract them</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./outcomes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Outcomes: first hospital diagnosis after index</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -641,6 +641,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#negative-control-outcome" id="toc-negative-control-outcome" class="nav-link" data-scroll-target="#negative-control-outcome">Negative control outcome</a></li>
   <li><a href="#active-comparator-new-user" id="toc-active-comparator-new-user" class="nav-link" data-scroll-target="#active-comparator-new-user">Active comparator (new user)</a></li>
+  <li><a href="#e-value" id="toc-e-value" class="nav-link" data-scroll-target="#e-value">E-value</a></li>
   </ul></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/register-guide/registers-guide/edit/main/sensitivity-analyses.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/register-guide/registers-guide/blob/main/sensitivity-analyses.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/register-guide/registers-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -679,7 +680,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Use this page once your main analysis runs and you want to know how much the estimate depends on the choices you made. It covers changing one choice at a time, and two design checks for confounding you cannot measure. You need your main model from <a href="./regression.html">Regression</a>, <a href="./time-to-event.html">Time-to-event</a> or <a href="./rates-poisson.html">Rates and rate ratios</a>; when you are done you have a set of supplementary estimates to report next to it.</p>
+<p>Use this page once your main analysis runs and you want to know how much the estimate depends on the choices you made. It covers changing one choice at a time, two design checks for confounding you cannot measure, and the E-value. You need your main model from <a href="./regression.html">Regression</a>, <a href="./time-to-event.html">Time-to-event</a> or <a href="./rates-poisson.html">Rates and rate ratios</a>; when you are done you have a set of supplementary estimates to report next to it.</p>
 <p><strong>Before this page:</strong> <code>df</code>, the analysis-ready dataset saved as <code>path/to/analysis.rds</code> (<a href="./joins.html">Join extracts and define follow-up</a>).</p>
 <p>Most registers lack important lifestyle variables (smoking, BMI, alcohol, diet; the Medical Birth Register records smoking and BMI, but only for women giving birth), so reviewers will ask how robust your result is. A <strong>sensitivity analysis</strong> repeats the main analysis under a different but plausible assumption and checks whether the conclusion holds. If it holds, the result is more convincing; if it collapses, you know a particular assumption is carrying the result, and you should be honest about that.</p>
 <p>Two principles: <strong>pre-specify</strong> your sensitivity analyses in the analysis plan (otherwise they look like fishing for a nice number), and <strong>report them alongside</strong> the main estimate, not instead of it.</p>
@@ -787,7 +788,7 @@ Alternative censoring rule, or <strong>inverse probability of censoring weightin
 </section>
 <section id="probe-for-unmeasured-confounding" class="level2">
 <h2 class="anchored" data-anchor-id="probe-for-unmeasured-confounding">Probe for unmeasured confounding</h2>
-<p>The checks above vary your <strong>choices</strong>. But for most cohorts there are also variables you do not have at all (smoking, BMI, etc.). Two design checks are widely used against that kind of unmeasured confounding: a negative control outcome can reveal it, and an active comparator can reduce it.</p>
+<p>The checks above vary your <strong>choices</strong>. But for most cohorts there are also variables you do not have at all (smoking, BMI, etc.). Two design checks are widely used against that kind of unmeasured confounding: a negative control outcome can reveal it, and an active comparator can reduce it. The E-value then puts a number on how strong it would have to be to explain your result away.</p>
 <section id="negative-control-outcome" class="level3">
 <h3 class="anchored" data-anchor-id="negative-control-outcome">Negative control outcome</h3>
 <p><strong>Idea:</strong> pick an extra outcome the exposure <strong>cannot possibly cause</strong>, but which is hit by the <strong>same hidden confounders</strong> as your real outcome. Run your main model on it. If you still find an “effect”, that is a <strong>warning flag</strong>: the groups are systematically different (<em>residual confounding</em>, i.e.&nbsp;confounding left after adjustment), and your main result is probably coloured by it too. If the estimate instead sits close to 1, it supports your main analysis, but it cannot rule out confounding that affects only your real outcome.</p>
@@ -810,7 +811,11 @@ Alternative censoring rule, or <strong>inverse probability of censoring weightin
 </section>
 <section id="active-comparator-new-user" class="level3">
 <h3 class="anchored" data-anchor-id="active-comparator-new-user">Active comparator (new user)</h3>
-<p>An active comparator is a design choice you make when you plan the study (<a href="./plan-your-study.html#comparator-cohort">Plan your study</a>, <a href="./comparison-cohort.html#the-design-choices">Comparison cohort</a>), not a check you add afterwards: you compare new users of the drug with <strong>new users of an alternative drug for the same condition</strong>, so both groups share the indication (less <em>confounding by indication</em>) and start treatment at index, after a washout (<a href="./medication.html#roles">Medication</a>), which avoids <em>prevalent-user bias</em>. Compared with non-users, people who start glucagon-like peptide-1 (GLP-1) receptor agonists for type 2 diabetes differ by having treatment-requiring diabetes. If you instead compare against new users of dipeptidyl peptidase-4 (DPP-4) inhibitors (another class of glucose-lowering drugs for the same condition), the groups are far more alike on indication and disease severity, and the estimate is less coloured by <em>why</em> people are on treatment.</p>
+<p>An active comparator is a design choice you make when you plan the study (<a href="./plan-your-study.html#comparator-cohort">Plan your study</a>, <a href="./comparison-cohort.html#the-design-choices">Comparison cohort</a>), not a check you add afterwards: you compare new users of the drug with <strong>new users of an alternative drug for the same condition</strong>, so both groups share the indication (less <em>confounding by indication</em>) and start treatment at index, after a washout (<a href="./medication.html#roles">Medication</a>), which avoids <em>prevalent-user bias</em>. Compared with non-users, people who start glucagon-like peptide-1 (GLP-1) receptor agonists for type 2 diabetes differ by having treatment-requiring diabetes. If you instead compare against new users of dipeptidyl peptidase-4 (DPP-4) inhibitors (another class of glucose-lowering drugs for the same condition), both groups have treatment-requiring type 2 diabetes, and the estimate is less coloured by <em>why</em> people are on treatment. The groups are still not alike: in Denmark in 2014-2017, people starting a GLP-1 receptor agonist were younger than people starting a DPP-4 inhibitor (median age 59 vs 66 years) and more often had a hospital diagnosis of obesity (<a href="https://doi.org/10.1371/journal.pone.0229621">Knudsen et al.&nbsp;2020</a>). Body mass index is missing from most registers, and who starts which drug changes over calendar time. An active comparator reduces confounding by indication but does not remove it: compare the groups in your baseline table and adjust for what still differs.</p>
+</section>
+<section id="e-value" class="level3">
+<h3 class="anchored" data-anchor-id="e-value">E-value</h3>
+<p>The <strong>E-value</strong> asks how strong an unmeasured confounder would have to be to explain your estimate away: the minimum strength of association, on the risk ratio scale, that it would need with both the exposure and the outcome, beyond the covariates you adjusted for (<a href="https://doi.org/10.7326/M16-2607">VanderWeele &amp; Ding 2017</a>). Report it for the estimate and for the confidence limit closest to 1. The <code>EValue</code> package on the Comprehensive R Archive Network (CRAN) computes it; for a hazard ratio it asks whether the outcome is rare, because the conversion to the risk ratio scale depends on that. Check that the package is installed on your server (<code>library(EValue)</code>) before you plan on it.</p>
 <div class="callout callout-style-simple callout-note">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">

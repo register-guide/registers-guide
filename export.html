@@ -340,12 +340,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./outcomes.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Outcomes: first hospital diagnosis after index</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="./understand-lpr.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Hospital contacts (LPR): about the register</span></a>
   </div>
@@ -354,6 +348,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="./extract-from-lpr.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Hospital diagnoses (LPR): extract them</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./outcomes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Outcomes: first hospital diagnosis after index</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -819,7 +819,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>DST’s guidance (page 7) names three further things to watch:</p>
 <ul>
 <li><strong>Outliers:</strong> a single extreme point or a long axis can show one person’s value.</li>
-<li><strong>Kaplan-Meier curves:</strong> “man fx med Kaplan Meier kurver skal være opmærksom på små populationer” (with Kaplan-Meier curves, for example, watch out for small populations). Each step in a curve is one or a few events, and the numbers in a risk table are table cells.</li>
+<li><strong>Kaplan-Meier curves:</strong> “man fx med Kaplan Meier kurver skal være opmærksom på små populationer” (with Kaplan-Meier curves, for example, watch out for small populations). Each step in a curve is one or a few events (a UK handbook for output checking, <a href="https://securedatagroup.org/wp-content/uploads/2025/03/sdc-handbook-v2.0.pdf">Griffiths et al.&nbsp;2024, p. 57</a>), and the numbers in a risk table are table cells.</li>
 <li><strong>Data stored inside the figure file:</strong> the file must not carry the observations the figure was drawn from. The guidance suggests PDF as one way to make sure. In R the real risk is interactive HTML output: a <code>plotly</code> figure, a <code>DT</code> table or a <code>leaflet</code> map saved as <code>.html</code> (or rendered into a Quarto or R Markdown HTML report) is an htmlwidget, and an htmlwidget stores the data it was given inside the HTML file, not just the picture. Export static figures (<code>ggsave()</code> to PDF or PNG) and build any interactive version at home from the exported aggregated numbers.</li>
 </ul>
 <p>How to build figures that meet this is on <a href="./figures.html">Figures</a>.</p>

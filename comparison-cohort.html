@@ -345,12 +345,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./outcomes.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Outcomes: first hospital diagnosis after index</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="./understand-lpr.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Hospital contacts (LPR): about the register</span></a>
   </div>
@@ -359,6 +353,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="./extract-from-lpr.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Hospital diagnoses (LPR): extract them</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./outcomes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Outcomes: first hospital diagnosis after index</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -1168,7 +1168,7 @@ Route B on a large pool: pre-split it by sex and birth year for speed
 </div>
 </div>
 <p><code>bind_rows()</code> is explained in the <a href="./function-guide.html#bind-rows">Function guide</a>, and the <code>left_join()</code> you use next to attach outcomes and covariates in <a href="./joins.html#joins-link-two-tables">Join extracts and define follow-up</a>.</p>
-<p><strong>Keep the matched-set id</strong> (<code>match_id</code>; <code>exposureMatch()</code> calls it <code>case.id</code>, and Route A renames it). It tells you which comparison persons belong to which exposed person. This matters when the analysis must respect the matching: stratified or conditional analysis (e.g.&nbsp;stratified Cox by matched set, or conditional logistic regression in <a href="./case-control.html">case-control</a>), or at least clustered standard errors. Without <code>match_id</code> you cannot run a correct matched analysis. See <a href="./analysis.html">Analysis</a>.</p>
+<p><strong>Keep the matched-set id</strong> (<code>match_id</code>; <code>exposureMatch()</code> calls it <code>case.id</code>, and Route A renames it). It tells you which comparison persons belong to which exposed person. This matters when the analysis must respect the matching: stratified or conditional analysis (e.g.&nbsp;stratified Cox by matched set, or conditional logistic regression in <a href="./case-control.html">case-control</a>), or at least clustered standard errors. Without <code>match_id</code> you cannot run a correct matched analysis. See <a href="./analysis.html">Analysis</a>. The two Cox analyses (stratified on <code>match_id</code>, or unstratified with clustered standard errors) estimate different hazard ratios; <a href="./time-to-event.html#matched-main-analysis">Time-to-event</a> shows both and how to pick the main one.</p>
 </section>
 <section id="without-matching-an-unmatched-comparison-group" class="level2">
 <h2 class="anchored" data-anchor-id="without-matching-an-unmatched-comparison-group">Without matching: an unmatched comparison group</h2>

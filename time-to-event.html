@@ -347,12 +347,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./outcomes.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Outcomes: first hospital diagnosis after index</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="./understand-lpr.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Hospital contacts (LPR): about the register</span></a>
   </div>
@@ -361,6 +355,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="sidebar-item-container"> 
   <a href="./extract-from-lpr.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Hospital diagnoses (LPR): extract them</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./outcomes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Outcomes: first hospital diagnosis after index</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -778,6 +778,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>Stratified on the matched set.</strong> To compare each exposed person only with their own matched comparison persons, add <code>strata(match_id)</code> (the matched-set id from <a href="./comparison-cohort.html">Comparison cohort</a>): each matched set then gets its own baseline hazard.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">coxph</span>(<span class="fu">Surv</span>(time_days, outcome) <span class="sc">~</span> exposure <span class="sc">+</span> <span class="fu">strata</span>(match_id), <span class="at">data =</span> df, <span class="at">cluster =</span> pnr) <span class="sc">%&gt;%</span> <span class="co"># cluster = pnr only if people repeat across sets</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="co"># factors matched on exactly are constant within a set, so the strata already handle them</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><span id="matched-main-analysis"><strong>Stratified or not: which one is your main analysis?</strong></span> Both are used, and they estimate different things. The model stratified on <code>match_id</code> estimates a hazard ratio <em>within</em> matched sets (a conditional hazard ratio). The unstratified model (<code>cluster = pnr</code> when people repeat) estimates a hazard ratio across the matched sets rather than within them. With exposure as the only term, that is a marginal hazard ratio. With covariates such as <code>age + sex</code> it is conditional on those covariates (see <a href="./regression.html">Regression</a>, OR and HR are non-collapsible), but still not within matched sets. A hazard ratio does not average in a simple way across groups (it is non-collapsible), so the estimates can differ even without confounding, and the marginal one depends more on the censoring pattern (<a href="https://doi.org/10.1186/s12982-017-0060-8">Shinozaki et al.&nbsp;2017</a>). Choose one as your main analysis in the protocol, before you see the results, and report the other as a sensitivity analysis. If you also adjust for confounders you did not match on, keep the matching factors in the unstratified model (<a href="https://doi.org/10.1002/sim.5879">Sjölander &amp; Greenland 2013</a>).</p>
 <div class="callout callout-style-simple callout-note">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">

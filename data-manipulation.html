@@ -305,12 +305,6 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./outcomes.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Outcomes: first hospital diagnosis after index</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
   <a href="./understand-lpr.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Hospital contacts (LPR): about the register</span></a>
   </div>
@@ -319,6 +313,12 @@ ul.task-list li input[type="checkbox"] {
   <div class="sidebar-item-container"> 
   <a href="./extract-from-lpr.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Hospital diagnoses (LPR): extract them</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./outcomes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Outcomes: first hospital diagnosis after index</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -787,6 +787,11 @@ ul.task-list li input[type="checkbox"] {
 <td><code>extract_charlson.rds</code></td>
 <td>Charlson Comorbidity Index before index (<a href="./comorbidity.html#charlson">Comorbidity</a>)</td>
 <td><code>pnr</code>, <code>index_date</code>, <code>charlson</code> (0 = no diagnosis in the lookback)</td>
+</tr>
+<tr class="even">
+<td><code>extract_laboratory_baseline.rds</code></td>
+<td>Latest laboratory result per code before index (<a href="./laboratory-results.html#baseline">Laboratory results</a>)</td>
+<td><code>pnr</code>, <code>index_date</code>, <code>value_&lt;code&gt;</code>, <code>unit_&lt;code&gt;</code>, <code>samplingdate_&lt;code&gt;</code> (no row = no result in the window)</td>
 </tr>
 </tbody>
 </table>
