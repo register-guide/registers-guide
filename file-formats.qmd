@@ -134,8 +134,8 @@ examples in this guide use.
 - **`read_parquet_duckdb()` (duckplyr):** you write the path, like
   `open_dataset()`, but you get a DuckDB-backed table straight away, without
   the arrow-to-DuckDB step (`to_duckdb()`). It needs an up-to-date `duckplyr`
-  and `duckdb` ([reinstall them at the start of each
-  session](log-in-dst.qmd#update-duckplyr)).
+  and `duckdb` ([how](log-in-dst.qmd#update-duckplyr); [when to
+  reinstall](parquet-and-fastreg.qmd#how-often)).
 
 A datetime column such as `kont_starttidspunkt` is not safe to filter with a
 date, whichever of these you use ([pitfall
