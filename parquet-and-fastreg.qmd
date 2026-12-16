@@ -442,7 +442,7 @@ folder of parquet files, or with filenames without `part-` - `read_register()`
 cannot see it, no matter how correctly you set the path.
 
 **A register delivered as one file with no year in its name** is a common case
-(the hospital medication register, SMR, is one). `convert()` puts it in a
+(the hospital medication register, SMR, can be one). `convert()` puts it in a
 folder named `year=__HIVE_DEFAULT_PARTITION__`. Before fastreg 0.15.2
 `read_register()` and `list_parquet_datasets()` only look for `year=` followed
 by four digits, so the register is not found ([versions](#fastreg-versions)).
