@@ -222,7 +222,7 @@ logistic regression is explained in [Regression](regression.qmd).*
 <td>Rate ratio (person-time)</td>
 <td>Unpaired</td>
 <td>Compare incidence rates</td>
-<td>Parametric</td><td>Poisson regression</td><td>Constant rate within each time band; independent; no overdispersion</td><td><code>glm(events ~ x + offset(log(pyrs)), family = poisson)</code></td>
+<td>Parametric</td><td>Poisson regression</td><td>Constant rate within each time band; independent; no overdispersion (aggregated counts only)</td><td><code>glm(outcome ~ x + offset(log(followup_years)), family = poisson)</code></td>
 </tr>
 <tr>
 <td>Cumulative risk with competing events</td>
