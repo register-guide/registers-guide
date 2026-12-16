@@ -115,21 +115,10 @@ analysis requires. A dataset with only the necessary columns is far easier to
 debug and understand.
 :::
 
-## Two tools for shaping data
-
-The two central operations in this section are **pivots** and **joins**:
-
-  |                  | Pivots                                                             | Joins                                                    |
-  | ---------------- | ------------------------------------------------------------------ | -------------------------------------------------------- |
-  | **What it does** | Reshapes one table - changes the form, not the content             | Combines two tables - adds columns from another table    |
-  | **Input**        | One table                                                          | Two tables with a shared key (`pnr`, or `pnr` + `index_date`) |
-  | **Output**       | Same data, new shape                                               | Wider table with columns from both                       |
-  | **Used for**     | Long → wide format (`pivot_wider`) or wide → long (`pivot_longer`) | Assemble cohort + outcomes + covariates into one dataset |
-
-**Rule of thumb:** Use pivot when you want to change the *shape* of one table.
-Use join when you want to *combine* two tables.
-
 ## The pages in this section {#pages-in-this-section}
+
+A [pivot](long-wide.qmd) changes the shape of one table; a
+[join](function-guide.qmd#join-assemble-tables) combines two.
 
 Two **core pages** take you from separate extracts to one analysis-ready
 dataset:
