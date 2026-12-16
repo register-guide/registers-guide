@@ -16,11 +16,9 @@ License](https://img.shields.io/github/license/register-guide/registers-guide.sv
 website](https://github.com/register-guide/registers-guide/actions/workflows/build-website.yml/badge.svg)](https://github.com/register-guide/registers-guide/actions/workflows/build-website.yml)
 [![pre-commit.ci
 status](https://results.pre-commit.ci/badge/github/register-guide/registers-guide/main.svg)](https://results.pre-commit.ci/latest/github/register-guide/registers-guide/main)
-[![lifecycle](https://lifecycle.r-lib.org/articles/figures/lifecycle-experimental.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
-[![Project Status: WIP – Initial development is in progress, but there
-has not yet been a stable, usable release suitable for the
-public.](https://www.repostatus.org/badges/latest/wip.svg)](https://www.repostatus.org/#wip)
-<!-- [![Project Status: Active – The project has reached a stable, usable state and is being actively developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active) -->
+[![Project Status: Active – The project has reached a stable, usable
+state and is being actively
+developed.](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 
 The source of [registerguide.org](https://registerguide.org/), a guide
 in R for researchers who do register-based studies on the Statistics
