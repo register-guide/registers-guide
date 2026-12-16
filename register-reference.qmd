@@ -45,7 +45,9 @@ used** column is the handful of columns most studies reach for, not the full
 list. Click a column's name to read what the guide says about that one column;
 a column with nothing of its own to note leads to the section that covers its
 register. SMR is explained on [Medicine given in hospital (SMR)](hospital-medication.qmd), so its
-name leads there instead.
+name leads there instead. FTBARN, FTFORAEL and FTNAEVN have their columns on
+[Birth and fertility tables](birth-and-fertility-tables.qmd), so their names
+lead there.
 
 <details>
 <summary>Where this comes from, and why it can still be wrong</summary>
@@ -684,35 +686,9 @@ per child), and `ftnaevn` (one row per person per year - the fertility-rate
 1973-2025, so they overlap in time with `lprmfrlf`/`lprmfrdf`, `mfr` and
 `mfr_nyfoedte`.
 
-::: {.callout-warning}
-**DST's variable-list pages for these three give a short Danish label for
-some columns and none at all for others, and no value definitions.** A few
-columns are defined on DST's own documentation pages instead:
-`mor_foed_adop` and `far_foed_adop` (the value set below, and
-[Adoption](family-links.qmd#adoption) in Family links), `flerfold` (1 single,
-2 twin, 3 triplet, 4 quadruplet, [DST,
-FLERFOLD](https://www.dst.dk/da/Statistik/dokumentation/Times/fertilitetsdatabasen/flerfold)),
-and `paritet` and `medicinsk_paritet` in `ftforael` ([Pregnancy and
-birth](pregnancy-and-birth.qmd#parity-ftforael)). For the other coded columns
-(`koen`, `levende_eller_doedfoedt`, `cprtype`, `mor_far`, and more) no source
-defines the values, so there is no lookup here. Confirm actual values with
-`count()`/`table()` on real data before writing code that filters or recodes
-on any of them.
-:::
-
-`ftforael`'s four parity/spacing variants
-(`demografisk_`/`enkelt_`/`familie_`/`medicinsk_paritet`, and the matching
-`_spacing` columns) are not further defined by DST relative to each other or
-to the simpler `paritet` column. Read the notes on these columns in [the
-schema file for
-`ftforael`](https://github.com/register-guide/registers-guide/blob/main/schema/registers/ftforael.yaml)
-before you pick one for an analysis.
-
-{{< include _generated/ftbarn-columns.md >}}
-
-{{< include _generated/ftforael-columns.md >}}
-
-{{< include _generated/ftnaevn-columns.md >}}
+DST's variable lists give some of their columns no label and none of them
+value definitions. Their columns, and what is known about the coded ones,
+are on [Birth and fertility tables](birth-and-fertility-tables.qmd#ftbarn).
 
 ### MFRHJMFO - home births, 1997-2018 {#mfrhjmfo}
 
@@ -738,7 +714,8 @@ in Danish). One row per newborn, live-born or stillborn, in one table
 (for 1997-2018 DST's main dataset `mfr` is titled live births, and stillbirth
 detail has its own dataset, see [`MFRDFOED`](#mfrdfoed)).
 Join `Barn_*` satellite tables via `dw_ek_nyfoedt`, `Mor_*` satellite tables
-via `dw_ek_foedsel` (see the ten satellite tables below). `Nyfoedte` itself
+via `dw_ek_foedsel` (the ten satellite tables are on [Birth and fertility
+tables](birth-and-fertility-tables.qmd#mfr-satellites)). `Nyfoedte` itself
 already carries a curated subset of medical facts (diagnosis, weight, Apgar
 score, smoking status) that Sundhedsdatastyrelsen resolves from the
 underlying LPR3 contacts.
@@ -774,53 +751,11 @@ the per-code labels).
 
 {{< include _generated/mfr_nyfoedte-columns.md >}}
 
-<details>
-<summary>The ten satellite tables (Barn_*/Mor_* diagnoses, procedures, contacts, course elements, results)</summary>
-
-Same idea as `lpr_a_kontakt`/`lpr_a_diagnose`/`lpr_a_procregistrering`, just
-scoped to birth-related contacts and split by child (`Barn_*`) vs mother
-(`Mor_*`). Join `Barn_*` tables to `Nyfoedte` via `dw_ek_nyfoedt`, `Mor_*`
-tables via `dw_ek_foedsel`.
-
-#### Barn_Forloeb / Mor_Forloeb - course elements {#mfr-forloeb}
-
-{{< include _generated/mfr_barn_forloeb-columns.md >}}
-
-{{< include _generated/mfr_mor_forloeb-columns.md >}}
-
-#### Barn_Kontakter / Mor_Kontakter - contacts {#mfr-kontakter}
-
-{{< include _generated/mfr_barn_kontakter-columns.md >}}
-
-{{< include _generated/mfr_mor_kontakter-columns.md >}}
-
-#### Barn_Diagnoser / Mor_Diagnoser - diagnoses {#mfr-diagnoser}
-
-{{< include _generated/mfr_barn_diagnoser-columns.md >}}
-
-{{< include _generated/mfr_mor_diagnoser-columns.md >}}
-
-#### Barn_Procedurer / Mor_Procedurer - procedures {#mfr-procedurer}
-
-{{< include _generated/mfr_barn_procedurer-columns.md >}}
-
-{{< include _generated/mfr_mor_procedurer-columns.md >}}
-
-#### Barn_Resultater / Mor_Resultater - results {#mfr-resultater}
-
-::: {.callout-warning}
-**`resultatvaerdi` is polymorphic.** Depending on `resultattype`, it holds an
-SKS code, an integer, a boolean, a decimal, a datetime, or a text string.
-`Nyfoedte`'s own resolved columns (`vaegt_barn`, `apgarscore`,
-`tobaksforbrug`'s `RGAB*` half, and more) are all built from rows in these
-two tables. Branch on `resultattype` before parsing `resultatvaerdi`.
-:::
-
-{{< include _generated/mfr_barn_resultater-columns.md >}}
-
-{{< include _generated/mfr_mor_resultater-columns.md >}}
-
-</details>
+The ten satellite tables (`Barn_*` for the child, `Mor_*` for the mother:
+course elements, contacts, diagnoses, procedures and results) are the same
+idea as `lpr_a_kontakt`/`lpr_a_diagnose`/`lpr_a_procregistrering`, scoped to
+birth-related contacts. Their columns are on [Birth and fertility
+tables](birth-and-fertility-tables.qmd#mfr-satellites).
 
 ### MFR marker sub-cuts - the detail behind the flags {#mfr-markers}
 
