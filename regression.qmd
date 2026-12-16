@@ -13,9 +13,7 @@ estimate for an outcome without follow-up time: logistic regression for a
 binary outcome, linear regression for a continuous one, and conditional
 logistic regression for a matched case-control study. It also covers
 interaction, splines, how to read the output, and robust standard errors when
-the same person is in the data more than once. If your outcome is time to an
-event, go to [Time-to-event](time-to-event.qmd) or [Rates and rate ratios
-(Poisson)](rates-poisson.qmd) instead.
+the same person is in the data more than once.
 
 **Before this page:** `path/to/analysis.rds` ([Join extracts and define
 follow-up](joins.qmd)), with `outcome` (0/1), `exposure`, `age`, `sex` and
@@ -31,8 +29,8 @@ one measured at a single time point (for example caesarean section at birth).
 The `analysis.rds` from Join extracts and define follow-up has follow-up of
 different lengths (`time_days`). If your `outcome` counts events over that
 follow-up, or people are censored by death or emigration before they could have
-the outcome, use [Time-to-event](time-to-event.qmd) or [Rates and rate ratios
-(Poisson)](rates-poisson.qmd) instead.
+the outcome, use a model with time instead: Cox or Poisson ([which to
+choose](rates-poisson.qmd#when-do-you-choose-poisson)).
 
 Regression relates an outcome to one or more explanatory variables (your
 exposure plus covariates), and is how you adjust for confounding in the
@@ -51,9 +49,8 @@ continuous (e.g. age) or categorical (e.g. sex).
   data (e.g. matched case-control), where the analysis must respect the matched
   sets.
 - **Cox regression** (`survival::coxph()`): for time to an event, with
-  censoring. It gives **hazard ratios** and has its own page,
-  [Time-to-event](time-to-event.qmd). Which model fits which question is on
-  [Choosing an analysis](choosing-analysis.qmd).
+  censoring. It gives **hazard ratios** (see above for when it fits). Which
+  model fits which question is on [Choosing an analysis](choosing-analysis.qmd).
 
 `glm` stands for *generalized linear model*: one function that, via the `family`
 argument, can fit several model types (here `binomial` = logistic). `clogit()`
