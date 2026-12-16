@@ -1183,14 +1183,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="published-totals" class="level2">
 <h2 class="anchored" data-anchor-id="published-totals">11. Published totals for the same thing do not agree</h2>
-<p>Official publications can give more than one number for what sounds like the same thing, because the underlying population differs. For 2005, <em>Hospital statistics 2005</em> reports 6,336,000 outpatient visits; the web-based <em>Health data</em> retrieval system reports 1,894,441 outpatient contacts for the same year, a difference of more than 3-fold. The first includes psychiatric wards and excludes private hospitals, the second does the opposite (<a href="https://doi.org/10.1177/1403494811401482">Lynge et al. 2011</a>, “The Danish National Patient Register”, <em>Scand J Public Health</em> 39(Suppl 7):30-33).</p>
+<p>Official publications can give more than one number for what sounds like the same thing, for two reasons (<a href="https://doi.org/10.1177/1403494811401482">Lynge et al. 2011</a>, “The Danish National Patient Register”, <em>Scand J Public Health</em> 39(Suppl 7):30-33, pp.&nbsp;31-32):</p>
+<ul>
+<li><strong>Different definitions.</strong> For 2005, <em>Hospital statistics 2005</em> reports 6,336,000 outpatient visits. The web-based <em>Health data</em> retrieval system has no outpatient visits, only outpatient contacts: 1,894,441 for the same year. Health data counts contacts, not visits, so the two numbers do not measure the same thing.</li>
+<li><strong>Different coverage, same definition.</strong> For 2005, <em>Hospital statistics</em> reports 1,205,000 discharges and 981,000 emergency room contacts, <em>Health data</em> 1,180,164 and 933,610. The first includes psychiatric wards and excludes private hospitals, the second does the opposite.</li>
+</ul>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Do not use a published aggregate as ground truth for your own extraction without checking its exact population.</strong> If your row count from <code>lpr_a_kontakt</code> does not match a number you found in a DST or Sundhedsdatastyrelsen (Danish Health Data Authority) publication, the mismatch may be the publication’s population definition (which wards, which hospital types, which patient type), not a bug in your code. Check what the publication actually counted before assuming your extraction is wrong.</p>
+<p><strong>Do not use a published aggregate as ground truth for your own extraction without checking its exact population.</strong> If your row count from <code>lpr_a_kontakt</code> does not match a number you found in a DST or Sundhedsdatastyrelsen (Danish Health Data Authority) publication, the mismatch may be the publication’s population definition (which wards, which hospital types, which patient type) or what it counts (visits or contacts), not a bug in your code. Check what the publication actually counted before assuming your extraction is wrong.</p>
 </div>
 </div>
 </div>
