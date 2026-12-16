@@ -14,15 +14,17 @@ than once) with variables measured at index (baseline: the index date, the day
 each person's follow-up starts). Use this page when something changes
 during follow-up and you need to decide whether that matters. It helps you
 decide when the baseline setup is enough, shows how to build start/stop data for
-a time-varying covariate with `survival::tmerge()`, and tells you when the
-problem is beyond a reshaping.
+a time-varying covariate and for an exposure that starts during follow-up with
+`survival::tmerge()`, and tells you when the problem is beyond a reshaping.
 
 **Before this page:** `path/to/analysis.rds`, the analysis-ready dataset
 ([Join extracts and define follow-up](joins.qmd)), and `measurements`, your
 repeated measurements of the covariate with the columns `pnr` (the pseudonymised person ID), `meas_date` and
 `value`. Such a table comes from, for example, [Laboratory
 results](laboratory-results.qmd) (blood tests), or the deliveries on [Pregnancy
-and birth](pregnancy-and-birth.qmd#parity-time-varying) (parity).
+and birth](pregnancy-and-birth.qmd#parity-time-varying) (parity). For an
+exposure that starts during follow-up, the start dates: here `crossover_date`
+from `path/to/full_cohort.rds` ([Comparison cohort](comparison-cohort.qmd)).
 
 This is a short orientation to a hard topic. Time-varying analysis ranges from
 a simple reshaping of the data (what we show here) to the causal methods for
@@ -179,6 +181,46 @@ survival package vignette [*Counting process and timeline data sets* (CRAN
 PDF)](https://cran.r-project.org/web/packages/survival/vignettes/timeline.pdf).
 If your version of survival has it, `vignette("timedep", package = "survival")`
 is the longer tutorial on time-dependent covariates.
+
+## An exposure that starts during follow-up {#exposure-during-follow-up}
+
+Some exposures start after index: a surgery some time into follow-up, or a
+comparison person who becomes exposed themselves (crossover, see [Comparison
+cohort](comparison-cohort.qmd)). To count the person as unexposed before that
+day and exposed from it, instead of censoring them, give `tdc()` only the day.
+The new column is then 0 before the day and 1 from it, and `tmerge()` splits
+the row there, so you get one row per interval.
+
+Follow-up must then go on past that day. On [Join extracts and define
+follow-up](joins.qmd#follow-up-time) the end of follow-up stops at
+`crossover_date`; to switch group instead, leave that line out of the `pmin()`
+there and save `analysis.rds` again.
+
+```r
+library(survival) # tmerge(), tdc(), event(), coxph()
+library(dplyr)    # left_join(), distinct(), mutate(), filter(), select()
+
+# df and base: from "Build start/stop data with tmerge()" above.
+# starts = one row per cohort row whose exposure starts on or after index:
+# row_id and start_day (days from index). Here the exposed (day 0) and the
+# comparison persons who cross over (crossover_date from Comparison cohort);
+# for a surgery, use the days from index to the surgery date.
+starts <- df %>%
+  left_join(readRDS("path/to/full_cohort.rds") %>% distinct(pnr, index_date, crossover_date),
+            by = c("pnr", "index_date")) %>%
+  mutate(start_day = if_else(exposure == 1L, 0, as.numeric(crossover_date - index_date))) %>%
+  filter(!is.na(start_day)) %>% # never exposed: no row here, so 0 all through follow-up
+  select(row_id, start_day)
+
+d_exp <- tmerge(base, base, id = row_id, outcome = event(exit_day, status))
+d_exp <- tmerge(d_exp, starts, id = row_id,
+                exposed_now = tdc(start_day)) # no value given: 0 before start_day, 1 from it
+
+coxph(Surv(tstart, tstop, outcome) ~ exposed_now + age, data = d_exp, cluster = pnr)
+```
+
+`exposed_now` takes the place of `exposure` in the model. A start day after a
+row's end of follow-up changes nothing for that row.
 
 ## Treatment-confounder feedback {#feedback}
 

@@ -278,8 +278,8 @@ their own exposure is counted as unexposed time. If your cohort has no
 exposed), leave the line out. The alternative to censoring is to let the person
 **switch group** at crossover and contribute exposed time from then on. That
 needs start/stop data with several rows per person; [Time-varying
-variables](time-varying.qmd) builds them with `tmerge()`, there for a measured
-covariate.
+variables](time-varying.qmd#exposure-during-follow-up) builds them with
+`tmerge()`.
 
 **Zero or negative follow-up.** The outcome and emigration dates are taken
 only *after* index when they are extracted, and both are joined on `pnr` +
