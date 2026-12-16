@@ -10,7 +10,7 @@ description: "Is your register-based estimate robust? Change one choice at a tim
 
 Use this page once your main analysis runs and you want to know how much the
 estimate depends on the choices you made. It covers changing one choice at a
-time, and two design checks for confounding you cannot measure. You need your
+time, two design checks for confounding you cannot measure, and the E-value. You need your
 main model from [Regression](regression.qmd), [Time-to-event](time-to-event.qmd)
 or [Rates and rate ratios](rates-poisson.qmd); when you are done you have a set
 of supplementary estimates to report next to it.
@@ -66,7 +66,8 @@ means the changed choice is carrying the result.
 The checks above vary your **choices**. But for most cohorts there are also
 variables you do not have at all (smoking, BMI, etc.). Two design checks are widely
 used against that kind of unmeasured confounding: a negative control outcome
-can reveal it, and an active comparator can reduce it.
+can reveal it, and an active comparator can reduce it. The E-value then puts a
+number on how strong it would have to be to explain your result away.
 
 ### Negative control outcome
 
@@ -137,6 +138,19 @@ Body mass index is missing from most registers, and who starts which drug
 changes over calendar time. An active comparator reduces confounding by
 indication but does not remove it: compare the groups in your baseline table
 and adjust for what still differs.
+
+### E-value
+
+The **E-value** asks how strong an unmeasured confounder would have to be to
+explain your estimate away: the minimum strength of association, on the risk
+ratio scale, that it would need with both the exposure and the outcome, beyond
+the covariates you adjusted for
+([VanderWeele & Ding 2017](https://doi.org/10.7326/M16-2607)). Report it for
+the estimate and for the confidence limit closest to 1. The `EValue` package on
+the Comprehensive R Archive Network (CRAN) computes it; for a hazard ratio it
+asks whether the outcome is rare, because the conversion to the risk ratio
+scale depends on that. Check that the package is installed on your server
+(`library(EValue)`) before you plan on it.
 
 ::: {.callout-note}
 **Self-controlled designs** (where the person is their own control and all
