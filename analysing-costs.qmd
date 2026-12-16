@@ -15,11 +15,12 @@ and uncertainty, and how to bring costs to one price year.
 costs](healthcare-costs.qmd#cost-per-person)), one row per person in the
 cohort (a `pnr` repeats if the person is in the cohort more than once, such as
 a comparison person matched more than once) with `pnr`,
-`cost` (summed DKK, Danish kroner, over follow-up), `followup_years`,
-`exposure` (0/1), `age`, `sex` and, if you matched, `match_id`.
+`cost` (summed DKK, Danish kroner, over the cost window), `cost_years` (the
+length of the cost window in years), `exposure` (0/1), `age`, `sex` and, if
+you matched, `match_id`.
 
-You start from that analysis dataset: the summed cost over follow-up,
-follow-up time, exposure and covariates.
+You start from that analysis dataset: the summed cost over the cost window,
+the length of that window, exposure and covariates.
 [Healthcare costs](healthcare-costs.qmd#cost-per-person) builds the cost
 column from the registers: it brings each cost to one price year and discounts
 it before the sum. How to choose the price index and the discount rate is
@@ -154,7 +155,7 @@ medication).
 library(dplyr) # group_by, summarise
 
 # df: one row per person in the cohort (a pnr can repeat), with cost (DKK over
-# the horizon), followup_years, exposure (0/1) and covariates. Read it once;
+# the horizon), cost_years, exposure (0/1) and covariates. Read it once;
 # the later code uses it too
 df <- readRDS("path/to/cost_analysis.rds")
 
@@ -162,7 +163,7 @@ df %>%
   group_by(exposure) %>%
   summarise(
     n = n(),
-    person_years = sum(followup_years),
+    person_years = sum(cost_years),   # person-years in the cost window
     share_zero = mean(cost == 0),     # share of people with no cost at all
     mean_cost = mean(cost),
     sd_cost = sd(cost),

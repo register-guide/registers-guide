@@ -424,11 +424,14 @@ cohort <- cohort %>%
   mutate(hospital_cost = coalesce(hospital_cost, 0))
 
 # cost: the sum of every source you add (here hospital care only).
-# followup_years is replaced by the length of the cost window, the time
-# Analysing costs needs, not the follow-up for the outcome
+# cost_years: the length of the cost window in years, the time Analysing costs
+# needs. followup_years stays the follow-up for the outcome; censor_date and
+# time_days belong to that follow-up too and are dropped, so they cannot be
+# mistaken for the cost window
 cohort %>%
   mutate(cost = hospital_cost,
-         followup_years = as.numeric(cost_end - index_date) / 365.25) %>%
+         cost_years = as.numeric(cost_end - index_date) / 365.25) %>%
+  select(-censor_date, -time_days) %>%
   saveRDS("path/to/cost_analysis.rds")   # read by Analysing costs
 ```
 
