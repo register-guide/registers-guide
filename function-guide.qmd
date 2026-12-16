@@ -675,9 +675,8 @@ with `semi_join(tibble(atc = my_atc), by = "atc", copy = TRUE)` instead, or use
 `%in%` after `collect()` ([why, and which forms
 work](extraction-step-by-step.qmd#in-text-column)).
 
-::: {.callout-note}
-**Sending a local list into a lazy query - two ways.** The register is not in R
-yet. `filter(c_diag %in% my_codes)` usually works anyway - dbplyr (which
+::: {.callout-note collapse="true" title="Sending a local list into a lazy query - two ways"}
+The register is not in R yet. `filter(c_diag %in% my_codes)` usually works anyway - dbplyr (which
 turns dplyr code into SQL, the database query language) and arrow
 use the local vector when no column is called `my_codes` - but if a column has
 that name, the column wins and you quietly get the wrong rows.
@@ -718,8 +717,9 @@ group_by(pnr) %>% # group per person
 ```
 
 Use `slice()` on data that are already in R. On a lazy table (before
-`collect()`) what happens depends on how the table was opened:
+`collect()`) what happens depends on how the table was opened.
 
+::: {.callout-note collapse="true" title="`slice()` on a lazy table: DuckDB, arrow and duckplyr"}
 - A DuckDB table through dbplyr (`read_register()` in fastreg 0.14.2 or older)
   stops with "`slice()` is not supported on database backends". Use
   `slice_min()` or `slice_max()` with `with_ties = FALSE` instead (see below):
@@ -732,6 +732,7 @@ Use `slice()` on data that are already in R. On a lazy table (before
   a million values, which almost every register is.
 
 On arrow and duckplyr, filter first, `collect()`, and slice in R.
+:::
 
 **`slice_max(column, n = 1)`** and **`slice_sample(n = 1)`** do a similar job
 without a separate `arrange()` step: `slice_max(date_contact, n = 1)` keeps the
