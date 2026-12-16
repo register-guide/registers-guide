@@ -98,6 +98,9 @@ register, one topic. Example of what you typically have:
   | `extract_emigration.rds` | First emigration after index     | `pnr`, `index_date`, `emigration_date`        |
   | `extract_nmi.rds`        | Mortality risk at baseline: Nordic Multimorbidity Index (NMI) | `pnr`, `index_date`, `nmi`                    |
   | `extract_ses.rds`        | Socioeconomic status (SES) variables | `pnr`, `index_date`, `education_cat`, `occupation_cat`, `income_cat` |
+  | `extract_medication.rds` | Medication use around index ([Medication](medication.qmd#index-date)) | `pnr`, `index_date`, `rx_baseline` (`FALSE` = no fill in the year before index), `first_rx_after` |
+  | `extract_comorbidity.rds` | Conditions before index ([Comorbidity](comorbidity.qmd#the-extraction-pattern)) | `pnr`, `index_date`, one `dx_` flag per condition (0 = no diagnosis) |
+  | `extract_charlson.rds`   | Charlson Comorbidity Index before index ([Comorbidity](comorbidity.qmd#charlson)) | `pnr`, `index_date`, `charlson` (0 = no diagnosis in the lookback) |
 
 The goal of these pages is to assemble them into one dataset with `left_join()` -
 one new column per file. The cohort is the backbone: each extract is joined on

@@ -7,3 +7,11 @@ library(dplyr)
 if (!file.exists("path/to/extract_nmi.rds")) {
   run_page_first("nmi.qmd", up_to = "path/to/extract_nmi.rds")
 }
+# The same for the medication and comorbidity extracts, which medication.qmd
+# and comorbidity.qmd save and which come after joins.qmd in the run.
+if (!file.exists("path/to/extract_medication.rds")) {
+  run_page_first("medication.qmd", up_to = "path/to/extract_medication.rds")
+}
+if (!file.exists("path/to/extract_charlson.rds")) {
+  run_page_first("comorbidity.qmd", up_to = "path/to/extract_charlson.rds")
+}
