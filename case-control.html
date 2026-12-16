@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Sample controls for a nested case-control study in Danish registers with incidence-density sampling, using heaven::incidenceMatch() or Epi::ccwc() in R.">
 
 <title>Nested case-control in Danish registers – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -454,7 +454,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./long-wide.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Long ↔︎ wide format</span></a>
+ <span class="menu-text">Collapse and reshape: slice and pivot</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -663,7 +663,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -709,8 +709,9 @@ Classic case-control vs.&nbsp;nested case-control: what is the difference?
 <section id="step-0" class="level2 step-heading">
 <h2 class="step-heading anchored" data-anchor-id="step-0">Step 0 - Build the pool</h2>
 <p>The pool is everyone who could be a case or a control, with the dates their eligibility depends on. It comes from the person table <code>persons</code> on <a href="./build-study-population.html">Build your study population</a>: one row per <code>pnr</code> (the pseudonymised person ID) with <code>foed_dag</code> (date of birth), <code>koen</code> (sex: 1 = male, 2 = female, and 9 = not stated in DST’s classification) and <code>death_date</code>. It is restricted to the sex and birth years of the people with the outcome: a control must match a case on both, so nobody else is needed. <code>persons</code> is a lazy table: <code>read_register()</code> hands the register to DuckDB, a database engine, and nothing is read into R until <code>collect()</code> (<a href="./function-guide.html#lazy-query">lazy queries</a>). So the filter runs in DuckDB, and only the pool is read into R.</p>
+<p>People with <code>koen</code> 9 get <code>NA</code> for sex and are left out of the pool before matching: sex is a matching variable, <code>incidenceMatch()</code> stops when a matching variable is <code>NA</code>, and 9 means unknown, not female. Report the number left out (the <code>count(sex)</code> line) in your flow of participants.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 0: the pool for case-control --------------------------------------------</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)     <span class="co"># group_by, slice_min, semi_join, collect</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)     <span class="co"># group_by, slice_min, semi_join, collect, case_when, count</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate) <span class="co"># year()</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"00_population.R"</span>)  <span class="co"># persons, migrations, residence_spells() (Build your study population, Step 1)</span></span>
@@ -737,13 +738,19 @@ Classic case-control vs.&nbsp;nested case-control: what is the difference?
 <span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">foed_dag   =</span> <span class="fu">as.Date</span>(foed_dag),</span>
 <span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">death_date =</span> <span class="fu">as.Date</span>(death_date),</span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">sex        =</span> <span class="fu">if_else</span>(koen <span class="sc">==</span> <span class="dv">1</span>L, <span class="st">"Male"</span>, <span class="st">"Female"</span>)    <span class="co"># the sex code (1/2) as readable text</span></span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(first_outcome, <span class="at">by =</span> <span class="st">"pnr"</span>)                    <span class="co"># NA = no outcome</span></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="co"># Residence spells for everyone in the pool: one row per period of residence in</span></span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="co"># Denmark, made by residence_spells() from Build your study population, Step 1</span></span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>spells <span class="ot">&lt;-</span> <span class="fu">residence_spells</span>(pool<span class="sc">$</span>pnr, persons, migrations)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">sex        =</span> <span class="fu">case_when</span>(koen <span class="sc">==</span> <span class="dv">1</span>L <span class="sc">~</span> <span class="st">"Male"</span>,           <span class="co"># the sex code as readable text;</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>                           koen <span class="sc">==</span> <span class="dv">2</span>L <span class="sc">~</span> <span class="st">"Female"</span>)         <span class="co"># 9 (not stated) becomes NA</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(first_outcome, <span class="at">by =</span> <span class="st">"pnr"</span>)                    <span class="co"># NA = no outcome</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="co"># incidenceMatch() stops on NA in a matching variable, and 9 means unknown, not</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="co"># female, so people with unknown sex are left out. Report how many.</span></span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>pool <span class="sc">%&gt;%</span> <span class="fu">count</span>(sex)</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>pool <span class="ot">&lt;-</span> pool <span class="sc">%&gt;%</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(sex))</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="co"># Residence spells for everyone in the pool: one row per period of residence in</span></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a><span class="co"># Denmark, made by residence_spells() from Build your study population, Step 1</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>spells <span class="ot">&lt;-</span> <span class="fu">residence_spells</span>(pool<span class="sc">$</span>pnr, persons, migrations)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="step-1---build-the-dataset-for-matching" class="level2 step-heading">
 <h2 class="step-heading anchored" data-anchor-id="step-1---build-the-dataset-for-matching">Step 1 - Build the dataset for matching</h2>
@@ -919,11 +926,13 @@ Route B code: sample with Epi::ccwc() instead of heaven
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">exposure =</span> <span class="fu">as.integer</span>(<span class="fu">any</span>(eksd <span class="sc">&gt;=</span> index_date <span class="sc">-</span> <span class="dv">365</span> <span class="sc">&amp;</span> eksd <span class="sc">&lt;</span> index_date,</span>
 <span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>                                      <span class="at">na.rm =</span> <span class="cn">TRUE</span>)), <span class="co"># 1 = a fill in the 365 days before index - adapt</span></span>
 <span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><strong>Join it with the covariates.</strong> The file has <code>case</code> and <code>match_id</code> where a cohort study has <code>exposed</code>, and a case-control study has no follow-up. So on <a href="./joins.html">Join extracts and define follow-up</a> you need only the covariate joins. Start from <code>cohort &lt;- readRDS("path/to/full_cohort.rds") %&gt;% select(pnr, index_date, case, match_id, sex, foed_dag)</code> and <code>n_start &lt;- nrow(cohort)</code> (the row count the joins there check against), then attach <code>exposure</code> and each covariate extract with <code>left_join(..., by = c("pnr", "index_date"))</code>, as under <a href="./joins.html#attach-covariates">Attach covariates measured at index</a>. Skip the outcome, death and emigration joins, the follow-up time and the final <code>select()</code>, which are for cohorts. From <a href="./joins.html#validate-your-join">Validate your join</a>, run Checks 1 and 4, and Check 3 with each covariate extract in place of <code>hip_fracture</code>. Check 2 is for the outcome. Name the joined table <code>cc</code> (<code>cc &lt;- cohort</code>).</p>
+<p><strong>Join it with the covariates.</strong> The file has <code>case</code> and <code>match_id</code> where a cohort study has <code>exposed</code>, and a case-control study has no follow-up. So on <a href="./joins.html">Join extracts and define follow-up</a> you need only the covariate joins. Start from <code>cohort &lt;- readRDS("path/to/full_cohort.rds") %&gt;% select(pnr, index_date, case, match_id, sex, foed_dag)</code> and <code>n_start &lt;- nrow(cohort)</code> (the row count the joins there check against), then attach <code>exposure</code> and each covariate extract with <code>left_join(..., by = c("pnr", "index_date"))</code>, as under <a href="./joins.html#attach-covariates">Attach covariates measured at index</a>. Skip the outcome, death and emigration joins, the follow-up time and the final <code>select()</code>, which are for cohorts. From <a href="./joins.html#validate-your-join">Validate your join</a>, run Checks 1 and 4, and Check 3 with each covariate extract in place of <code>hip_fracture</code>. Check 2 is for the outcome. Name the joined table <code>cc</code> and save it, so Regression starts from a file:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>cc <span class="ot">&lt;-</span> cohort                            <span class="co"># the cohort with exposure and covariates joined on</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(cc, <span class="st">"path/to/cc_analysis.rds"</span>)  <span class="co"># Regression reads it for conditional logistic regression</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="analysis-conditional-logistic-regression" class="level2">
 <h2 class="anchored" data-anchor-id="analysis-conditional-logistic-regression">Analysis: conditional logistic regression</h2>
-<p>The analysis itself belongs to <a href="./regression.html#matched-case-control-conditional-logistic-regression">Regression</a>; here only briefly, so you know where this leads. Matched case-control data are analysed with conditional logistic regression (<code>survival::clogit()</code> with a <code>strata(match_id)</code> term), so the matching is respected. With incidence-density sampling, the matched odds ratio estimates the rate/hazard ratio. The table <code>cc</code> from above has the three columns it needs: <code>case</code>, <code>exposure</code> and <code>match_id</code> (Step 3 renamed Route A’s <code>case.id</code> and Route B’s <code>Set</code> to <code>match_id</code>).</p>
+<p>The analysis itself belongs to <a href="./regression.html#matched-case-control-conditional-logistic-regression">Regression</a>; here only briefly, so you know where this leads. Matched case-control data are analysed with conditional logistic regression (<code>survival::clogit()</code> with a <code>strata(match_id)</code> term), so the matching is respected. With incidence-density sampling, the matched odds ratio estimates the rate/hazard ratio. The file <code>cc_analysis.rds</code> from above has the three columns it needs: <code>case</code>, <code>exposure</code> and <code>match_id</code> (Step 3 renamed Route A’s <code>case.id</code> and Route B’s <code>Set</code> to <code>match_id</code>).</p>
 </section>
 <section id="see-also" class="level2">
 <h2 class="anchored" data-anchor-id="see-also">See also</h2>

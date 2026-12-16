@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-10">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Crude incidence rates with exact confidence intervals and incidence rate ratios (IRR) with Poisson regression in R: when to choose it over Cox, the offset, overdispersion, and rates by age and period.">
 
 <title>Rates and rate ratios (Poisson) – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -454,7 +454,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./long-wide.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Long ↔︎ wide format</span></a>
+ <span class="menu-text">Collapse and reshape: slice and pivot</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -661,7 +661,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -699,7 +699,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="starting-point" class="level2">
 <h2 class="anchored" data-anchor-id="starting-point">Starting point</h2>
-<p>You need two things per person: the <strong>number of events</strong> (<code>outcome</code>, here 0 or 1) and the <strong>person-time</strong> (<code>followup_years</code>, follow-up time in years). Both are built in <a href="./joins.html#follow-up-time">Calculate follow-up time, censoring date and event variable</a>. The model also uses <code>exposure</code> (the exposure group), <code>age</code> (age at index, in years) and <code>sex</code>, all kept in the same dataset.</p>
+<p>You need two things per person: the <strong>number of events</strong> (<code>outcome</code>, here 0 or 1) and the <strong>person-time</strong> (<code>followup_years</code>, follow-up time in years). Both are built in <a href="./joins.html#follow-up-time">Calculate follow-up time, end of follow-up and event variable</a>. The model also uses <code>exposure</code> (the exposure group), <code>age</code> (age at index, in years) and <code>sex</code>, all kept in the same dataset.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;% (pipe)</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gtsummary) <span class="co"># tbl_regression() for tidy output</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>

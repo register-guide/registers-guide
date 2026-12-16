@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Extract the date of death (DOD), the first emigration after index (VNDS) and the underlying cause of death for your cohort in R, to end follow-up in a register study or to use death as the outcome.">
 
 <title>Death and emigration dates from DOD and VNDS – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -454,7 +454,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./long-wide.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Long ↔︎ wide format</span></a>
+ <span class="menu-text">Collapse and reshape: slice and pivot</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -666,7 +666,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -791,7 +791,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="death-as-outcome">Death as the outcome</h2>
 <p>The date of death has one of three roles in a study, and the role decides what you do with it:</p>
 <ul>
-<li><strong>Censoring:</strong> death ends follow-up for another outcome. This is what <a href="./joins.html#follow-up-time">Calculate follow-up time, censoring date and event variable</a> does.</li>
+<li><strong>Censoring:</strong> death ends follow-up for another outcome. This is what <a href="./joins.html#follow-up-time">Calculate follow-up time, end of follow-up and event variable</a> does. Death is still a competing event, not ordinary censoring: a person who has died cannot get the outcome later.</li>
 <li><strong>Competing event:</strong> death prevents the outcome from ever happening, and you want that handled in the analysis. See <a href="./joins.html#competing-risks-status">Competing risks: a status with three values</a> and <a href="./time-to-event.html#competing-risks">Competing risks</a>.</li>
 <li><strong>The outcome:</strong> you study death from any cause (all-cause mortality). Then the death date is the event date, and there is no other outcome to join on.</li>
 </ul>

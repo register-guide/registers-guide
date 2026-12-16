@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-10">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Survival analysis in R: Kaplan-Meier curves, Cox regression, checking proportional hazards, and competing risks with cause-specific Cox and Fine-Gray.">
 
 <title>Time-to-event: survival analysis in R – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -461,7 +461,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./long-wide.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Long ↔︎ wide format</span></a>
+ <span class="menu-text">Collapse and reshape: slice and pivot</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -677,7 +677,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -694,7 +694,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><em>Paths and variable names in the examples are generic - replace them with your own.</em> The code uses <code>survival</code>, <code>survminer</code>, <code>gtsummary</code>, <code>tidycmprsk</code> and <code>dplyr</code> (and <code>survRM2</code> for restricted mean survival time). Check that they are installed in your R environment on DST (Statistics Denmark); see <a href="./packages-overview.html#analysis-section-packages">Algorithms &amp; special packages</a>.</p>
 <section id="starting-point" class="level2">
 <h2 class="anchored" data-anchor-id="starting-point">Starting point</h2>
-<p>You need two things per person: <strong>follow-up time</strong> (how long the person was followed) and <strong>event status</strong> (whether the event/outcome occurred in that time: 1 = yes, 0 = censored: follow-up ended before the outcome). Follow-up time is <strong>stop date minus <a href="./build-study-population.html">index date</a></strong> (the day follow-up starts), where the stop date is the first of outcome, death, emigration, crossover (a comparison person who becomes exposed) or end of study; see <a href="./joins.html#follow-up-time">Calculate follow-up time, censoring date and event variable</a> for the construction itself.</p>
+<p>You need two things per person: <strong>follow-up time</strong> (how long the person was followed) and <strong>event status</strong> (whether the event/outcome occurred in that time: 1 = yes, 0 = censored: follow-up ended before the outcome). Follow-up time is <strong>stop date minus <a href="./build-study-population.html">index date</a></strong> (the day follow-up starts), where the stop date is the first of outcome, death, emigration, crossover (a comparison person who becomes exposed) or end of study; see <a href="./joins.html#follow-up-time">Calculate follow-up time, end of follow-up and event variable</a> for the construction itself.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(survival) <span class="co"># Surv(), survfit(), coxph(), cox.zph()</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># mutate()</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>

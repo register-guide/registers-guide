@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-11">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Extract the date of the first outcome event after index from LPR hospital diagnoses, filtered to your cohort, for time-to-event register studies.">
 
 <title>Outcome dates from hospital diagnoses in Danish registers – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -454,7 +454,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./long-wide.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Long ↔︎ wide format</span></a>
+ <span class="menu-text">Collapse and reshape: slice and pivot</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -663,7 +663,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 11, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -689,7 +689,7 @@ Why you need death and emigration dates as well as the outcome
 </summary>
 <p>In a time-to-event study you follow each person from the index date until the outcome occurs, or until the outcome can no longer occur or be observed. A person who emigrates disappears from the Danish registers, and you cannot know whether they later developed the outcome, so you censor them on the emigration date. A person who dies can no longer develop the outcome. Follow-up ends at the earliest of outcome, death, emigration, end of study and, for a comparison person who later becomes exposed, the day that happens (crossover).</p>
 <p>Death is therefore a competing event for any outcome other than death from all causes. Ending follow-up at death is fine when you estimate a cause-specific hazard ratio (does the exposure change the rate of the outcome?). But one minus Kaplan-Meier then overestimates the absolute risk, so for risks use the cumulative incidence. See <a href="./time-to-event.html#competing-risks">Competing risks</a>.</p>
-<p>The date of death comes from DOD (the register of deaths) and the date of emigration from VNDS (the migration register), both extracted on <a href="./death-and-emigration.html">Death and emigration</a>. Follow-up time is calculated from the outcome, death and emigration dates in <a href="./joins.html#follow-up-time">Calculate follow-up time, censoring date and event variable</a>.</p>
+<p>The date of death comes from DOD (the register of deaths) and the date of emigration from VNDS (the migration register), both extracted on <a href="./death-and-emigration.html">Death and emigration</a>. Follow-up time is calculated from the outcome, death and emigration dates in <a href="./joins.html#follow-up-time">Calculate follow-up time, end of follow-up and event variable</a>.</p>
 </details>
 <section id="the-pattern" class="level2">
 <h2 class="anchored" data-anchor-id="the-pattern">Extract the first outcome event after index</h2>
@@ -724,7 +724,7 @@ Why you need death and emigration dates as well as the outcome
 <span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(outcome, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>))</span>
 <span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(result, <span class="st">"path/to/extract_hip_fracture.rds"</span>) <span class="co"># read again in Join extracts and define follow-up</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><code>filter(date_contact &gt; index_date)</code> uses <code>&gt;</code>, not <code>&gt;=</code>: in this guide a diagnosis on the index date counts as prevalent, not as an outcome. <code>group_by(pnr, index_date)</code>, <code>arrange()</code> and <code>slice(1)</code> keep only the first event per person and index date, which is what most outcome definitions need. Grouping on <code>pnr</code> alone would give a person who is in the cohort with several index dates (matched with replacement) the first event after any of them, also at an index date that comes after that event. The pattern is explained in <a href="./long-wide.html">Long ↔︎ wide format</a>.</p>
+<p><code>filter(date_contact &gt; index_date)</code> uses <code>&gt;</code>, not <code>&gt;=</code>: in this guide a diagnosis on the index date counts as prevalent, not as an outcome. <code>group_by(pnr, index_date)</code>, <code>arrange()</code> and <code>slice(1)</code> keep only the first event per person and index date, which is what most outcome definitions need. Grouping on <code>pnr</code> alone would give a person who is in the cohort with several index dates (matched with replacement) the first event after any of them, also at an index date that comes after that event. The pattern is explained in <a href="./long-wide.html">Collapse and reshape: slice and pivot</a>.</p>
 <p>Linking the extract onto your cohort with the other extracts happens later, in <a href="./joins.html">Join extracts and define follow-up</a>, once all your extractions are done.</p>
 <section id="what-counts" class="level3">
 <h3 class="anchored" data-anchor-id="what-counts">What counts as an event?</h3>

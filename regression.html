@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Logistic, linear and conditional logistic regression (clogit) in R for register data: interaction, splines, reading output and cluster-robust standard errors.">
 
 <title>Logistic and linear regression in R – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -454,7 +454,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./long-wide.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Long ↔︎ wide format</span></a>
+ <span class="menu-text">Collapse and reshape: slice and pivot</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -664,7 +664,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -676,15 +676,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Use this page when you have the analysis-ready dataset and want an adjusted estimate for an outcome without follow-up time: logistic regression for a binary outcome, linear regression for a continuous one, and conditional logistic regression for a matched case-control study. It also covers interaction, splines, how to read the output, and robust standard errors when the same person is in the data more than once. If your outcome is time to an event, go to <a href="./time-to-event.html">Time-to-event</a> or <a href="./rates-poisson.html">Rates and rate ratios (Poisson)</a> instead.</p>
-<p><strong>Before this page:</strong> <code>path/to/analysis.rds</code> (<a href="./joins.html">Join extracts and define follow-up</a>), with <code>outcome</code> (0/1), <code>exposure</code>, <code>age</code>, <code>sex</code> and <code>pnr</code> (the pseudonymised person ID). The conditional model instead uses the table <code>cc</code> that you make at the end of <a href="./case-control.html#what-now">Case-control</a>, with <code>case</code>, <code>match_id</code>, <code>exposure</code> and covariates.</p>
-<p><strong>Does a model without time fit your outcome?</strong> Logistic regression fits an outcome that everyone is followed for over the same fixed window (for example death within 30 days of the index date, with nobody censored before day 30), or one measured at a single time point (for example caesarean section at birth). The <code>analysis.rds</code> from Join extracts and define follow-up has follow-up of different lengths (<code>time_days</code>). If your <code>outcome</code> counts events over that follow-up, or people are censored by death or emigration before they could have the outcome, use <a href="./time-to-event.html">Time-to-event</a> or <a href="./rates-poisson.html">Rates and rate ratios (Poisson)</a> instead.</p>
+<p>Use this page when you have the analysis-ready dataset and want an adjusted estimate for an outcome without follow-up time: logistic regression for a binary outcome, linear regression for a continuous one, and conditional logistic regression for a matched case-control study. It also covers interaction, splines, how to read the output, and robust standard errors when the same person is in the data more than once.</p>
+<p><strong>Before this page:</strong> <code>path/to/analysis.rds</code> (<a href="./joins.html">Join extracts and define follow-up</a>), with <code>outcome</code> (0/1), <code>exposure</code>, <code>age</code>, <code>sex</code> and <code>pnr</code> (the pseudonymised person ID). The conditional model instead uses <code>path/to/cc_analysis.rds</code>, the file saved at the end of <a href="./case-control.html#what-now">Case-control</a>, with <code>case</code>, <code>match_id</code>, <code>exposure</code> and covariates.</p>
+<p><strong>Does a model without time fit your outcome?</strong> Logistic regression fits an outcome that everyone is followed for over the same fixed window (for example death within 30 days of the index date, with nobody censored before day 30), or one measured at a single time point (for example caesarean section at birth). The <code>analysis.rds</code> from Join extracts and define follow-up has follow-up of different lengths (<code>time_days</code>). If your <code>outcome</code> counts events over that follow-up, or people are censored by death or emigration before they could have the outcome, use a model with time instead: Cox or Poisson (<a href="./rates-poisson.html#when-do-you-choose-poisson">which to choose</a>).</p>
 <p>Regression relates an outcome to one or more explanatory variables (your exposure plus covariates), and is how you adjust for confounding in the analysis. The outcome is also called the <em>dependent</em> variable and the explanatory variables the <em>independent</em> ones. Explanatory variables can be continuous (e.g.&nbsp;age) or categorical (e.g.&nbsp;sex).</p>
 <ul>
 <li><strong>Linear regression</strong> (<code>lm</code>): when the outcome is <strong>continuous</strong> (e.g.&nbsp;body mass index (BMI) or blood pressure). Gives differences in means.</li>
 <li><strong>Logistic regression</strong> (<code>glm</code> with <code>family = binomial</code>): when the outcome is <strong>binary</strong> (yes/no, e.g.&nbsp;whether a person got a diagnosis). Gives <strong>odds ratios</strong>. For a <strong>relative risk</strong> instead, use log-binomial or modified Poisson regression, with code in the binary tab of <a href="./choosing-analysis.html">Choosing an analysis</a>.</li>
 <li><strong>Conditional logistic regression</strong> (<code>survival::clogit()</code>): for <strong>matched</strong> data (e.g.&nbsp;matched case-control), where the analysis must respect the matched sets.</li>
-<li><strong>Cox regression</strong> (<code>survival::coxph()</code>): for time to an event, with censoring. It gives <strong>hazard ratios</strong> and has its own page, <a href="./time-to-event.html">Time-to-event</a>. Which model fits which question is on <a href="./choosing-analysis.html">Choosing an analysis</a>.</li>
+<li><strong>Cox regression</strong> (<code>survival::coxph()</code>): for time to an event, with censoring. It gives <strong>hazard ratios</strong> (see above for when it fits). Which model fits which question is on <a href="./choosing-analysis.html">Choosing an analysis</a>.</li>
 </ul>
 <p><code>glm</code> stands for <em>generalized linear model</em>: one function that, via the <code>family</code> argument, can fit several model types (here <code>binomial</code> = logistic). <code>clogit()</code> is a “conditional” version of logistic regression that accounts for the matching. <code>gtsummary::tbl_regression()</code> shows the result as a publication-ready table.</p>
 <p>Each model also rests on some <strong>assumptions</strong>. They are noted with each model below, together with how to check them; if they do not hold, the estimates can be misleading. What this page does <em>not</em> do is teach the theory behind the models - for that, see <a href="./learning-resources.html">Learning resources</a>.</p>
@@ -731,18 +731,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gtsummary) <span class="co"># tbl_regression()</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(survival)  <span class="co"># clogit()</span></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># cc = the table you made at the end of Case-control (Next step): case,</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># match_id, exposure and covariates, joined on pnr + index_date</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>model_cc <span class="ot">&lt;-</span> <span class="fu">clogit</span>(</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  case <span class="sc">~</span> exposure <span class="sc">+</span> education_cat <span class="sc">+</span> <span class="fu">strata</span>(match_id), <span class="co"># strata() = the matched set</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> cc</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>model_cc <span class="sc">%&gt;%</span></span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="co"># -&gt; odds ratios</span></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>model_cc<span class="sc">$</span>nevent <span class="co"># cases left after rows with NA are dropped</span></span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(cc<span class="sc">$</span>case)    <span class="co"># number of cases in cc</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># The file saved at the end of Case-control (Next step): case, match_id,</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># exposure and covariates, joined on pnr + index_date</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>cc <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/cc_analysis.rds"</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>model_cc <span class="ot">&lt;-</span> <span class="fu">clogit</span>(</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  case <span class="sc">~</span> exposure <span class="sc">+</span> education_cat <span class="sc">+</span> <span class="fu">strata</span>(match_id), <span class="co"># strata() = the matched set</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> cc</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>model_cc <span class="sc">%&gt;%</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_regression</span>(<span class="at">exponentiate =</span> <span class="cn">TRUE</span>) <span class="co"># -&gt; odds ratios</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>model_cc<span class="sc">$</span>nevent <span class="co"># cases left after rows with NA are dropped</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(cc<span class="sc">$</span>case)    <span class="co"># number of cases in cc</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li><code>strata(match_id)</code> tells the model which rows belong to the same matched set.</li>
 <li>A row with <code>NA</code> in any model variable is dropped, without a warning. If that row is a case, its matched set no longer contributes anything, because the controls are compared only with their own case. The last two lines show how many cases are left against how many you have. A set whose case has no control left (for example a set of one from Route A on Case-control) also contributes nothing, and <code>nevent</code> still counts its case.</li>
@@ -872,7 +874,7 @@ Mixed models: when each cluster should have its own baseline level
 <li><strong>Cluster-robust standard errors</strong> (the section above): keep your model, but correct the confidence intervals so they account for the correlation. The effect estimate is <strong>unchanged</strong>; you still get <strong>one overall effect</strong>.</li>
 <li><strong>Mixed model (random effects):</strong> let each cluster have <strong>its own baseline level</strong> in the model (a <em>random intercept</em>) - e.g.&nbsp;each hospital gets its own baseline risk, instead of the model pretending all hospitals are the same. (To “model the cluster” means exactly that: building the groups’ differences into the model instead of ignoring them.) “Mixed” = it mixes <strong>fixed effects</strong> (the usual coefficients, the same for everyone, e.g.&nbsp;the exposure effect) with <strong>random effects</strong> (the variation between clusters). In a logistic mixed model the exposure OR applies <em>within</em> a cluster, whereas the OR from the ordinary model with robust standard errors is averaged over the clusters, so the two numbers answer different questions (<a href="https://doi.org/10.2307/2531734">Zeger, Liang &amp; Albert 1988</a>).</li>
 </ul>
-<p>Choose a <strong>mixed model</strong> when the clustering structure is itself of interest, when you have <strong>repeated measurements</strong> or <strong>many small clusters</strong>, or when you want to separate variation <em>within</em> and <em>between</em> clusters. In R: <a href="https://CRAN.R-project.org/package=lme4"><code>lme4</code></a> (<code>glmer()</code>/<code>lmer()</code>), and <a href="https://CRAN.R-project.org/package=coxme"><code>coxme</code></a> for a Cox model. A thorough treatment is beyond this page.</p>
+<p>Choose a <strong>mixed model</strong> when the clustering structure is itself of interest, when you have <strong>repeated measurements</strong>, or when you want to separate variation <em>within</em> and <em>between</em> clusters. In R: <a href="https://CRAN.R-project.org/package=lme4"><code>lme4</code></a> (<code>glmer()</code>/<code>lmer()</code>), and <a href="https://CRAN.R-project.org/package=coxme"><code>coxme</code></a> for a Cox model. A thorough treatment is beyond this page.</p>
 </details>
 <div id="read-more-regression" class="callout callout-style-simple callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">

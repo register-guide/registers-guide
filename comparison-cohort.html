@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Build a matched comparison cohort from Danish registers: risk-set matching on the index date with BEF data and heaven::exposureMatch() or a manual loop in R.">
 
 <title>Matched comparison cohort in Danish registers – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -459,7 +459,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./long-wide.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Long ↔︎ wide format</span></a>
+ <span class="menu-text">Collapse and reshape: slice and pivot</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -682,7 +682,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -823,9 +823,10 @@ Which variables to match on, and how many comparison persons per exposed
 <section id="step-1---prepare-the-exposed-for-matching" class="level2 step-heading">
 <h2 class="step-heading anchored" data-anchor-id="step-1---prepare-the-exposed-for-matching">Step 1 - Prepare the exposed for matching</h2>
 <p>Identifying the exposed, excluding prevalent cases and applying the inclusion criteria on the index date are done on <a href="./build-study-population.html">Build your study population</a> (Steps 2 to 4). After Step 4 there, <code>exposed</code> already has the date of birth, the sex code and the age at index. Here you only add the variables you match on.</p>
+<p><strong>Unknown sex.</strong> DST’s sex code <code>koen</code> has 9 for not stated, besides 1 (male) and 2 (female) (<a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/koen">DST’s classification KOEN</a>). The code below turns 9 into <code>NA</code> and leaves those people out before matching: sex is a matching variable, <code>exposureMatch()</code> stops when a matching variable is <code>NA</code>, and counting 9 as female would match them on a sex they may not have. Report the number left out (the <code>count(sex)</code> line) in your flow of participants.</p>
 <p><strong>Age at index.</strong> The exposed got <code>age_at_index</code> from <code>eligible_on()</code> there, as exact calendar years with <code>time_length(interval(foed_dag, index_date), "years")</code>: 18.0 on the 18th birthday, where days / 365.25 can give 17.9986 (when the 18 years hold four 29 Februaries) and drop that person at a cutoff such as <code>age_at_index &gt;= 18</code>. The comparison persons get theirs in Step 4 with the same calculation. Compute age that one way everywhere, so the matching age and Table 1 always agree; deriving other columns, such as BMI, is covered in <a href="./joins.html#derived-variables-create-new-columns">Join extracts and define follow-up</a>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 1: prepare the exposed for matching -------------------------------------</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)     <span class="co"># mutate, distinct</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)     <span class="co"># mutate, case_when, count, filter, distinct</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate) <span class="co"># year(); interval() and time_length() for age in Steps 3 and 4</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"00_population.R"</span>)  <span class="co"># persons, migrations, residence_spells(), eligible_on() (Build your study population, Step 1)</span></span>
@@ -835,10 +836,16 @@ Which variables to match on, and how many comparison persons per exposed
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>exposed <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/exposed.rds"</span>) <span class="sc">%&gt;%</span>   <span class="co"># the exposed after Step 4 on Build your study population</span></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">birth_year =</span> <span class="fu">year</span>(foed_dag),                          <span class="co"># matching variable</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">sex        =</span> <span class="fu">if_else</span>(koen <span class="sc">==</span> <span class="dv">1</span>L, <span class="st">"Male"</span>, <span class="st">"Female"</span>)    <span class="co"># the sex code (1/2) as readable text (matching variable)</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">n_distinct</span>(exposed<span class="sc">$</span>pnr) <span class="sc">==</span> <span class="fu">nrow</span>(exposed))  <span class="co"># STOPS with an error if NOT one row per person</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">sex        =</span> <span class="fu">case_when</span>(koen <span class="sc">==</span> <span class="dv">1</span>L <span class="sc">~</span> <span class="st">"Male"</span>,       <span class="co"># the sex code as readable text (matching variable);</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>                           koen <span class="sc">==</span> <span class="dv">2</span>L <span class="sc">~</span> <span class="st">"Female"</span>)     <span class="co"># 9 (not stated) becomes NA</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co"># exposureMatch() stops on NA in a matching variable, and 9 means unknown, not</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co"># female, so people with unknown sex are left out. Report how many.</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>exposed <span class="sc">%&gt;%</span> <span class="fu">count</span>(sex)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>exposed <span class="ot">&lt;-</span> exposed <span class="sc">%&gt;%</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(sex))</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">n_distinct</span>(exposed<span class="sc">$</span>pnr) <span class="sc">==</span> <span class="fu">nrow</span>(exposed))  <span class="co"># STOPS with an error if NOT one row per person</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="step-2---build-the-comparison-pool" class="level2 step-heading">
 <h2 class="step-heading anchored" data-anchor-id="step-2---build-the-comparison-pool">Step 2 - Build the comparison pool</h2>
@@ -893,7 +900,7 @@ Which variables to match on, and how many comparison persons per exposed
 <span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="co"># extracting again, but must still rerun Step 1 and the pool block before Step 3.</span></span>
 <span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(outcome, <span class="st">"path/to/outcome_dates.rds"</span>)     <span class="co"># first outcome per person</span></span>
 <span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(exp_dt,  <span class="st">"path/to/exposure_dates.rds"</span>)    <span class="co"># first exposure per person</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The date of death is already in the person table (<code>persons</code>, Step 1 on Build your study population), and residence comes from the migration events at match time, because the answer depends on the index date.</p>
+<p>The date of death is already in the person table (<code>persons</code>, Step 1 on Build your study population), and residence comes from the migration events at match time, because the answer depends on the index date. Nobody with unknown sex (<code>koen</code> 9) gets into the pool: the strata come from the exposed, and Step 1 left those people out.</p>
 </section>
 <section id="code-build-the-pool" class="level3">
 <h3 class="anchored" data-anchor-id="code-build-the-pool">Code: build the pool</h3>
@@ -920,7 +927,7 @@ Which variables to match on, and how many comparison persons per exposed
 <span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">foed_dag   =</span> <span class="fu">as.Date</span>(foed_dag),</span>
 <span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">death_date =</span> <span class="fu">as.Date</span>(death_date),</span>
-<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">sex        =</span> <span class="fu">if_else</span>(koen <span class="sc">==</span> <span class="dv">1</span>L, <span class="st">"Male"</span>, <span class="st">"Female"</span>)             <span class="co"># same coding as the exposed</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">sex        =</span> <span class="fu">case_when</span>(koen <span class="sc">==</span> <span class="dv">1</span>L <span class="sc">~</span> <span class="st">"Male"</span>, koen <span class="sc">==</span> <span class="dv">2</span>L <span class="sc">~</span> <span class="st">"Female"</span>) <span class="co"># same coding as the exposed</span></span>
 <span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
 <span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(outcome, <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="sc">%&gt;%</span>           <span class="co"># first outcome;  NA = never outcome</span></span>
 <span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(exp_dt,  <span class="at">by =</span> <span class="st">"pnr"</span>)               <span class="co"># first exposure; NA = never exposed</span></span>
@@ -956,7 +963,7 @@ Which variables to match on, and how many comparison persons per exposed
 <p>Route A has three parts: build one table in the format <code>exposureMatch()</code> needs, call the function, and reshape the result to the columns Step 4 expects. (The manual Route B uses <code>exposed</code> and <code>pool</code> directly and needs none of this.)</p>
 <p><strong>3A.1 Build the matching table.</strong> <code>all_persons</code> holds the exposed and the pool together. Besides a unique row id (<code>spell_id</code>) and the matching variables, <code>exposureMatch()</code> needs these columns:</p>
 <ul>
-<li><code>case_flag</code>, passed to the argument <code>event</code>: 1 for a case (the exposed person, on the residence spell that contains their index date), 0 for a potential control. Do not name the column <code>event</code> itself: from heaven 2026.10.26 on, <code>matchReport()</code> then stops with an error, because inside it the name <code>event</code> picks up the column instead of the column name. Versions from August 2022 to September 2026 did the opposite: a column named <code>event</code> worked, and any other name silently gave an empty reuse table. Check yours with <code>packageVersion("heaven")</code>.</li>
+<li><code>case_flag</code>, passed to the argument <code>event</code>: 1 for a case (the exposed person, on the residence spell that contains their index date), 0 for a potential control. The exposed person’s earlier spells stay in with 0, so they can be controls for earlier cases while they lived here. Do not name the column <code>event</code> itself: from heaven 2026.10.26 on, <code>matchReport()</code> then stops with an error, because inside it the name <code>event</code> picks up the column instead of the column name. Versions from August 2022 to September 2026 did the opposite: a column named <code>event</code> worked, and any other name silently gave an empty reuse table. Check yours with <code>packageVersion("heaven")</code>.</li>
 <li><code>case_index</code>: the exposed person’s index date on their case row, <code>NA</code> for potential controls.</li>
 <li><code>end_fu</code>: the date the row can no longer be selected as a control. It is the earliest of the end of the residence spell (emigration), death, the person’s own exposure (crossover), their first outcome and the study end.</li>
 <li><code>eligible_from</code>: the day before the person first meets the same inclusion criteria as the exposed in <a href="./build-study-population.html#step-4">Step 4 on Build your study population</a>, here age 18 and 5 years of continuous residence. It is passed as a <code>date.terms</code> column, which must be strictly before the case’s index date; the day before means a control who turns 18 on the index date counts, as in Step 4.</li>
@@ -974,38 +981,31 @@ Which variables to match on, and how many comparison persons per exposed
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(exposed <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, index_date), <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="sc">%&gt;%</span>   <span class="co"># NA for the never-exposed</span></span>
 <span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">spell_id =</span> <span class="fu">paste</span>(pnr, spell_start),            <span class="co"># one id per row (exposureMatch needs a unique id)</span></span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Entry: the date the person first meets the SAME criteria as the exposed in</span></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Step 4 on Build your study population, within this spell (age &gt;= 18 and 5</span></span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># years continuous residence, counted in calendar years as time_length() does).</span></span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Passed as a date.term below. Minus one day, because date.terms compare with a</span></span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="co"># strict &lt;: a control on their 18th birthday is then eligible, as the exposed are.</span></span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">eligible_from =</span> <span class="fu">pmax</span>(<span class="fu">add_with_rollback</span>(foed_dag,    <span class="fu">years</span>(<span class="dv">18</span>), <span class="at">roll_to_first =</span> <span class="cn">TRUE</span>),    <span class="co"># 18th birthday (adapt)</span></span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>                         <span class="fu">add_with_rollback</span>(spell_start, <span class="fu">years</span>(<span class="dv">5</span>),  <span class="at">roll_to_first =</span> <span class="cn">TRUE</span>)) <span class="sc">-</span> <span class="dv">1</span>,  <span class="co"># 5 years in this spell</span></span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># case_flag = 1 only on the exposed person's spell that contains the index date (resident</span></span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ON index). Their earlier spells stay in as case_flag = 0, so they can be</span></span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="co"># controls for earlier cases while they lived here.</span></span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">case_flag =</span> <span class="fu">as.integer</span>(<span class="sc">!</span><span class="fu">is.na</span>(index_date) <span class="sc">&amp;</span> spell_start <span class="sc">&lt;=</span> index_date <span class="sc">&amp;</span></span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>                         (<span class="fu">is.na</span>(spell_end) <span class="sc">|</span> spell_end <span class="sc">&gt;</span> index_date))</span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(</span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    spell_id,                                      <span class="co"># row id for exposureMatch (one per spell)</span></span>
-<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    pnr,                                           <span class="co"># person id (kept)</span></span>
-<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    case_flag,                                     <span class="co"># 1 = case (exposed), 0 = potential control</span></span>
-<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>    sex, birth_year,                               <span class="co"># matching variables (kept)</span></span>
-<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">case_index =</span> <span class="fu">if_else</span>(case_flag <span class="sc">==</span> <span class="dv">1</span>L, index_date, <span class="fu">as.Date</span>(<span class="cn">NA</span>)),  <span class="co"># the case index = exposure date; NA for controls</span></span>
-<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>    <span class="co"># pmin = the earliest date. A case row stops at the case's own index (exposureMatch does that).</span></span>
-<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">end_fu     =</span> <span class="fu">pmin</span>(spell_end, death_date, exposure_date,</span>
-<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>                      first_outcome_date, STUDY_END, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),  <span class="co"># na.rm: ignore missing dates</span></span>
-<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">eligible_from =</span> <span class="fu">if_else</span>(case_flag <span class="sc">==</span> <span class="dv">1</span>L,</span>
-<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">pmin</span>(eligible_from, index_date <span class="sc">-</span> <span class="dv">1</span>),     <span class="co"># met in Step 4; strictly before index, as date.terms compare with &lt;</span></span>
-<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>                            eligible_from)</span>
-<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(case_flag <span class="sc">==</span> <span class="dv">1</span>L <span class="sc">|</span> eligible_from <span class="sc">&lt;</span> end_fu) <span class="sc">%&gt;%</span>  <span class="co"># drop spells in which the person is never at risk</span></span>
-<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sex =</span> <span class="fu">as.factor</span>(sex), <span class="at">birth_year =</span> <span class="fu">as.factor</span>(birth_year)) <span class="sc">%&gt;%</span>  <span class="co"># 'terms' MUST be factor/character</span></span>
-<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(spell_id)   <span class="co"># a fixed row order: exposureMatch() draws by row position, and a DuckDB or Arrow query does not promise a row order</span></span>
-<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a><span class="co"># Every exposed person must have exactly one case row (the spell that contains the index date)</span></span>
-<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">sum</span>(all_persons<span class="sc">$</span>case_flag) <span class="sc">==</span> <span class="fu">nrow</span>(exposed))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># eligible_from: the day before the Step 4 criteria are met in this spell (see 3A.1)</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">eligible_from =</span> <span class="fu">pmax</span>(<span class="fu">add_with_rollback</span>(foed_dag,    <span class="fu">years</span>(<span class="dv">18</span>), <span class="at">roll_to_first =</span> <span class="cn">TRUE</span>),    <span class="co"># 18th birthday (adapt)</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>                         <span class="fu">add_with_rollback</span>(spell_start, <span class="fu">years</span>(<span class="dv">5</span>),  <span class="at">roll_to_first =</span> <span class="cn">TRUE</span>)) <span class="sc">-</span> <span class="dv">1</span>,  <span class="co"># 5 years in this spell</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># case_flag: 1 on the exposed person's spell that contains the index date (see 3A.1)</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">case_flag =</span> <span class="fu">as.integer</span>(<span class="sc">!</span><span class="fu">is.na</span>(index_date) <span class="sc">&amp;</span> spell_start <span class="sc">&lt;=</span> index_date <span class="sc">&amp;</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>                         (<span class="fu">is.na</span>(spell_end) <span class="sc">|</span> spell_end <span class="sc">&gt;</span> index_date))</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    spell_id,                                      <span class="co"># row id for exposureMatch (one per spell)</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    pnr,                                           <span class="co"># person id (kept)</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    case_flag,                                     <span class="co"># 1 = case (exposed), 0 = potential control</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    sex, birth_year,                               <span class="co"># matching variables (kept)</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">case_index =</span> <span class="fu">if_else</span>(case_flag <span class="sc">==</span> <span class="dv">1</span>L, index_date, <span class="fu">as.Date</span>(<span class="cn">NA</span>)),  <span class="co"># the case's index date; NA for controls (see 3A.1)</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">end_fu     =</span> <span class="fu">pmin</span>(spell_end, death_date, exposure_date,</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>                      first_outcome_date, STUDY_END, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),  <span class="co"># last day as a control: the earliest of these (see 3A.1)</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">eligible_from =</span> <span class="fu">if_else</span>(case_flag <span class="sc">==</span> <span class="dv">1</span>L,</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">pmin</span>(eligible_from, index_date <span class="sc">-</span> <span class="dv">1</span>),     <span class="co"># met in Step 4; strictly before index, as date.terms compare with &lt;</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>                            eligible_from)</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(case_flag <span class="sc">==</span> <span class="dv">1</span>L <span class="sc">|</span> eligible_from <span class="sc">&lt;</span> end_fu) <span class="sc">%&gt;%</span>  <span class="co"># drop spells in which the person is never at risk</span></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sex =</span> <span class="fu">as.factor</span>(sex), <span class="at">birth_year =</span> <span class="fu">as.factor</span>(birth_year)) <span class="sc">%&gt;%</span>  <span class="co"># 'terms' MUST be factor/character</span></span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(spell_id)   <span class="co"># a fixed row order: exposureMatch() draws by row position, and a DuckDB or Arrow query does not promise a row order</span></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a><span class="co"># Every exposed person must have exactly one case row (the spell that contains the index date)</span></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">sum</span>(all_persons<span class="sc">$</span>case_flag) <span class="sc">==</span> <span class="fu">nrow</span>(exposed))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>3A.2 Call <code>exposureMatch()</code>.</strong> Each argument is explained in the code comments; <code>?exposureMatch</code> shows the full help. The name on the left of <code>=</code> is fixed by the function, and the value on the right is usually the name of one of your columns, in quotes. For example, <code>event = "case_flag"</code> points the function’s argument <code>event</code> at the column <code>case_flag</code> that part 1 created. The matching variables in <code>terms</code> must be factor or character, so categorise a continuous variable such as age before you match on it. What an argument is, and how to read a help page, is in the <a href="./function-guide.html">Function guide</a>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 3 (Route A), part 2: the matching itself --------------------------------</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>matched <span class="ot">&lt;-</span> <span class="fu">exposureMatch</span>(</span>
