@@ -763,7 +763,7 @@ The example extracts ischaemic heart disease (ICD-10 I20–I25), one kind of CVD
 
 The synthetic LPR data is generated with [`fiktive`](https://github.com/sara-schwartz/fiktive), installed as in [Practice run on synthetic data](first-extraction.qmd#preparation-install-fiktive-and-generate-synthetic-data). That page saves `bef` and `lpr_adm` only. Run the block below for the diagnosis tables. It uses the same `n`, window, and seed, so `lpr_adm` matches.
 
-```r
+```r {.local-only}
 # Install fiktive for the first time:
 # install.packages("remotes"); remotes::install_github("sara-schwartz/fiktive")
 
@@ -801,7 +801,7 @@ If you have already run the preparation block on [Practice run on synthetic data
 
 On this fixture `senere_afkraeftet` is never `"Ja"`, so the retracted-diagnosis filter below removes nothing. Keep it: that is the filter you use on real LPR3.
 
-```r
+```r {.local-only}
 # Extract CVD diagnoses (step 1 and step 2 above) ------------------------------
 # The ICD codes we are looking for - change these to your own outcome
 CVD_CODES <- c("I20", "I21", "I22", "I23", "I24", "I25")   # ischaemic heart disease
