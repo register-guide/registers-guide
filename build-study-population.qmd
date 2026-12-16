@@ -439,7 +439,7 @@ exposed <- exposure_events %>%
   group_by(pnr) %>%                                        # group per person
   arrange(index_date, sks_code) %>%                         # oldest date first; sks_code decides a same-day tie, so every run keeps the same code
   slice(1) %>%                                              # one procedure per person (the first)
-  ungroup() %>%                                             # release grouping (see Long ↔ wide format)
+  ungroup() %>%                                             # release grouping (see Collapse and reshape)
   mutate(exposed = 1L)                                      # mark as exposed (1 = yes)
 
 nrow(exposed)                                              # number of unique operated individuals

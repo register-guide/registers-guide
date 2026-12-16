@@ -12,7 +12,7 @@ Use this page to turn your cohort and your separate extracts into the one
 analysis-ready dataset that every analysis page starts from. Your extracts from
 [Extract from LPR (the National Patient Register)](extract-from-lpr.qmd) and
 [Extract variables](extract-variables.qmd) are stored as separate RDS (R's own file format, .rds) files. Once each
-extract is down to one row per key ([Long ↔ wide format](long-wide.qmd)),
+extract is down to one row per key ([Collapse and reshape: slice and pivot](long-wide.qmd)),
 you join them onto the cohort, check the joins, and calculate follow-up time and
 the event variable. When you are done you have `analysis.rds`.
 
@@ -40,8 +40,8 @@ as "no event", "alive" or "did not emigrate".
 behaves predictably when the table you join on has **one row per key**
 (`pnr`, the pseudonymised person ID, or `pnr` + `index_date`). Many register
 extracts have multiple rows per person (long format). Reduce them to one row per
-key with `group_by() + slice()` or `pivot_wider()` - explained in [Long ↔
-wide format](long-wide.qmd). This page assumes your extracts are already in
+key with `group_by() + slice()` or `pivot_wider()` - explained in [Collapse and reshape:
+slice and pivot](long-wide.qmd). This page assumes your extracts are already in
 that shape.
 :::
 
@@ -395,7 +395,7 @@ replacement, crossover), even with the same index date in two matched sets
 
 ## See also
 
-- [Long ↔ wide format](long-wide.qmd): get each extract down to one row per
+- [Collapse and reshape: slice and pivot](long-wide.qmd): get each extract down to one row per
   key
 - [Functions: joins](function-guide.qmd#join-assemble-tables): the join types,
   joins on several keys and `bind_rows()`
