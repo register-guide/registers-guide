@@ -98,6 +98,9 @@ register, one topic. Example of what you typically have:
   | `extract_emigration.rds` | First emigration after index     | `pnr`, `index_date`, `emigration_date`        |
   | `extract_nmi.rds`        | Mortality risk at baseline: Nordic Multimorbidity Index (NMI) | `pnr`, `index_date`, `nmi`                    |
   | `extract_ses.rds`        | Socioeconomic status (SES) variables | `pnr`, `index_date`, `education_cat`, `occupation_cat`, `income_cat` |
+  | `extract_medication.rds` | Medication use around index ([Medication](medication.qmd#index-date)) | `pnr`, `index_date`, `rx_baseline` (`FALSE` = no fill in the year before index), `first_rx_after` |
+  | `extract_comorbidity.rds` | Conditions before index ([Comorbidity](comorbidity.qmd#the-extraction-pattern)) | `pnr`, `index_date`, one `dx_` flag per condition (0 = no diagnosis) |
+  | `extract_charlson.rds`   | Charlson Comorbidity Index before index ([Comorbidity](comorbidity.qmd#charlson)) | `pnr`, `index_date`, `charlson` (0 = no diagnosis in the lookback) |
 
 The goal of these pages is to assemble them into one dataset with `left_join()` -
 one new column per file. The cohort is the backbone: each extract is joined on
@@ -112,26 +115,15 @@ analysis requires. A dataset with only the necessary columns is far easier to
 debug and understand.
 :::
 
-## Two tools for shaping data
-
-The two central operations in this section are **pivots** and **joins**:
-
-  |                  | Pivots                                                             | Joins                                                    |
-  | ---------------- | ------------------------------------------------------------------ | -------------------------------------------------------- |
-  | **What it does** | Reshapes one table - changes the form, not the content             | Combines two tables - adds columns from another table    |
-  | **Input**        | One table                                                          | Two tables with a shared key (`pnr`, or `pnr` + `index_date`) |
-  | **Output**       | Same data, new shape                                               | Wider table with columns from both                       |
-  | **Used for**     | Long → wide format (`pivot_wider`) or wide → long (`pivot_longer`) | Assemble cohort + outcomes + covariates into one dataset |
-
-**Rule of thumb:** Use pivot when you want to change the *shape* of one table.
-Use join when you want to *combine* two tables.
-
 ## The pages in this section {#pages-in-this-section}
+
+A [pivot](long-wide.qmd) changes the shape of one table; a
+[join](function-guide.qmd#join-assemble-tables) combines two.
 
 Two **core pages** take you from separate extracts to one analysis-ready
 dataset:
 
-1. **[Long ↔ wide format](long-wide.qmd):** get each extract down to **one
+1. **[Collapse and reshape: slice and pivot](long-wide.qmd):** get each extract down to **one
    row per key** ([the join key](#join-key)). Understand the difference between long and wide format, and
    use either `group_by() + slice()` (one representative value per key) or
    `pivot_wider()` (several time points side by side).
@@ -161,7 +153,7 @@ data](missing-data.qmd).
 
 Start by getting each extract down to one row per key:
 
-→ [Long ↔ wide format](long-wide.qmd)
+→ [Collapse and reshape: slice and pivot](long-wide.qmd)
 
 ## See also
 

@@ -166,7 +166,9 @@ The date of death has one of three roles in a study, and the role decides what
 you do with it:
 
 - **Censoring:** death ends follow-up for another outcome. This is what [Calculate
-  follow-up time, censoring date and event variable](joins.qmd#follow-up-time) does.
+  follow-up time, end of follow-up and event variable](joins.qmd#follow-up-time) does.
+  Death is still a competing event, not ordinary censoring: a person who has
+  died cannot get the outcome later.
 - **Competing event:** death prevents the outcome from ever happening, and you
   want that handled in the analysis. See [Competing risks: a status with three
   values](joins.qmd#competing-risks-status) and [Competing
