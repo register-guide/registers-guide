@@ -412,7 +412,8 @@ exp_lpr2 <- lpr_sksopr %>%
 # 2A.2 LPR3: procedures from 2019 onwards --------------------------------------
 # LPR_A also holds LPR1, LPR2 and MiniPas rows (DST's remark on the table), so
 # both tables get the same filter as on Procedures. The filter can also drop
-# real contacts: read pitfall 12 (dst-pitfalls.qmd#lpr-a-not-pure-lpr3) first.
+# real contacts: read the pitfall on lpr_a not being pure LPR3
+# (dst-pitfalls.qmd#lpr-a-not-pure-lpr3) first.
 proc <- read_register("lpr_a_procregistrering") %>%
   filter(lprindberetningssystem == "LPR3")
 lpr_a_k  <- read_register("lpr_a_kontakt") %>%
@@ -539,6 +540,9 @@ diagnoses <- get_lpr_diagnoses(
 )
 # Columns: source | pnr | c_pattype | date_contact | date_end | c_diag | c_diagtype | icd3
 saveRDS(diagnoses, "path/to/outcome_diagnoses.rds") # Comparison cohort and Case-control read it
+# With contacts for everyone in BEF, this is usually the largest file the cohort
+# pages save, and readRDS() loads all of it into RAM. If it is too big for that,
+# save it as Parquet instead (good-coding-practice.qmd#mind-your-ram).
 
 # We make our OWN function (a reusable block of code). It takes three arguments:
 #   diagnoses = your LPR diagnosis extract (columns: pnr, date_contact, c_diag)
