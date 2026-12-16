@@ -447,14 +447,191 @@ It is the same four steps, with three changes:
 
 The joins, the keys, the renames and `bind_rows()` are unchanged.
 
-The function [`get_lpr_diagnoses()`](#reusable-function) further down this page
-does those steps in one call. Define the function first, then run:
+The function [`get_lpr_diagnoses()`](#reusable-function) in the next section
+does those steps in one call.
+
+## `get_lpr_diagnoses()` - the whole pattern as one function {#reusable-function}
+
+Everything above is the same four steps with the code list swapped. Rather than
+copy them per outcome, wrap them once: `get_lpr_diagnoses()` takes the code list
+as an argument and returns the combined extract. Define it at the top of your
+script, or in a `functions.R` you `source()`.
+
+Use it when you have more than one or two outcomes:
+
+- One place to fix when a register or a column name changes, instead of one fix
+  per copy
+- Each outcome becomes a single call rather than ~40 lines
+- It keeps the diagnosis-type column (`c_diagtype`), so you can narrow the case
+  definition for a sensitivity analysis later (see [Diagnosis
+  types](understand-lpr.qmd#diagtype)) without re-querying LPR
+
+Read the four steps above first: when a column name in your delivery differs
+from the one the function assumes, you need to recognise which step it belongs
+to.
+
+<details>
+<summary>Show the function (copy all of it into your script)</summary>
 
 ```r
-cohort_pnrs <- unique(readRDS("path/to/full_cohort.rds")$pnr) # the cohort's pnr's, as in the Setup
+library(fastreg) # read_register - read a register by name
+library(dplyr)
+
+# Function: get_lpr_diagnoses() - reusable LPR extract -------------------------
+get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, icd8_codes = NULL,
+                              diagtypes = c("A", "B"), open_contacts = TRUE) {
+  # Arguments:
+  #   pnr_vector : your cohort's pnr, e.g. unique(cohort$pnr)
+  #   icd_codes  : optional vector of ICD-10 codes to pull, e.g. c("E11", "I50") or
+  #                your own code list. Matches ICD-10 codes on the D-prefix, so both
+  #                3-char ("E11" -> all E11x) and 4-char ("I700") work. ICD-8 codes
+  #                (LPR2 before 1994) never match: pass them in icd8_codes.
+  #   icd8_codes : optional vector of ICD-8 codes, matched from the start of c_diag
+  #                (no D-prefix). These rows get icd3 = NA: match them on c_diag.
+  #                icd_codes and icd8_codes both NULL = pull ALL diagnoses (run
+  #                once, save, filter locally).
+  #   diagtypes  : "A"=action, "B"=secondary, "G"=grundmorbus (LPR2 only)
+  #   open_contacts : TRUE = also read LPR2's open contacts (uaf_adm, uaf_diag).
+  #                If your delivery does not have them, the function warns and
+  #                goes on without them. FALSE = do not read them.
+  # read_register (fastreg) reads each register by name - not in fastreg's layout: read_parquet_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/<register>/")
+
+  # keep_codes() applies the code filter to EACH of the four register queries
+  # below, BEFORE collect(), so only the wanted rows are pulled (that's why it appears
+  # four times). icd_codes and icd8_codes both NULL -> no filter (pull everything).
+  keep_codes <- function(x) {
+    if (is.null(icd_codes) && is.null(icd8_codes)) return(x)         # nothing given = pull everything
+    patterns <- c(
+      if (!is.null(icd_codes))  paste0("^D(", paste(icd_codes,  collapse = "|"), ")"), # ICD-10: D-prefix + code (3 or 4 chars)
+      if (!is.null(icd8_codes)) paste0("^(",  paste(icd8_codes, collapse = "|"), ")")  # ICD-8: no prefix, e.g. "250"
+    )
+    pattern <- paste(patterns, collapse = "|")                        # built here, outside the query
+    x %>% filter(grepl(pattern, c_diag))
+  }
+
+
+  # Open registers
+  lpr_adm   <- read_register("lpr_adm")   # LPR2 somatic contacts
+  lpr_diag  <- read_register("lpr_diag")  # LPR2 somatic diagnoses
+  if (open_contacts) {
+    # Not every delivery has the open-contact tables: warn and go on without them
+    uaf_adm  <- tryCatch(read_register("uaf_adm"),  error = function(e) NULL)
+    uaf_diag <- tryCatch(read_register("uaf_diag"), error = function(e) NULL)
+    if (is.null(uaf_adm) || is.null(uaf_diag)) {
+      warning("uaf_adm or uaf_diag not found, so LPR2 contacts that never closed ",
+              "are left out. Set open_contacts = FALSE to drop this warning.")
+      open_contacts <- FALSE
+    }
+  }
+  if (open_contacts) {
+    uaf_years <- uaf_adm %>% distinct(year) %>% collect() %>% pull(year)
+    # One year value can mean the column labels the delivery, not the year, and
+    # then every yearly table would be stacked (step 1 above)
+    if (length(uaf_years) == 1) {
+      warning("uaf_adm has a single value of year. Check that it is split by year ",
+              "(Extract from LPR, step 1), or open contacts may be counted twice.")
+    }
+    uaf_last_year <- max(uaf_years, na.rm = TRUE)                    # last year of the open tables
+  }
+  # Some deliveries keep Sundhedsdatastyrelsen's names for the psychiatric keys (v_cpr, k_recnum, v_recnum).
+  # any_of() renames them if they are there and does nothing if they are not.
+  psyk_adm  <- read_register("t_psyk_adm") %>%
+    rename(any_of(c(pnr = "v_cpr", recnum = "k_recnum")))            # LPR2 psychiatric contacts
+  psyk_diag <- read_register("t_psyk_diag") %>%
+    rename(any_of(c(recnum = "v_recnum")))                             # LPR2 psychiatric diagnoses
+  lpr3_k    <- read_register("lpr_a_kontakt") %>%
+    filter(lprindberetningssystem == "LPR3")
+  lpr3_d    <- read_register("lpr_a_diagnose") %>%
+    filter(lprindberetningssystem == "LPR3")                            # same filter as the contact table
+
+  # LPR2 somatic
+  lpr2_dx <- lpr_adm %>%
+    semi_join(tibble(pnr = pnr_vector), by = "pnr", copy = TRUE) %>%
+    select(pnr, recnum, any_of("c_pattype"), date_contact = d_inddto, date_end = d_uddto) %>% # any_of(): not every delivery has c_pattype
+    inner_join(
+      lpr_diag %>%
+        semi_join(tibble(c_diagtype = diagtypes), by = "c_diagtype", copy = TRUE) %>% # not %in%: see above
+        select(recnum, c_diag, c_diagtype),
+      by = "recnum"
+    ) %>%
+    keep_codes() %>% # filter to icd_codes (before collect)
+    collect() %>%
+    mutate(icd3 = if_else(grepl("^D", c_diag), substr(c_diag, 2, 4), NA_character_)) # strip D-prefix; NA for ICD-8 (no ICD-10 code)
+
+  # LPR2 somatic, contacts that never closed: last year of the open tables only.
+  # NULL when open_contacts = FALSE; bind_rows() below skips a NULL.
+  lpr2_open_dx <- NULL
+  if (open_contacts) {
+    lpr2_open_dx <- uaf_adm %>%
+      filter(year == !!uaf_last_year) %>%
+      semi_join(tibble(pnr = pnr_vector), by = "pnr", copy = TRUE) %>%
+      select(pnr, recnum, any_of("c_pattype"), date_contact = d_inddto, date_end = d_uddto) %>%
+      inner_join(
+        uaf_diag %>%
+          filter(year == !!uaf_last_year) %>%
+          semi_join(tibble(c_diagtype = diagtypes), by = "c_diagtype", copy = TRUE) %>%
+          select(recnum, c_diag, c_diagtype),
+        by = "recnum"
+      ) %>%
+      keep_codes() %>% # filter to icd_codes (before collect)
+      collect() %>%
+      mutate(icd3 = if_else(grepl("^D", c_diag), substr(c_diag, 2, 4), NA_character_))
+  }
+
+  # LPR2 psychiatric
+  lpr2_psyk_dx <- psyk_adm %>%
+    semi_join(tibble(pnr = pnr_vector), by = "pnr", copy = TRUE) %>%
+    select(pnr, recnum, any_of("c_pattype"), date_contact = d_inddto, date_end = d_uddto) %>% # any_of(): not every delivery has c_pattype
+    inner_join(
+      psyk_diag %>%
+        semi_join(tibble(c_diagtype = diagtypes), by = "c_diagtype", copy = TRUE) %>%
+        select(recnum, c_diag, c_diagtype),
+      by = "recnum"
+    ) %>%
+    keep_codes() %>% # filter to icd_codes (before collect)
+    collect() %>%
+    mutate(icd3 = if_else(grepl("^D", c_diag), substr(c_diag, 2, 4), NA_character_))
+
+  # LPR3
+  lpr3_dx <- lpr3_k %>%
+    semi_join(tibble(pnr = pnr_vector), by = "pnr", copy = TRUE) %>%
+    select(pnr, dw_ek_kontakt, date_contact = kont_starttidspunkt) %>%
+    inner_join(
+      lpr3_d %>%
+        semi_join(tibble(diag_kode_type = diagtypes), by = "diag_kode_type", copy = TRUE) %>%
+        filter(is.na(senere_afkraeftet) | senere_afkraeftet != "Ja") %>%
+        select(dw_ek_kontakt, c_diag = diag_kode, c_diagtype = diag_kode_type),
+      by = "dw_ek_kontakt"
+    ) %>%
+    keep_codes() %>% # filter to icd_codes (before collect)
+    collect() %>%
+    mutate(date_contact = as.Date(date_contact),               # datetime → date
+           icd3 = substr(c_diag, 2, 4))                       # LPR3 is ICD-10 only
+
+  # combine the four sources; source, c_pattype and date_end are for the
+  # sensitivity analyses on the LPR2 diagnosis date (step 4 above)
+  bind_rows(lpr2 = lpr2_dx, lpr2_open = lpr2_open_dx,
+            lpr2_psyk = lpr2_psyk_dx, lpr3 = lpr3_dx, .id = "source") %>%
+    # drop the join keys (recnum, dw_ek_kontakt)
+    select(source, pnr, any_of("c_pattype"), date_contact, date_end, c_diag, c_diagtype, icd3)
+}
+```
+
+</details>
+
+**Use the function.** One call pulls every A and B diagnosis for the cohort
+into `all_dx`; save it once and reuse it:
+
+```r
+cohort      <- readRDS("path/to/full_cohort.rds") # your cohort: pnr + index_date, as in the Setup
+cohort_pnrs <- unique(cohort$pnr)
 
 # all_dx: every A and B diagnosis for the cohort (no icd_codes = no filter on codes)
-all_dx <- get_lpr_diagnoses(pnr_vector = cohort_pnrs)
+all_dx <- get_lpr_diagnoses(
+  pnr_vector    = cohort_pnrs,
+  diagtypes     = c("A", "B")    # A=action, B=secondary. To also include grundmorbus, add "G" (LPR2 only): c("A", "B", "G")
+)
+# Returns: source | pnr | c_pattype | date_contact | date_end | c_diag | c_diagtype | icd3
 
 saveRDS(all_dx, "path/to/all_dx.rds") # later scripts reuse it instead of querying LPR again
 ```
@@ -463,6 +640,18 @@ saveRDS(all_dx, "path/to/all_dx.rds") # later scripts reuse it instead of queryi
 RAM. On a big cohort, save it and work from the `.rds`, and free the memory
 with `rm()` + `gc()` when you are done ([Read a
 register](extraction-step-by-step.qmd)).
+
+::: {.callout-tip}
+**Two ways to call the function, depending on RAM.** For a few codes, pass them
+via `icd_codes`: they are filtered before `collect()`, so only those rows are
+pulled, e.g. `get_lpr_diagnoses(cohort_pnrs, icd_codes = c("E11", "I50"))`. For
+many different outcomes, pull everything once (omit `icd_codes`), save with
+`saveRDS()`, free memory with `rm()` + `gc()` ([Read a
+register](extraction-step-by-step.qmd)), then filter locally with `readRDS() %>%
+filter(icd3 %in% ...)`, so you do not scan the registers again for each outcome.
+`icd3` covers ICD-10 only: ICD-8 rows have `icd3 = NA`, so match them on
+`c_diag`.
+:::
 
 ### From `all_dx` to one outcome: first event per person {#first-event-per-person}
 
@@ -665,214 +854,6 @@ saveRDS(all_cvd, "synth_data/extract_cvd.rds")            # on DST: your project
 ```
 
 </details>
-
-## `get_lpr_diagnoses()` - the whole pattern as one function {#reusable-function}
-
-Everything above is the same four steps with the code list swapped. Rather than
-copy them per outcome, wrap them once: `get_lpr_diagnoses()` takes the code list
-as an argument and returns the combined extract. Define it at the top of your
-script, or in a `functions.R` you `source()`.
-
-Use it when you have more than one or two outcomes:
-
-- One place to fix when a register or a column name changes, instead of one fix
-  per copy
-- Each outcome becomes a single call rather than ~40 lines
-- It keeps the diagnosis-type column (`c_diagtype`), so you can narrow the case
-  definition for a sensitivity analysis later (see [Diagnosis
-  types](understand-lpr.qmd#diagtype)) without re-querying LPR
-
-Read the four steps above first: when a column name in your delivery differs
-from the one the function assumes, you need to recognise which step it belongs
-to.
-
-<details>
-<summary>Show the function (copy all of it into your script)</summary>
-
-```r
-library(fastreg) # read_register - read a register by name
-library(dplyr)
-
-# Function: get_lpr_diagnoses() - reusable LPR extract -------------------------
-get_lpr_diagnoses <- function(pnr_vector, icd_codes = NULL, icd8_codes = NULL,
-                              diagtypes = c("A", "B"), open_contacts = TRUE) {
-  # Arguments:
-  #   pnr_vector : your cohort's pnr, e.g. unique(cohort$pnr)
-  #   icd_codes  : optional vector of ICD-10 codes to pull, e.g. c("E11", "I50") or
-  #                your own code list. Matches ICD-10 codes on the D-prefix, so both
-  #                3-char ("E11" -> all E11x) and 4-char ("I700") work. ICD-8 codes
-  #                (LPR2 before 1994) never match: pass them in icd8_codes.
-  #   icd8_codes : optional vector of ICD-8 codes, matched from the start of c_diag
-  #                (no D-prefix). These rows get icd3 = NA: match them on c_diag.
-  #                icd_codes and icd8_codes both NULL = pull ALL diagnoses (run
-  #                once, save, filter locally).
-  #   diagtypes  : "A"=action, "B"=secondary, "G"=grundmorbus (LPR2 only)
-  #   open_contacts : TRUE = also read LPR2's open contacts (uaf_adm, uaf_diag).
-  #                If your delivery does not have them, the function warns and
-  #                goes on without them. FALSE = do not read them.
-  # read_register (fastreg) reads each register by name - not in fastreg's layout: read_parquet_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/<register>/")
-
-  # keep_codes() applies the code filter to EACH of the four register queries
-  # below, BEFORE collect(), so only the wanted rows are pulled (that's why it appears
-  # four times). icd_codes and icd8_codes both NULL -> no filter (pull everything).
-  keep_codes <- function(x) {
-    if (is.null(icd_codes) && is.null(icd8_codes)) return(x)         # nothing given = pull everything
-    patterns <- c(
-      if (!is.null(icd_codes))  paste0("^D(", paste(icd_codes,  collapse = "|"), ")"), # ICD-10: D-prefix + code (3 or 4 chars)
-      if (!is.null(icd8_codes)) paste0("^(",  paste(icd8_codes, collapse = "|"), ")")  # ICD-8: no prefix, e.g. "250"
-    )
-    pattern <- paste(patterns, collapse = "|")                        # built here, outside the query
-    x %>% filter(grepl(pattern, c_diag))
-  }
-
-
-  # Open registers
-  lpr_adm   <- read_register("lpr_adm")   # LPR2 somatic contacts
-  lpr_diag  <- read_register("lpr_diag")  # LPR2 somatic diagnoses
-  if (open_contacts) {
-    # Not every delivery has the open-contact tables: warn and go on without them
-    uaf_adm  <- tryCatch(read_register("uaf_adm"),  error = function(e) NULL)
-    uaf_diag <- tryCatch(read_register("uaf_diag"), error = function(e) NULL)
-    if (is.null(uaf_adm) || is.null(uaf_diag)) {
-      warning("uaf_adm or uaf_diag not found, so LPR2 contacts that never closed ",
-              "are left out. Set open_contacts = FALSE to drop this warning.")
-      open_contacts <- FALSE
-    }
-  }
-  if (open_contacts) {
-    uaf_years <- uaf_adm %>% distinct(year) %>% collect() %>% pull(year)
-    # One year value can mean the column labels the delivery, not the year, and
-    # then every yearly table would be stacked (step 1 above)
-    if (length(uaf_years) == 1) {
-      warning("uaf_adm has a single value of year. Check that it is split by year ",
-              "(Extract from LPR, step 1), or open contacts may be counted twice.")
-    }
-    uaf_last_year <- max(uaf_years, na.rm = TRUE)                    # last year of the open tables
-  }
-  # Some deliveries keep Sundhedsdatastyrelsen's names for the psychiatric keys (v_cpr, k_recnum, v_recnum).
-  # any_of() renames them if they are there and does nothing if they are not.
-  psyk_adm  <- read_register("t_psyk_adm") %>%
-    rename(any_of(c(pnr = "v_cpr", recnum = "k_recnum")))            # LPR2 psychiatric contacts
-  psyk_diag <- read_register("t_psyk_diag") %>%
-    rename(any_of(c(recnum = "v_recnum")))                             # LPR2 psychiatric diagnoses
-  lpr3_k    <- read_register("lpr_a_kontakt") %>%
-    filter(lprindberetningssystem == "LPR3")
-  lpr3_d    <- read_register("lpr_a_diagnose") %>%
-    filter(lprindberetningssystem == "LPR3")                            # same filter as the contact table
-
-  # LPR2 somatic
-  lpr2_dx <- lpr_adm %>%
-    semi_join(tibble(pnr = pnr_vector), by = "pnr", copy = TRUE) %>%
-    select(pnr, recnum, any_of("c_pattype"), date_contact = d_inddto, date_end = d_uddto) %>% # any_of(): not every delivery has c_pattype
-    inner_join(
-      lpr_diag %>%
-        semi_join(tibble(c_diagtype = diagtypes), by = "c_diagtype", copy = TRUE) %>% # not %in%: see above
-        select(recnum, c_diag, c_diagtype),
-      by = "recnum"
-    ) %>%
-    keep_codes() %>% # filter to icd_codes (before collect)
-    collect() %>%
-    mutate(icd3 = if_else(grepl("^D", c_diag), substr(c_diag, 2, 4), NA_character_)) # strip D-prefix; NA for ICD-8 (no ICD-10 code)
-
-  # LPR2 somatic, contacts that never closed: last year of the open tables only.
-  # NULL when open_contacts = FALSE; bind_rows() below skips a NULL.
-  lpr2_open_dx <- NULL
-  if (open_contacts) {
-    lpr2_open_dx <- uaf_adm %>%
-      filter(year == !!uaf_last_year) %>%
-      semi_join(tibble(pnr = pnr_vector), by = "pnr", copy = TRUE) %>%
-      select(pnr, recnum, any_of("c_pattype"), date_contact = d_inddto, date_end = d_uddto) %>%
-      inner_join(
-        uaf_diag %>%
-          filter(year == !!uaf_last_year) %>%
-          semi_join(tibble(c_diagtype = diagtypes), by = "c_diagtype", copy = TRUE) %>%
-          select(recnum, c_diag, c_diagtype),
-        by = "recnum"
-      ) %>%
-      keep_codes() %>% # filter to icd_codes (before collect)
-      collect() %>%
-      mutate(icd3 = if_else(grepl("^D", c_diag), substr(c_diag, 2, 4), NA_character_))
-  }
-
-  # LPR2 psychiatric
-  lpr2_psyk_dx <- psyk_adm %>%
-    semi_join(tibble(pnr = pnr_vector), by = "pnr", copy = TRUE) %>%
-    select(pnr, recnum, any_of("c_pattype"), date_contact = d_inddto, date_end = d_uddto) %>% # any_of(): not every delivery has c_pattype
-    inner_join(
-      psyk_diag %>%
-        semi_join(tibble(c_diagtype = diagtypes), by = "c_diagtype", copy = TRUE) %>%
-        select(recnum, c_diag, c_diagtype),
-      by = "recnum"
-    ) %>%
-    keep_codes() %>% # filter to icd_codes (before collect)
-    collect() %>%
-    mutate(icd3 = if_else(grepl("^D", c_diag), substr(c_diag, 2, 4), NA_character_))
-
-  # LPR3
-  lpr3_dx <- lpr3_k %>%
-    semi_join(tibble(pnr = pnr_vector), by = "pnr", copy = TRUE) %>%
-    select(pnr, dw_ek_kontakt, date_contact = kont_starttidspunkt) %>%
-    inner_join(
-      lpr3_d %>%
-        semi_join(tibble(diag_kode_type = diagtypes), by = "diag_kode_type", copy = TRUE) %>%
-        filter(is.na(senere_afkraeftet) | senere_afkraeftet != "Ja") %>%
-        select(dw_ek_kontakt, c_diag = diag_kode, c_diagtype = diag_kode_type),
-      by = "dw_ek_kontakt"
-    ) %>%
-    keep_codes() %>% # filter to icd_codes (before collect)
-    collect() %>%
-    mutate(date_contact = as.Date(date_contact),               # datetime → date
-           icd3 = substr(c_diag, 2, 4))                       # LPR3 is ICD-10 only
-
-  # combine the four sources; source, c_pattype and date_end are for the
-  # sensitivity analyses on the LPR2 diagnosis date (step 4 above)
-  bind_rows(lpr2 = lpr2_dx, lpr2_open = lpr2_open_dx,
-            lpr2_psyk = lpr2_psyk_dx, lpr3 = lpr3_dx, .id = "source") %>%
-    # drop the join keys (recnum, dw_ek_kontakt)
-    select(source, pnr, any_of("c_pattype"), date_contact, date_end, c_diag, c_diagtype, icd3)
-}
-```
-
-</details>
-
-**Use the function.** One call per extraction; only `CODES_REGEX` changes:
-
-```r
-cohort    <- readRDS("path/to/full_cohort.rds")
-pnr_list  <- unique(cohort$pnr)
-
-# Fetch all A and B diagnoses for the cohort once (no icd_codes = everything)
-all_dx <- get_lpr_diagnoses(
-  pnr_vector    = pnr_list,
-  diagtypes     = c("A", "B")    # A=action, B=secondary. To also include grundmorbus, add "G" (LPR2 only): c("A", "B", "G")
-)
-# Returns: source | pnr | c_pattype | date_contact | date_end | c_diag | c_diagtype | icd3
-
-# Extract one outcome from all_dx - repeat per outcome (only if you pulled ALL, i.e. no icd_codes)
-CODES_REGEX <- "^D(S720|S721|S722)" # hip fracture (example study): starts with D, then S720, S721 or S722 (see "Match on c_diag" above)
-
-hip_fracture <- all_dx %>%
-  filter(grepl(CODES_REGEX, c_diag)) %>%
-  inner_join(cohort %>% select(pnr, index_date), by = "pnr",
-             relationship = "many-to-many") %>% # a pnr can have several diagnoses AND several index dates
-  filter(date_contact > index_date) %>%
-  group_by(pnr, index_date) %>% arrange(date_contact) %>% slice(1) %>% ungroup() %>%
-  select(pnr, index_date, event_date = date_contact)
-
-result <- cohort %>% distinct(pnr, index_date) %>% left_join(hip_fracture, by = c("pnr", "index_date")) # one row per person and index date
-```
-
-::: {.callout-tip}
-**Two ways to call the function, depending on RAM.** For a few codes, pass them
-via `icd_codes`: they are filtered before `collect()`, so only those rows are
-pulled, e.g. `get_lpr_diagnoses(pnr_list, icd_codes = c("E11", "I50"))`. For
-many different outcomes, pull everything once (omit `icd_codes`), save with
-`saveRDS()`, free memory with `rm()` + `gc()` ([Read a
-register](extraction-step-by-step.qmd)), then filter locally with `readRDS() %>%
-filter(icd3 %in% ...)`, so you do not scan the registers again for each outcome.
-`icd3` covers ICD-10 only: ICD-8 rows have `icd3 = NA`, so match them on
-`c_diag`.
-:::
 
 ## From event log to one row per person {#one-row-per-person}
 
