@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-45dffdd6e3110fc5cee37b40bece352c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1186,7 +1186,7 @@ Try it yourself: runnable example on synthetic data (local R, not DST)
 </div>
 <p>The example extracts ischaemic heart disease (ICD-10 I20–I25), one kind of CVD (cardiovascular disease), from LPR2 and LPR3 combined: the LPR2 somatic and LPR3 steps from above (no open contacts or psychiatry), runnable locally on synthetic data. It follows the <a href="#one-outcome">one-outcome route</a>: specific codes are filtered out <em>before</em> <code>collect()</code>.</p>
 <p>The synthetic LPR data is generated with <a href="https://github.com/sara-schwartz/fiktive"><code>fiktive</code></a>, installed as in <a href="./first-extraction.html#preparation-install-fiktive-and-generate-synthetic-data">Practice run on synthetic data</a>. That page saves <code>bef</code> and <code>lpr_adm</code> only. Run the block below for the diagnosis tables. It uses the same <code>n</code>, window, and seed, so <code>lpr_adm</code> matches.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Install fiktive for the first time:</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode r local-only code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Install fiktive for the first time:</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages("remotes"); remotes::install_github("sara-schwartz/fiktive")</span></span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fiktive)    <span class="co"># synthetic DST register data</span></span>
@@ -1218,7 +1218,7 @@ Try it yourself: runnable example on synthetic data (local R, not DST)
 <span id="cb16-30"><a href="#cb16-30" aria-hidden="true" tabindex="-1"></a><span class="fu">write_parquet</span>(tables<span class="sc">$</span>lpr_a_diagnose, <span class="st">"synth_data/lpr_a_diagnose/lpr_a_diagnose.parquet"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>The path is relative to your working directory</strong> - check with <code>getwd()</code>. If you have already run the preparation block on <a href="./first-extraction.html">Practice run on synthetic data</a>, <code>synth_data/bef/</code> and <code>synth_data/lpr_adm/</code> are already saved. This page still needs <code>lpr_diag</code>, <code>lpr_a_kontakt</code>, and <code>lpr_a_diagnose</code> from the block above.</p>
 <p>On this fixture <code>senere_afkraeftet</code> is never <code>"Ja"</code>, so the retracted-diagnosis filter below removes nothing. Keep it: that is the filter you use on real LPR3.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract CVD diagnoses (step 1 and step 2 above) ------------------------------</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r local-only code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract CVD diagnoses (step 1 and step 2 above) ------------------------------</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="co"># The ICD codes we are looking for - change these to your own outcome</span></span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>CVD_CODES <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"I20"</span>, <span class="st">"I21"</span>, <span class="st">"I22"</span>, <span class="st">"I23"</span>, <span class="st">"I24"</span>, <span class="st">"I25"</span>)   <span class="co"># ischaemic heart disease</span></span>
 <span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a></span>

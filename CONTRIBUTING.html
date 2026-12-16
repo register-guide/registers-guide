@@ -82,7 +82,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-45dffdd6e3110fc5cee37b40bece352c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -215,7 +215,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The <a href="https://github.com/register-guide/regguide">regguide</a> R package turns the code on a page into one R script, so it can be opened on Statistics Denmark’s machines with <code>regguide::script("joins")</code>. Two things in a page decide what goes into its script:</p>
 <ul>
 <li><code>script:</code> in the page’s front matter. <code>script: recipe</code> is a page whose code is written to run top to bottom; <code>script: examples</code> is a collection of separate examples. A page without the field gets no script.</li>
-<li>The class on a code block. <code>{.wrong}</code> marks a deliberately wrong example, shown next to the right way; it is left out of the script, so give it a block of its own. <code>{.fragment}</code> and <code>{.no-check}</code> blocks are commented out, and <code>{.dst-only}</code> blocks are kept.</li>
+<li>The class on a code block. <code>{.wrong}</code> marks a deliberately wrong example, shown next to the right way; it is left out of the script, so give it a block of its own. <code>{.local-only}</code> marks code that only runs on your own computer (practice on synthetic data from fiktive, which is not on DST); it is left out too. <code>{.fragment}</code> and <code>{.no-check}</code> blocks are commented out, and <code>{.dst-only}</code> blocks are kept.</li>
 </ul>
 </section>
 <section id="license-of-contributions" class="level2">
