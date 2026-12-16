@@ -3,14 +3,16 @@ title: "Laboratory results"
 subtitle: "Extract laboratory results for your cohort from the national laboratory table, one row per result"
 date: last-modified
 pagetitle: "Laboratory results (LAB, laboratorieproevesvar)"
-description: "Extract laboratory results from LAB (laboratorieproevesvar) for your cohort in R: which table you have, filtering before collect(), coverage from 2008, text values."
+description: "Extract laboratory results from LAB (laboratorieproevesvar) for your cohort in R: which table you have, filtering before collect(), coverage from 2008, text values, the latest result before index."
 script: recipe
 ---
 
 Use this page when a laboratory value is part of your study: an exposure,
 a covariate at baseline or an outcome (for example HbA1c (glycated haemoglobin) or creatinine). You
 need the list of analysis codes you want. You end with an `.rds` file of results
-for your cohort, one row per result, filtered to the cohort before `collect()`.
+for your cohort, one row per result, filtered to the cohort before `collect()`,
+and, for a covariate at baseline, a file with the latest result before index,
+one row per person and index date ([The latest result before index](#baseline)).
 The column dictionary is [Registers and variables: laboratory
 results](register-reference.qmd#laboratory-results).
 
@@ -108,9 +110,10 @@ lab <- read_register("laboratorieproevesvar") %>% # not in fastreg's layout: rea
 saveRDS(lab, "path/to/extract_laboratory.rds")
 ```
 
-The table stays one row per result. Collapse to one row per person only when
-your definition needs that, the same way as in [Collapse and reshape: slice and
-pivot](long-wide.qmd).
+The table stays one row per result. For a value at baseline, collapse it to
+the latest result before index ([The latest result before index](#baseline))
+after you have checked the text values below. Other collapses follow the same
+pattern as [Collapse and reshape: slice and pivot](long-wide.qmd).
 
 ### Synthetic data, on your own computer
 
@@ -256,6 +259,56 @@ fixed set of values ([documentation, version
 4](https://www.digitalsundheddanmark.dk/assets-dsd/media/ayxpqfjz/dokumentation-af-labdatabasens-forskertabel.pdf), pages 3
 and 8). Keep `unit` in the extract and count it per code.
 :::
+
+## The latest result before index {#baseline}
+
+For a covariate at baseline, such as HbA1c before the index date, you need one
+result per person and index date: the latest one in a window before index. Join
+on `pnr` and keep `pnr` and `index_date` together, because with matching with
+replacement one person can have several index dates ([the join
+key](data-manipulation.qmd#join-key)). The result has to be strictly before the
+index date (`<`), the guide's rule for baseline covariates: a sample taken on
+the index day is often part of the event that starts follow-up ([why `<`, not
+`<=`](plan-your-study.qmd#baseline-before-index)). Group on `analysiscode`
+too, or with two codes (HbA1c and creatinine) you keep only the latest of the
+two.
+
+```r
+library(dplyr) # distinct, inner_join, filter, group_by, arrange, slice, select
+library(tidyr) # pivot_wider
+
+window_days <- 365 # how far back a result counts: your choice, write it in your methods
+
+lab <- readRDS("path/to/extract_laboratory.rds") # the extract saved above, one row per result
+cohort <- readRDS("path/to/full_cohort.rds") %>%
+  distinct(pnr, index_date) # one row per person and index date
+
+lab_baseline <- cohort %>%
+  inner_join(lab, by = "pnr", relationship = "many-to-many") %>% # every result for every index date of the same person
+  filter(
+    samplingdate < index_date,               # strictly before index
+    samplingdate > index_date - window_days  # inside the window
+  ) %>%
+  group_by(pnr, index_date, analysiscode) %>% # the latest result per code, not the latest of all codes
+  arrange(desc(samplingdate)) %>%             # newest first
+  slice(1) %>%                                # keeps one row: with two results on the same day, which one is arbitrary
+  ungroup() %>%
+  select(pnr, index_date, analysiscode, value, unit, samplingdate, any_of("operator")) %>%
+  # One row per person and index date, columns per code: value_<code>,
+  # unit_<code>, samplingdate_<code>
+  pivot_wider(
+    names_from = analysiscode,
+    values_from = c(value, unit, samplingdate, any_of("operator"))
+  )
+
+saveRDS(lab_baseline, "path/to/extract_laboratory_baseline.rds") # pnr + index_date, one set of columns per code
+```
+
+`value` is still text here. Convert it the way you decided above
+([Results are text](#value-is-text)). A person with no result in the window has
+no row in the file, so after the join on [Join extracts and define
+follow-up](joins.qmd#attach-covariates) the columns are `NA`: not measured, not
+a normal value.
 
 ## See also
 
