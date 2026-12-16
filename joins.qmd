@@ -344,6 +344,8 @@ cohort_final <- cohort %>%
     followup_years,
     outcome,
     any_of("status_code"), # only if you built the competing-risks status above
+    death_date,      # kept for pages that need their own end date (Healthcare costs)
+    emigration_date,
     age, # from Derived variables above
     sex,
     nmi, # nmi and the three _cat columns: from Attach covariates above

@@ -23,9 +23,8 @@ costs come from](#sources)).
 **Before this page:** `path/to/analysis.rds`, one row per cohort row, keyed by
 `pnr` (the pseudonymised person ID) and `index_date` ([Join extracts and define
 follow-up](joins.qmd#follow-up-time); the same `pnr` and `index_date` can
-appear twice when a person was drawn into two matched sets on the same date); `path/to/extract_death.rds` and
-`path/to/extract_emigration.rds` ([Death and
-emigration](death-and-emigration.qmd)); and a price index file with one row per
+appear twice when a person was drawn into two matched sets on the same date),
+which also holds `death_date` and `emigration_date`; and a price index file with one row per
 year and the columns `year` and `index` ([Prices](analysing-costs.qmd#price-year)).
 
 Looking for how to analyse costs once you have them: models, censoring, price
@@ -363,10 +362,9 @@ library(fastreg) # read_register()
 library(dplyr)
 library(readr)   # read_csv()
 
-# The analysis dataset from Join extracts: one row per cohort row (pnr + index_date can repeat)
-cohort     <- readRDS("path/to/analysis.rds")
-death      <- readRDS("path/to/extract_death.rds")      # pnr + death_date
-emigration <- readRDS("path/to/extract_emigration.rds") # pnr + index_date + emigration_date
+# The analysis dataset from Join extracts: one row per cohort row (pnr + index_date
+# can repeat), with death_date and emigration_date (NA = alive, did not emigrate)
+cohort <- readRDS("path/to/analysis.rds")
 
 HORIZON_YEARS <- 5                       # the horizon of your estimand (Analysing costs)
 study_end     <- as.Date("2022-12-31")   # the same study_end as on Join extracts
@@ -374,8 +372,6 @@ COUNT_INDEX_COURSE <- TRUE               # FALSE: leave out the course under way
 
 # The end of the cost window. Not censor_date, which also stops at the outcome
 cohort <- cohort %>%
-  left_join(death, by = "pnr") %>%                      # NA = still alive
-  left_join(emigration, by = c("pnr", "index_date")) %>% # NA = no emigration after index
   mutate(cost_end = pmin(index_date + round(365.25 * HORIZON_YEARS), # end of the horizon
                          death_date, emigration_date, study_end, na.rm = TRUE))
 
