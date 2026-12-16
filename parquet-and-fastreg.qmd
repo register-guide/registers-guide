@@ -90,7 +90,7 @@ Check yours with `packageVersion("fastreg")` and find its row:
   | ------- | ------------------- | --------------------------------------------------- | -------------------------------------------- | ------------------------------------------ |
   | 0.14.2 or older | CRAN (the Comprehensive R Archive Network, where R packages are published): `install.packages("fastreg")` gives 0.14.1 (December 2026) | `"tbl_duckdb_connection"`: arrow opens the parquet, DuckDB (a database engine that runs inside R) runs the query | No | No: [use the full path](#when-read-register-fails) |
   | 0.14.3 to 0.15.1 | [GitHub](https://github.com/dp-next/fastreg) | `"prudent_duckplyr_df"`: a duckplyr table (duckplyr is a DuckDB-backed version of dplyr), which also says `"data.frame"` although nothing is fetched yet | Yes, if the old version is back ([when](#how-often)) | No: [use the full path](#when-read-register-fails) |
-  | 0.15.2 or newer | [GitHub](https://github.com/dp-next/fastreg) | as 0.14.3 | Yes | Yes |
+  | 0.15.2 or newer | [GitHub](https://github.com/dp-next/fastreg) | as 0.14.3 | Yes, if the old version is back ([when](#how-often)) | Yes |
 
 Both kinds of table are lazy: nothing is in R until `collect()`. The code in
 this guide is written for 0.14.1, the version `install.packages()` gives you.
