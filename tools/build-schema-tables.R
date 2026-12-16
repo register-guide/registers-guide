@@ -404,11 +404,16 @@ build_overview <- function(schema = load_schema()) {
       })
     }
     # Each one links to what the guide says about it: its reader_note if it has
-    # one, otherwise the register's section.
+    # one, otherwise the register's section. The note only exists on the page
+    # that includes the register's column table, so the link goes to the note
+    # only when the guide_section page has that include.
+    section_page <- if (!is.null(r$guide_section)) sub("#.*", "", r$guide_section)
+    page_path <- file.path(schema_root(), "..", section_page)
+    has_table <- length(section_page) && file.exists(page_path) &&
+      any(grepl(paste0("_generated/", id, "-columns.md"), readLines(page_path), fixed = TRUE))
     keys <- vapply(head(key_cols, 3), function(x) {
-      target <- if (has_note(x) && !is.null(r$guide_section) &&
-                    startsWith(r$guide_section, "register-reference.qmd"))
-        paste0("register-reference.qmd#", note_id(id, x$name))
+      target <- if (has_note(x) && has_table)
+        paste0(section_page, "#", note_id(id, x$name))
       else r$guide_section
       if (is.null(target)) paste0("`", shown(x$name), "`") else paste0("[`", shown(x$name), "`](", target, ")")
     }, character(1))
