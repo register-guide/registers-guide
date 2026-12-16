@@ -1511,10 +1511,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
      card with what the guide says about that one column, so the reader does
      not have to pick its note out of a list of a dozen.
 
-     Nothing new is fetched. The card is put together from what is already on
-     the page: the column's row in its table, its note, and the explanation of
-     its code system. Without JavaScript the link works as before and jumps to
-     the note. -->
+     The card is put together from what is already on the page: the column's
+     row in its table, its note, and the explanation of its code system. The
+     one thing fetched is assets/code-usage.json, for the pages whose code uses
+     the column, and only when a card is first opened. Without JavaScript the
+     link works as before and jumps to the note. -->
 <dialog id="col-card" aria-labelledby="col-card-title">
   <form method="dialog"><button class="col-card-close">Close</button></form>
   <h2 id="col-card-title"></h2>
@@ -1598,12 +1599,42 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       body.appendChild(text);
     }
 
-    // 4. The way to the note in its place on the page.
+    // 4. The pages whose code uses the column, as on Find a variable. Its own
+    // paragraph, put in place now and filled when the list has arrived.
+    var used = body.appendChild(document.createElement("p"));
+    used.className = "col-card-note";
+    usedIn(id.slice(4), used);
+
+    // 5. The way to the note in its place on the page.
     var go = body.appendChild(document.createElement("p")).appendChild(document.createElement("a"));
     go.href = "#" + id;
     go.textContent = "Show " + name + " in its register's table";
 
     card.showModal();
+  }
+
+  // The list is keyed like the anchors without "var-" (bef-koen). Fetched once,
+  // the first time a card opens; if it is missing (a local preview without
+  // `just build-code-usage`), the paragraph stays empty.
+  var codeUsage = null;
+  function usedIn(key, p) {
+    if (!codeUsage) {
+      codeUsage = fetch("assets/code-usage.json")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    }
+    codeUsage.then(function (u) {
+      var pages = u && u.columns[key];
+      if (!pages) return;
+      p.appendChild(document.createTextNode("Used in code examples on: "));
+      pages.forEach(function (page, i) {
+        if (i) p.appendChild(document.createTextNode("; "));
+        var a = p.appendChild(document.createElement("a"));
+        a.href = page.replace(/\.qmd$/, ".html");
+        a.textContent = u.pages[page] || page;
+      });
+      p.appendChild(document.createTextNode("."));
+    });
   }
 
   document.addEventListener("click", function (e) {

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-11">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Search columns across Danish registers such as BEF, LPR and LMDB by name or meaning: R type, register, join key, years covered and value sets for coded columns.">
 
 <title>Find a variable in the Danish registers – Register Guide</title>
@@ -615,7 +615,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 11, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -910,6 +910,8 @@ ul.task-list li input[type="checkbox"] {
 <script>
 (function () {
   var DATA = [], CS = {}, REG = {}, EXPAND = {}, byName = {}, regSize = {};
+  // The pages whose code examples use each column (assets/code-usage.json).
+  var USED = { pages: {}, columns: {} };
 
   // Same stop words and synonym expansion as Search by meaning, so the two
   // pages answer the same query the same way. Without it "indkomst" finds
@@ -1079,6 +1081,18 @@ ul.task-list li input[type="checkbox"] {
   function seeAlso(sa, lead) {
     if (!sa || !sa.length) return "";
     return '<p class="vf-note">' + lead + " " + linkList(sa) + ".</p>";
+  }
+
+  // The pages whose code uses this column, found by tools/build-code-usage.R.
+  // A page can be here and under "Explained in" as well: the two lines answer
+  // different questions, and leaving it out of one would make that line look
+  // as if the guide had nothing.
+  function usedIn(v) {
+    var pages = USED.columns[v.register + "-" + v.name];
+    if (!pages) return "";
+    return '<p class="vf-note">Used in code examples on: ' + pages.map(function (p) {
+      return '<a href="' + esc(toHtml(p)) + '">' + esc(USED.pages[p] || p) + "</a>";
+    }).join("; ") + ".</p>";
   }
 
   // A column that held a different classification earlier. This is a warning,
@@ -1514,6 +1528,7 @@ ul.task-list li input[type="checkbox"] {
            (v.derivation_source ? ' <a href="' + esc(v.derivation_source) + '">source</a>' : "") +
            "</p>" : "") +
         seeAlso(v.see_also, "Explained in") +
+        usedIn(v) +
         prevCodeWarning(v) +
         codeBlock(v.code_system) +
         regDesc(v.register) +
@@ -1616,8 +1631,19 @@ ul.task-list li input[type="checkbox"] {
       ? '<p class="vf-empty">Showing the first 300 names. Narrow the search to see the rest.</p>' : "");
   }
 
+  // Fetched alongside the variables, and waited for before the first search, so
+  // the line is there on the first results. The file is made by the website
+  // build, so a local preview has it only after `just build-code-usage`; without
+  // it the page works as before, with no "Used in code examples" line.
+  var codeUsage = fetch("assets/code-usage.json")
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .catch(function () { return null; });
+
   fetch("assets/variables.json")
     .then(function (r) { return r.json(); })
+    .then(function (d) {
+      return codeUsage.then(function (u) { if (u) USED = u; return d; });
+    })
     .then(function (d) {
       DATA = d.columns; CS = d.code_systems || {}; REG = d.registers || {};
       (d.synonyms || []).forEach(function (g) {
@@ -2407,10 +2433,11 @@ ul.task-list li input[type="checkbox"] {
      card with what the guide says about that one column, so the reader does
      not have to pick its note out of a list of a dozen.
 
-     Nothing new is fetched. The card is put together from what is already on
-     the page: the column's row in its table, its note, and the explanation of
-     its code system. Without JavaScript the link works as before and jumps to
-     the note. -->
+     The card is put together from what is already on the page: the column's
+     row in its table, its note, and the explanation of its code system. The
+     one thing fetched is assets/code-usage.json, for the pages whose code uses
+     the column, and only when a card is first opened. Without JavaScript the
+     link works as before and jumps to the note. -->
 <dialog id="col-card" aria-labelledby="col-card-title">
   <form method="dialog"><button class="col-card-close">Close</button></form>
   <h2 id="col-card-title"></h2>
@@ -2494,12 +2521,42 @@ ul.task-list li input[type="checkbox"] {
       body.appendChild(text);
     }
 
-    // 4. The way to the note in its place on the page.
+    // 4. The pages whose code uses the column, as on Find a variable. Its own
+    // paragraph, put in place now and filled when the list has arrived.
+    var used = body.appendChild(document.createElement("p"));
+    used.className = "col-card-note";
+    usedIn(id.slice(4), used);
+
+    // 5. The way to the note in its place on the page.
     var go = body.appendChild(document.createElement("p")).appendChild(document.createElement("a"));
     go.href = "#" + id;
     go.textContent = "Show " + name + " in its register's table";
 
     card.showModal();
+  }
+
+  // The list is keyed like the anchors without "var-" (bef-koen). Fetched once,
+  // the first time a card opens; if it is missing (a local preview without
+  // `just build-code-usage`), the paragraph stays empty.
+  var codeUsage = null;
+  function usedIn(key, p) {
+    if (!codeUsage) {
+      codeUsage = fetch("assets/code-usage.json")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    }
+    codeUsage.then(function (u) {
+      var pages = u && u.columns[key];
+      if (!pages) return;
+      p.appendChild(document.createTextNode("Used in code examples on: "));
+      pages.forEach(function (page, i) {
+        if (i) p.appendChild(document.createTextNode("; "));
+        var a = p.appendChild(document.createElement("a"));
+        a.href = page.replace(/\.qmd$/, ".html");
+        a.textContent = u.pages[page] || page;
+      });
+      p.appendChild(document.createTextNode("."));
+    });
   }
 
   document.addEventListener("click", function (e) {
