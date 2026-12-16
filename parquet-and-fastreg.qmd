@@ -86,11 +86,11 @@ library(fastreg)
 fastreg changes quickly, and a few things in this guide depend on its version.
 Check yours with `packageVersion("fastreg")` and find its row:
 
-  | Version | Where it comes from | `read_register()` gives you (`class()` starts with) | Reinstall duckplyr and duckdb every session? | Finds a register with no year in its name? |
+  | Version | Where it comes from | `read_register()` gives you (`class()` starts with) | Reinstall duckplyr and duckdb after a server restart? | Finds a register with no year in its name? |
   | ------- | ------------------- | --------------------------------------------------- | -------------------------------------------- | ------------------------------------------ |
   | 0.14.2 or older | CRAN (the Comprehensive R Archive Network, where R packages are published): `install.packages("fastreg")` gives 0.14.1 (December 2026) | `"tbl_duckdb_connection"`: arrow opens the parquet, DuckDB (a database engine that runs inside R) runs the query | No | No: [use the full path](#when-read-register-fails) |
-  | 0.14.3 to 0.15.1 | [GitHub](https://github.com/dp-next/fastreg) | `"prudent_duckplyr_df"`: a duckplyr table (duckplyr is a DuckDB-backed version of dplyr), which also says `"data.frame"` although nothing is fetched yet | Yes: [Log in to DST](log-in-dst.qmd#update-duckplyr) | No: [use the full path](#when-read-register-fails) |
-  | 0.15.2 or newer | [GitHub](https://github.com/dp-next/fastreg) | as 0.14.3 | Yes | Yes |
+  | 0.14.3 to 0.15.1 | [GitHub](https://github.com/dp-next/fastreg) | `"prudent_duckplyr_df"`: a duckplyr table (duckplyr is a DuckDB-backed version of dplyr), which also says `"data.frame"` although nothing is fetched yet | Yes, if the old version is back ([when](#how-often)) | No: [use the full path](#when-read-register-fails) |
+  | 0.15.2 or newer | [GitHub](https://github.com/dp-next/fastreg) | as 0.14.3 | Yes, if the old version is back ([when](#how-often)) | Yes |
 
 Both kinds of table are lazy: nothing is in R until `collect()`. The code in
 this guide is written for 0.14.1, the version `install.packages()` gives you.
@@ -198,7 +198,9 @@ the test printed:
 
 - **Converted with fastreg's `convert()`**: the names are already lower case.
   `convert()` lower-cases every column name when it writes the files
-  ([fastreg: Get started](https://dp-next.github.io/fastreg/articles/fastreg.html)).
+  ([fastreg: Get started](https://dp-next.github.io/fastreg/articles/fastreg.html)),
+  from fastreg 0.6.0 (January 2026, [NEWS](https://dp-next.github.io/fastreg/news/)).
+  Files converted with an older fastreg can have upper-case names.
 - **Converted another way**: lower-case the names before you write the Parquet
   files, while the data is still an ordinary data frame in R, as the [haven and
   arrow example](#convert-a-whole-file) below does with `rename_with(tolower)`.
@@ -215,8 +217,21 @@ the test printed:
   | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
   | Once per project, usually by one person          | Convert the registers from SAS to parquet, if they are not converted already ([Convert SAS files to Parquet](#convert-sas-to-parquet)) |
   | Once (again if `library(fastreg)` stops finding it) | Install fastreg ([step 2](#install-fastreg))                                                                                        |
-  | At the start of every session, on fastreg 0.14.3 or newer | Reinstall duckplyr and duckdb ([Log in to DST](log-in-dst.qmd#update-duckplyr), [versions](#fastreg-versions)) |
+  | At the start of a session, on fastreg 0.14.3 or newer | Check the duckplyr version; reinstall duckplyr and duckdb only if the old version is back (see below) |
   | At the top of every script that reads a register | The `options()` call that tells fastreg where the registers are ([step 3](#fastreg-paths))                                             |
+
+**When to reinstall duckplyr and duckdb:** DST has duckplyr pre-installed, in
+an old version. As far as we know, a newer version you have installed yourself
+is replaced by the old one when the server restarts, not every time you log
+out. DST restarts all servers early every Monday morning ([Working in the
+shared environment, DST's guide
+(PDF)](https://www.dst.dk/ext/1726716513446/0/forskning/Working-in-the-shared-environment-(pdf)--pdf)).
+DST has not confirmed what a restart does to packages, so check rather than
+assume: at the start of a session, run `packageVersion("duckplyr")`, and if it
+shows the old version (fastreg 0.14.3 and newer need 1.2.1 or newer), reinstall
+duckplyr and duckdb ([how, on Log in to DST](log-in-dst.qmd#update-duckplyr)).
+This matters on fastreg 0.14.3 or newer ([versions](#fastreg-versions)) and
+whenever you use duckplyr directly.
 
 If the test read worked, the setup is done. Go on to [Read a register: open,
 filter, select, collect](extraction-step-by-step.qmd).
@@ -429,7 +444,7 @@ folder of parquet files, or with filenames without `part-` - `read_register()`
 cannot see it, no matter how correctly you set the path.
 
 **A register delivered as one file with no year in its name** is a common case
-(the hospital medication register, SMR, is one). `convert()` puts it in a
+(the hospital medication register, SMR, can be one). `convert()` puts it in a
 folder named `year=__HIVE_DEFAULT_PARTITION__`. Before fastreg 0.15.2
 `read_register()` and `list_parquet_datasets()` only look for `year=` followed
 by four digits, so the register is not found ([versions](#fastreg-versions)).

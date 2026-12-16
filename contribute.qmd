@@ -9,8 +9,8 @@ description: "How to contribute to the guide: share recurring problems, methods 
 ---
 
 Use this page if you have code, knowledge or a correction that other register
-researchers could use. It lists what the guide is missing most, and how to send
-it: the feedback box, email or GitHub. "We" are the people who
+researchers could use. It says how to send it (the feedback box, email or
+GitHub) and lists what the guide is missing most. "We" are the people who
 maintain the guide; [About this guide](about.qmd) lists who has contributed so far.
 
 Many researchers have solved the same problems, each in their own project,
@@ -18,96 +18,6 @@ without the code or the experience ever being shared. Two kinds of contribution
 help most: **knowledge** (recurring problems, methods and packages we should
 cover) and **code** (concrete, reusable solutions). Nothing needs to be
 finished: drafts and good pointers help too.
-
-## Share your knowledge
-
-Where do register researchers keep hitting the same things? Point us in the
-right direction:
-
-::: {.grid}
-::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #eef3fb;"}
-#### Recurring problems
-
-Which pitfalls do you meet again and again? Check [DST
-pitfalls](dst-pitfalls.qmd) first; if yours is not there, tell us.
-:::::
-
-::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #eef3fb;"}
-#### Epidemiological methods
-
-Designs, bias and analysis approaches specific to register data - and how to
-explain them simply for beginners.
-:::::
-
-::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #eef3fb;"}
-#### Packages that already exist
-
-Do you know an R package that solves a register problem? Check [Algorithms &
-special packages](packages-overview.qmd) first; if it is not there, tell us and
-we will point to it instead of reinventing it.
-:::::
-:::
-
-### Do you know the "stamdata" register?
-
-The National Centre for Register-based Research (NCRR, Aarhus University) works with an external dataset of that name, and we have no description
-of it. If you know what it contains or how it is obtained, we would like to hear
-from you.
-
-## Share your code
-
-Concrete, reusable solutions. It does not need to be validated - we are happy to
-work on from a draft:
-
-::: {.grid}
-::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;"}
-#### Immigrant status and country of origin
-
-Grouping people by immigrant or descendant status and country of origin, from
-BEF (the population register) or IEPE (DST's register "Indvandrere og
-efterkommere", immigrants and descendants). [Immigrants and
-descendants](immigrants-and-descendants.qmd) covers DST's definitions, and why
-the registers do not hold ethnicity; code that groups people for a real study is
-welcome.
-:::::
-
-::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;"}
-#### Medication and medication use
-
-Exposure measures from LMDB (the prescription register): DDD (defined daily dose), weighted use, PDC (proportion of days covered) and MPR (medication possession ratio), insulin dosing, lag
-time and long-term prescriptions. [Medication (ATC)](medication.qmd)
-explains why dispensings are not intake, but stops short of the code.
-:::::
-
-::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;"}
-#### Family linkage
-
-Linking parents, children and siblings, e.g. to carry exposures or covariates
-across generations. We have a [recipe](family-links.qmd) for parents,
-siblings and adoption - code tested on a real project welcome.
-:::::
-
-::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;"}
-#### Socioeconomic classification
-
-Education, income and employment, following SEPLINE, the national guideline on
-socioeconomic position in register research. [Socioeconomic
-variables](socioeconomic-variables.qmd) has a recipe for each; code validated on
-a real project is welcome.
-:::::
-
-::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;"}
-#### Time-varying variables
-
-Variables that change over follow-up - blood tests, BMI (body mass index), weight. We have a
-[starter page](time-varying.qmd) - worked examples from real projects
-welcome.
-:::::
-
-:::
-
-If you have something else that solves a general problem in register data, get
-in touch as well.
 
 ## How to contribute
 
@@ -151,3 +61,93 @@ A pull request is **only a proposal**: you cannot change the guide directly. We 
 Everything can be done in the browser; you don't need to install git. The pull request form has a checklist and a link to our contributing document, which describe our own local setup. You can leave both: we run the checks. If you prefer email, that's perfectly fine.
 
 </details>
+
+## Knowledge we are missing {#share-your-knowledge}
+
+Where do register researchers keep hitting the same things? Point us in the
+right direction:
+
+::: {.grid}
+::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #eef3fb;"}
+#### Recurring problems
+
+Which pitfalls do you meet again and again? Check [DST
+pitfalls](dst-pitfalls.qmd) first; if yours is not there, tell us.
+:::::
+
+::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #eef3fb;"}
+#### Epidemiological methods
+
+Designs, bias and analysis approaches specific to register data - and how to
+explain them simply for beginners.
+:::::
+
+::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #eef3fb;"}
+#### Packages that already exist
+
+Do you know an R package that solves a register problem? Check [Algorithms &
+special packages](packages-overview.qmd) first; if it is not there, tell us and
+we will point to it instead of reinventing it.
+:::::
+:::
+
+### Do you know the "stamdata" register?
+
+The National Centre for Register-based Research (NCRR, Aarhus University) works with an external dataset of that name, and we have no description
+of it. If you know what it contains or how it is obtained, we would like to hear
+from you.
+
+## Code we are missing {#share-your-code}
+
+Concrete, reusable solutions. It does not need to be validated - we are happy to
+work on from a draft:
+
+::: {.grid}
+::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;"}
+#### Immigrant status and country of origin
+
+Grouping people by immigrant or descendant status and country of origin, from
+BEF (the population register) or IEPE (DST's register "Indvandrere og
+efterkommere", immigrants and descendants). [Immigrants and
+descendants](immigrants-and-descendants.qmd) covers DST's definitions, and why
+the registers do not hold ethnicity; code that groups people for a real study is
+welcome.
+:::::
+
+::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;"}
+#### Medication and medication use
+
+Exposure measures from LMDB (the prescription register): DDD (defined daily dose), weighted use, PDC (proportion of days covered) and MPR (medication possession ratio), insulin dosing, lag
+time and long-term prescriptions. [Prescriptions (LMDB)](medication.qmd)
+explains why dispensings are not intake, but stops short of the code.
+:::::
+
+::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;"}
+#### Family linkage
+
+Linking parents, children and siblings, e.g. to carry exposures or covariates
+across generations. We have a [recipe](family-links.qmd) for parents,
+siblings and adoption - code tested on a real project welcome.
+:::::
+
+::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;"}
+#### Socioeconomic classification
+
+Education, income and employment, following SEPLINE, the national guideline on
+socioeconomic position in register research. [Socioeconomic
+variables](socioeconomic-variables.qmd) has a recipe for each; code validated on
+a real project is welcome.
+:::::
+
+::::: {.g-col-12 .g-col-md-4 style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;"}
+#### Time-varying variables
+
+Variables that change over follow-up - blood tests, BMI (body mass index), weight. We have a
+[starter page](time-varying.qmd) - worked examples from real projects
+welcome.
+:::::
+
+:::
+
+If you have something else that solves a general problem in register data, get
+in touch as well.

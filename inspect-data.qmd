@@ -1,5 +1,5 @@
 ---
-title: "Inspect and understand your data"
+title: "Inspect your data"
 subtitle: "Commands to check what an extract contains: size, columns and types, values, missing values and dates"
 date: last-modified
 pagetitle: "Inspect your register data in R"
@@ -32,6 +32,10 @@ register) fetched into R, with columns such as `pnr` (the person identifier),
 `civst` (marital status).
 To follow along, make it from your own project's BEF. Reading a register by
 name is set up on [Set up register reading](parquet-and-fastreg.qmd).
+The column names are in lower case, as everywhere in the guide. Typed in upper
+case they do not stop with an error: `bef_data$PNR` gives `NULL` with only a
+warning, and the code after it goes wrong without saying why ([Column names in
+lower case](parquet-and-fastreg.qmd#lower-case-names)).
 
 ```r
 library(fastreg) # read_register()
@@ -251,21 +255,15 @@ reported, or does not exist for that person. Most calculation functions return
 NAs"). `is.na(x)` returns `TRUE` for NA values and `FALSE` for everything else.
 :::
 
-**When is NA a problem?** It depends on *which* column is missing:
-
-- **NA in a key variable** (index date, pnr, outcome) is serious - these persons
-  cannot be correctly included in the analysis, and you must decide whether to
-  exclude them.
-- **NA in a covariate** (e.g. income) can often be handled - e.g. with a
-  separate "unknown" category or
-  imputation ([Austin et al. 2021](https://doi.org/10.1016/j.cjca.2020.11.010)).
-- **NA from a join** means the person was not found in the right-hand dataset.
-  What that means depends on the register. In an event register (prescriptions,
-  hospital contacts) no row usually means no event, so `NA` is effectively a
-  "no". In a status register (education, income, employment) no row means the
-  information is unknown for that person, so `NA` is genuinely missing and
-  must not be recoded to "none". Check what a missing row means for each
-  register in your own delivery's documentation (DST's variable descriptions).
+**When is NA a problem?** It depends on the column: `NA` in a key variable
+(index date, `pnr`, outcome) means the person cannot be analysed as they are,
+while `NA` in a covariate (such as income) can often be handled, as shown on
+[Missing data](missing-data.qmd). An `NA` from a join means the person had no
+row in the right-hand table. In an event register (prescriptions, hospital
+contacts) that usually means no event; in a status register (education, income,
+employment) the information is unknown and must not be recoded to "none".
+Check what a missing row means for each register in DST's variable
+descriptions.
 
 Always check `colSums(is.na(data))` immediately after an extraction or a join,
 so you detect unexpected gaps before they propagate silently through the

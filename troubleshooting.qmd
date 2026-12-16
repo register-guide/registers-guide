@@ -126,7 +126,7 @@ When you search, use the line after `!` or `Caused by error:`, not the
 
   | Error message                                    | Typical cause                                                  | Solution                                                                                        |
   | ------------------------------------------------ | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-  | `Can't select columns that don't exist` / ``Column `pnr` doesn't exist`` (from `select()`), or `object 'pnr' not found` (from `filter()` or `mutate()`; on a `read_register()` table from fastreg 0.14.2 or older: ``Object `pnr` not found``) | The column is called `PNR`: the Parquet files have upper-case names. This happens with data not converted with fastreg, or converted with a fastreg older than 0.6.0: from 0.6.0 fastreg writes column names in lower case ([NEWS](https://dp-next.github.io/fastreg/news/)) | Check with `colnames()`. Lower-case the names when the files are written ([how](parquet-and-fastreg.qmd#lower-case-names)), or, for files you cannot rewrite, add `%>% rename_all(tolower)` right after you open the data - see [pitfall 3](dst-pitfalls.qmd#tolower)  |
+  | `Can't select columns that don't exist` / ``Column `pnr` doesn't exist`` (from `select()`), or `object 'pnr' not found` (from `filter()` or `mutate()`; on a `read_register()` table from fastreg 0.14.2 or older: ``Object `pnr` not found``) | The column is called `PNR`: the Parquet files have upper-case names | Check with `colnames()`, then see [Column names in lower case](parquet-and-fastreg.qmd#lower-case-names) |
   | `Error: object 'my_list' not found`              | `my_list` was never created in this session (not run, or misspelt) | Run the line that creates it; check the name with `ls()`. `!!` does not fix this - see [pitfall 8](dst-pitfalls.qmd#bang-bang) for what `!!` is for |
   | `Error: could not find function "read_register"` | `library(fastreg)` missing                                     | Add `library(fastreg)` at the top of the script                                                 |
   | `read_register()` stops with `` `values` must have at least one element ``, `` `name` must be one of ... `` or `Can't set the ... path without a project ID` | fastreg cannot find the register: the `options()` call has not been run, a path in it is wrong, or the register is not laid out as fastreg expects | See [If the test fails](parquet-and-fastreg.qmd#test-fails) on Set up register reading |
@@ -155,7 +155,7 @@ a finding: "no patients were exposed". Two ways to produce it:
 
 - **A pattern longer than the column:** `atc2` in LMDB (Lægemiddeldatabasen, the prescription register) holds three characters,
   so `grepl("N02A", atc2)` compares four characters against three and matches
-  nothing. See [Medication (ATC)](medication.qmd#atc-columns).
+  nothing. See [Prescriptions (LMDB)](medication.qmd#atc-columns).
 - **A type mismatch in a join or filter:** a join on a character `pnr` (the pseudonymised person ID) and a
   numeric one fails in dplyr, duckplyr and arrow (dplyr 1.2, duckplyr 1.2,
   arrow 23 and duckdb 1.5, checked December 2026; see the table above). A
@@ -292,7 +292,7 @@ so treat it as help with syntax, not as a notebook.
 
 - [DST pitfalls](dst-pitfalls.qmd): the traps where the code runs and the answer
   is quietly wrong
-- [Inspect and understand your data](inspect-data.qmd): checking structure,
+- [Inspect your data](inspect-data.qmd): checking structure,
   types and distributions before you analyse
 - [Learning resources](learning-resources.qmd): courses and books, if the
   problem is that you want to understand R better
