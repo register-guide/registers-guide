@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Compute the Nordic Multimorbidity Index (NMI) in R from LPR diagnoses and LMDB prescriptions: a validated score that predicts 5-year mortality.">
 
 <title>NMI - Nordic Multimorbidity Index – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -142,7 +142,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -245,7 +245,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -649,7 +649,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./extract-variables.html">Data by subject</a></li><li class="breadcrumb-item"><a href="./nmi.html">Mortality-risk score (NMI)</a></li></ol></nav>
 <div class="quarto-title">
 <h1 class="title">NMI - Nordic Multimorbidity Index</h1>
-<p class="subtitle lead">Compute a 5-year mortality-risk score for your cohort from LPR (the National Patient Register) diagnoses and LMDB (the prescription register) prescriptions</p>
+<p class="subtitle lead">Mortality-risk score: compute a 5-year score for your cohort from LPR (the National Patient Register) diagnoses and LMDB (the prescription register) prescriptions</p>
 </div>
 
 <div>
@@ -665,7 +665,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -712,7 +712,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="r-implementation" class="level2">
 <h2 class="anchored" data-anchor-id="r-implementation">R implementation</h2>
-<p>There is no official R package; the University of Southern Denmark (SDU) publishes a <a href="https://pharmacoepi.sdu.dk/nmi/">Stata implementation</a>. The R version below runs in two steps: extract, then compute. These code examples are based on Pernille Errebo Tonnesen’s translation of the SDU Stata code to R.</p>
+<p>There is no official R package; the University of Southern Denmark (SDU) publishes a <a href="https://pharmacoepi.sdu.dk/nmi/">Stata implementation</a>. The R version below runs in two steps: extract, then compute. These code examples are based on Pernille Errebo Tønnesen’s translation of the SDU Stata code to R.</p>
 <section id="extract-diagnoses-and-prescriptions" class="level3">
 <h3 class="anchored" data-anchor-id="extract-diagnoses-and-prescriptions">1. Extract diagnoses and prescriptions</h3>
 <div class="callout callout-style-simple callout-important">
@@ -725,7 +725,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li><strong>Diagnoses:</strong> a 5-year lookback before index, from both LPR2 (somatic and psychiatric; Statistics Denmark’s (DST’s) files end 31 March 2019) and LPR3 (from February or March 2019, depending on region; <a href="./understand-lpr.html#lpr-is-split-into-two-periods">Understand LPR</a>). <code>get_lpr_diagnoses()</code> reads all of them. A somatic-only pull (e.g.&nbsp;<code>lpr_adm</code> alone) misses every LPR2 diagnosis made in psychiatric departments, which are kept in separate tables (<a href="./understand-lpr.html#psychiatry">Understand LPR</a>), and so part of the dementia (F00-F03), alcohol (F10) and tobacco (F17) predictors. The article used primary and secondary ICD-10 (International Classification of Diseases, 10th revision) diagnoses, and the example below does the same (types A and B). If you add more types, report it.</li>
 <li><strong>Prescriptions (ATC, Anatomical Therapeutic Chemical classification codes):</strong> a 6-month lookback before index, from LMDB. Only that window, not the whole register.</li>
-<li><strong>Index dates:</strong> both windows must lie inside the registers. LPR has outpatient, emergency and psychiatric contacts only from 1995 (<a href="./understand-lpr.html#lpr-is-split-into-two-periods">Understand LPR</a>), and LMDB starts in 1995 (<a href="./medication.html#coverage">What LMDB covers</a>). An index date before about 2000 therefore gets an incomplete window and can get a score that is too low, with no error. The weights were estimated in a cohort followed from 2013 to 2018 (Kristensen et al.&nbsp;2022, abstract), so on LPR2 data, before LPR3 started in 2019.</li>
+<li><strong>Index dates:</strong> both windows must lie inside the registers. LPR has outpatient, emergency and psychiatric contacts only from 1995 (<a href="./understand-lpr.html#lpr-is-split-into-two-periods">Understand LPR</a>), and LMDB starts in 1995 (<a href="./medication.html#coverage">What LMDB covers</a>). An index date before about 2000 therefore gets an incomplete window and can get a score that is too low, with no error. The weights were estimated in a cohort followed from 2013 to 2018 (Kristensen et al.&nbsp;2022, abstract), so on LPR2 data, before LPR3 started in 2019. The paper’s validation cohort, followed from 2007 to 2012, and its new-user cohorts (entry 2004 to 2013, followed for 5 years) were also on LPR2 data (abstract and Methods, Population), so the paper does not show how the weights perform on LPR3 data.</li>
 </ul>
 </div>
 </div>

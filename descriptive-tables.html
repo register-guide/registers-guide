@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-10">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Build a Table 1 of baseline characteristics with gtsummary in R and export it to Excel, Word or CSV for output control.">
 
 <title>Descriptive tables (Table 1) – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -142,7 +142,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -245,7 +245,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -632,9 +632,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#starting-point" id="toc-starting-point" class="nav-link active" data-scroll-target="#starting-point">Starting point</a></li>
   <li><a href="#example" id="toc-example" class="nav-link" data-scroll-target="#example">Build the table with <code>tbl_summary()</code></a></li>
-  <li><a href="#crude-rate" id="toc-crude-rate" class="nav-link" data-scroll-target="#crude-rate">Crude incidence rate</a></li>
   <li><a href="#export-the-table-for-output-control" id="toc-export-the-table-for-output-control" class="nav-link" data-scroll-target="#export-the-table-for-output-control">Export the table (for output control)</a></li>
   <li><a href="#alternative-package" id="toc-alternative-package" class="nav-link" data-scroll-target="#alternative-package">Alternative package</a></li>
+  <li><a href="#crude-rate" id="toc-crude-rate" class="nav-link" data-scroll-target="#crude-rate">Crude incidence rate</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/register-guide/registers-guide/edit/main/descriptive-tables.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/register-guide/registers-guide/blob/main/descriptive-tables.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/register-guide/registers-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -660,7 +660,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -734,10 +734,6 @@ Should you add p-values?
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_p</span>()            <span class="co"># ... and add a column of p-values</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </section>
-<section id="crude-rate" class="level2">
-<h2 class="anchored" data-anchor-id="crude-rate">Crude incidence rate</h2>
-<p>Register papers often report the crude incidence rate per exposure group (events per 1000 person-years) alongside Table 1. The code, with an exact 95% confidence interval, is on <a href="./rates-poisson.html#crude-rate">Rates and rate ratios (Poisson)</a>.</p>
-</section>
 <section id="export-the-table-for-output-control" class="level2">
 <h2 class="anchored" data-anchor-id="export-the-table-for-output-control">Export the table (for output control)</h2>
 <p>Anything leaving DST must go through output control, and the rules are on <a href="./export.html">Output control and export</a>. Before you write the file, check three things in the table:</p>
@@ -780,6 +776,10 @@ Should you add p-values?
 <section id="alternative-package" class="level2">
 <h2 class="anchored" data-anchor-id="alternative-package">Alternative package</h2>
 <p><code>finalfit::summary_factorlist()</code> builds a similar baseline table and is popular in epidemiology. <code>gtsummary</code> is used here because exporting to Excel and Word is straightforward.</p>
+</section>
+<section id="crude-rate" class="level2">
+<h2 class="anchored" data-anchor-id="crude-rate">Crude incidence rate</h2>
+<p>Register papers often report the crude incidence rate per exposure group (events per 1000 person-years) alongside Table 1. The code, with an exact 95% confidence interval, is on <a href="./rates-poisson.html#crude-rate">Rates and rate ratios (Poisson)</a>.</p>
 <div class="callout callout-style-simple callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">

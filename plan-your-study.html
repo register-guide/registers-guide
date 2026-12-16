@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Plan a register-based study before coding: research question, which Danish registers cover exposure and outcome, covariates from a DAG, comparator cohort.">
 
 <title>Plan a Danish register-based study – Register Guide</title>
@@ -49,7 +49,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -112,7 +112,7 @@ ul.task-list li input[type="checkbox"] {
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -215,7 +215,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -641,7 +641,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -714,7 +714,7 @@ Case-control or cohort: what is the difference?
 <p>These five terms are used throughout the guide.</p>
 <section id="cohort" class="level3">
 <h3 class="anchored" data-anchor-id="cohort">Cohort</h3>
-<p>A group of people followed over time because they share a particular characteristic at a particular point in time. Example: all patients who underwent bariatric surgery in the period 2010–2024.</p>
+<p>A group of people followed over time because they share a particular characteristic at a particular point in time. Example: all patients who underwent bariatric surgery in the period 2010–2022.</p>
 </section>
 <section id="index-date" class="level3">
 <h3 class="anchored" data-anchor-id="index-date">Index date</h3>
@@ -756,7 +756,7 @@ Case-control or cohort: what is the difference?
 <tbody>
 <tr class="odd">
 <td>Who is my population?</td>
-<td>Adults with bariatric surgery 2010–2024, and matched comparators from the general population</td>
+<td>Adults with bariatric surgery 2010–2022, and matched comparators from the general population</td>
 </tr>
 <tr class="even">
 <td>Who is eligible at index?</td>
@@ -785,6 +785,7 @@ Case-control or cohort: what is the difference?
 </tbody>
 </table>
 <p>Make sure follow-up starts at the same moment eligibility and exposure are decided. When those drift apart you get <a href="./dst-pitfalls.html#immortal-time-bias">immortal time bias</a>. <a href="./build-study-population.html#step-4">Build your study population</a> shows how to apply the eligibility rules on the index date.</p>
+<p><span id="baseline-before-index"></span> A baseline covariate counts only events strictly before the index date (<code>&lt; index_date</code>, not <code>&lt;=</code>). A prescription or diagnosis on the index day is often the exposure itself, so it does not describe the person before follow-up starts. The code examples in the guide use <code>&lt;</code> for every diagnosis and prescription covariate. Status variables, such as a snapshot from BEF (the Population Register), take the row that applies on the index date (<a href="./dst-pitfalls.html#bef-row-at-date">which row applies on a date</a>).</p>
 <p>Death ends follow-up, but for any outcome other than death from all causes it is a competing event, not ordinary censoring: a person who has died cannot get the outcome later. Decide now whether you estimate a cause-specific hazard ratio (does the exposure change the rate of the outcome?) or an absolute risk (the cumulative incidence), see <a href="./time-to-event.html#competing-risks">Competing risks</a>.</p>
 </section>
 <section id="which-registers-cover-what" class="level2">
@@ -892,7 +893,6 @@ Figure&nbsp;1: DAG of surgery → hip fracture with a confounder (age), a mediat
 </div>
 <div class="callout-body-container callout-body">
 <ul>
-<li><a href="https://pll.harvard.edu/course/causal-diagrams-draw-your-assumptions-your-conclusions">Causal Diagrams: Draw Your Assumptions Before Your Conclusions</a>: free HarvardX course by Miguel Hernán.</li>
 <li><a href="https://miguelhernan.org/whatifbook">Hernán &amp; Robins, <em>Causal Inference: What If</em></a>: the textbook (free PDF), also in <a href="./learning-resources.html">Learning resources</a>.</li>
 </ul>
 </div>
@@ -921,7 +921,7 @@ Figure&nbsp;1: DAG of surgery → hip fracture with a confounder (age), a mediat
 <summary>
 Example study (illustration only): overview for the hip fracture study
 </summary>
-<pre><code>Population:   Adults who have undergone bariatric surgery, 2010–2024, identified by
+<pre><code>Population:   Adults who have undergone bariatric surgery, 2010–2022, identified by
               SKS procedure codes in LPR: lpr_sksopr (LPR2, to 31 March 2019) and
               lpr_a_procregistrering (LPR3, from February or March 2019)
               Matched comparators from the Population Register (BEF)
@@ -938,7 +938,7 @@ Covariates:   Age and sex (BEF)
 End of follow-up:
               Death (DOD): a competing event, not ordinary censoring
               Emigration (VNDS): censoring
-              End of study period (31 Dec 2024): censoring</code></pre>
+              End of study period (31 Dec 2022): censoring</code></pre>
 <p>SKS is the Danish health care classification that holds the procedure codes (<a href="./procedures.html#sks-codes">SKS codes</a>). <code>lpr_sksopr</code> and <code>lpr_a_procregistrering</code> are the LPR procedure tables before and after the 2019 change (<a href="./understand-lpr.html#lpr-is-split-into-two-periods">Understand LPR</a>). FAIK holds income per family, so you reach it from a person through <code>familie_id</code>, the family key in BEF.</p>
 </details>
 </section>

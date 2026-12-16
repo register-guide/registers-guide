@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-10">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="What may leave Statistics Denmark (DST): aggregated tables, figures and model results. The small-cell rule (3 or 5), hidden-cell back-calculation, how the upload works and a checklist.">
 
 <title>Output control and export of results from DST – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -142,7 +142,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -245,7 +245,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -665,7 +665,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -722,6 +722,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>In English: at least 3 observations per table cell; for some registers the requirement can be stricter, for example at least 5; if so, it is shown in DDV App (DDV is Danmarks Datavindue at DST) when you order the data. Check there which rule applies to your project.</p>
 <p>The rule applies at the finest level of the table: if you cross two variables, every cell of the cross-tabulation must hold the minimum. DST also says the number is a guide and the responsibility is yours: if you doubt that 3 (or 5) is enough to keep people anonymous, aggregate further.</p>
 <p>This page uses 5 throughout, because it is the safe side of both rules. If your project is on the baseline of 3, nothing here breaks: you are reporting more conservatively than required.</p>
+<p>For economic variables in business data (turnover, for example), DST also applies a dominance rule: a cell must be suppressed if the largest one or two companies make up 85 % or more of its value (Danish rules page; PDF p.&nbsp;10); this guide builds on person registers, where the count rule above applies.</p>
 </section>
 <section id="back-calculation" class="level2">
 <h2 class="anchored" data-anchor-id="back-calculation">A hidden number must not be possible to work out</h2>

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-11">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Variable names for common Danish registers at Statistics Denmark (DST): BEF, DOD, DODSAARS, VNDS, LPR2, LPR3, SKS procedures, MFR, LMDB, UDDA, UDDF, FAIK, IND, AKM and the DRG registers.">
 
 <title>Overview of Danish registers at DST – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -142,7 +142,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -245,7 +245,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -711,7 +711,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 11, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -730,7 +730,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>A starting point, not an authority.</strong> This page can be out of date or simply wrong, and your own delivery may differ from it. Verify against your files with <code>colnames()</code> (see <a href="./inspect-data.html">Inspect and understand your data</a>) before you rely on anything here. Found a mistake? <a href="https://github.com/register-guide/registers-guide/issues">Open an issue</a> or use the feedback box on this page. Corrections are welcome.</p>
+<p><strong>A starting point, not an authority.</strong> This page can be out of date or simply wrong, and your own delivery may differ from it. Verify against your files with <code>colnames()</code> (see <a href="./inspect-data.html">Inspect your data</a>) before you rely on anything here. Found a mistake? <a href="https://github.com/register-guide/registers-guide/issues">Open an issue</a> or use the feedback box on this page. Corrections are welcome.</p>
 </div>
 </div>
 </div>
@@ -1047,7 +1047,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p><strong>Holds</strong> says in one line what a study finds in the register: read down that column if you know what you need but not what the register is called. Click a register’s name to go to its section, with every column, what is worth knowing about them and a link to the register’s own documentation. The <strong>Often used</strong> column is the handful of columns most studies reach for, not the full list. Click a column’s name to read what the guide says about that one column; a column with nothing of its own to note leads to the section that covers its register. SMR is explained on <a href="./hospital-medication.html">Hospital medication</a>, so its name leads there instead.</p>
+<p><strong>Holds</strong> says in one line what a study finds in the register: read down that column if you know what you need but not what the register is called. Click a register’s name to go to its section, with every column, what is worth knowing about them and a link to the register’s own documentation. The <strong>Often used</strong> column is the handful of columns most studies reach for, not the full list. Click a column’s name to read what the guide says about that one column; a column with nothing of its own to note leads to the section that covers its register. SMR is explained on <a href="./hospital-medication.html">Medicine given in hospital (SMR)</a>, so its name leads there instead.</p>
 <details>
 <summary>
 Where this comes from, and why it can still be wrong
@@ -4788,7 +4788,7 @@ Before 1995: inpatients only, and ICD-8
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>If you forget to query the psychiatric registers</strong> for the period 1995-2019, you miss all dementia diagnoses (F00-F03) recorded at geriatric psychiatry outpatient clinics and memory clinics. Those patients will appear dementia-free and remain in the cohort as false negatives.</p>
+<p><strong>If you forget to query the psychiatric registers</strong> for the period 1995-2019, you miss the dementia diagnoses (F00-F03) made in psychiatry, for example at geriatric psychiatry outpatient clinics. Those patients will appear dementia-free and remain in the cohort as false negatives.</p>
 </div>
 </div>
 </div>
@@ -7017,7 +7017,7 @@ Value sets for the coded columns (3)
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Filtering on <code>atc2</code> fails silently.</strong> The level columns are shorter than the full code: <code>atc2</code> holds three characters, so <code>grepl("N02A", atc2)</code> matches nothing and returns zero rows without an error. Filter on <code>atc</code> and keep the level columns for grouping. Details, and a check you can run on your own extract, are in <a href="./medication.html#atc-columns">Medication (ATC)</a>.</p>
+<p><strong>Filtering on <code>atc2</code> fails silently.</strong> The level columns are shorter than the full code: <code>atc2</code> holds three characters, so <code>grepl("N02A", atc2)</code> matches nothing and returns zero rows without an error. Filter on <code>atc</code> and keep the level columns for grouping. Details, and a check you can run on your own extract, are in <a href="./medication.html#atc-columns">Prescriptions (LMDB)</a>.</p>
 </div>
 </div>
 </div>
@@ -7025,7 +7025,7 @@ Value sets for the coded columns (3)
 <summary>
 Data quality of <code>indo</code> and <code>doso</code>
 </summary>
-<p><code>indo</code> (indication code, from 1 April 2004) is recorded only when the doctor picks an indication from the drop-down menu in the electronic prescription; typed as free text, it is not carried over (<a href="https://doi.org/10.1097/EDE.0000000000001666">Harbi &amp; Pottegård 2024</a>, pp.&nbsp;1-2). It is therefore missing on about 12-18% of prescriptions (more before 1 October 2017) and is often nonspecific. The dosage code <code>doso</code>, also from 1 April 2004, was recorded on 0.06% of the prescriptions in Harbi &amp; Pottegård’s sample from February 2019 and 2020 (p.&nbsp;2), while Sundhedsdatastyrelsen’s <a href="https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=14">documentation</a> gives about 57% filled in 2012. See <a href="./medication.html">Medication (ATC)</a> for how to handle this.</p>
+<p><code>indo</code> (indication code, from 1 April 2004) is recorded only when the doctor picks an indication from the drop-down menu in the electronic prescription; typed as free text, it is not carried over (<a href="https://doi.org/10.1097/EDE.0000000000001666">Harbi &amp; Pottegård 2024</a>, pp.&nbsp;1-2). It is therefore missing on about 12-18% of prescriptions (more before 1 October 2017) and is often nonspecific. The dosage code <code>doso</code>, also from 1 April 2004, was recorded on 0.06% of the prescriptions in Harbi &amp; Pottegård’s sample from February 2019 and 2020 (p.&nbsp;2), while Sundhedsdatastyrelsen’s <a href="https://www.esundhed.dk/Dokumentation/DocumentationExtended?id=14">documentation</a> gives about 57% filled in 2012. See <a href="./medication.html">Prescriptions (LMDB)</a> for how to handle this.</p>
 </details>
 </section>
 <section id="socioeconomic" class="level2">

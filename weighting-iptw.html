@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="IPTW in R: inverse probability weights against confounding (WeightIt, cobalt), balance checks and robust standard errors, plus when censoring weights (IPCW) apply.">
 
 <title>IPTW in R: inverse probability weighting (and when IPCW applies) – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -142,7 +142,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -245,7 +245,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -662,7 +662,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -675,7 +675,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>Use this page when you want to control confounding by weighting instead of matching or regression adjustment (inverse probability of treatment weighting, IPTW), or to correct for people whose outcome you do not observe (inverse probability of censoring weighting, IPCW). You end with a weighted estimate, a balance check and robust standard errors. Part 1 (IPTW) has the code; Part 2 (IPCW) explains when censoring weights apply and where to read more.</p>
-<p><strong>Before this page:</strong> <code>path/to/analysis.rds</code> (<a href="./joins.html">Join extracts and define follow-up</a>), built from an <strong>unmatched</strong> cohort: the exposed plus every eligible unexposed person, each with an index date (<a href="./comparison-cohort.html#without-matching-an-unmatched-comparison-group">Comparison cohort: without matching</a>; the guide has no worked code for that route yet). A matched cohort is already balanced on the matching factors; do not weight it.</p>
+<p><strong>Before this page:</strong> <code>path/to/analysis.rds</code> (<a href="./joins.html">Join extracts and define follow-up</a>), built from an <strong>unmatched</strong> cohort: the exposed plus every eligible unexposed person, each with an index date (<a href="./comparison-cohort.html#without-matching-an-unmatched-comparison-group">Comparison cohort: without matching</a>; the guide has no worked code for that route yet). With a matched cohort, do not use this page to redo the matching; adjust for the confounders you did not match on in the outcome model.</p>
 <p><strong>IP weighting</strong> (inverse probability weighting) is one technique with two applications. You model the probability of whatever skews the comparison and weight each person by its <strong>inverse</strong>. This creates a <strong>pseudo-population</strong> in which the skew is gone:</p>
 <ul>
 <li><strong>IPTW</strong> (treatment weighting) against <strong>confounding</strong>: weight by the probability of being <em>exposed</em>.</li>

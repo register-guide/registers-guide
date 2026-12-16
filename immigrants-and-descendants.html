@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Statistics Denmark’s definitions of persons of Danish origin, immigrants and descendants (IE_TYPE), country of origin (OPR_LAND), the Western and non-Western grouping, and the limits of these variables in register studies.">
 
 <title>Immigrants, descendants and country of origin in Danish registers – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -142,7 +142,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -245,7 +245,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -666,7 +666,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -851,7 +851,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="count" class="level2">
 <h2 class="anchored" data-anchor-id="count">Count the groups in your cohort</h2>
 <p>Check by eye on your own data before you build on it. The sketch reads the BEF status on the index date: the snapshot with the latest <code>referencetid</code> on or before it, the guide’s rule for any BEF status on a date (<a href="./dst-pitfalls.html#bef-row-at-date">Which BEF row applies on a date</a>). It does not use the year before index, as the <a href="./socioeconomic-variables.html#row-id">socioeconomic recipes</a> do: origin is not measured over a year, and the year before would leave out everyone who came to Denmark, or was born, during the index year.</p>
-<p>Someone who arrived shortly before index may still have no snapshot: BEF counts the population on fixed dates, once a year before 2008 and every quarter from 2008 (<a href="https://www.dst.dk/extranet/ForskningVariabellister/BEF%20-%20Befolkningen.html">DST’s variable list for BEF</a>). For them the sketch takes the first snapshot within a year (366 days) after index, as SEPLINE suggests a nearby year when the index year is missing (<a href="https://doi.org/10.2147/CLEP.S520772">Hjorth et al. 2025</a>). Origin can change (see <a href="#limitations">Limitations</a>), so the sketch counts how many statuses it took after index, and you report that number. It keeps unknown as its own category, as on the <a href="./socioeconomic-variables.html#missing">socioeconomic variables page</a>, and keeps people with no BEF row in that window apart from DST’s own unknown.</p>
+<p>Someone who arrived shortly before index may still have no snapshot: BEF counts the population on fixed dates, once a year before 2008 and every quarter from 2008 (<a href="https://www.dst.dk/extranet/ForskningVariabellister/BEF%20-%20Befolkningen.html">DST’s variable list for BEF</a>). For them the sketch takes the first snapshot within a year (366 days) after index, as SEPLINE suggests a nearby year when the index year is missing (<a href="https://doi.org/10.2147/CLEP.S520772">Hjorth et al. 2025</a>). Before 2008 a year is often not enough. The status then exists only for people who lived in Denmark the whole calendar year (<a href="#limitations">Limitations</a>), so someone who arrived in mid-1995, with an index date soon after, first has a status in the December 1996 snapshot, more than 366 days later. They stay “Not in BEF”, or “Missing” if their 1995 row has no status. Origin can change (see <a href="#limitations">Limitations</a>), so the sketch counts how many statuses it took after index, and you report that number. It keeps unknown as its own category, as on the <a href="./socioeconomic-variables.html#missing">socioeconomic variables page</a>, and keeps people with no BEF row in that window apart from DST’s own unknown.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># select, semi_join, distinct, collect, inner_join, mutate, filter, group_by, slice_min, ungroup, left_join, case_when, count</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>

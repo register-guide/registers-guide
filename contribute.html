@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-10">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="How to contribute to the guide: share recurring problems, methods and reusable R code for Danish register research, by email or as a pull request on GitHub.">
 
 <title>Contribute code and knowledge – Register Guide</title>
@@ -49,7 +49,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -107,7 +107,7 @@ ul.task-list li input[type="checkbox"] {
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -210,7 +210,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -595,12 +595,12 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#share-your-knowledge" id="toc-share-your-knowledge" class="nav-link active" data-scroll-target="#share-your-knowledge">Share your knowledge</a>
+  <li><a href="#how-to-contribute" id="toc-how-to-contribute" class="nav-link active" data-scroll-target="#how-to-contribute">How to contribute</a></li>
+  <li><a href="#share-your-knowledge" id="toc-share-your-knowledge" class="nav-link" data-scroll-target="#share-your-knowledge">Knowledge we are missing</a>
   <ul class="collapse">
   <li><a href="#do-you-know-the-stamdata-register" id="toc-do-you-know-the-stamdata-register" class="nav-link" data-scroll-target="#do-you-know-the-stamdata-register">Do you know the “stamdata” register?</a></li>
   </ul></li>
-  <li><a href="#share-your-code" id="toc-share-your-code" class="nav-link" data-scroll-target="#share-your-code">Share your code</a></li>
-  <li><a href="#how-to-contribute" id="toc-how-to-contribute" class="nav-link" data-scroll-target="#how-to-contribute">How to contribute</a></li>
+  <li><a href="#share-your-code" id="toc-share-your-code" class="nav-link" data-scroll-target="#share-your-code">Code we are missing</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/register-guide/registers-guide/edit/main/contribute.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/register-guide/registers-guide/blob/main/contribute.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/register-guide/registers-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -626,7 +626,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -638,57 +638,8 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Use this page if you have code, knowledge or a correction that other register researchers could use. It lists what the guide is missing most, and how to send it: the feedback box, email or GitHub. “We” are the people who maintain the guide; <a href="./about.html">About this guide</a> lists who has contributed so far.</p>
+<p>Use this page if you have code, knowledge or a correction that other register researchers could use. It says how to send it (the feedback box, email or GitHub) and lists what the guide is missing most. “We” are the people who maintain the guide; <a href="./about.html">About this guide</a> lists who has contributed so far.</p>
 <p>Many researchers have solved the same problems, each in their own project, without the code or the experience ever being shared. Two kinds of contribution help most: <strong>knowledge</strong> (recurring problems, methods and packages we should cover) and <strong>code</strong> (concrete, reusable solutions). Nothing needs to be finished: drafts and good pointers help too.</p>
-<section id="share-your-knowledge" class="level2">
-<h2 class="anchored" data-anchor-id="share-your-knowledge">Share your knowledge</h2>
-<p>Where do register researchers keep hitting the same things? Point us in the right direction:</p>
-<div class="grid">
-<section id="recurring-problems" class="level4 g-col-12 g-col-md-4" style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #eef3fb;">
-<h4 class="anchored" data-anchor-id="recurring-problems">Recurring problems</h4>
-<p>Which pitfalls do you meet again and again? Check <a href="./dst-pitfalls.html">DST pitfalls</a> first; if yours is not there, tell us.</p>
-</section>
-<section id="epidemiological-methods" class="level4 g-col-12 g-col-md-4" style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #eef3fb;">
-<h4 class="anchored" data-anchor-id="epidemiological-methods">Epidemiological methods</h4>
-<p>Designs, bias and analysis approaches specific to register data - and how to explain them simply for beginners.</p>
-</section>
-<section id="packages-that-already-exist" class="level4 g-col-12 g-col-md-4" style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #eef3fb;">
-<h4 class="anchored" data-anchor-id="packages-that-already-exist">Packages that already exist</h4>
-<p>Do you know an R package that solves a register problem? Check <a href="./packages-overview.html">Algorithms &amp; special packages</a> first; if it is not there, tell us and we will point to it instead of reinventing it.</p>
-</section>
-</div>
-<section id="do-you-know-the-stamdata-register" class="level3">
-<h3 class="anchored" data-anchor-id="do-you-know-the-stamdata-register">Do you know the “stamdata” register?</h3>
-<p>The National Centre for Register-based Research (NCRR, Aarhus University) works with an external dataset of that name, and we have no description of it. If you know what it contains or how it is obtained, we would like to hear from you.</p>
-</section>
-</section>
-<section id="share-your-code" class="level2">
-<h2 class="anchored" data-anchor-id="share-your-code">Share your code</h2>
-<p>Concrete, reusable solutions. It does not need to be validated - we are happy to work on from a draft:</p>
-<div class="grid">
-<section id="immigrant-status-and-country-of-origin" class="level4 g-col-12 g-col-md-4" style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;">
-<h4 class="anchored" data-anchor-id="immigrant-status-and-country-of-origin">Immigrant status and country of origin</h4>
-<p>Grouping people by immigrant or descendant status and country of origin, from BEF (the population register) or IEPE (DST’s register “Indvandrere og efterkommere”, immigrants and descendants). <a href="./immigrants-and-descendants.html">Immigrants and descendants</a> covers DST’s definitions, and why the registers do not hold ethnicity; code that groups people for a real study is welcome.</p>
-</section>
-<section id="medication-and-medication-use" class="level4 g-col-12 g-col-md-4" style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;">
-<h4 class="anchored" data-anchor-id="medication-and-medication-use">Medication and medication use</h4>
-<p>Exposure measures from LMDB (the prescription register): DDD (defined daily dose), weighted use, PDC (proportion of days covered) and MPR (medication possession ratio), insulin dosing, lag time and long-term prescriptions. <a href="./medication.html">Medication (ATC)</a> explains why dispensings are not intake, but stops short of the code.</p>
-</section>
-<section id="family-linkage" class="level4 g-col-12 g-col-md-4" style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;">
-<h4 class="anchored" data-anchor-id="family-linkage">Family linkage</h4>
-<p>Linking parents, children and siblings, e.g.&nbsp;to carry exposures or covariates across generations. We have a <a href="./family-links.html">recipe</a> for parents, siblings and adoption - code tested on a real project welcome.</p>
-</section>
-<section id="socioeconomic-classification" class="level4 g-col-12 g-col-md-4" style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;">
-<h4 class="anchored" data-anchor-id="socioeconomic-classification">Socioeconomic classification</h4>
-<p>Education, income and employment, following SEPLINE, the national guideline on socioeconomic position in register research. <a href="./socioeconomic-variables.html">Socioeconomic variables</a> has a recipe for each; code validated on a real project is welcome.</p>
-</section>
-<section id="time-varying-variables" class="level4 g-col-12 g-col-md-4" style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;">
-<h4 class="anchored" data-anchor-id="time-varying-variables">Time-varying variables</h4>
-<p>Variables that change over follow-up - blood tests, BMI (body mass index), weight. We have a <a href="./time-varying.html">starter page</a> - worked examples from real projects welcome.</p>
-</section>
-</div>
-<p>If you have something else that solves a general problem in register data, get in touch as well.</p>
-</section>
 <section id="how-to-contribute" class="level2">
 <h2 class="anchored" data-anchor-id="how-to-contribute">How to contribute</h2>
 <div class="callout callout-style-simple callout-important callout-titled">
@@ -728,6 +679,55 @@ How do I send a pull request? (step by step)
 </ol>
 <p>Everything can be done in the browser; you don’t need to install git. The pull request form has a checklist and a link to our contributing document, which describe our own local setup. You can leave both: we run the checks. If you prefer email, that’s perfectly fine.</p>
 </details>
+</section>
+<section id="share-your-knowledge" class="level2">
+<h2 class="anchored" data-anchor-id="share-your-knowledge">Knowledge we are missing</h2>
+<p>Where do register researchers keep hitting the same things? Point us in the right direction:</p>
+<div class="grid">
+<section id="recurring-problems" class="level4 g-col-12 g-col-md-4" style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #eef3fb;">
+<h4 class="anchored" data-anchor-id="recurring-problems">Recurring problems</h4>
+<p>Which pitfalls do you meet again and again? Check <a href="./dst-pitfalls.html">DST pitfalls</a> first; if yours is not there, tell us.</p>
+</section>
+<section id="epidemiological-methods" class="level4 g-col-12 g-col-md-4" style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #eef3fb;">
+<h4 class="anchored" data-anchor-id="epidemiological-methods">Epidemiological methods</h4>
+<p>Designs, bias and analysis approaches specific to register data - and how to explain them simply for beginners.</p>
+</section>
+<section id="packages-that-already-exist" class="level4 g-col-12 g-col-md-4" style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #eef3fb;">
+<h4 class="anchored" data-anchor-id="packages-that-already-exist">Packages that already exist</h4>
+<p>Do you know an R package that solves a register problem? Check <a href="./packages-overview.html">Algorithms &amp; special packages</a> first; if it is not there, tell us and we will point to it instead of reinventing it.</p>
+</section>
+</div>
+<section id="do-you-know-the-stamdata-register" class="level3">
+<h3 class="anchored" data-anchor-id="do-you-know-the-stamdata-register">Do you know the “stamdata” register?</h3>
+<p>The National Centre for Register-based Research (NCRR, Aarhus University) works with an external dataset of that name, and we have no description of it. If you know what it contains or how it is obtained, we would like to hear from you.</p>
+</section>
+</section>
+<section id="share-your-code" class="level2">
+<h2 class="anchored" data-anchor-id="share-your-code">Code we are missing</h2>
+<p>Concrete, reusable solutions. It does not need to be validated - we are happy to work on from a draft:</p>
+<div class="grid">
+<section id="immigrant-status-and-country-of-origin" class="level4 g-col-12 g-col-md-4" style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;">
+<h4 class="anchored" data-anchor-id="immigrant-status-and-country-of-origin">Immigrant status and country of origin</h4>
+<p>Grouping people by immigrant or descendant status and country of origin, from BEF (the population register) or IEPE (DST’s register “Indvandrere og efterkommere”, immigrants and descendants). <a href="./immigrants-and-descendants.html">Immigrants and descendants</a> covers DST’s definitions, and why the registers do not hold ethnicity; code that groups people for a real study is welcome.</p>
+</section>
+<section id="medication-and-medication-use" class="level4 g-col-12 g-col-md-4" style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;">
+<h4 class="anchored" data-anchor-id="medication-and-medication-use">Medication and medication use</h4>
+<p>Exposure measures from LMDB (the prescription register): DDD (defined daily dose), weighted use, PDC (proportion of days covered) and MPR (medication possession ratio), insulin dosing, lag time and long-term prescriptions. <a href="./medication.html">Prescriptions (LMDB)</a> explains why dispensings are not intake, but stops short of the code.</p>
+</section>
+<section id="family-linkage" class="level4 g-col-12 g-col-md-4" style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;">
+<h4 class="anchored" data-anchor-id="family-linkage">Family linkage</h4>
+<p>Linking parents, children and siblings, e.g.&nbsp;to carry exposures or covariates across generations. We have a <a href="./family-links.html">recipe</a> for parents, siblings and adoption - code tested on a real project welcome.</p>
+</section>
+<section id="socioeconomic-classification" class="level4 g-col-12 g-col-md-4" style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;">
+<h4 class="anchored" data-anchor-id="socioeconomic-classification">Socioeconomic classification</h4>
+<p>Education, income and employment, following SEPLINE, the national guideline on socioeconomic position in register research. <a href="./socioeconomic-variables.html">Socioeconomic variables</a> has a recipe for each; code validated on a real project is welcome.</p>
+</section>
+<section id="time-varying-variables" class="level4 g-col-12 g-col-md-4" style="border: 1px solid #dee2e6; border-radius: 8px; padding: 1.5rem; background: #fafafa;">
+<h4 class="anchored" data-anchor-id="time-varying-variables">Time-varying variables</h4>
+<p>Variables that change over follow-up - blood tests, BMI (body mass index), weight. We have a <a href="./time-varying.html">starter page</a> - worked examples from real projects welcome.</p>
+</section>
+</div>
+<p>If you have something else that solves a general problem in register data, get in touch as well.</p>
 
 
 </section>

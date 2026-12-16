@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-10">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Log in to the Statistics Denmark (DST) research server via remote.dst.dk and Remote Desktop, set up your project folder and RStudio, and log off correctly.">
 
 <title>Log in to Statistics Denmark (DST) – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -142,7 +142,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -245,7 +245,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -667,7 +667,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -778,14 +778,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Using duckplyr (read_parquet_duckdb(), osdc, or fastreg 0.14.3 or newer)? Reinstall it at the start of every session
+<span class="screen-reader-only">Important</span>Using duckplyr (read_parquet_duckdb(), osdc, or fastreg 0.14.3 or newer)? Install the current version
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><code>duckplyr</code> is the package behind <code>read_parquet_duckdb()</code> and behind <code>read_register()</code> from fastreg 0.14.3 (<a href="./parquet-and-fastreg.html#fastreg-versions">which version you have</a>). The CRAN release of fastreg, 0.14.1, does not use it.</p>
-<p>DST has <code>duckplyr</code> pre-installed, but in an old version that is missing functionality. Install the current version from CRAN, and repeat after every log-out or server reset: the reset puts the old pre-installed version back.</p>
+<p>DST has <code>duckplyr</code> pre-installed, but in an old version that is missing functionality. Install the current version from CRAN. When to do it again: see <a href="./parquet-and-fastreg.html#how-often">How often you do what</a>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"duckplyr"</span>, <span class="st">"duckdb"</span>)) <span class="co"># current CRAN versions - run before library()</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">packageVersion</span>(<span class="st">"duckplyr"</span>) <span class="co"># check the version in this session; fastreg 0.14.3 and newer need 1.2.1 or newer</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">packageVersion</span>(<span class="st">"duckdb"</span>) <span class="co"># duckplyr 1.2.1 needs duckdb 1.4.4 or newer</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>

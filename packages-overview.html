@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-11">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="R packages and published algorithms for Danish register research, and whether they are on DST: heaven, fastreg, survival, gtsummary, riskRegression, OSDC, NMI.">
 
 <title>R packages and algorithms for register data – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -142,7 +142,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -245,7 +245,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -682,7 +682,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 11, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -746,7 +746,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="existing-functions-for-data-management-and-extraction">2. Existing functions for data management and extraction</h2>
 <section id="heaven---danish-register-data-toolkit" class="level3">
 <h3 class="anchored" data-anchor-id="heaven---danish-register-data-toolkit"><code>heaven</code> - Danish register data toolkit</h3>
-<p><em>(pre-installed on DST; on the Comprehensive R Archive Network (CRAN, where R packages are published) - <a href="https://github.com/tagteam/heaven">github.com/tagteam/heaven</a>)</em></p>
+<p><em>(pre-installed on DST, seen there in June 2026; on the Comprehensive R Archive Network (CRAN, where R packages are published) - <a href="https://github.com/tagteam/heaven">github.com/tagteam/heaven</a>)</em></p>
 <p>Functions built specifically for Danish register data, maintained by Christian Torp-Pedersen, with Thomas Gerds (University of Copenhagen, Biostatistics) among the authors: Lexis-splitting for time-varying covariates, drug exposure windows from LMDB (the prescription register), risk-set matching, Charlson score, average income, hypertension from prescriptions, and built-in lookup tables for education and ATC (Anatomical Therapeutic Chemical classification) codes.</p>
 <div class="callout callout-style-simple callout-note">
 <div class="callout-body d-flex">
@@ -754,7 +754,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><code>heaven</code> is confirmed available on DST - use <code>library(heaven)</code> directly. It has been on CRAN since November 2026 (version 2026.11.24, <code>install.packages("heaven")</code>); the copy pre-installed on DST may be older, so check it with <code>packageVersion("heaven")</code>. Function documentation lives in the package itself (<code>help(name)</code>); the maintainers also keep a worked walkthrough at <a href="https://github.com/tagteam/heaven/blob/master/examples/user-heaven.org">examples/user-heaven.org</a>.</p>
+<p><code>heaven</code> was seen on DST in June 2026 - use <code>library(heaven)</code> directly. It has been on CRAN since November 2026 (version 2026.11.24, <code>install.packages("heaven")</code>); the copy pre-installed on DST may be older, so check it with <code>packageVersion("heaven")</code>. Function documentation lives in the package itself (<code>help(name)</code>); the maintainers also keep a worked walkthrough at <a href="https://github.com/tagteam/heaven/blob/master/examples/user-heaven.org">examples/user-heaven.org</a>.</p>
 </div>
 </div>
 </div>
@@ -889,7 +889,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="epiforsk---register-data-helper-functions-from-ssi" class="level3">
 <h3 class="anchored" data-anchor-id="epiforsk---register-data-helper-functions-from-ssi"><code>EpiForsk</code> - register data helper functions from SSI</h3>
-<p><em>(CRAN; on DST - <a href="https://github.com/ssi-dk/EpiForsk">github.com/ssi-dk/EpiForsk</a>)</em></p>
+<p><em>(CRAN; seen on DST in June 2026 - <a href="https://github.com/ssi-dk/EpiForsk">github.com/ssi-dk/EpiForsk</a>)</em></p>
 <p>Code-sharing package from the Statens Serum Institut. Particularly useful: <code>flatten_date_intervals()</code> which merges overlapping hospital contacts into continuous periods, for example before you count admissions or days in hospital. It also has a Charlson score for Danish ICD-8 and ICD-10 data.</p>
 <p><strong><code>flatten_date_intervals()</code>: overlapping contacts</strong></p>
 <p>A person can have two overlapping admissions in LPR (e.g.&nbsp;a transfer). To count admissions or days in hospital, merge the overlapping periods first:</p>
@@ -917,14 +917,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="datareporter-automatic-data-quality-report" class="level3">
 <h3 class="anchored" data-anchor-id="datareporter-automatic-data-quality-report"><code>dataReporter</code> - automatic data quality report</h3>
-<p><em>(CRAN; confirmed on DST - <a href="https://github.com/ekstroem/dataReporter">github.com/ekstroem/dataReporter</a>)</em></p>
+<p><em>(CRAN; seen on DST in June 2026 - <a href="https://github.com/ekstroem/dataReporter">github.com/ekstroem/dataReporter</a>)</em></p>
 <p>Automatically generates an HTML/PDF report of all columns in a dataset: distribution, missing values, outliers and type checks. Useful for validating a new register extraction before starting analysis. Described in the Journal of Statistical Software under its former name, dataMaid (<a href="https://doi.org/10.18637/jss.v090.i06">Petersen &amp; Ekstrøm 2019</a>).</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dataReporter)</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co"># my_extract must be a data frame in R: collect() it (or a sample of it) first.</span></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co"># makeDataReport() stops on a lazy table straight from read_register().</span></span>
 <span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">makeDataReport</span>(my_extract) <span class="co"># opens report in browser</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The report lists single values (minimum, maximum, outliers, and categories with five or fewer observations), so it is for checking your data on DST and cannot pass output control: do not export it.</p>
-<p>See also <a href="./inspect-data.html">Inspect and understand your data</a> for manual inspection commands.</p>
+<p>See also <a href="./inspect-data.html">Inspect your data</a> for manual inspection commands.</p>
 </section>
 <section id="fiktive---synthetic-danish-register-data" class="level3">
 <h3 class="anchored" data-anchor-id="fiktive---synthetic-danish-register-data"><code>fiktive</code> - synthetic Danish register data</h3>
@@ -941,7 +941,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="analysis-tools" class="level2">
 <h2 class="anchored" data-anchor-id="analysis-tools">3. Analysis tools</h2>
-<p>The packages in this section down to <code>tame</code> were confirmed on DST in June 2026. The ones under “Possible inspiration” and in the table of packages from the analysis pages were not; check before you rely on them. See the package documentation for methodological choices.</p>
+<p>The packages in this section down to <code>tame</code> were seen on DST in June 2026. The ones under “Possible inspiration” and in the table of packages from the analysis pages were not; check before you rely on them. See the package documentation for methodological choices.</p>
 <section id="survival---the-foundation-for-survival-analysis" class="level3">
 <h3 class="anchored" data-anchor-id="survival---the-foundation-for-survival-analysis"><code>survival</code> - the foundation for survival analysis</h3>
 <p><em>(CRAN; always available - <a href="https://cran.r-project.org/package=survival">cran.r-project.org/package=survival</a>)</em></p>
@@ -960,81 +960,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 class="anchored" data-anchor-id="carpenter---pipe-based-table-structure"><code>carpenter</code> - pipe-based table structure</h3>
 <p><em>(CRAN - <a href="https://github.com/lwjohnst86/carpenter">github.com/lwjohnst86/carpenter</a>)</em></p>
 <p>Older alternative to <code>gtsummary</code> with a simpler pipe-based API: start with <code>outline_table()</code>, add rows with <code>add_rows()</code>, finish with <code>build_table()</code>. By Luke Johnston.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(carpenter)</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;%, mutate()</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="co"># carpenter stops with an error on character columns: the header (group) and</span></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="co"># every categorical row (sex) must be factors</span></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">group =</span> <span class="fu">factor</span>(group), <span class="at">sex =</span> <span class="fu">factor</span>(sex))</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="fu">outline_table</span>(cohort, <span class="st">"group"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_rows</span>(<span class="st">"age"</span>, stat_meanSD) <span class="sc">%&gt;%</span> <span class="co"># continuous: mean (SD)</span></span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_rows</span>(<span class="st">"sex"</span>, stat_nPct) <span class="sc">%&gt;%</span> <span class="co"># categorical: n (%)</span></span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">add_rows</span>(<span class="st">"nmi"</span>, stat_medianIQR) <span class="sc">%&gt;%</span> <span class="co"># continuous: median (IQR)</span></span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">build_table</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Examples: <a href="https://lwjohnst86.github.io/carpenter/">the carpenter documentation</a>.</p>
 </section>
 <section id="prodlim---kaplan-meier-and-aalen-johansen-cumulative-incidence" class="level3">
 <h3 class="anchored" data-anchor-id="prodlim---kaplan-meier-and-aalen-johansen-cumulative-incidence"><code>prodlim</code> - Kaplan-Meier and Aalen-Johansen cumulative incidence</h3>
 <p><em>(CRAN - <a href="https://github.com/tagteam/prodlim">github.com/tagteam/prodlim</a>)</em></p>
 <p>Estimates and plots survival curves and cumulative incidence. <code>Hist()</code> handles competing risks with a single status variable: 0 = censored, 1 = primary event, 2 = competing event (e.g.&nbsp;death). Use <code>prodlim</code> for descriptive curves - <code>riskRegression</code> for regression.</p>
-<details>
-<summary>
-Example: KM (Kaplan-Meier) curve and Aalen-Johansen
-</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(prodlim)</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Kaplan-Meier:</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>fit_km <span class="ot">&lt;-</span> <span class="fu">prodlim</span>(<span class="fu">Hist</span>(time, event) <span class="sc">~</span> group, <span class="at">data =</span> cohort)</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit_km)</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Aalen-Johansen cumulative incidence (competing risks):</span></span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="co"># status: 0 = censored, 1 = primary event, 2 = competing event (e.g. death)</span></span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>fit_aj <span class="ot">&lt;-</span> <span class="fu">prodlim</span>(<span class="fu">Hist</span>(time, status) <span class="sc">~</span> group, <span class="at">data =</span> cohort)</span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit_aj, <span class="at">cause =</span> <span class="dv">1</span>)   <span class="co"># cumulative incidence for primary event</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="callout callout-style-simple callout-note">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p>KM alone overestimates cumulative incidence in the presence of competing risks. Use Aalen-Johansen (<code>cause = 1</code>) instead.</p>
-</div>
-</div>
-</div>
-</details>
+<p>Kaplan-Meier alone overestimates cumulative incidence when there are competing risks; use Aalen-Johansen. Examples: <a href="https://CRAN.R-project.org/package=prodlim">the reference manual on CRAN</a>.</p>
 </section>
 <section id="riskregression---cause-specific-cox-fine-gray-and-absolute-risk" class="level3">
 <h3 class="anchored" data-anchor-id="riskregression---cause-specific-cox-fine-gray-and-absolute-risk"><code>riskRegression</code> - Cause-Specific Cox, Fine-Gray and absolute risk</h3>
 <p><em>(CRAN - <a href="https://github.com/tagteam/riskRegression">github.com/tagteam/riskRegression</a>)</em></p>
 <p>For regression with competing risks. <code>CSC()</code> fits Cause-Specific Cox (one model per cause), <code>FGR()</code> fits Fine-Gray subdistribution hazard. <code>predictRisk()</code> computes absolute risk at specific time points. <code>Score()</code> validates and compares models (Brier score, time-dependent area under the curve, AUC).</p>
-<details>
-<summary>
-Example: CSC (cause-specific Cox) model and absolute risk
-</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(riskRegression)</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(survival)</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Cause-Specific Cox:</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>csc_model <span class="ot">&lt;-</span> <span class="fu">CSC</span>(<span class="fu">Hist</span>(time, status) <span class="sc">~</span> age <span class="sc">+</span> sex <span class="sc">+</span> nmi, <span class="at">data =</span> cohort)</span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(csc_model)</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Absolute risk at 1, 3 and 5 years for primary event:</span></span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>ar <span class="ot">&lt;-</span> <span class="fu">predictRisk</span>(csc_model, <span class="at">newdata =</span> cohort,</span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>                  <span class="at">times =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">5</span>), <span class="at">cause =</span> <span class="dv">1</span>)</span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="co"># ar: matrix - one column per time point, one row per person</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
+<p>Examples: <a href="https://CRAN.R-project.org/package=riskRegression">the reference manual and vignettes on CRAN</a>.</p>
 </section>
 <section id="publish---regression-results-ready-for-manuscript" class="level3">
 <h3 class="anchored" data-anchor-id="publish---regression-results-ready-for-manuscript"><code>Publish</code> - regression results ready for manuscript</h3>
 <p><em>(CRAN - <a href="https://github.com/tagteam/Publish">github.com/tagteam/Publish</a>)</em></p>
 <p><code>regressionTable()</code> takes a fitted model (Cox, logistic, linear) and returns a table with estimates, 95% CI (confidence interval) and p-values. <code>plotConfidence()</code> produces forest plots from the same output.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(Publish)</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(survival)</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>cox_model <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(time, event) <span class="sc">~</span> age <span class="sc">+</span> sex <span class="sc">+</span> nmi, <span class="at">data =</span> cohort)</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="fu">regressionTable</span>(cox_model) <span class="co"># HR, 95% CI, p-values</span></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">regressionTable</span>(cox_model)) <span class="co"># forest plot (calls plotConfidence())</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Examples: <a href="https://CRAN.R-project.org/package=Publish">the reference manual on CRAN</a>.</p>
 </section>
 <section id="matchit---propensity-score-and-exact-matching" class="level3">
 <h3 class="anchored" data-anchor-id="matchit---propensity-score-and-exact-matching"><code>MatchIt</code> - propensity score and exact matching</h3>
@@ -1044,18 +988,18 @@ Example: CSC (cause-specific Cox) model and absolute risk
 <summary>
 Example: 1:1 nearest-neighbour matching
 </summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(MatchIt)</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">matchit</span>(exposed <span class="sc">~</span> age <span class="sc">+</span> sex <span class="sc">+</span> nmi,</span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>             <span class="at">data   =</span> cohort,</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>             <span class="at">method =</span> <span class="st">"nearest"</span>,   <span class="co"># nearest-neighbour matching</span></span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>             <span class="at">ratio  =</span> <span class="dv">1</span>)           <span class="co"># 1:1</span></span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Balance check - SMD &lt; 0.1 is a common rule of thumb:</span></span>
-<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m, <span class="at">standardize =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Matched dataset:</span></span>
-<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>matched <span class="ot">&lt;-</span> <span class="fu">match.data</span>(m)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(MatchIt)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">matchit</span>(exposed <span class="sc">~</span> age <span class="sc">+</span> sex <span class="sc">+</span> nmi,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>             <span class="at">data   =</span> cohort,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>             <span class="at">method =</span> <span class="st">"nearest"</span>,   <span class="co"># nearest-neighbour matching</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>             <span class="at">ratio  =</span> <span class="dv">1</span>)           <span class="co"># 1:1</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Balance check - SMD &lt; 0.1 is a common rule of thumb:</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m, <span class="at">standardize =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Matched dataset:</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>matched <span class="ot">&lt;-</span> <span class="fu">match.data</span>(m)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </section>
 <section id="pec---prediction-error-curves" class="level3">
@@ -1065,19 +1009,10 @@ Example: 1:1 nearest-neighbour matching
 </section>
 <section id="buysetest---generalised-pairwise-comparisons" class="level3">
 <h3 class="anchored" data-anchor-id="buysetest---generalised-pairwise-comparisons"><code>BuyseTest</code> - Generalised Pairwise Comparisons</h3>
-<p><em>(CRAN, confirmed on DST v3.3.3 - <a href="https://github.com/bozenne/BuyseTest">github.com/bozenne/BuyseTest</a>)</em></p>
+<p><em>(CRAN; seen on DST in June 2026 - <a href="https://github.com/bozenne/BuyseTest">github.com/bozenne/BuyseTest</a>)</em></p>
 <p>Implements Generalised Pairwise Comparisons (GPC): compares two groups via win ratio, net benefit and win probability on prioritised endpoints. Niche - relevant when you have a hierarchy of endpoints and want to avoid classical event-time assumptions.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(BuyseTest)</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="co"># One time-to-event endpoint:</span></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">BuyseTest</span>(</span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  group <span class="sc">~</span> <span class="fu">tte</span>(time, event, <span class="at">threshold =</span> <span class="dv">0</span>),</span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> cohort,</span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">method.inference =</span> <span class="st">"u-statistic"</span></span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(result)                         <span class="co"># net benefit</span></span>
-<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(result, <span class="at">statistic =</span> <span class="st">"winRatio"</span>) <span class="co"># win ratio</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>powerBuyseTest()</code> calculates the required sample size given desired power and expected effect - useful before data collection or grant applications.</p>
+<p>Examples: <a href="https://CRAN.R-project.org/package=BuyseTest">the reference manual and vignettes on CRAN</a>.</p>
 </section>
 <section id="kinship2---pedigrees-and-kinship-matrices" class="level3">
 <h3 class="anchored" data-anchor-id="kinship2---pedigrees-and-kinship-matrices"><code>kinship2</code> - pedigrees and kinship matrices</h3>
@@ -1087,63 +1022,37 @@ Example: 1:1 nearest-neighbour matching
 <summary>
 Example: create pedigree and compute kinship
 </summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(kinship2)</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># mutate(), across(), coalesce()</span></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="co"># family: one row per person, with koen and the parents' pnr in pnr_father and</span></span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="co"># pnr_mother (BEF's far_id and mor_id, see family-links.qmd).</span></span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="co"># pedigree() stops when a parent is not a row of its own, and when a person</span></span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="co"># has one known parent but not the other. fixParents() adds the missing parent</span></span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="co"># rows, and a placeholder parent where only one is known. Code an unknown</span></span>
-<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="co"># parent as "0" and tell both functions so (missid = "0").</span></span>
-<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>family <span class="ot">&lt;-</span> family <span class="sc">%&gt;%</span></span>
-<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">c</span>(pnr_father, pnr_mother), <span class="sc">~</span> <span class="fu">coalesce</span>(.x, <span class="st">"0"</span>)))</span>
-<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>ped_df <span class="ot">&lt;-</span> <span class="fu">fixParents</span>(<span class="at">id =</span> family<span class="sc">$</span>pnr, <span class="at">dadid =</span> family<span class="sc">$</span>pnr_father,</span>
-<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>                     <span class="at">momid =</span> family<span class="sc">$</span>pnr_mother, <span class="at">sex =</span> family<span class="sc">$</span>koen, <span class="at">missid =</span> <span class="st">"0"</span>)</span>
-<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Create pedigree:</span></span>
-<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="co"># DST's koen variable (1 = male, 2 = female) matches kinship2's expectation directly</span></span>
-<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>ped <span class="ot">&lt;-</span> <span class="fu">pedigree</span>(<span class="at">id =</span> ped_df<span class="sc">$</span>id, <span class="at">dadid =</span> ped_df<span class="sc">$</span>dadid, <span class="at">momid =</span> ped_df<span class="sc">$</span>momid,</span>
-<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>                <span class="at">sex =</span> ped_df<span class="sc">$</span>sex, <span class="at">missid =</span> <span class="st">"0"</span>)</span>
-<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Kinship coefficients:</span></span>
-<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>km <span class="ot">&lt;-</span> <span class="fu">kinship</span>(ped)</span>
-<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualise family tree:</span></span>
-<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(ped)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(kinship2)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># mutate(), across(), coalesce()</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co"># family: one row per person, with koen and the parents' pnr in pnr_father and</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="co"># pnr_mother (BEF's far_id and mor_id, see family-links.qmd).</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="co"># pedigree() stops when a parent is not a row of its own, and when a person</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="co"># has one known parent but not the other. fixParents() adds the missing parent</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="co"># rows, and a placeholder parent where only one is known. Code an unknown</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="co"># parent as "0" and tell both functions so (missid = "0").</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>family <span class="ot">&lt;-</span> family <span class="sc">%&gt;%</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">c</span>(pnr_father, pnr_mother), <span class="sc">~</span> <span class="fu">coalesce</span>(.x, <span class="st">"0"</span>)))</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>ped_df <span class="ot">&lt;-</span> <span class="fu">fixParents</span>(<span class="at">id =</span> family<span class="sc">$</span>pnr, <span class="at">dadid =</span> family<span class="sc">$</span>pnr_father,</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>                     <span class="at">momid =</span> family<span class="sc">$</span>pnr_mother, <span class="at">sex =</span> family<span class="sc">$</span>koen, <span class="at">missid =</span> <span class="st">"0"</span>)</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Create pedigree:</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="co"># DST's koen variable (1 = male, 2 = female) matches kinship2's expectation directly</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>ped <span class="ot">&lt;-</span> <span class="fu">pedigree</span>(<span class="at">id =</span> ped_df<span class="sc">$</span>id, <span class="at">dadid =</span> ped_df<span class="sc">$</span>dadid, <span class="at">momid =</span> ped_df<span class="sc">$</span>momid,</span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>                <span class="at">sex =</span> ped_df<span class="sc">$</span>sex, <span class="at">missid =</span> <span class="st">"0"</span>)</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Kinship coefficients:</span></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>km <span class="ot">&lt;-</span> <span class="fu">kinship</span>(ped)</span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualise family tree:</span></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(ped)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </section>
 <section id="tame---cluster-medication-exposure-from-lmdb" class="level3">
 <h3 class="anchored" data-anchor-id="tame---cluster-medication-exposure-from-lmdb"><code>tame</code> - cluster medication exposure from LMDB</h3>
 <p><em>(CRAN - <a href="https://github.com/Laksafoss/tame">github.com/Laksafoss/tame</a>)</em></p>
 <p>Agglomerative hierarchical clustering of medication data using a custom distance measure combining ATC classification, timing and dose. <code>medic()</code> is the primary function. Relevant for characterising polypharmacy patterns in cohorts. By Anna Laksafoss (SSI).</p>
-<details>
-<summary>
-Example: cluster medication patterns
-</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tame)</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Cluster on ATC code alone:</span></span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>clust <span class="ot">&lt;-</span> <span class="fu">medic</span>(lmdb_data, <span class="at">id =</span> pnr, <span class="at">atc =</span> atc, <span class="at">k =</span> <span class="dv">5</span>)</span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="co"># k = desired number of clusters - choose with scree plot or domain knowledge</span></span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="co"># With timing information (column range):</span></span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>clust <span class="ot">&lt;-</span> <span class="fu">medic</span>(lmdb_data, <span class="at">id =</span> pnr, <span class="at">atc =</span> atc,</span>
-<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>               <span class="at">timing =</span> trimester_1<span class="sc">:</span>trimester_3,   <span class="co"># columns defining time windows</span></span>
-<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>               <span class="at">k =</span> <span class="dv">5</span>)</span>
-<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(clust)   <span class="co"># summarise clusters</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="callout callout-style-simple callout-note">
-<div class="callout-body d-flex">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-body-container">
-<p><code>id</code>, <code>atc</code> and <code>timing</code> use bare column names (non-standard evaluation, NSE: no quotes). <code>lmdb_data</code> must have one row per prescription dispensing.</p>
-</div>
-</div>
-</div>
-</details>
+<p>Examples: <a href="https://CRAN.R-project.org/package=tame">the reference manual on CRAN</a>.</p>
 </section>
 <section id="possible-inspiration---not-confirmed-on-dst" class="level3">
 <h3 class="anchored" data-anchor-id="possible-inspiration---not-confirmed-on-dst">Possible inspiration - not confirmed on DST</h3>
@@ -1165,13 +1074,23 @@ Example: cluster medication patterns
 </thead>
 <tbody>
 <tr class="odd">
+<td><a href="https://CRAN.R-project.org/package=epitools"><code>epitools</code></a> (<code>riskratio()</code>, <code>oddsratio()</code>)</td>
+<td>risk and odds ratios with confidence intervals for two groups; removed from CRAN on 30 November 2026, so check that DST has it</td>
+<td><a href="./choosing-analysis.html">Choosing a statistical analysis</a></td>
+</tr>
+<tr class="even">
+<td><a href="https://cran.r-project.org/package=car"><code>car</code></a> (<code>leveneTest()</code>)</td>
+<td>Levene’s test for equal variance across groups</td>
+<td><a href="./choosing-analysis.html">Choosing a statistical analysis</a></td>
+</tr>
+<tr class="odd">
 <td><code>MASS</code> (<code>glm.nb</code>)</td>
 <td>negative binomial regression (overdispersion in rates)</td>
 <td><a href="./rates-poisson.html">Rates (Poisson)</a></td>
 </tr>
 <tr class="even">
 <td><a href="https://cran.r-project.org/package=Epi"><code>Epi</code></a>, <a href="https://cran.r-project.org/package=popEpi"><code>popEpi</code></a></td>
-<td>person-time, Lexis splitting, rates, standardised incidence and mortality ratios (SIR/SMR)</td>
+<td>person-time, Lexis splitting, rates; standardised incidence and mortality ratios (SIR/SMR) with <code>popEpi::sir()</code></td>
 <td><a href="./rates-poisson.html">Rates (Poisson)</a></td>
 </tr>
 <tr class="odd">

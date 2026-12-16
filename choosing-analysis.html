@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-10">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Pick a statistical test or model by outcome type (numeric, binary, time-to-event) and paired or unpaired data, from t-test to Cox, with the R command.">
 
 <title>Choosing a statistical test or model in R – Register Guide</title>
@@ -49,7 +49,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -114,7 +114,7 @@ ul.task-list li input[type="checkbox"] {
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -217,7 +217,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -630,7 +630,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -643,8 +643,25 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p>Use this page to find the test or model that fits your outcome before you start the analysis, and the R command for it. It is a quick pointer to the right test, not the final word: always check the test’s assumptions and your analysis plan, and look things up if in doubt. Use it once you have the analysis-ready dataset (<a href="./joins.html">Join extracts and define follow-up</a>).</p>
-<p><strong>Start with your question.</strong> First state your research question: what you want to estimate (for example the hazard ratio of dementia after surgery) and, if you test, the <strong>null hypothesis</strong>.</p>
-<p><em>In the R commands in the tables, <code>x</code>, <code>y</code>, <code>group</code>, <code>m0</code> etc. are placeholders - replace them with your own variable and value names.</em> Commands written as <code>package::function</code> (e.g.&nbsp;<code>survival::coxph</code>, <code>epitools::riskratio</code>) come from a <strong>package</strong> that must be installed on DST (Statistics Denmark, see <a href="./packages-overview.html#analysis-section-packages">Algorithms &amp; special packages</a>); the rest are base R (the <code>stats</code> package, always available). Two rows also need the package loaded with <code>library()</code> first, as their R cell shows (conditional logistic regression and the competing-risks commands); in those rows <code>d</code> is your analysis data frame. Regression and time-to-event are expanded in <a href="./regression.html">Regression</a> and <a href="./time-to-event.html">Time-to-event</a>.</p>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The usual routes in a register study
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Cohort:</strong> <a href="./time-to-event.html">Time-to-event</a> (Cox) or <a href="./rates-poisson.html">Rates and rate ratios (Poisson)</a>.</li>
+<li><strong>Matched case-control:</strong> conditional logistic regression, <code>survival::clogit()</code> (<a href="./regression.html#matched-case-control-conditional-logistic-regression">Regression</a>).</li>
+<li><strong>Costs:</strong> <a href="./healthcare-costs.html">Healthcare costs</a> for where they come from, <a href="./analysing-costs.html">Analysing costs</a> for the model.</li>
+<li><strong>Confounding, handled with weights:</strong> <a href="./weighting-iptw.html">IP weighting</a>.</li>
+<li><strong>Missing covariates:</strong> <a href="./missing-data.html">Missing data</a>.</li>
+</ul>
+</div>
+</div>
 <div class="callout callout-style-simple callout-tip">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -655,6 +672,8 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 </div>
+<p><strong>Start with your question.</strong> First state your research question: what you want to estimate (for example the hazard ratio of dementia after surgery) and, if you test, the <strong>null hypothesis</strong>.</p>
+<p><em>In the R commands in the tables, <code>x</code>, <code>y</code>, <code>group</code>, <code>m0</code> etc. are placeholders - replace them with your own variable and value names.</em> Commands written as <code>package::function</code> (e.g.&nbsp;<code>survival::coxph</code>, <code>epitools::riskratio</code>) come from a <strong>package</strong> that must be installed on DST (Statistics Denmark, see <a href="./packages-overview.html#analysis-section-packages">Algorithms &amp; special packages</a>); the rest are base R (the <code>stats</code> package, always available). Two rows also need the package loaded with <code>library()</code> first, as their R cell shows (conditional logistic regression and the competing-risks commands); in those rows <code>d</code> is your analysis data frame. Regression and time-to-event are expanded in <a href="./regression.html">Regression</a> and <a href="./time-to-event.html">Time-to-event</a>.</p>
 <p><strong>Find the right test - three questions:</strong></p>
 <ol type="1">
 <li><strong>What data type is your outcome?</strong> Numeric (a number), binary (yes/no) or time-to-event (time until an event). This picks the <strong>tab</strong> below. If people are followed for different lengths of time (they die, emigrate or the data end before they could get the outcome), your outcome is <strong>time-to-event</strong>, even if you think of it as yes/no: use the Time-to-event tab. The Binary tab fits when everyone is followed equally long, or in a case-control study.</li>
@@ -1190,10 +1209,10 @@ Parametric
 Poisson regression
 </td>
 <td>
-Constant rate within each time band; independent; no overdispersion
+Constant rate within each time band; independent; no overdispersion (aggregated counts or recurrent events; see <a href="./rates-poisson.html#assumptions">Rates and rate ratios</a>)
 </td>
 <td>
-<code>glm(events ~ x + offset(log(pyrs)), family = poisson)</code>
+<code>glm(outcome ~ x + offset(log(followup_years)), family = poisson)</code>
 </td>
 </tr>
 <tr>

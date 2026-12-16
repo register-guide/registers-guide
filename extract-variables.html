@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-10">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Extract exposures, outcomes and covariates from Danish registers, filtered to your cohort before collect(), and which register to use for each type of variable.">
 
 <title>Extract variables from Danish registers – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -142,7 +142,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -245,7 +245,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -630,8 +630,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#filter-before-collect" id="toc-filter-before-collect" class="nav-link active" data-scroll-target="#filter-before-collect">Filter to your cohort before <code>collect()</code></a></li>
-  <li><a href="#which-variables" id="toc-which-variables" class="nav-link" data-scroll-target="#which-variables">Which page for which variable?</a></li>
+  <li><a href="#which-variables" id="toc-which-variables" class="nav-link active" data-scroll-target="#which-variables">Which page for which variable?</a></li>
+  <li><a href="#filter-before-collect" id="toc-filter-before-collect" class="nav-link" data-scroll-target="#filter-before-collect">Filter to your cohort before <code>collect()</code></a></li>
   <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also">See also</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/register-guide/registers-guide/edit/main/extract-variables.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/register-guide/registers-guide/blob/main/extract-variables.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/register-guide/registers-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -658,7 +658,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -671,25 +671,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>This page is the way in to the variable pages (outcomes, socioeconomic variables, comorbidity, medication and so on). You have built your cohort: a table with <code>pnr</code> (the pseudonymised person ID) and <code>index_date</code>. With a comparison group a <code>pnr</code> can be on several rows, each with its own index date, so an extract measured relative to the index date is later joined on <code>pnr</code> and <code>index_date</code> together (<a href="./data-manipulation.html#join-key">The join key</a>). Here you extract the exposure (if it did not define the cohort), the outcomes and the covariates for those people, one register at a time, and save each extraction as its own <code>.rds</code> file. The table below sends you to the page for each type of variable. In <a href="./data-manipulation.html">Assemble and prepare the dataset</a> you link the files into one analysis dataset.</p>
-<p>Gather everything you need from one register in one extraction: all the BEF (the population register) columns in one, all the LPR (the National Patient Register) diagnoses in one (<a href="./extract-from-lpr.html#several-outcomes">Several outcomes at once</a>), and so on.</p>
-<section id="filter-before-collect" class="level2">
-<h2 class="anchored" data-anchor-id="filter-before-collect">Filter to your cohort before <code>collect()</code></h2>
-<p>You only need data on the people in your cohort. Filter each extraction to the cohort while it is still lazy (in Arrow or DuckDB), so the whole population is never pulled into R. Why this matters for speed and memory is explained in <a href="./extraction-step-by-step.html">Read a register: open, filter, select, collect</a>.</p>
-<p><strong>Before this page:</strong> <code>path/to/full_cohort.rds</code>, your cohort (<a href="./comparison-cohort.html">Comparison cohort</a>, <a href="./case-control.html">Case-control</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group), and fastreg <a href="./parquet-and-fastreg.html#fastreg-paths">pointed at your registers</a>.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)   <span class="co"># %&gt;%, semi_join(), select(), collect()</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>)</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>cohort_pnrs <span class="ot">&lt;-</span> <span class="fu">unique</span>(cohort<span class="sc">$</span>pnr) <span class="co"># every pnr in the cohort, once each</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># column names in lower case (parquet-and-fastreg.qmd#lower-case-names). The</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># person column must be called pnr: where it is not, rename it before the</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># semi_join (k_cprnr in the Cancer Register, cprnummer or patient_cpr in LAB)</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>register <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"registername"</span>) <span class="sc">%&gt;%</span> <span class="co"># not in fastreg's layout: read_parquet_dataset("path/to/register/")</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort_pnrs), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="co"># keep only the cohort's rows - runs in the database (lazy), see Read a register</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, ...) <span class="sc">%&gt;%</span> <span class="co"># select only the columns you need</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="co"># ONLY now is data pulled into R</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
 <section id="which-variables" class="level2">
 <h2 class="anchored" data-anchor-id="which-variables">Which page for which variable?</h2>
 <table class="caption-top table">
@@ -704,7 +685,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td><strong>Outcomes</strong> (event date)</td>
 <td><a href="./outcomes.html">Outcomes</a></td>
-<td>LPR (hospital diagnoses)</td>
+<td>LPR (the National Patient Register: hospital diagnoses)</td>
 </tr>
 <tr class="even">
 <td><strong>Hospital diagnoses</strong> (any diagnosis: exposure, exclusion, covariate)</td>
@@ -712,24 +693,44 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>LPR2 (up to 2019) and LPR3 (from 2019)</td>
 </tr>
 <tr class="odd">
+<td><strong>Procedures</strong> (operations, examinations, treatments)</td>
+<td><a href="./procedures.html">Procedures and operations</a></td>
+<td>LPR (<code>lpr_sksopr</code>, <code>lpr_sksube</code>, <code>lpr_a_procregistrering</code>)</td>
+</tr>
+<tr class="even">
 <td><strong>Death and emigration</strong> (censoring, or death as the outcome)</td>
 <td><a href="./death-and-emigration.html">Death and emigration</a></td>
 <td>DOD (deaths), VNDS (migrations)</td>
 </tr>
+<tr class="odd">
+<td><strong>Medication</strong> (by ATC code, the Anatomical Therapeutic Chemical classification)</td>
+<td><a href="./medication.html">Prescriptions (LMDB)</a></td>
+<td>LMDB (prescriptions)</td>
+</tr>
 <tr class="even">
+<td><strong>Medication given in hospital</strong></td>
+<td><a href="./hospital-medication.html">Medicine given in hospital (SMR)</a></td>
+<td>SMR, held by the Danish Health Data Authority, not DST</td>
+</tr>
+<tr class="odd">
 <td><strong>Socioeconomics</strong> (education, income, employment)</td>
 <td><a href="./socioeconomic-variables.html">Education, employment, income (UDDA, AKM, FAIK)</a></td>
 <td>UDDA (education), FAIK (family income), AKM (labour market)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Immigrant status and country of origin</strong></td>
 <td><a href="./immigrants-and-descendants.html">Origin: immigrants and descendants (BEF)</a></td>
-<td>BEF (<code>ie_type</code>, <code>opr_land</code>), VNDS (migrations)</td>
+<td>BEF (the population register: <code>ie_type</code>, <code>opr_land</code>), VNDS (migrations)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Parents’ characteristics</strong> (education, income at the child’s birth)</td>
 <td><a href="./family-links.html#parent-characteristics">Family: parents and siblings (BEF, FTBARN)</a></td>
 <td>BEF (<code>mor_id</code>, <code>far_id</code>), then the parent’s own registers</td>
+</tr>
+<tr class="even">
+<td><strong>Pregnancy and birth</strong> (gestational age, small for gestational age (SGA), parity, twins)</td>
+<td><a href="./pregnancy-and-birth.html">Pregnancy and birth variables</a></td>
+<td>MFR (Medical Birth Register), FTBARN and FTFORAEL (DST’s fertility data)</td>
 </tr>
 <tr class="odd">
 <td><strong>Cancer</strong> (incident cancers, one row per tumour)</td>
@@ -752,29 +753,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>BEF, LPR, LMDB, sysi/sssy and LAB</td>
 </tr>
 <tr class="odd">
-<td><strong>Procedures</strong> (operations, examinations, treatments)</td>
-<td><a href="./procedures.html">Procedures and operations</a></td>
-<td>LPR (<code>lpr_sksopr</code>, <code>lpr_sksube</code>, <code>lpr_a_procregistrering</code>)</td>
-</tr>
-<tr class="even">
-<td><strong>Medication</strong> (by ATC code, the Anatomical Therapeutic Chemical classification)</td>
-<td><a href="./medication.html">Prescriptions (LMDB)</a></td>
-<td>LMDB (prescriptions)</td>
-</tr>
-<tr class="odd">
-<td><strong>Medication given in hospital</strong></td>
-<td><a href="./hospital-medication.html">Medicine given in hospital (SMR)</a></td>
-<td>SMR, held by the Danish Health Data Authority, not DST</td>
-</tr>
-<tr class="even">
 <td><strong>Primary care contacts</strong> (general practice, practising specialists)</td>
 <td><a href="./primary-care.html">Primary care</a></td>
 <td>sysi/sssy (the Health Insurance Register)</td>
-</tr>
-<tr class="odd">
-<td><strong>Healthcare costs</strong></td>
-<td><a href="./healthcare-costs.html">Healthcare costs</a></td>
-<td>DRG_KONTAKTER and DRG_SGHFORLOB (hospital contacts priced by DRG, Diagnosis Related Groups), sysi/sssy (the Health Insurance Register: fees in primary care, such as general practice and practising specialists), LMDB</td>
 </tr>
 <tr class="even">
 <td><strong>Laboratory results</strong> (one row per result)</td>
@@ -782,9 +763,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>LAB (Laboratoriedatabasen), held by the Danish Health Data Authority, not DST; table <code>laboratorieproevesvar</code> (earlier projects: <code>lab_dm_forsker</code>)</td>
 </tr>
 <tr class="odd">
-<td><strong>Pregnancy and birth</strong> (gestational age, small for gestational age (SGA), parity, twins)</td>
-<td><a href="./pregnancy-and-birth.html">Pregnancy and birth variables</a></td>
-<td>MFR (Medical Birth Register), FTBARN and FTFORAEL (DST’s fertility data)</td>
+<td><strong>Healthcare costs</strong></td>
+<td><a href="./healthcare-costs.html">Healthcare costs</a></td>
+<td>DRG_KONTAKTER and DRG_SGHFORLOB (hospital contacts priced by DRG, Diagnosis Related Groups), sysi/sssy (the Health Insurance Register: fees in primary care, such as general practice and practising specialists), LMDB</td>
 </tr>
 <tr class="even">
 <td><strong>Demographics</strong> (age, sex)</td>
@@ -795,6 +776,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <p>Most pages follow the same pattern: open the register, filter to the cohort, select or derive the variable, <code>collect()</code>, save as <code>.rds</code>. Most studies start with <a href="./outcomes.html">Outcomes</a>.</p>
 <p>Not on the list? Look the variable up in <a href="./find-a-variable.html">Find a variable</a> or <a href="./register-reference.html#overview">Registers and variables</a>.</p>
+</section>
+<section id="filter-before-collect" class="level2">
+<h2 class="anchored" data-anchor-id="filter-before-collect">Filter to your cohort before <code>collect()</code></h2>
+<p>You only need data on the people in your cohort. Filter each extraction to the cohort while it is still lazy (in Arrow or DuckDB), so the whole population is never pulled into R. Why this matters for speed and memory is explained in <a href="./extraction-step-by-step.html">Read a register: open, filter, select, collect</a>.</p>
+<p>Gather everything you need from one register in one extraction: all the BEF (the population register) columns in one, all the LPR (the National Patient Register) diagnoses in one (<a href="./extract-from-lpr.html#several-outcomes">Several outcomes at once</a>), and so on.</p>
+<p><strong>Before this page:</strong> <code>path/to/full_cohort.rds</code>, your cohort (<a href="./comparison-cohort.html">Comparison cohort</a>, <a href="./case-control.html">Case-control</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group), and fastreg <a href="./parquet-and-fastreg.html#fastreg-paths">pointed at your registers</a>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)   <span class="co"># %&gt;%, semi_join(), select(), collect()</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>cohort_pnrs <span class="ot">&lt;-</span> <span class="fu">unique</span>(cohort<span class="sc">$</span>pnr) <span class="co"># every pnr in the cohort, once each</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># column names in lower case (parquet-and-fastreg.qmd#lower-case-names). The</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># person column must be called pnr: where it is not, rename it before the</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># semi_join (k_cprnr in the Cancer Register, cprnummer or patient_cpr in LAB)</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>register <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"registername"</span>) <span class="sc">%&gt;%</span> <span class="co"># not in fastreg's layout: read_parquet_dataset("path/to/register/")</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort_pnrs), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="co"># keep only the cohort's rows - runs in the database (lazy), see Read a register</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, ...) <span class="sc">%&gt;%</span> <span class="co"># select only the columns you need</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="co"># ONLY now is data pulled into R</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="see-also" class="level2">
 <h2 class="anchored" data-anchor-id="see-also">See also</h2>

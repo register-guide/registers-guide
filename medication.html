@@ -6,10 +6,10 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Extract drug exposure from LMDB, the Danish Prescription Register, in R: filter ATC codes for your cohort, define users, and tell products apart with vnr.">
 
-<title>Medication (ATC) from LMDB – Register Guide</title>
+<title>Prescriptions (LMDB): medication by ATC code – Register Guide</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -118,7 +118,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 
 
-<meta property="og:title" content="Medication (ATC) from LMDB">
+<meta property="og:title" content="Prescriptions (LMDB): medication by ATC code">
 <meta property="og:description" content="Extract drug exposure from LMDB, the Danish Prescription Register, in R: filter ATC codes for your cohort, define users, and tell products apart with vnr.">
 <meta property="og:site_name" content="Register Guide">
 </head>
@@ -142,7 +142,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -245,7 +245,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -651,7 +651,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./extract-variables.html">Data by subject</a></li><li class="breadcrumb-item"><a href="./medication.html">Prescriptions (LMDB)</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">Medication (ATC)</h1>
+<h1 class="title">Prescriptions (LMDB)</h1>
 <p class="subtitle lead">Turn dispensed prescriptions in LMDB (the prescription register) into a first-dispensing date, a user flag or exposure time for your cohort</p>
 </div>
 
@@ -668,7 +668,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -682,7 +682,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <p>Use this page to extract dispensed prescriptions for your cohort and turn them into a variable: a first dispensing date, a user/non-user flag, or the raw material for exposure time. You end with two <code>.rds</code> files: every dispensing, one row per fill, and one row per person and index date with medication at baseline and the first dispensing after index, ready to join onto the cohort.</p>
 <p><strong>Before this page:</strong> <code>path/to/full_cohort.rds</code>, your cohort with <code>pnr</code> (the pseudonymised person ID) and <code>index_date</code> (<a href="./comparison-cohort.html">Comparison cohort</a>, <a href="./case-control.html">Case-control</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group).</p>
-<p>Looking for medication given in hospital (the Hospital Medication Register, SMR)? That is on <a href="./hospital-medication.html">Hospital medication (SMR)</a>.</p>
+<p>Looking for medication given in hospital (the Hospital Medication Register, SMR)? That is on <a href="./hospital-medication.html">Medicine given in hospital (SMR)</a>.</p>
 <p>Prescriptions are in LMDB (Lægemiddeldatabasen). In the literature the same data are described as the Danish National Prescription Registry, the part of the Register of Medicinal Product Statistics that holds prescriptions filled by individuals at community pharmacies (<a href="https://doi.org/10.1093/ije/dyw213">Pottegård et al. 2017</a>). LMDB has one row per dispensed prescription, so one person can have hundreds of rows. The two columns you almost always use are:</p>
 <ul>
 <li><strong><code>atc</code>:</strong> the drug’s ATC code (Anatomical Therapeutic Chemical classification), for example <code>"A10BA02"</code> for metformin.</li>
@@ -738,7 +738,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="odd">
 <td><strong>Covariate</strong> (medication at baseline)</td>
-<td><code>eksd &lt;= index_date</code> (e.g.&nbsp;6-12 months before)</td>
+<td><code>eksd &lt; index_date</code> (e.g.&nbsp;6-12 months before)</td>
 <td>Ever/never or a count in a window before index</td>
 <td><a href="./comorbidity.html">Comorbidity</a></td>
 </tr>
@@ -786,7 +786,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="co"># first dispensing per person</span></span>
 <span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(medication_rx, <span class="st">"path/to/extract_medication_rx.rds"</span>) <span class="co"># keep all fills: the steps below need them</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p><code>substr(atc, 1, 5) == "A10BJ"</code> matches the whole ATC group (all GLP-1 analogues; GLP-1 is glucagon-like peptide-1). For several groups at once, use a regular expression as in LPR: <code>grepl("^A10BJ|^A10BA", atc)</code>. Code matching (regex, <code>%in%</code> with a code list, <code>!!</code>) is explained in <a href="./extract-from-lpr.html">Extract from LPR</a> and <a href="./function-guide.html#filter-conditions">Functions: overview</a>. Reducing to one row per person is explained in <a href="./long-wide.html">Long ↔︎ wide format</a>. Here it is <code>slice(1)</code> for the first dispensing ever, which is what you need when the first dispensing defines the index date. For a covariate or an outcome, the dispensing has to be placed relative to the index date, which is the next step.</p>
+<p><code>substr(atc, 1, 5) == "A10BJ"</code> matches the whole ATC group (all GLP-1 analogues; GLP-1 is glucagon-like peptide-1). For several groups at once, use a regular expression as in LPR: <code>grepl("^A10BJ|^A10BA", atc)</code>. Code matching (regex, <code>%in%</code> with a code list, <code>!!</code>) is explained in <a href="./extract-from-lpr.html">Extract from LPR</a> and <a href="./function-guide.html#filter-conditions">Functions: overview</a>. Reducing to one row per person is explained in <a href="./long-wide.html">Collapse and reshape: slice and pivot</a>. Here it is <code>slice(1)</code> for the first dispensing ever, which is what you need when the first dispensing defines the index date. For a covariate or an outcome, the dispensing has to be placed relative to the index date, which is the next step.</p>
 </section>
 <section id="index-date" class="level2">
 <h2 class="anchored" data-anchor-id="index-date">Place the dispensings around the index date</h2>
@@ -800,10 +800,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>rx_by_index <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(medication_rx, <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">relationship =</span> <span class="st">"many-to-many"</span>)</span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Covariate: any fill in the year before index. A fill ON the index day counts</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co"># as baseline here; decide this once and write it into your methods.</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Covariate: any fill in the year before index. Strictly before (&lt;): a fill on</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co"># the index day is often the exposure itself (plan-your-study.qmd#baseline-before-index)</span></span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>baseline_use <span class="ot">&lt;-</span> rx_by_index <span class="sc">%&gt;%</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(eksd <span class="sc">&lt;=</span> index_date, eksd <span class="sc">&gt;</span> index_date <span class="sc">-</span> <span class="dv">365</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(eksd <span class="sc">&lt;</span> index_date, eksd <span class="sc">&gt;</span> index_date <span class="sc">-</span> <span class="dv">365</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date) <span class="sc">%&gt;%</span></span>
 <span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">rx_baseline =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
@@ -1035,23 +1035,6 @@ Many ATC conditions at once: <code>regmorbidity::mb_extract_medication_batch()</
 </div>
 </div>
 </div>
-<div class="callout callout-style-simple callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>Does it save memory to filter on <code>atc2</code> first? (No)
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>It is a reasonable thing to wonder, since <code>atc2</code> is the short column, but the filter runs before anything is loaded: nothing reaches your memory until <code>collect()</code>, and what lands there is the rows that survived, which are the same rows either way. <code>substr(atc, 1, 3)</code> gives you exactly what <code>atc2</code> contains, so the two are the same query.</p>
-<p>There is a practical catch as well. Comorbidity definitions often need more than three characters (<code>A10BA</code> rather than <code>A10</code>), and <code>atc2</code> cannot narrow that far. You would filter on <code>atc2</code>, then bring in <code>atc</code> afterwards to get down to the codes you actually wanted: two steps for a result one step gives you. And if a code longer than three characters is compared against <code>atc2</code> on its own, it matches nothing and returns no rows without an error, so it is worth doing in one step on <code>atc</code>.</p>
-</div>
-</div>
-</div>
 </section>
 <section id="atc-level-grouping" class="level3">
 <h3 class="anchored" data-anchor-id="atc-level-grouping">What the level columns are for: grouping</h3>
@@ -1147,7 +1130,7 @@ Many ATC conditions at once: <code>regmorbidity::mb_extract_medication_batch()</
 <li><a href="./register-reference.html#lmdb">Registers and variables</a>: all confirmed LMDB columns</li>
 <li><a href="https://www.dst.dk/extranet/ForskningVariabellister/LMDB%20-%20L%C3%A6gemiddeldatabasen.html">DST’s variable list for LMDB</a>: DST’s own column labels and period coverage</li>
 <li><a href="./packages-overview.html">Algorithms &amp; special packages</a>: <code>heaven</code> for exposure windows; OSDC (Open Source Diabetes Classifier) and NMI (Nordic Multimorbidity Index) already use ATC codes</li>
-<li><a href="./hospital-medication.html">Hospital medication (SMR)</a>: medication given at public hospitals, which LMDB does not hold</li>
+<li><a href="./hospital-medication.html">Medicine given in hospital (SMR)</a>: medication given at public hospitals, which LMDB does not hold</li>
 <li><a href="./time-varying.html">Time-varying variables</a>: on/off treatment over time</li>
 <li><a href="./joins.html">Join extracts and define follow-up</a>: the next step, joining <code>extract_medication.rds</code> onto the cohort on <code>pnr</code> and <code>index_date</code></li>
 <li><a href="https://www.equator-network.org/reporting-guidelines/record-pe/">RECORD-PE</a>: reporting standard for pharmacoepidemiology on routinely collected data (extends STROBE, Strengthening the Reporting of Observational Studies in Epidemiology, and its extension for routinely collected data, RECORD)</li>

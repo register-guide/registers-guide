@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="The extraction pattern for Danish registers in R: open a register lazily with fastreg or arrow, filter and select, then collect() or compute() in DuckDB.">
 
 <title>Extracting register data step by step in R – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -146,7 +146,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -249,7 +249,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -668,7 +668,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -726,7 +726,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong>Column names in lower case.</strong> Column names in DST (Statistics Denmark) registers are not capitalised consistently (<code>PNR</code>, <code>pnr</code>, <code>Pnr</code>). The guide’s code assumes Parquet files with every name in lower case, so it can use <code>pnr</code> (the pseudonymised person ID) everywhere and does not rename columns after reading. fastreg’s <code>convert()</code> writes the names that way. Check yours once, and see what to do if they are upper case, in <a href="./parquet-and-fastreg.html#lower-case-names">Column names in lower case</a>.</p>
+<p><strong>Column names in lower case.</strong> Column names in DST (Statistics Denmark) registers are not capitalised consistently (<code>PNR</code>, <code>pnr</code>). The guide’s code assumes Parquet files with every name in lower case, so it can use <code>pnr</code> (the pseudonymised person ID) everywhere and does not rename columns after reading. fastreg’s <code>convert()</code> writes the names that way. Check yours once, and see what to do if they are upper case, in <a href="./parquet-and-fastreg.html#lower-case-names">Column names in lower case</a>.</p>
 </div>
 </div>
 </div>
@@ -964,6 +964,7 @@ RAM is shared: clean up with <code>rm()</code> and <code>gc()</code> after large
 </div>
 </div>
 <p>The blue steps are lazy: they only build up a query. Data moves into R only at <code>collect()</code> (orange), which is why <code>filter()</code> and <code>select()</code> must come before it.</p>
+<p>The optional <code>inner_join()</code> links the register to another table while the query is still lazy; how joins work is in <a href="./function-guide.html#join-assemble-tables">Join - assemble tables</a>. The green step saves the collected data with <code>saveRDS()</code> in a folder such as <code>datasets/</code>, so the next script can read it back with <code>readRDS()</code> instead of reading the register again (<a href="./good-coding-practice.html#run-top-to-bottom">Run scripts top to bottom</a>).</p>
 <p><span id="arrow-vs-duckdb"></span></p>
 <details>
 <summary>
@@ -1012,7 +1013,7 @@ Parquet, Arrow and DuckDB: what each one is and when each is used
 </section>
 <section id="next-steps" class="level2">
 <h2 class="anchored" data-anchor-id="next-steps">Next steps</h2>
-<p>Next, look at what a read gave you: <a href="./inspect-data.html">Inspect and understand your data</a>. Then run the six checks on <a href="./delivery-check.html">Check what your project received</a>.</p>
+<p>Next, look at what a read gave you: <a href="./inspect-data.html">Inspect your data</a>. Then run the six checks on <a href="./delivery-check.html">Check what your project received</a>.</p>
 <p>To run the whole pattern yourself from start to finish, on synthetic register data on your own computer, use the <a href="./first-extraction.html">Practice run on synthetic data</a>.</p>
 
 

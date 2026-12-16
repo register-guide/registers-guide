@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Set up fastreg’s read_register() on your DST project: check the file types, set the paths, test a read, convert SAS files to parquet, and read files it cannot find by name.">
 
 <title>Set up register reading (parquet and fastreg) – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -142,7 +142,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -245,7 +245,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -678,7 +678,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -721,7 +721,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <th>Version</th>
 <th>Where it comes from</th>
 <th><code>read_register()</code> gives you (<code>class()</code> starts with)</th>
-<th>Reinstall duckplyr and duckdb every session?</th>
+<th>Reinstall duckplyr and duckdb after a server restart?</th>
 <th>Finds a register with no year in its name?</th>
 </tr>
 </thead>
@@ -737,14 +737,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>0.14.3 to 0.15.1</td>
 <td><a href="https://github.com/dp-next/fastreg">GitHub</a></td>
 <td><code>"prudent_duckplyr_df"</code>: a duckplyr table (duckplyr is a DuckDB-backed version of dplyr), which also says <code>"data.frame"</code> although nothing is fetched yet</td>
-<td>Yes: <a href="./log-in-dst.html#update-duckplyr">Log in to DST</a></td>
+<td>Yes, if the old version is back (<a href="#how-often">when</a>)</td>
 <td>No: <a href="#when-read-register-fails">use the full path</a></td>
 </tr>
 <tr class="odd">
 <td>0.15.2 or newer</td>
 <td><a href="https://github.com/dp-next/fastreg">GitHub</a></td>
 <td>as 0.14.3</td>
-<td>Yes</td>
+<td>Yes, if the old version is back (<a href="#how-often">when</a>)</td>
 <td>Yes</td>
 </tr>
 </tbody>
@@ -834,7 +834,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 class="anchored" data-anchor-id="lower-case-names">Column names in lower case</h3>
 <p>The code in this guide assumes Parquet files whose column names are in lower case: <code>pnr</code>, <code>koen</code>, <code>foed_dag</code>, not <code>PNR</code>, <code>KOEN</code>, <code>FOED_DAG</code>. R treats <code>pnr</code> and <code>PNR</code> as two different names, so code written for one usually stops on the other, for example with “Column <code>pnr</code> doesn’t exist” from <code>select()</code> or “object ‘pnr’ not found” from <code>filter()</code>. Look at the names in the five rows the test printed:</p>
 <ul>
-<li><strong>Converted with fastreg’s <code>convert()</code></strong>: the names are already lower case. <code>convert()</code> lower-cases every column name when it writes the files (<a href="https://dp-next.github.io/fastreg/articles/fastreg.html">fastreg: Get started</a>).</li>
+<li><strong>Converted with fastreg’s <code>convert()</code></strong>: the names are already lower case. <code>convert()</code> lower-cases every column name when it writes the files (<a href="https://dp-next.github.io/fastreg/articles/fastreg.html">fastreg: Get started</a>), from fastreg 0.6.0 (January 2026, <a href="https://dp-next.github.io/fastreg/news/">NEWS</a>). Files converted with an older fastreg can have upper-case names.</li>
 <li><strong>Converted another way</strong>: lower-case the names before you write the Parquet files, while the data is still an ordinary data frame in R, as the <a href="#convert-a-whole-file">haven and arrow example</a> below does with <code>rename_with(tolower)</code>.</li>
 <li><strong>Parquet files with upper-case names that you cannot rewrite</strong>, such as files shared by the whole project: add one step right after each read, see <a href="./dst-pitfalls.html#tolower">Column names must be in lower case</a>.</li>
 <li><strong>A register read straight from a SAS file</strong> with <code>haven::read_sas()</code>: add <code>%&gt;% rename_with(tolower)</code> after the read. The data is then an ordinary data frame in R, so the rest of the guide’s code works on it.</li>
@@ -860,8 +860,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>Install fastreg (<a href="#install-fastreg">step 2</a>)</td>
 </tr>
 <tr class="odd">
-<td>At the start of every session, on fastreg 0.14.3 or newer</td>
-<td>Reinstall duckplyr and duckdb (<a href="./log-in-dst.html#update-duckplyr">Log in to DST</a>, <a href="#fastreg-versions">versions</a>)</td>
+<td>At the start of a session, on fastreg 0.14.3 or newer</td>
+<td>Check the duckplyr version; reinstall duckplyr and duckdb only if the old version is back (see below)</td>
 </tr>
 <tr class="even">
 <td>At the top of every script that reads a register</td>
@@ -869,6 +869,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
+<p><strong>When to reinstall duckplyr and duckdb:</strong> DST has duckplyr pre-installed, in an old version. As far as we know, a newer version you have installed yourself is replaced by the old one when the server restarts, not every time you log out. DST restarts all servers early every Monday morning (<a href="https://www.dst.dk/ext/1726716513446/0/forskning/Working-in-the-shared-environment-(pdf)--pdf">Working in the shared environment, DST’s guide (PDF)</a>). DST has not confirmed what a restart does to packages, so check rather than assume: at the start of a session, run <code>packageVersion("duckplyr")</code>, and if it shows the old version (fastreg 0.14.3 and newer need 1.2.1 or newer), reinstall duckplyr and duckdb (<a href="./log-in-dst.html#update-duckplyr">how, on Log in to DST</a>). This matters on fastreg 0.14.3 or newer (<a href="#fastreg-versions">versions</a>) and whenever you use duckplyr directly.</p>
 <p>If the test read worked, the setup is done. Go on to <a href="./extraction-step-by-step.html">Read a register: open, filter, select, collect</a>.</p>
 <p>The rest of the page is for special cases: <a href="#convert-sas-to-parquet">converting SAS files to parquet</a> (once per project, and usually one person does it for everyone), <a href="#when-read-register-fails">registers that <code>read_register()</code> cannot find by name</a>, and <a href="#duckdb-views">heavy whole-population joins that must stay inside DuckDB</a>.</p>
 </section>
@@ -1012,7 +1013,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <pre><code>&lt;register&gt;/year=YYYY/part-XXX.parquet</code></pre>
 <p>That <code>year=</code> level is what produces the <code>year</code> column you filter on later. It is a partition marker, not a DST variable and not a date - see <a href="./file-formats.html#year-column">reading a register split by year</a>.</p>
 <p>Both halves count: the <code>year=</code> subfolder and the <code>part-</code> filename. This is not a bug but a deliberate choice. The function is built for data converted with fastreg’s <code>convert()</code>, and is not meant to guess every way parquet files might otherwise be named. If the register is laid out differently - say as one flat folder of parquet files, or with filenames without <code>part-</code> - <code>read_register()</code> cannot see it, no matter how correctly you set the path.</p>
-<p><strong>A register delivered as one file with no year in its name</strong> is a common case (the hospital medication register, SMR, is one). <code>convert()</code> puts it in a folder named <code>year=__HIVE_DEFAULT_PARTITION__</code>. Before fastreg 0.15.2 <code>read_register()</code> and <code>list_parquet_datasets()</code> only look for <code>year=</code> followed by four digits, so the register is not found (<a href="#fastreg-versions">versions</a>). Open it with <code>read_parquet_dataset()</code> and the full path, as below.</p>
+<p><strong>A register delivered as one file with no year in its name</strong> is a common case (the hospital medication register, SMR, can be one). <code>convert()</code> puts it in a folder named <code>year=__HIVE_DEFAULT_PARTITION__</code>. Before fastreg 0.15.2 <code>read_register()</code> and <code>list_parquet_datasets()</code> only look for <code>year=</code> followed by four digits, so the register is not found (<a href="#fastreg-versions">versions</a>). Open it with <code>read_parquet_dataset()</code> and the full path, as below.</p>
 <p>In that case you use one of fastreg’s two other reading functions:</p>
 <table class="caption-top table">
 <colgroup>

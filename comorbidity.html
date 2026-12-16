@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-10">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Comorbidity as a covariate in Danish register studies: individual diagnoses or a combined measure, defined from LPR diagnoses, LMDB prescriptions or both.">
 
 <title>Comorbidity in Danish register studies – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -142,7 +142,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -245,7 +245,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -661,7 +661,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -673,7 +673,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Use this page when your analysis plan has comorbidity at baseline as a covariate. It helps you decide between adjusting for individual conditions and adjusting for one combined measure, and whether to define a condition from hospital diagnoses, dispensed prescriptions or both. It then shows the extraction of diagnoses before index. For the prescription half of a condition it builds on <a href="./medication.html">Medication (ATC)</a>. You end with one 0/1 flag per condition per person and index date (<code>extract_comorbidity.rds</code>), or a Charlson score (<code>extract_charlson.rds</code>).</p>
+<p>Use this page when your analysis plan has comorbidity at baseline as a covariate. It helps you decide between adjusting for individual conditions and adjusting for one combined measure, and whether to define a condition from hospital diagnoses, dispensed prescriptions or both. It then shows the extraction of diagnoses before index. For the prescription half of a condition it builds on <a href="./medication.html">Prescriptions (LMDB)</a>. You end with one 0/1 flag per condition per person and index date (<code>extract_comorbidity.rds</code>), or a Charlson score (<code>extract_charlson.rds</code>).</p>
 <p><strong>Before this page:</strong> <code>path/to/full_cohort.rds</code>, your cohort with <code>pnr</code> (the pseudonymised person ID) and <code>index_date</code>, the date each person’s follow-up starts (<a href="./comparison-cohort.html">Comparison cohort</a>, <a href="./case-control.html">Case-control</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group); <code>get_lpr_diagnoses()</code> (<a href="./extract-from-lpr.html#reusable-function">Extract from LPR</a>).</p>
 <p>Looking for one score that predicts 5-year mortality? That is on <a href="./nmi.html">NMI - Nordic Multimorbidity Index</a>.</p>
 <section id="two-approaches" class="level2">
@@ -741,7 +741,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="the-extraction-pattern" class="level2">
 <h2 class="anchored" data-anchor-id="the-extraction-pattern">Extract diagnoses before index for your cohort</h2>
-<p>Filter LPR to your cohort and to the time before index, then reduce to one row per person and index date per condition (<a href="./data-manipulation.html#join-key">the join key</a>). The code below keeps everything on or before the index date; add a lower limit if your definition uses a fixed lookback. <code>read_register()</code> assumes <a href="./parquet-and-fastreg.html#fastreg-paths">fastreg is pointed at your registers</a>.</p>
+<p>Filter LPR to your cohort and to the time before index, then reduce to one row per person and index date per condition (<a href="./data-manipulation.html#join-key">the join key</a>). The code below keeps everything strictly before the index date (<a href="./plan-your-study.html#baseline-before-index">why <code>&lt;</code>, not <code>&lt;=</code></a>); add a lower limit if your definition uses a fixed lookback. <code>read_register()</code> assumes <a href="./parquet-and-fastreg.html#fastreg-paths">fastreg is pointed at your registers</a>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register(), used inside get_lpr_diagnoses()</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;%, inner_join(), filter(), summarise()</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyr) <span class="co"># replace_na()</span></span>
@@ -759,7 +759,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>diagnoses_before_index <span class="ot">&lt;-</span> <span class="fu">get_lpr_diagnoses</span>(<span class="fu">unique</span>(cohort<span class="sc">$</span>pnr), <span class="at">icd_codes =</span> codes) <span class="sc">%&gt;%</span></span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(keys, <span class="at">by =</span> <span class="st">"pnr"</span>,</span>
 <span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>             <span class="at">relationship =</span> <span class="st">"many-to-many"</span>) <span class="sc">%&gt;%</span> <span class="co"># a pnr can have several diagnoses AND several index dates</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(date_contact <span class="sc">&lt;=</span> index_date) <span class="co"># on or before index = baseline</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(date_contact <span class="sc">&lt;</span> index_date) <span class="co"># before index = baseline</span></span>
 <span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co"># One 0/1 flag per condition: any() = at least one diagnosis in that person's window</span></span>
 <span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>comorbidity <span class="ot">&lt;-</span> diagnoses_before_index <span class="sc">%&gt;%</span></span>
@@ -783,8 +783,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="charlson">Charlson Comorbidity Index from LPR</h2>
 <p>The Charlson Comorbidity Index adds up weights of 1, 2, 3 or 6 for 19 conditions. It was developed to predict 1-year mortality among 604 medical patients, and its conditions were “selected and weighted according to their potential influence on mortality” (<a href="https://doi.org/10.1186/1471-2288-11-83">Thygesen et al. 2011</a>, Background). So its weights also come from a mortality model, but every item is a disease and every weight is positive. Say in your methods which code list you used.</p>
 <p>Two packages on DST (Statistics Denmark) compute the Charlson Comorbidity Index from LPR diagnoses: <code>heaven::charlsonIndex()</code> and <code>EpiForsk::charlson_score()</code> (see <a href="./packages-overview.html">Algorithms &amp; special packages</a>). The example below uses <code>charlson_score()</code>. You extract the lookback yourself (often 5 years before the index date) and give the function every diagnosis in that window, not a code list: the function matches the codes to Charlson categories itself. Which diagnosis types to include is your choice; the example keeps types A, B and G (see <a href="./understand-lpr.html">Understand LPR</a> for what each type means). Keep the D-prefix: EpiForsk expects codes in the form <code>DG30</code>, and a code without it (<code>G30</code>) is not matched (EpiForsk 0.2.2 on CRAN, the Comprehensive R Archive Network where R packages are published, and 0.2.3 on GitHub).</p>
-<p><code>charlson_score()</code> returns three scores, and they are not interchangeable. Use <code>CCI_Christiensen</code> (the package’s spelling of <a href="https://doi.org/10.2147/CLEP.S20247">Christensen et al. 2011</a>: the ICD-8 and ICD-10 list in its Appendix Table A). Its ICD-10 codes are the ones validated in LPR by <a href="https://doi.org/10.1186/1471-2288-11-83">Thygesen et al.&nbsp;2011</a> (positive predictive value 98% for first-listed diagnoses, Table 1). Do not use <code>CCI_Quan</code>: in EpiForsk’s code its cancer group leaves out C00-C19 (for example oesophagus, stomach and colon) and C60-C69 (for example prostate, kidney and bladder), which Quan’s own list includes. The package source shows this in <a href="https://github.com/ssi-dk/EpiForsk/blob/7be87437ac348302528c20d547d102aa2b4c3330/R/aso_charlson_score.R"><code>R/aso_charlson_score.R</code></a> (0.2.3 on GitHub; the same in 0.2.2 on CRAN). <code>CCI_Quan</code> and <code>CCI_Christiensen</code> use Charlson’s original weights, as tabulated in Christensen et al.&nbsp;2011 (Appendix Table A). <code>CCI_Charlson_Deyo</code> uses the weights of <a href="https://doi.org/10.1016/j.jclinepi.2004.03.012">Sundararajan et al. 2004</a> (Table 1), which give metastatic cancer 3 points instead of 6. All three scores count any tumour, leukaemia and lymphoma as one cancer group worth 2 points, as Sundararajan’s table does; Christensen’s table lists them as three conditions worth 2 points each.</p>
-<p>The lookback reads LPR2 (somatic and psychiatric) and LPR3 (the patient register from 2019), because LPR2 ends in March 2019 and an index date after that would otherwise miss most diagnoses. The LPR3 tables are filtered with <code>lprindberetningssystem == "LPR3"</code> as on <a href="./extract-from-lpr.html#reusable-function">Extract from LPR</a>; read <a href="./extract-from-lpr.html#lpr3-filter-caveat">the warning about that filter</a> before you use it. The window here runs up to, but not including, the index date; the general pattern above keeps the index date itself. Pick one and use it for every covariate. The lookback leaves out LPR2’s open contacts (<code>uaf_adm</code>, <code>uaf_diag</code>), which <code>get_lpr_diagnoses()</code> reads by default, so the two routes on this page start from slightly different data. Add them as a fourth source if you want them, but read <a href="./understand-lpr.html#lpr2-diagnosis-date">why their dates are early</a> first.</p>
+<p><code>charlson_score()</code> returns three scores, and they are not interchangeable. Use <code>CCI_Christiensen</code>, not <code>CCI_Quan</code>: EpiForsk’s <code>CCI_Quan</code> leaves common cancers out of its cancer group (details in the note below).</p>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The three scores: code lists, weights and the cancer group
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><code>CCI_Christiensen</code> is the package’s spelling of <a href="https://doi.org/10.2147/CLEP.S20247">Christensen et al. 2011</a>: the ICD-8 and ICD-10 list in its Appendix Table A. Its ICD-10 codes are the ones validated in LPR by <a href="https://doi.org/10.1186/1471-2288-11-83">Thygesen et al.&nbsp;2011</a> (positive predictive value 98% for first-listed diagnoses, Table 1). In EpiForsk’s code the cancer group of <code>CCI_Quan</code> leaves out C00-C19 (for example oesophagus, stomach and colon) and C60-C69 (for example prostate, kidney and bladder), which Quan’s own list includes. The package source shows this in <a href="https://github.com/ssi-dk/EpiForsk/blob/7be87437ac348302528c20d547d102aa2b4c3330/R/aso_charlson_score.R"><code>R/aso_charlson_score.R</code></a> (0.2.3 on GitHub; the same in 0.2.2 on CRAN).</p>
+<p><code>CCI_Quan</code> and <code>CCI_Christiensen</code> use Charlson’s original weights, as tabulated in Christensen et al.&nbsp;2011 (Appendix Table A). <code>CCI_Charlson_Deyo</code> uses the weights of <a href="https://doi.org/10.1016/j.jclinepi.2004.03.012">Sundararajan et al. 2004</a> (Table 1), which give metastatic cancer 3 points instead of 6. All three scores count any tumour, leukaemia and lymphoma as one cancer group worth 2 points, as Sundararajan’s table does; Christensen’s table lists them as three conditions worth 2 points each. So in EpiForsk a person with both a lymphoma and a solid tumour gets 2 points for cancer, not 4: the code has one cancer flag for all three.</p>
+</div>
+</div>
+</div>
+<p>The lookback reads LPR2 (somatic and psychiatric) and LPR3 (the patient register from 2019), because LPR2 ends in March 2019 and an index date after that would otherwise miss most diagnoses. The LPR3 tables are filtered with <code>lprindberetningssystem == "LPR3"</code> as on <a href="./extract-from-lpr.html#reusable-function">Extract from LPR</a>; read <a href="./extract-from-lpr.html#lpr3-filter-caveat">the warning about that filter</a> before you use it. The window here runs up to, but not including, the index date, as in every block on this page (<a href="./plan-your-study.html#baseline-before-index">why <code>&lt;</code>, not <code>&lt;=</code></a>). The lookback leaves out LPR2’s open contacts (<code>uaf_adm</code>, <code>uaf_diag</code>), which <code>get_lpr_diagnoses()</code> reads by default, so the two routes on this page start from slightly different data. Add them as a fourth source if you want them, but read <a href="./understand-lpr.html#lpr2-diagnosis-date">why their dates are early</a> first.</p>
 <p>LPR3’s contact time is a datetime, so its windows are datetimes too: comparing a datetime with a date on a lazy table can silently go wrong (<a href="./dst-pitfalls.html#4-date-columns-are-not-always-in-date-format">DST pitfalls - date columns</a>). The join to the cohort runs in the database (<code>copy = TRUE</code>): Charlson needs every A/B/G diagnosis in the window, not a code list, and collecting them all before the window filter can use more memory than the R session has.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg)  <span class="co"># read_register()</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
@@ -914,7 +931,7 @@ How the package is designed, if you are writing your own code
 <section id="see-also" class="level2">
 <h2 class="anchored" data-anchor-id="see-also">See also</h2>
 <ul>
-<li><a href="./medication.html">Medication (ATC)</a>: the prescription half of a condition definition</li>
+<li><a href="./medication.html">Prescriptions (LMDB)</a>: the prescription half of a condition definition</li>
 <li><a href="./packages-overview.html">Algorithms &amp; special packages</a>: Charlson functions in <code>heaven</code> and <code>EpiForsk</code></li>
 <li><a href="./joins.html#attach-covariates">Join extracts and define follow-up - attach covariates measured at index</a>: link the flags or the score onto the cohort</li>
 </ul>

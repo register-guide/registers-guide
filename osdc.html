@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="OSDC finds the people in the Danish registers with type 1 or type 2 diabetes from BEF, LPR, LMDB, the health insurance registers and lab data. What it gives you, what it needs, and the decisions you must make before you use it.">
 
 <title>OSDC - Open Source Diabetes Classifier – Register Guide</title>
@@ -49,7 +49,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -107,7 +107,7 @@ ul.task-list li input[type="checkbox"] {
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -210,7 +210,7 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -625,7 +625,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -734,7 +734,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="run-osdc" class="level2">
 <h2 class="anchored" data-anchor-id="run-osdc">Run osdc on your project</h2>
-<p><code>osdc</code> is on CRAN (the Comprehensive R Archive Network, where R packages are published). Whether it can be installed has not been checked on every project, so check on your own server first with <code>"osdc" %in% rownames(available.packages())</code>, then install it with <code>install.packages("osdc")</code>. The pre-installed packages on DST may be too old for osdc, and the servers reset to them, so update duckplyr and duckdb at the start of each session (<a href="./log-in-dst.html#update-duckplyr">Log in to DST</a>).</p>
+<p><code>osdc</code> is on CRAN (the Comprehensive R Archive Network, where R packages are published). Whether it can be installed has not been checked on every project, so check on your own server first with <code>"osdc" %in% rownames(available.packages())</code>, then install it with <code>install.packages("osdc")</code>. The pre-installed packages on DST may be too old for osdc, so install current duckplyr and duckdb (<a href="./log-in-dst.html#update-duckplyr">how</a>; <a href="./parquet-and-fastreg.html#how-often">when again</a>).</p>
 <p>Then follow the package’s own example for DST, “Example of end-to-end classification pipeline from Parquet” in the <a href="https://steno-aarhus.github.io/osdc/articles/osdc.html">getting-started guide</a>. It reads each raw register and renames and converts the columns to what osdc expects. Its table and column names are from one delivery, so check them against your own first. Three things to add or keep:</p>
 <ul>
 <li><strong>Open the files with DuckDB, not <code>read_register()</code>.</strong> osdc accepts only a DuckDB table (class <code>tbl_duckdb_connection</code>). The example opens each folder with <code>duckplyr::read_parquet_duckdb()</code> and <code>duckplyr::as_tbl()</code>; do the same.</li>

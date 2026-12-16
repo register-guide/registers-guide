@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-10">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Which R function opens each file type on the DST server: parquet with arrow, fastreg or duckplyr, plus RDS, SAS, CSV and xlsx, and which ones load lazily.">
 
 <title>DST file types and how to open them in R – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -142,7 +142,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -245,7 +245,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -664,7 +664,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -776,7 +776,7 @@ E:/workdata/[projectnumber]/
 <li><strong><code>read_register()</code> (fastreg):</strong> you write only the register name, e.g. <code>read_register("bef")</code>, because you have told fastreg once where the parquet lives (see <a href="./parquet-and-fastreg.html#fastreg-paths">Point fastreg at your registers</a>; every <code>read_register()</code> example in this guide assumes that call has been made). It hands you a table run by DuckDB (a database engine that runs inside R), so more dplyr functions work without an extra <code>to_duckdb()</code> step. It requires the registers to be stored one folder per year, the layout fastreg writes (<a href="./parquet-and-fastreg.html#choose-a-converter">Choose a way to convert</a>). What it returns depends on the fastreg version (<a href="./parquet-and-fastreg.html#fastreg-versions">versions</a>).</li>
 <li><strong><code>read_parquet_dataset("path/to/folder/")</code> (fastreg):</strong> the same table as <code>read_register()</code>, but you give the path to the folder. Use it for parquet that is not in fastreg’s layout, such as a register without <code>year=</code> subfolders or your own saved extracts. It needs a folder. For a single file there is <code>read_parquet_file("path/to/file.parquet")</code>, but on fastreg 0.14.1 that one reads the whole file into RAM (see above); for a large single file, <code>open_dataset("path/to/file.parquet")</code> stays lazy. Without <code>year=</code> subfolders, filter on a date column, not on <code>year</code> (<a href="./parquet-and-fastreg.html#when-read-register-fails">why</a>).</li>
 <li><strong><code>open_dataset()</code> (arrow):</strong> you write the path, e.g. <code>open_dataset("path/to/bef/")</code>. It works on any parquet without fastreg, but a grouped <code>slice_max()</code> or <code>slice_min()</code> needs <code>to_duckdb()</code> first (see below), and years with different columns need <code>unify_schemas = TRUE</code>.</li>
-<li><strong><code>read_parquet_duckdb()</code> (duckplyr):</strong> you write the path, like <code>open_dataset()</code>, but you get a DuckDB-backed table straight away, without the arrow-to-DuckDB step (<code>to_duckdb()</code>). It needs an up-to-date <code>duckplyr</code> and <code>duckdb</code> (<a href="./log-in-dst.html#update-duckplyr">reinstall them at the start of each session</a>).</li>
+<li><strong><code>read_parquet_duckdb()</code> (duckplyr):</strong> you write the path, like <code>open_dataset()</code>, but you get a DuckDB-backed table straight away, without the arrow-to-DuckDB step (<code>to_duckdb()</code>). It needs an up-to-date <code>duckplyr</code> and <code>duckdb</code> (<a href="./log-in-dst.html#update-duckplyr">how</a>; <a href="./parquet-and-fastreg.html#how-often">when to reinstall</a>).</li>
 </ul>
 <p>A datetime column such as <code>kont_starttidspunkt</code> is not safe to filter with a date, whichever of these you use (<a href="./dst-pitfalls.html#4-date-columns-are-not-always-in-date-format">pitfall 4</a>).</p>
 <p>Whichever you pick, <code>filter()</code>, <code>select()</code> and <code>collect()</code> are written the same way. One exception: on an <code>open_dataset()</code> table (arrow), a grouped <code>slice_max()</code> or <code>slice_min()</code> stops with an error, so add <code>to_duckdb()</code> after <code>open_dataset()</code> before you use them.</p>
@@ -833,9 +833,9 @@ E:/workdata/[projectnumber]/
 <i class="callout-icon"></i>
 </div>
 <div class="callout-body-container">
-<p><strong><code>year</code> says which folder a row came from, nothing more.</strong> It is not a date and it is not a DST variable. Because the files are split by year, filtering on it means the other years are never opened, which keeps a query against a very large register fast. Use it to limit how much gets read.</p>
-<p>Do not use it to decide when something happened. <code>year == 2020</code> in BEF (the population register) does not tell you which of the four quarterly snapshots you have, only which folder the row sat in. Whenever the timing matters to your research question, use the register’s own date column (<code>hf_vfra</code> in the education register, UDDA, <code>d_inddto</code> in <code>lpr_adm</code>, <code>referencetid</code> in BEF) and keep <code>year</code> for speed.</p>
-<p>The two uses look identical in the code, which is why this is also listed in <a href="./dst-pitfalls.html#year-is-not-a-date">DST pitfalls</a>.</p>
+<p><strong><code>year</code> says which folder a row came from, nothing more.</strong> It is not a date and it is not a DST variable. Filtering on it limits which rows you keep, and whether the other years’ files are skipped as well depends on how you write the year.</p>
+<p>Do not use it to decide when something happened. <code>year == 2020</code> in BEF (the population register) does not tell you which of the four quarterly snapshots you have, only which folder the row sat in. Whenever the timing matters to your research question, use the register’s own date column (<code>hf_vfra</code> in the education register, UDDA, <code>d_inddto</code> in <code>lpr_adm</code>, <code>referencetid</code> in BEF) and keep <code>year</code> for picking yearly files.</p>
+<p>The two uses look identical in the code, which is why this is also listed in <a href="./dst-pitfalls.html#year-is-not-a-date">DST pitfalls</a>, together with how to write the year so the other files are skipped.</p>
 </div>
 </div>
 </div>

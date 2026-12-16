@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-10">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="How to link a person to mother and father with mor_id and far_id in BEF, what the link means, which birth cohorts it covers, how to find siblings, and how to mark adoption with FTBARN.">
 
 <title>Family links: parents, siblings and parents’ characteristics – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -142,7 +142,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -245,7 +245,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -667,7 +667,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -833,58 +833,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>the child was stillborn or died soon after birth. The register has every birth, live or stillborn (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/0hakwswv/registerdeklaration-for-foedselsregisteret.pdf">register declaration</a>, section 1.1), and a child who died before the next BEF snapshot is in no snapshot at all. At DST, though, the 1997-2018 births are split in two: <code>mfr</code> is titled live births and the stillbirths are in <a href="./register-reference.html#mfrdfoed"><code>mfrdfoed</code></a>. A stillborn child has had a CPR number only since 2002 (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al. 2018</a>), so before that there is no child id to join on;</li>
 <li>you need twins and other multiple births, which MFR records (<code>barnsnummer_flerfoldsfoedsel</code>). For births before 1997, FTBARN’s <code>flerfold</code> marks them too; DST computes it from MFR and CPR (<a href="https://www.dst.dk/da/Statistik/dokumentation/Times/fertilitetsdatabasen/flerfold">DST, FLERFOLD</a>).</li>
 </ul>
-<p>DST also holds two older birth tables, <code>lprmfrlf</code> (live births) and <code>lprmfrdf</code> (stillbirths). In both, the mother’s number is in <code>v_mcpr</code>; in <code>lprmfrlf</code> the child’s is in <code>k_bcpr</code>, and the stillbirth table has no child number. DST’s variable lists document them for one year only, 1996, and do not say which birth years they cover (<a href="https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRLF%20-%20Levendef%C3%B8dte%20ud%20fra%20LPR.html">DST, variable list</a>), so count the birth years in your delivery before you use them. FTBARN’s <code>mor1</code>, the first mother registered in CPR, is the alternative (see <a href="#adoption">Adoption</a>).</p>
-<p>Two limits:</p>
-<ul>
-<li><strong>Births in Denmark only, and until 2018 only to mothers with a Danish CPR number.</strong> From 2019 a birth counts even if the mother has no Danish CPR number, but only if the birth was reported to SDS (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>, sheet “Register”). Check <code>ercprnummergyldigt_mor</code> before you join on the mother’s number.</li>
-<li><strong>The declaration says where the mother’s link comes from, not the father’s.</strong> Compare <code>cpr_fader</code> with <code>far_id</code> in BEF before you rely on it.</li>
-</ul>
+<p>Which MFR table holds which births, the parents’ id columns in each table, and who is in the register (births in Denmark, and until 2018 only to mothers with a Danish CPR number) are under <a href="./pregnancy-and-birth.html#tables">Which table holds what</a> in Pregnancy and birth. For births before 1997, check which birth years DST’s two older birth tables (<code>lprmfrlf</code>, <code>lprmfrdf</code>) cover in your delivery; FTBARN’s <code>mor1</code>, the first mother registered in CPR, is the alternative (see <a href="#adoption">Adoption</a>).</p>
+<p>The register declaration says where the mother’s link comes from, not the father’s. Compare <code>cpr_fader</code> with <code>far_id</code> in BEF before you rely on it.</p>
 <div class="callout callout-style-simple callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>MFR’s column names, and a check of BEF against MFR
+<span class="screen-reader-only">Note</span>A check of BEF against MFR
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-3" class="callout-3-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<table class="caption-top table">
-<colgroup>
-<col style="width: 18%">
-<col style="width: 18%">
-<col style="width: 21%">
-<col style="width: 21%">
-<col style="width: 21%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Births</th>
-<th>Table</th>
-<th>Child</th>
-<th>Mother</th>
-<th>Father</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>1997-2018</td>
-<td><code>mfr</code></td>
-<td><code>cpr_barn</code></td>
-<td><code>cpr_moder</code></td>
-<td><code>cpr_fader</code></td>
-</tr>
-<tr class="even">
-<td>2019 and later</td>
-<td><code>mfr_nyfoedte</code></td>
-<td><code>cprnummer_barn</code></td>
-<td><code>cprnummer_mor</code></td>
-<td><code>cprnummer_far</code></td>
-</tr>
-</tbody>
-</table>
+<p>The code uses <code>mfr</code> (births 1997-2018). For births from 2019, read <code>mfr_nyfoedte</code> with its id columns from <a href="./pregnancy-and-birth.html#tables">the table in Pregnancy and birth</a>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The parents at birth from MFR (births 1997-2018), beside BEF's -------------</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>mfr_parents <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"mfr"</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="at">pnr =</span> cpr_barn, <span class="at">mor_mfr =</span> cpr_moder, <span class="at">far_mfr =</span> cpr_fader) <span class="sc">%&gt;%</span></span>
@@ -967,7 +930,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
 <p>Do not count a pair as full siblings when one of the fathers is missing. The pair shares a mother, so it is at least a maternal half-sibling pair, and the father is unknown. The code below gives those pairs their own type (“maternal, father unknown”). Say in your methods how you handle them, and run the analysis both ways if there are many of them.</p>
 <p>The siblings you need are not only the ones in your cohort. If the exposed child has a brother who is not in the cohort, he is still a sibling. So first find everyone in BEF who has the same mother or father as someone in your cohort, and run the rule from Step 1 for them too.</p>
-<p>If your design needs biological siblings, use the groups from Step 2 to decide which children to keep, and say so in your methods. A child with code 11-18 or 35 for a parent is presumed not to be that parent’s biological child. Step 3c below drops such a child altogether, not only for that parent, because code 12 may concern the other parent. It keeps the “unknown” group, and it also drops a child with a co-mother (code 14) from its maternal siblings. To keep only children whose mother and father are both “presumed biological”, change the filter. The markers describe <code>mor1</code> and <code>far1</code>, so 3c also counts how often the parent from Step 1 is someone else; for those children the marker says nothing about the parent you use.</p>
+<p>If your design needs biological siblings, use the groups from Step 2 to decide which children to keep, and say so in your methods. A child with code 11-18 or 35 for a parent is presumed not to be that parent’s biological child. Step 3c below drops such a child altogether, not only for that parent, because code 12 may concern the other parent. It keeps the “unknown” group.</p>
+<p>Be aware of what the rule does with code 14. A child with a co-mother has code 14 in the father’s column, so 3c also drops that child from its siblings on the mother’s side, although code 14 says nothing about the mother. The rule costs statistical power, not validity: you lose pairs, but the pairs you keep are no less likely to be biological siblings. It does mean that children with a co-mother or an adoption are missing from the analysis, so say so when you describe who your results apply to.</p>
+<p>To lose fewer children, use a rule per parent: skip the filter in 3c and judge each pair by the parent it shares. In 3e, a pair then shares the mother only if neither child’s <code>mother_relation</code> is in <code>adoption_groups</code>, and the father only if neither child’s <code>father_relation</code> is, so full siblings with a marked father become a maternal pair. A code 12 can then concern the parent you keep. To keep only children whose mother and father are both “presumed biological”, change the filter in 3c instead. The markers describe <code>mor1</code> and <code>far1</code>, so 3c also counts how often the parent from Step 1 is someone else; for those children the marker says nothing about the parent you use.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 3: sibling pairs and their type ----------------------------------------</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 3a: everyone who has the same mother or father as someone in the cohort</span></span>
@@ -985,55 +950,56 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="co"># 3c (if your design needs biological siblings): Step 2's groups for everyone</span></span>
 <span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="co"># in `family`, not only the cohort. A child with an adoption marker for either</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="co"># parent is dropped for both parents, because code 12 may concern the other one</span></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>adoption_groups <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"presumed non-biological"</span>, <span class="st">"adopted, born abroad or before 1973"</span>)</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>family_relation <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"ftbarn"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> family<span class="sc">$</span>pnr), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, mor1, far1, mor_foed_adop, far_foed_adop) <span class="sc">%&gt;%</span></span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">mother_relation =</span> <span class="fu">foed_adop_group</span>(mor_foed_adop),</span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">father_relation =</span> <span class="fu">foed_adop_group</span>(far_foed_adop)</span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>family <span class="ot">&lt;-</span> family <span class="sc">%&gt;%</span></span>
-<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(family_relation, <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>  <span class="co"># %in% is FALSE for NA, so a child with no FTBARN row stays, as "unknown"</span></span>
-<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span>mother_relation <span class="sc">%in%</span> adoption_groups, <span class="sc">!</span>father_relation <span class="sc">%in%</span> adoption_groups)</span>
-<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a><span class="co"># The markers describe mor1 and far1: how often is the parent from Step 1 someone else?</span></span>
-<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(family, <span class="at">same_mother_as_mor1 =</span> mor_id <span class="sc">==</span> mor1, <span class="at">same_father_as_far1 =</span> far_id <span class="sc">==</span> far1)</span>
-<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a><span class="co"># 3d: pairs of children with the same id in `key` (mor_id or far_id)</span></span>
-<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>pairs_by <span class="ot">&lt;-</span> <span class="cf">function</span>(key) {</span>
-<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>  a <span class="ot">&lt;-</span> family <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(<span class="sc">~</span> <span class="fu">paste0</span>(.x, <span class="st">"_a"</span>))</span>
-<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>  b <span class="ot">&lt;-</span> family <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(<span class="sc">~</span> <span class="fu">paste0</span>(.x, <span class="st">"_b"</span>))</span>
-<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>  by <span class="ot">&lt;-</span> <span class="fu">setNames</span>(<span class="fu">paste0</span>(key, <span class="st">"_b"</span>), <span class="fu">paste0</span>(key, <span class="st">"_a"</span>))</span>
-<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>  a <span class="sc">%&gt;%</span></span>
-<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(.data[[<span class="fu">paste0</span>(key, <span class="st">"_a"</span>)]])) <span class="sc">%&gt;%</span></span>
-<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>    <span class="co"># keep = TRUE: both id columns stay. many-to-many: a mother with three</span></span>
-<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>    <span class="co"># children matches each child three times, which is what we want here.</span></span>
-<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>    <span class="fu">inner_join</span>(b, <span class="at">by =</span> by, <span class="at">keep =</span> <span class="cn">TRUE</span>, <span class="at">relationship =</span> <span class="st">"many-to-many"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(pnr_a <span class="sc">&lt;</span> pnr_b)</span>
-<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a><span class="co"># 3e: the type of each pair. A pair found through both parents appears twice,</span></span>
-<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a><span class="co"># with the same type, and distinct() keeps one.</span></span>
-<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>sibling_pairs <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="fu">pairs_by</span>(<span class="st">"mor_id"</span>), <span class="fu">pairs_by</span>(<span class="st">"far_id"</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>    <span class="at">same_mother =</span> <span class="fu">coalesce</span>(mor_id_a <span class="sc">==</span> mor_id_b, <span class="cn">FALSE</span>),</span>
-<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>    <span class="at">same_father =</span> <span class="fu">coalesce</span>(far_id_a <span class="sc">==</span> far_id_b, <span class="cn">FALSE</span>),</span>
-<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>    <span class="at">father_unknown =</span> <span class="fu">is.na</span>(far_id_a) <span class="sc">|</span> <span class="fu">is.na</span>(far_id_b),</span>
-<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>    <span class="at">mother_unknown =</span> <span class="fu">is.na</span>(mor_id_a) <span class="sc">|</span> <span class="fu">is.na</span>(mor_id_b),</span>
-<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>    <span class="at">type =</span> <span class="fu">case_when</span>(</span>
-<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>      same_mother <span class="sc">&amp;</span> same_father    <span class="sc">~</span> <span class="st">"full"</span>,</span>
-<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>      same_mother <span class="sc">&amp;</span> father_unknown <span class="sc">~</span> <span class="st">"maternal, father unknown"</span>,</span>
-<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>      same_father <span class="sc">&amp;</span> mother_unknown <span class="sc">~</span> <span class="st">"paternal, mother unknown"</span>,</span>
-<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a>      same_mother                  <span class="sc">~</span> <span class="st">"maternal half"</span>,</span>
-<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a>      same_father                  <span class="sc">~</span> <span class="st">"paternal half"</span></span>
-<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr_a, pnr_b, type)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="co"># parent is dropped for both parents, because code 12 may concern the other one.</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="co"># A child with a co-mother (code 14) is therefore dropped on the mother's side too</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>adoption_groups <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"presumed non-biological"</span>, <span class="st">"adopted, born abroad or before 1973"</span>)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>family_relation <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"ftbarn"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> family<span class="sc">$</span>pnr), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, mor1, far1, mor_foed_adop, far_foed_adop) <span class="sc">%&gt;%</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">mother_relation =</span> <span class="fu">foed_adop_group</span>(mor_foed_adop),</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">father_relation =</span> <span class="fu">foed_adop_group</span>(far_foed_adop)</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>family <span class="ot">&lt;-</span> family <span class="sc">%&gt;%</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(family_relation, <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>  <span class="co"># %in% is FALSE for NA, so a child with no FTBARN row stays, as "unknown"</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span>mother_relation <span class="sc">%in%</span> adoption_groups, <span class="sc">!</span>father_relation <span class="sc">%in%</span> adoption_groups)</span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a><span class="co"># The markers describe mor1 and far1: how often is the parent from Step 1 someone else?</span></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(family, <span class="at">same_mother_as_mor1 =</span> mor_id <span class="sc">==</span> mor1, <span class="at">same_father_as_far1 =</span> far_id <span class="sc">==</span> far1)</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a><span class="co"># 3d: pairs of children with the same id in `key` (mor_id or far_id)</span></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>pairs_by <span class="ot">&lt;-</span> <span class="cf">function</span>(key) {</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>  a <span class="ot">&lt;-</span> family <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(<span class="sc">~</span> <span class="fu">paste0</span>(.x, <span class="st">"_a"</span>))</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>  b <span class="ot">&lt;-</span> family <span class="sc">%&gt;%</span> <span class="fu">rename_with</span>(<span class="sc">~</span> <span class="fu">paste0</span>(.x, <span class="st">"_b"</span>))</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>  by <span class="ot">&lt;-</span> <span class="fu">setNames</span>(<span class="fu">paste0</span>(key, <span class="st">"_b"</span>), <span class="fu">paste0</span>(key, <span class="st">"_a"</span>))</span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>  a <span class="sc">%&gt;%</span></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(.data[[<span class="fu">paste0</span>(key, <span class="st">"_a"</span>)]])) <span class="sc">%&gt;%</span></span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>    <span class="co"># keep = TRUE: both id columns stay. many-to-many: a mother with three</span></span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>    <span class="co"># children matches each child three times, which is what we want here.</span></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>    <span class="fu">inner_join</span>(b, <span class="at">by =</span> by, <span class="at">keep =</span> <span class="cn">TRUE</span>, <span class="at">relationship =</span> <span class="st">"many-to-many"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(pnr_a <span class="sc">&lt;</span> pnr_b)</span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a><span class="co"># 3e: the type of each pair. A pair found through both parents appears twice,</span></span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a><span class="co"># with the same type, and distinct() keeps one.</span></span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>sibling_pairs <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="fu">pairs_by</span>(<span class="st">"mor_id"</span>), <span class="fu">pairs_by</span>(<span class="st">"far_id"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>    <span class="at">same_mother =</span> <span class="fu">coalesce</span>(mor_id_a <span class="sc">==</span> mor_id_b, <span class="cn">FALSE</span>),</span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>    <span class="at">same_father =</span> <span class="fu">coalesce</span>(far_id_a <span class="sc">==</span> far_id_b, <span class="cn">FALSE</span>),</span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>    <span class="at">father_unknown =</span> <span class="fu">is.na</span>(far_id_a) <span class="sc">|</span> <span class="fu">is.na</span>(far_id_b),</span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>    <span class="at">mother_unknown =</span> <span class="fu">is.na</span>(mor_id_a) <span class="sc">|</span> <span class="fu">is.na</span>(mor_id_b),</span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>    <span class="at">type =</span> <span class="fu">case_when</span>(</span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>      same_mother <span class="sc">&amp;</span> same_father    <span class="sc">~</span> <span class="st">"full"</span>,</span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>      same_mother <span class="sc">&amp;</span> father_unknown <span class="sc">~</span> <span class="st">"maternal, father unknown"</span>,</span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a>      same_father <span class="sc">&amp;</span> mother_unknown <span class="sc">~</span> <span class="st">"paternal, mother unknown"</span>,</span>
+<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a>      same_mother                  <span class="sc">~</span> <span class="st">"maternal half"</span>,</span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a>      same_father                  <span class="sc">~</span> <span class="st">"paternal half"</span></span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr_a, pnr_b, type)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The <code>famnet</code> package by Luke Johnston finds sibling pairs with <code>fmn_siblings()</code>, labelling each pair “sibling” without the split into full and half siblings above. It is on GitHub only and has not been updated since 2018, so it may not install on your project. See <a href="./packages-overview.html">Algorithms &amp; special packages</a>.</p>
 <p>For a sibling analysis you also need a family id for the strata. For full siblings the mother and father ids together identify the family. With half-siblings in the data, a person can belong to more than one family, so decide how the strata are formed and state it.</p>
 </section>

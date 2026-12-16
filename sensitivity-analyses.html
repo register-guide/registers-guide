@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-10">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Is your register-based estimate robust? Change one choice at a time, and probe unmeasured confounding with negative control outcomes and active comparators.">
 
 <title>Sensitivity analyses in register studies – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -142,7 +142,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -245,7 +245,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -661,7 +661,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 10, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -771,7 +771,7 @@ Censoring / follow-up
 Is dropout informative?
 </td>
 <td>
-Alternative censoring rule, or <strong>inverse probability of censoring weighting (IPCW)</strong> (weighting against selective dropout, see <a href="./weighting-iptw.html">IP weighting</a>)
+Alternative censoring rule, or <strong>inverse probability of censoring weighting (IPCW)</strong> (weighting against selective dropout; <a href="./weighting-iptw.html#part-2-ipcw---weighting-against-censoring-and-missing-outcomes">IP weighting</a> explains it in words, without code)
 </td>
 </tr>
 </tbody>
@@ -804,9 +804,7 @@ Alternative censoring rule, or <strong>inverse probability of censoring weightin
 </section>
 <section id="active-comparator-new-user" class="level3">
 <h3 class="anchored" data-anchor-id="active-comparator-new-user">Active comparator (new user)</h3>
-<p><strong>Idea:</strong> instead of comparing drug users with <strong>non-users</strong> (who differ systematically: they do not even have the indication), compare them with <strong>new users of an alternative drug for the same condition</strong>. Both groups then share the indication, so <em>confounding by indication</em> is reduced. “New user” means both start treatment at index, so you do not mix newly started and long-term users (<em>prevalent-user bias</em>).</p>
-<p><strong>Example.</strong> You study whether glucagon-like peptide-1 (GLP-1) receptor agonists (glucose-lowering drugs for type 2 diabetes) affect the risk of an outcome. If you compare against <strong>non-users</strong>, you are really comparing people with and without treatment-requiring diabetes - two very different groups, where the disease itself confounds the picture. If you instead compare against new users of dipeptidyl peptidase-4 (DPP-4) inhibitors (another class of glucose-lowering drugs for the same condition), the groups are far more alike on indication and disease severity, and the estimate is less coloured by <em>why</em> people are on treatment.</p>
-<p>You choose an active comparator when you plan the study (<a href="./plan-your-study.html#comparator-cohort">Plan your study: who do you compare with?</a>). The choice between a general population and an active comparison group, and the risk-set matching, are on <a href="./comparison-cohort.html#the-design-choices">Comparison cohort</a>. For “new user”, require a washout before the first dispensing (<a href="./medication.html#roles">Medication</a>). The guide has no worked code for a full new-user, active-comparator cohort.</p>
+<p>An active comparator is a design choice you make when you plan the study (<a href="./plan-your-study.html#comparator-cohort">Plan your study</a>, <a href="./comparison-cohort.html#the-design-choices">Comparison cohort</a>), not a check you add afterwards: you compare new users of the drug with <strong>new users of an alternative drug for the same condition</strong>, so both groups share the indication (less <em>confounding by indication</em>) and start treatment at index, after a washout (<a href="./medication.html#roles">Medication</a>), which avoids <em>prevalent-user bias</em>. Compared with non-users, people who start glucagon-like peptide-1 (GLP-1) receptor agonists for type 2 diabetes differ by having treatment-requiring diabetes. If you instead compare against new users of dipeptidyl peptidase-4 (DPP-4) inhibitors (another class of glucose-lowering drugs for the same condition), the groups are far more alike on indication and disease severity, and the estimate is less coloured by <em>why</em> people are on treatment.</p>
 <div class="callout callout-style-simple callout-note">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">

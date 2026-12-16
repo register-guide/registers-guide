@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-11">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Write reproducible R code for register research: one script per step, run top to bottom, clear names, functions, early data checks and RAM use on DST.">
 
 <title>Good R code practice for register research – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -142,7 +142,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -245,7 +245,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -677,7 +677,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 11, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -1125,7 +1125,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>It is fast on large tables in memory.</strong> Grouping, sorting and joining are what it is built for.</li>
 <li><strong>It can change a table in place.</strong> Adding a column with <code>:=</code> changes the existing table, where <code>mutate()</code> hands you a modified copy. On a table of several GB that saves both time and RAM.</li>
 </ul>
-<p>The syntax is <code>table[rows, what to do, by = group]</code>. The example starts from a table <code>prescriptions</code> that is already collected into R: one row per dispensing from LMDB (the prescription register), with <code>pnr</code> and <code>eksd</code>, the dispensing date (how to extract it is on <a href="./medication.html">Medication (ATC)</a>):</p>
+<p>The syntax is <code>table[rows, what to do, by = group]</code>. The example starts from a table <code>prescriptions</code> that is already collected into R: one row per dispensing from LMDB (the prescription register), with <code>pnr</code> and <code>eksd</code>, the dispensing date (how to extract it is on <a href="./medication.html">Prescriptions (LMDB)</a>):</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(data.table)</span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="fu">setDT</span>(prescriptions) <span class="co"># make the tibble a data.table, in place (no copy)</span></span>

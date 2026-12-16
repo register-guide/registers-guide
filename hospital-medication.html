@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="The Danish Hospital Medication Register (SMR) from the Danish Health Data Authority: coverage from 15 May 2018, gaps by region and drug, breaks at reporting guide 2.0, and a check per region and month in R.">
 
 <title>Hospital medication (SMR, Sygehusmedicinregisteret) – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -142,7 +142,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -245,7 +245,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -644,7 +644,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./extract-variables.html">Data by subject</a></li><li class="breadcrumb-item"><a href="./hospital-medication.html">Medicine given in hospital (SMR)</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">Hospital medication (SMR)</h1>
+<h1 class="title">Medicine given in hospital (SMR)</h1>
 <p class="subtitle lead">What to check before you use the Hospital Medication Register, medication given at public hospitals from May 2018</p>
 </div>
 
@@ -661,7 +661,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -673,7 +673,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Use this page if your study needs medication given in hospital, which is not in the prescription register LMDB (see <a href="./medication.html#coverage">Medication (ATC)</a>). Cancer drugs and biologics given at a hospital are typical examples. The Hospital Medication Register (Sygehusmedicinregisteret, SMR) is not a DST (Statistics Denmark) register. It is held by the Danish Health Data Authority (Sundhedsdatastyrelsen, SDS), its data quality has not yet been evaluated in published studies, and some clinical specialties are missing (<a href="https://doi.org/10.2147/CLEP.S487838">Rosenkrantz et al. 2024</a>, who call it the Danish National Hospital Medication Register, DHMR). This page says what to check before you rely on it.</p>
+<p>Use this page if your study needs medication given in hospital, which is not in the prescription register LMDB (see <a href="./medication.html#coverage">Prescriptions (LMDB)</a>). Cancer drugs and biologics given at a hospital are typical examples. The Hospital Medication Register (Sygehusmedicinregisteret, SMR) is not a DST (Statistics Denmark) register. It is held by the Danish Health Data Authority (Sundhedsdatastyrelsen, SDS), its data quality has not yet been evaluated in published studies, and some clinical specialties are missing (<a href="https://doi.org/10.2147/CLEP.S487838">Rosenkrantz et al. 2024</a>, who call it the Danish National Hospital Medication Register, DHMR). This page says what to check before you rely on it.</p>
 <div class="callout callout-style-simple callout-tip">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -684,7 +684,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p>Looking for prescriptions dispensed at community pharmacies, the ones in LMDB? That is on <a href="./medication.html">Medication (ATC)</a>.</p>
+<p>Looking for prescriptions dispensed at community pharmacies, the ones in LMDB? That is on <a href="./medication.html">Prescriptions (LMDB)</a>.</p>
 <section id="what-smr-holds" class="level2">
 <h2 class="anchored" data-anchor-id="what-smr-holds">What SMR holds</h2>
 <p>SMR holds medication given or dispensed at public hospitals and hospital outpatient clinics, reported by the five regions. The regions started reporting on 15 May 2018, so there is nothing before that date (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf">data declaration, June 2026</a>, section 1.2). Private hospitals, hospices and specialist hospitals run as independent institutions are not reported (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf">data declaration, June 2026</a>).</p>
@@ -1058,7 +1058,7 @@ Value sets for the coded columns (1)
 <ul>
 <li><strong>Rows that disappear.</strong> Guide 2.0 does not allow dose 0 (an administration that was planned but not given), future administrations or the patient’s own medicine. Nordjylland, Midtjylland and Syddanmark reported dose 0 before the move, Midtjylland reported dispensed medicine as administrations dated in the future from February 2021, and Nordjylland reported own medicine from May
 <ol start="2018" type="1">
-<li>Earlier periods therefore contain rows that later periods do not. Dropping rows with <code>v_adm_dosis</code> 0 in every period removes the first of these differences, but not the other two. SDS’s data declaration notes “et meget lille antal (17 fra 01-07-2022 til 2023-08-21)” (a very small number, 17 from 1 July 2022 to 21 August 2023) of component rows with dose 0 from Hovedstaden and Sjælland (Table 13). The declaration also gives two end dates for Nordjylland’s dose 0: April 2025 in Table 13 and March 2022 in section 4.1.18. In one project’s delivery from June 2026, Hovedstaden and Sjælland also had rows with dose 0, and Syddanmark still had them after September 2025, so count them per region and month in your own delivery rather than relying on the dates above.</li>
+<li>Earlier periods therefore contain rows that later periods do not. Dropping rows with <code>v_adm_dosis</code> 0 in every period removes the first of these differences, but not the other two. SDS’s data declaration notes “et meget lille antal (17 fra 01-07-2022 til 2023-08-21)” (a very small number, 17 from 1 July 2022 to 21 August 2023) of component rows with dose 0 from Hovedstaden and Sjælland (Table 13). The declaration also gives two end dates for Nordjylland’s dose 0: April 2025 in Table 13 and March 2022 in section 4.1.18. Count them per region and month in your own delivery rather than relying on the dates above.</li>
 </ol></li>
 <li><strong>A new administration key.</strong> Under 2.0 <code>k_adm_id</code> is a new synthetic key. SDS writes that it “Er ikke kompatibel, med nøglen i version 1.x.” (is not compatible with the key in version 1.x). Do not use it to link rows reported before and after a region’s move.</li>
 <li><strong>Deleted rows.</strong> A row that was reported and later deleted in the hospital system stays in SMR with <code>c_slettet = 1</code>. Rows that are not deleted have <code>c_slettet = 0</code>. If your delivery has the column, remove the deleted rows.</li>
@@ -1072,7 +1072,7 @@ Value sets for the coded columns (1)
 </section>
 <section id="check" class="level2">
 <h2 class="anchored" data-anchor-id="check">Check your drugs before you use them</h2>
-<p>Count the administrations per region and month for the drugs in your study, and plot them. The <a href="./understand-lpr.html#lpr3-spike">LPR (the National Patient Register) page</a> suggests the same check, per year, for the jump in diagnoses around 2019-2020. A region where a drug is absent, or where the count jumps at a move to guide 2.0, tells you where the register cannot answer your question. The sketch below uses the declaration’s column names in lower case and the monoclonal antibodies as the example, under both their old and their new ATC code. It opens SMR with <code>read_register()</code>, as <a href="./medication.html#the-pattern">Extract the dispensings</a> opens LMDB: replace <code>"smr"</code> with your SMR table’s name. If SMR came as one file without a year in its name, fastreg before 0.15.2 cannot find it by name: see <a href="./parquet-and-fastreg.html#when-read-register-fails">When <code>read_register()</code> cannot find the register</a>. The sketch also counts the rows with dose 0, so you can see where and when they occur in your delivery.</p>
+<p>Count the administrations per region and month for the drugs in your study, and plot them. The <a href="./understand-lpr.html#lpr3-spike">LPR (the National Patient Register) page</a> suggests the same check, per year, for the jump in diagnoses around 2019-2020. A region where a drug is absent, or where the count jumps at a move to guide 2.0, tells you where the register cannot answer your question. The sketch below uses the declaration’s column names in lower case and the monoclonal antibodies as the example, under both their old and their new ATC code. It opens SMR with <code>read_register()</code>, as <a href="./medication.html#the-pattern">Extract the dispensings</a> opens LMDB: replace <code>"smr"</code> with your SMR table’s name. If SMR came as one file without a year in its name, fastreg before 0.15.2 cannot find it by name: see <a href="./parquet-and-fastreg.html#when-read-register-fails">When <code>read_register()</code> cannot find the register</a>. The sketch also counts the rows with dose 0, so you can see where and when they occur in your delivery. <code>d_adm</code> comes back labelled UTC (Coordinated Universal Time), but on files converted with fastreg the clock time is the one in the SAS file, so take the month as it is. Look at a few values first: only if administrations cluster an hour or two before normal working hours are the values real UTC times, and only then convert with <code>lubridate::with_tz(d_adm, "Europe/Copenhagen")</code> before you take the month.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)   <span class="co"># filter, select, collect, mutate, count</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2) <span class="co"># ggplot, geom_col, facet_wrap</span></span>
@@ -1098,7 +1098,7 @@ Value sets for the coded columns (1)
 <section id="see-also" class="level2">
 <h2 class="anchored" data-anchor-id="see-also">See also</h2>
 <ul>
-<li><a href="./medication.html">Medication (ATC)</a>: prescriptions dispensed at pharmacies (LMDB), and how to filter on ATC codes</li>
+<li><a href="./medication.html">Prescriptions (LMDB)</a>: prescriptions dispensed at pharmacies (LMDB), and how to filter on ATC codes</li>
 <li><a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf">SDS’s data declaration for SMR, June 2026</a>: the source for the region-by-region details on this page</li>
 <li><a href="./export.html">Output control and export</a>: small cells and output control</li>
 </ul>

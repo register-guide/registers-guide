@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Gestational age and preterm birth, SGA and LGA and the choice of growth reference, parity and the immigrant pitfall, and multiple births in the Danish Medical Birth Register (MFR), with what to report.">
 
 <title>Pregnancy and birth variables in the Medical Birth Register (MFR) – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -142,7 +142,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -245,7 +245,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -683,7 +683,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -700,7 +700,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>Before this page:</strong> nothing for most of the code, which reads the MFR itself. One section needs a small table that you make yourself, because no page in the guide makes it: <code>ref</code>, the cut-off weights from the growth chart you choose (<a href="#sga-lga">Small and large for gestational age</a>).</p>
 <section id="tables" class="level2">
 <h2 class="anchored" data-anchor-id="tables">Which table holds what</h2>
-<p>The MFR has three eras (1973-1996, 1997-2018 and 2019 onwards), each with its own data model and variable names. The first era was built from notification forms, the later two mainly from the National Patient Register (LPR) (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>, sheet “Register”). For the first era DST holds <code>lprmfrlf</code> (live births) and <code>lprmfrdf</code> (stillbirths), with gestational age in weeks from 1978 (<code>v_svlangde</code>) and birth weight in grams (<code>v_vagt</code>) (<a href="https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRLF%20-%20Levendef%C3%B8dte%20ud%20fra%20LPR.html">DST, variable list</a>; see <a href="./family-links.html#mfr">Family links</a>). The variable list documents only the 1996 version, so check which birth years your delivery holds. The table below shows the other two eras (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al. 2018</a>; <a href="https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/">SDS, register page</a>).</p>
+<p>The MFR has three eras (1973-1996, 1997-2018 and 2019 onwards), each with its own data model and variable names. The first era was built from notification forms, the later two mainly from the National Patient Register (LPR) (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>, sheet “Register”). For the first era DST holds <code>lprmfrlf</code> (live births) and <code>lprmfrdf</code> (stillbirths), with gestational age in weeks from 1978 (<code>v_svlangde</code>) and birth weight in grams (<code>v_vagt</code>). In both, the mother’s number is in <code>v_mcpr</code>; in <code>lprmfrlf</code> the child’s is in <code>k_bcpr</code>, and the stillbirth table has no child number (<a href="https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRLF%20-%20Levendef%C3%B8dte%20ud%20fra%20LPR.html">DST, variable list for <code>lprmfrlf</code></a> and <a href="https://www.dst.dk/extranet/ForskningVariabellister/LPRMFRDF%20-%20D%C3%B8df%C3%B8dte%20ud%20fra%20LPR.html">for <code>lprmfrdf</code></a>). DST’s variable lists document both tables for one year only, 1996, and do not say which birth years they cover, so count the birth years in your delivery before you use them. The table below shows the other two eras (<a href="https://doi.org/10.1007/s10654-018-0356-1">Bliddal et al. 2018</a>; <a href="https://www.digitalsundheddanmark.dk/sundhedsdata/registre-og-databaser/nationale-sundhedsregistre/foedselsregisteret/">SDS, register page</a>).</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 24%">
@@ -726,53 +726,58 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td><code>cprnummer_mor</code></td>
 </tr>
 <tr class="odd">
+<td>Father’s pnr</td>
+<td><code>cpr_fader</code></td>
+<td><code>cprnummer_far</code></td>
+</tr>
+<tr class="even">
 <td>Birth date</td>
 <td><code>foedselsdato</code></td>
 <td><code>foedselsdato_barn</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Child’s sex</td>
 <td><code>koen_barn</code></td>
 <td><code>koen_barn</code> (K, M, Ukendt)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Live or stillborn</td>
 <td><code>levende_eller_doedfoedt</code></td>
 <td><code>levendefoedtdoedfoedt</code> (1 live, 2 stillborn)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Gestational age</td>
 <td><code>gestationsalder_dage</code> (days)</td>
 <td><code>gestationsalder</code> (days), <code>gestationsalderuger</code> (full weeks)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Birth weight (g)</td>
 <td><code>vaegt_barn</code></td>
 <td><code>vaegt_barn</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Parity</td>
 <td><code>paritet</code></td>
 <td><code>paritet</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Multiple births</td>
 <td><code>flerfoldsfoedsel_beregnet</code>, <code>barnsnummer_flerfoldsfoedsel</code> (both the child’s number in the birth)</td>
 <td><code>antalboernifoedslen</code> (children in the birth), <code>barnsnummerifoedslen</code> (child’s number)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Birth serial number</td>
 <td><code>foedselsloebenummer</code></td>
 <td><code>dw_ek_foedsel</code> (birth event key)</td>
 </tr>
 </tbody>
 </table>
-<p>For 1997-2018 DST splits births between <code>mfr</code>, which DST titles “Levendefødte fra det medicinske fødselsregister” (live births), and <code>mfrdfoed</code>, titled “Dødsfødsler fra det medicinske fødselsregister” (stillbirths) (<a href="https://www.dst.dk/extranet/forskningvariabellister/Oversigt%20over%20registre.html">DST’s register overview</a>). In SDS’s documentation the stillbirth table links to the main table through <code>fk_mfr</code>, and the main table has a column <code>levende_eller_doedfoedt</code>. In <code>mfrdfoed</code> gestational age is in <code>gestationsalder_uger</code> and <code>gestationsalder_dage_efter_uger</code> (full weeks and the days after them), not in total days (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/qgglzsq0/dokumentation_foedselsregisteret_1997_2018.xlsx">SDS, documentation 1997-2018, table <code>Doedsfoedsler_blanket</code></a>). DST does not say whether stillborn children also have rows in <code>mfr</code>, so check <code>levende_eller_doedfoedt</code> in your own delivery (<a href="./register-reference.html#mfrdfoed">MFRDFOED</a> in Registers and variables). The 2019 table holds live births and stillbirths together.</p>
+<p>For 1997-2018 DST delivers stillbirths in a separate table, <code>mfrdfoed</code>, and does not say whether they also have rows in <code>mfr</code>, so check that in your own delivery (<a href="./register-reference.html#mfrdfoed">MFRDFOED</a> in Registers and variables).</p>
 <p><code>gestationsalder_dage</code> (1997-2018) and <code>gestationsalder</code> (2019 onwards) are in <strong>days</strong>, so divide by 7 for weeks. SDS gives the example 283 days for 40 weeks and 3 days (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>).</p>
 <p>Before 1997 gestational age is in <code>lprmfrlf</code>/<code>lprmfrdf</code>: from 1978 in completed weeks (<code>v_svlangde</code>), not days, and before 1978 only as term and preterm groups (see <a href="#early-years">Births before 1978</a>). The fertility datasets (<a href="./register-reference.html#ftbarn"><code>ftbarn</code>, <code>ftforael</code></a>) do not hold it.</p>
 <p><strong>Two things change in 2019.</strong></p>
 <ul>
-<li><strong>The population.</strong> Up to 2018 the register holds births in Denmark to mothers with a Danish CPR (the Civil Registration System) number. From 2019 it holds births in Denmark whether or not the mother has one, so a study that crosses 2019 compares two populations (<a href="./family-links.html#mfr">Family links</a>).</li>
+<li><strong>The population.</strong> Up to 2018 the register holds births in Denmark to mothers with a Danish CPR (the Civil Registration System) number. From 2019 it holds births in Denmark whether or not the mother has one, but only births reported to SDS: a birth that was not reported, or whose report has errors, is not in the register (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx">SDS, documentation from 2019</a>, sheet “Register”). A study that crosses 2019 therefore compares two populations. A mother without a CPR number is registered on a substitute number, and <code>ercprnummergyldigt_mor</code> says which kind of number it is, so check it before you join on the mother’s number.</li>
 <li><strong>Missing values.</strong> In the 2019 table numeric fields such as <code>vaegt_barn</code> and <code>paritet</code> use -1 for “not stated”, not <code>NA</code>. Recode -1 to <code>NA</code> before you compute anything, or a mean is pulled down (<a href="./register-reference.html#mfr-nyfoedte">the Nyfoedte section</a> lists the fields).</li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># mutate, across, na_if</span></span>

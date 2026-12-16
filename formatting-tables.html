@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-09">
+<meta name="dcterms.date" content="2026-12-16">
 <meta name="description" content="Load DST’s SAS format files from E:/Formater/ in R and join them on to turn codes into labels: municipality names, SOCIO13 employment and HFAUDD education.">
 
 <title>DST format tables: translate codes to text – Register Guide</title>
@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-c7a568a7546d1ec947ed9c3aa3103ba4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -142,7 +142,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li class="nav-item">
     <a class="nav-link" href="./register-reference.html#overview"> <i class="bi bi-table" role="img">
 </i> 
-<span class="menu-text">Registers</span></a>
+<span class="menu-text">Registers and variables</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./find-a-variable.html#varfind"> <i class="bi bi-list-columns-reverse" role="img">
@@ -245,7 +245,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./inspect-data.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Inspect what you got back</span></a>
+ <span class="menu-text">Inspect your data</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -672,7 +672,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 9, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -739,7 +739,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="where-are-the-format-tables" class="level2">
 <h2 class="anchored" data-anchor-id="where-are-the-format-tables">Where are the format tables?</h2>
 <pre><code>E:/Formater/SAS formater i Danmarks Statistik/SAS_datasaet/</code></pre>
-<p>The path is the same on every DST research machine. On a hosted machine it may differ; DST’s guide (below) gives the network path for both kinds of machine.</p>
+<p>This path was seen on a DST research machine (June 2026), so check it yourself before you rely on it. On a hosted machine it may differ; DST’s guide (below) gives the network path for both kinds of machine.</p>
 <p>The Star (<code>*</code>) on the Windows desktop inside the DST server opens an HTML guide for finding the right table. DST’s written guides sit here:</p>
 <pre><code>E:/Formater/SAS formater i Danmarks Statistik/Vejledning mv/</code></pre>
 <p>The one worth reading is <strong><code>Brugen af SAS formater i Danmarks Statistik.pdf</code></strong> (~2 MB, DST Consulting). It explains the naming systematics used below and has a section per topic - Uddannelserne, Brancherne, DISCO (DST’s occupation classification), Sundhed, Geokoder, DREAM (a register of public benefits, week by week). The same folder holds dated older editions (2012-2019) and a set of <code>Allokering af formatbibliotek (*).sas</code> scripts for pointing SAS at the format catalog - those are for SAS users and are not needed from R.</p>
@@ -765,7 +765,7 @@ Disced/                  ← education, SAS format catalog (see note)
 </div>
 </div>
 </div>
-<p>The base path and subfolder structure above are confirmed on DST. Filenames and column names further down (e.g.&nbsp;<code>c_kom_v4_t.sas7bdat</code>, <code>KOM_V4_T</code>) are examples: find the real ones with <code>list.files()</code>, <code>names()</code> and <code>head()</code>.</p>
+<p>The base path and subfolder structure above were seen on DST (June 2026), so check them yourself before you rely on them. Filenames and column names further down (e.g.&nbsp;<code>c_kom_v4_t.sas7bdat</code>, <code>KOM_V4_T</code>) are examples: find the real ones with <code>list.files()</code>, <code>names()</code> and <code>head()</code>.</p>
 </section>
 <section id="load-a-format-table" class="level2">
 <h2 class="anchored" data-anchor-id="load-a-format-table">Load a format table</h2>
@@ -797,7 +797,7 @@ Disced/                  ← education, SAS format catalog (see note)
 <li><strong><code>data(edu_code)</code>:</strong> education codes with <code>hfaudd</code> mapped to main area (<code>number</code>), a 5-level grouping and ISCED codes, in English and Danish. It is a copy of the classification made at one point in time, so it lacks newer codes and can differ from DST’s current grouping. Its <code>hfaudd</code> is an integer, so pad it to four characters before joining. On DST, use the current format file below.</li>
 <li><strong><code>kommuneRegion(kommune)</code>:</strong> converts a 3-digit municipality code, as a number, straight to one of the five regions (valid from 2007): <code>kommuneRegion(as.integer(kom))</code>. A character <code>kom</code> gives an error. It gives you the <em>region</em>, not the municipality name - for the name you still need the format table below.</li>
 </ul>
-<p><code>heaven</code> is pre-installed on DST; check which copy you have with <code>packageVersion("heaven")</code>, since <code>edu_code</code> is only as new as that copy. Outside DST, install it from CRAN with <code>install.packages("heaven")</code>. The format tables below are still the route for every code <code>heaven</code> does not cover, and they are what DST itself publishes.</p>
+<p><code>edu_code</code> is only as new as your copy of <code>heaven</code>; which copy you have, and how to install it outside DST, is in <a href="./packages-overview.html#heaven---danish-register-data-toolkit">the <code>heaven</code> section</a>. The format tables below are still the route for every code <code>heaven</code> does not cover, and they are what DST itself publishes.</p>
 </div>
 </div>
 </div>
