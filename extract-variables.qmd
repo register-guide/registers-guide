@@ -22,8 +22,8 @@ the files into one analysis dataset.
 
   | Type                                               | Page                                                       | Source                                               |
   | -------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------- |
-  | **Outcomes** (event date)                          | [Outcomes](outcomes.qmd)                               | LPR (the National Patient Register: hospital diagnoses) |
-  | **Hospital diagnoses** (any diagnosis: exposure, exclusion, covariate) | [Hospital diagnoses (LPR): extract them](extract-from-lpr.qmd); first read [Hospital contacts (LPR): about the register](understand-lpr.qmd) | LPR2 (up to 2019) and LPR3 (from 2019) |
+  | **Hospital diagnoses** (any diagnosis: exposure, exclusion, covariate) | [Hospital diagnoses (LPR): extract them](extract-from-lpr.qmd); first read [Hospital contacts (LPR): about the register](understand-lpr.qmd) | LPR (the National Patient Register): LPR2 (up to 2019) and LPR3 (from 2019) |
+  | **Outcomes** (event date)                          | [Outcomes](outcomes.qmd)                               | LPR hospital diagnoses                               |
   | **Procedures** (operations, examinations, treatments) | [Procedures and operations](procedures.qmd)       | LPR (`lpr_sksopr`, `lpr_sksube`, `lpr_a_procregistrering`) |
   | **Death and emigration** (censoring, or death as the outcome) | [Death and emigration](death-and-emigration.qmd) | DOD (deaths), VNDS (migrations)                      |
   | **Medication** (by ATC code, the Anatomical Therapeutic Chemical classification) | [Prescriptions (LMDB)](medication.qmd)          | LMDB (prescriptions)                                 |
@@ -37,7 +37,7 @@ the files into one analysis dataset.
   | **Mortality-risk score** (one score at baseline)  | [Mortality-risk score (NMI)](nmi.qmd)                  | LPR diagnoses and LMDB prescriptions                 |
   | **Diabetes and its type** (ready-made classifier) | [Diabetes: a ready-made classifier (OSDC)](osdc.qmd)   | BEF, LPR, LMDB, sysi/sssy and LAB                    |
   | **Primary care contacts** (general practice, practising specialists) | [Primary care](primary-care.qmd) | sysi/sssy (the Health Insurance Register) |
-  | **Laboratory results** (one row per result)        | [Laboratory results](laboratory-results.qmd)           | LAB (Laboratoriedatabasen), held by the Danish Health Data Authority, not DST; table `laboratorieproevesvar` (earlier projects: `lab_dm_forsker`) |
+  | **Laboratory results** (`extract_laboratory.rds`, one row per result; `extract_laboratory_baseline.rds`, the latest result per code in a window before index, one row per `pnr` and `index_date`) | [Laboratory results](laboratory-results.qmd); baseline: [The latest result before index](laboratory-results.qmd#baseline) | LAB (Laboratoriedatabasen), held by the Danish Health Data Authority, not DST; table `laboratorieproevesvar` (earlier projects: `lab_dm_forsker`) |
   | **Healthcare costs**                               | [Healthcare costs](healthcare-costs.qmd)               | DRG_KONTAKTER and DRG_SGHFORLOB (hospital contacts priced by DRG, Diagnosis Related Groups), sysi/sssy (the Health Insurance Register: fees in primary care, such as general practice and practising specialists), LMDB |
   | **Demographics** (age, sex)                        | read from BEF when you [define the source population](build-study-population.qmd#step-1), which also computes age on the index date (`age_at_index`); sex as text is made when you [save the cohort file](build-study-population.qmd#save-cohort) | BEF (population)                                     |
 

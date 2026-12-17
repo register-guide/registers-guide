@@ -52,7 +52,10 @@ follow-up and event variable](joins.qmd#follow-up-time).
 ## Extract the first outcome event after index {#the-pattern}
 
 The outcome is typically the first hospital diagnosis after index, taken from
-LPR. `read_register()`, which `get_lpr_diagnoses()` uses,
+LPR. LPR codes diagnoses in ICD (the International Classification of
+Diseases): ICD-10, the 10th revision, from 1994, and ICD-8 before that
+([Schmidt et al. 2015](https://doi.org/10.2147/CLEP.S91125)).
+`read_register()`, which `get_lpr_diagnoses()` uses,
 requires fastreg set up with the path to your registers ([Point fastreg at your
 registers](parquet-and-fastreg.qmd#fastreg-paths)). If they are still SAS (a
 statistics program) files, convert them first ([Convert SAS files to
@@ -114,8 +117,9 @@ in `get_lpr_diagnoses()` and the data it returns:
   types](understand-lpr.qmd#diagtype)).
 - **Contact type:** the function does not filter on inpatient, outpatient or
   emergency contacts. For many outcomes (hip fracture among them) you may want
-  admissions only. LPR2's `c_pattype` is kept in the result; LPR3 records the
-  contact type differently ([Patient type](understand-lpr.qmd#patienttype)).
+  admissions only. LPR2's `c_pattype` is kept in the result if your delivery
+  has it; LPR3 records the contact type differently ([Patient
+  type](understand-lpr.qmd#patienttype)).
 - **Event date:** the start of the contact (`d_inddto` in LPR2,
   `kont_starttidspunkt` in LPR3), not the day the diagnosis was made. In a
   long LPR2 contact the two can be far apart ([An LPR2 diagnosis has no date of
@@ -164,7 +168,7 @@ where one exists, and document and share your own so others can reproduce it.
   against the Danish version of ICD-10 before you use it.
 - **ATC (Anatomical Therapeutic Chemical codes, for medication):** define drug
   groups from the [WHO (World Health Organization) ATC/DDD index](https://atcddd.fhi.no/atc_ddd_index/) and
-  published drug-class definitions. See [Medication (ATC)](medication.qmd).
+  published drug-class definitions. See [Prescriptions (LMDB)](medication.qmd).
 
 ## Other kinds of outcome {#other-outcomes}
 

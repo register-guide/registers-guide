@@ -125,8 +125,9 @@ index date in the cohort, with `FALSE` or 0 for no fill or no diagnosis
 the extract was made from another version of the cohort, and the page that
 made it has to be run again (see above). The laboratory file is different: it
 has a row only for people with a result in the window, so `NA` in a `value_`
-column means no result before index, which is missing data, not a normal value
-([Laboratory results](laboratory-results.qmd#baseline)).
+column means no result for that code in the window before index
+(`window_days`), which is missing data, not a normal value ([Laboratory
+results](laboratory-results.qmd#baseline)).
 
 ```r
 ses_data <- readRDS("path/to/extract_ses.rds") %>%    # education_cat, occupation_cat, income_cat
@@ -139,7 +140,7 @@ comorbidity_data <- readRDS("path/to/extract_comorbidity.rds") %>% # one 0/1 dx_
   distinct(pnr, index_date, .keep_all = TRUE)
 charlson_data <- readRDS("path/to/extract_charlson.rds") %>%    # Charlson score
   distinct(pnr, index_date, .keep_all = TRUE)
-lab_data <- readRDS("path/to/extract_laboratory_baseline.rds") %>% # latest result per code before index
+lab_data <- readRDS("path/to/extract_laboratory_baseline.rds") %>% # latest result per code in the window before index
   distinct(pnr, index_date, .keep_all = TRUE)
 
 cohort <- cohort %>%

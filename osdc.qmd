@@ -27,7 +27,8 @@ December 2018, against self-reported diabetes. The type was least reliable in
 type 1 diabetes starting after age 40 and type 2 diabetes starting before 40.
 The package README says that minor changes have been made to the algorithm
 since the validated version, and that more are expected; the changes are
-listed in the repository.
+listed in the repository. The algorithm details on this page were checked
+against osdc 0.11.3; see the version you have with `packageVersion("osdc")`.
 
 ## What OSDC gives you {#what-does-osdc-give-you}
 
@@ -177,11 +178,19 @@ has the same calendar index date, filter each register to dates before it
 and run `classify_diabetes()` on the filtered tables. If index dates differ
 per person, join each register to your cohort by `pnr` and keep only the rows
 dated before that person's `index_date` (for `sysi`/`sssy` the date is
-`honuge`, year and week as text). If one `pnr` has several index dates, osdc
-counts by `pnr` and cannot keep them apart: run it once per index date, or
-use the type from a pre-index run only as a sensitivity analysis. If you
-change the algorithm itself, for example to count GLP-1 receptor agonists,
-the published validation no longer applies.
+`honuge`, year and week as text). The LPR diagnosis tables (`lpr_diag`,
+`lpr_a_diagnose`) have no `pnr` and no contact date, so for LPR filter the
+prepared `lpr` table instead: the output of `prepare_lpr2()` and
+`prepare_lpr3a()`, stacked with `join_registers()`, has `pnr` and `date`.
+
+If one `pnr` has several index dates, osdc groups only on the `pnr` column,
+so one run mixes them. With a few index dates, run it once per index date (a
+whole-population run takes about 1 h 45 min). With many, a key per person and
+index date passed as `pnr` should work for the same reason, but it has not
+been tested: compare the result with a run for a single index date.
+
+If you change the algorithm itself, for example to count GLP-1 receptor
+agonists, the published validation no longer applies.
 :::
 
 ## Next step

@@ -2,7 +2,7 @@
 
 **Source:** [LMDB in DST's variable list](https://www.dst.dk/extranet/ForskningVariabellister/LMDB%20-%20L%C3%A6gemiddeldatabasen.html)
 
-**More in this guide:** [Medication: what LMDB covers, and what it does not](medication.qmd#coverage); [Medication: extract the dispensings for your cohort](medication.qmd#the-pattern).
+**More in this guide:** [Prescriptions (LMDB): what LMDB covers, and what it does not](medication.qmd#coverage); [Prescriptions (LMDB): extract the dispensings for your cohort](medication.qmd#the-pattern).
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
@@ -20,14 +20,14 @@
 **Worth knowing about the columns above:**
 
 - []{#var-lmdb-pnr}**`pnr`:** DST's variable list calls this column `PNR12`. Check whether your variable is named `pnr` or `pnr12`. Do not confuse this with the `pnr` documented on esundhed's page for this register (DocumentationExtended?id=14): that `pnr` is the pharmacy or manufacturer's production-unit number, length 10, not a person. Same name, unrelated variable, on the two pages that between them cover this register. Before 1996, a child's prescriptions were filed under the mother's `pnr`, not the child's own - community pharmacies only switched to issuing prescriptions under the child's own name from 1996 onward (Pottegård et al. 2017, doi:10.1093/ije/dyw213). Filtering this register by a child's own `pnr` for exposure before 1996 silently misses those rows: they are not absent, they are attributed to a different person entirely.
-- []{#var-lmdb-eksd}**`eksd`:** The date the prescription was collected at the pharmacy. Not the date it was prescribed, and not evidence that the medicine was taken. See: [Medication: exposure, outcome or covariate, and the date filter for each](medication.qmd#roles).
-- []{#var-lmdb-atc}**`atc`:** [Codes: [ATC (Anatomical Therapeutic Chemical)](#cs-lmdb-atc).]{.col-codes} The newest ATC code for the product is always attached, also to earlier years. A count made some years ago can therefore differ from a new one if a product's code has changed since. See: [Medication: which ATC column?](medication.qmd#atc-columns).
-- []{#var-lmdb-atc1}**`atc1`:** [Codes: [ATC (Anatomical Therapeutic Chemical)](#cs-lmdb-atc).]{.col-codes} See: [Medication: which ATC column?](medication.qmd#atc-columns).
-- []{#var-lmdb-atc2}**`atc2`:** [Codes: [ATC (Anatomical Therapeutic Chemical)](#cs-lmdb-atc).]{.col-codes} See: [Medication: which ATC column?](medication.qmd#atc-columns).
-- []{#var-lmdb-atc3}**`atc3`:** [Codes: [ATC (Anatomical Therapeutic Chemical)](#cs-lmdb-atc).]{.col-codes} See: [Medication: which ATC column?](medication.qmd#atc-columns).
-- []{#var-lmdb-atc4}**`atc4`:** [Codes: [ATC (Anatomical Therapeutic Chemical)](#cs-lmdb-atc).]{.col-codes} See: [Medication: which ATC column?](medication.qmd#atc-columns).
-- []{#var-lmdb-vnr}**`vnr`:** The only reliable way to isolate one specific product. Two brands with the same active substance share an ATC code but have different item numbers. See: [Medication: tell products apart with vnr](medication.qmd#same-atc-different-product).
-- []{#var-lmdb-apk}**`apk`:** Hospital pharmacies can report decimals, everyone else whole numbers. Blank for hospital-pharmacy parenteral service products in ATC groups J01 and L01 from 2011. For dose-dispensed medicine (ekst DD) units are reported rather than packages, and before 2007 some of those units were wrongly read as whole packages. See: [Medication: from dispensings to exposure time](medication.qmd#exposure-time).
+- []{#var-lmdb-eksd}**`eksd`:** The date the prescription was collected at the pharmacy. Not the date it was prescribed, and not evidence that the medicine was taken. See: [Prescriptions (LMDB): exposure, outcome or covariate, and the date filter for each](medication.qmd#roles).
+- []{#var-lmdb-atc}**`atc`:** [Codes: [ATC (Anatomical Therapeutic Chemical)](#cs-lmdb-atc).]{.col-codes} The newest ATC code for the product is always attached, also to earlier years. A count made some years ago can therefore differ from a new one if a product's code has changed since. See: [Prescriptions (LMDB): which ATC column?](medication.qmd#atc-columns).
+- []{#var-lmdb-atc1}**`atc1`:** [Codes: [ATC (Anatomical Therapeutic Chemical)](#cs-lmdb-atc).]{.col-codes} See: [Prescriptions (LMDB): which ATC column?](medication.qmd#atc-columns).
+- []{#var-lmdb-atc2}**`atc2`:** [Codes: [ATC (Anatomical Therapeutic Chemical)](#cs-lmdb-atc).]{.col-codes} See: [Prescriptions (LMDB): which ATC column?](medication.qmd#atc-columns).
+- []{#var-lmdb-atc3}**`atc3`:** [Codes: [ATC (Anatomical Therapeutic Chemical)](#cs-lmdb-atc).]{.col-codes} See: [Prescriptions (LMDB): which ATC column?](medication.qmd#atc-columns).
+- []{#var-lmdb-atc4}**`atc4`:** [Codes: [ATC (Anatomical Therapeutic Chemical)](#cs-lmdb-atc).]{.col-codes} See: [Prescriptions (LMDB): which ATC column?](medication.qmd#atc-columns).
+- []{#var-lmdb-vnr}**`vnr`:** The only reliable way to isolate one specific product. Two brands with the same active substance share an ATC code but have different item numbers. See: [Prescriptions (LMDB): tell products apart with vnr](medication.qmd#same-atc-different-product).
+- []{#var-lmdb-apk}**`apk`:** Hospital pharmacies can report decimals, everyone else whole numbers. Blank for hospital-pharmacy parenteral service products in ATC groups J01 and L01 from 2011. For dose-dispensed medicine (ekst DD) units are reported rather than packages, and before 2007 some of those units were wrongly read as whole packages. See: [Prescriptions (LMDB): from dispensings to exposure time](medication.qmd#exposure-time).
 - []{#var-lmdb-year}**`year`:** Not a DST variable. It comes from fastreg's parquet conversion, which concatenates the yearly deliveries, so it exists in the data you read but not in DST's own documentation of this register. See: [Pitfall: year is a folder name, not a date](dst-pitfalls.qmd#year-is-not-a-date).
 
 <details>
