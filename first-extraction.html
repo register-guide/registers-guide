@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-b8fbbf7191117e1e3c196741133edfa4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-07a318ec0abd700e774c5292b43c334c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1419,6 +1419,7 @@ Recode BEF variables - what do koen, civst and reg mean?
     <p id="dsthelp-fb-intro"></p>
 
     <form id="dsthelp-fb-form">
+      <button type="button" id="dsthelp-fb-quote-use"></button>
       <div id="dsthelp-fb-quote" hidden="">
         <span id="dsthelp-fb-quote-label"></span>
         <button type="button" id="dsthelp-fb-quote-clear">×</button>
@@ -1449,8 +1450,9 @@ Recode BEF variables - what do koen, civst and reg mean?
 
   var t = {
     tab: "Feedback", heading: "Feedback on this page",
-    intro: "All input, big or small, is appreciated. It is anonymous unless you give your email, which is used only to reply. To suggest new wording, select the text on the page first. Never paste output from DST.",
+    intro: "All input, big or small, is appreciated. It is anonymous unless you give your email, which is used only to reply. To suggest new wording, select the text on the page, then press Use selected text. Never paste output from DST.",
     message: "Your feedback", email: "Email",
+    quoteUse: "Use selected text", noSelection: "Select some text on the page first.",
     quoteLabel: "Selected text", quoteClear: "Remove selected text",
     messageQuote: "Your suggested wording, or what is wrong (a source helps)",
     opt: "(optional - for a reply, or to hear when this page is updated)",
@@ -1471,6 +1473,7 @@ Recode BEF variables - what do koen, civst and reg mean?
   $("dsthelp-fb-note").innerHTML = t.note;
   $("dsthelp-fb-submit").textContent = t.send;
   $("dsthelp-fb-close").setAttribute("aria-label", t.close);
+  $("dsthelp-fb-quote-use").textContent = t.quoteUse;
   $("dsthelp-fb-quote-label").textContent = t.quoteLabel;
   $("dsthelp-fb-quote-clear").setAttribute("aria-label", t.quoteClear);
 
@@ -1526,11 +1529,14 @@ Recode BEF variables - what do koen, civst and reg mean?
   });
 
   // --- Suggest new wording ---
-  // When the reader selects text in the page content, the box shows it and sends
-  // it with the message, together with the id of the section it is in (Quarto
-  // wraps each heading and its text in <section id="...">). The text is kept
-  // here because clicking into the message field clears the browser's selection.
-  var quote = "", section = "";
+  // The box quietly remembers the last text the reader selected in the page
+  // content, and the id of the section it is in (Quarto wraps each heading and
+  // its text in <section id="...">). Nothing shows until the reader presses
+  // "Use selected text", so selecting code to copy it does not change the box.
+  // The selection is remembered rather than read on the click, because on a
+  // phone tapping the button clears the browser's selection first.
+  var selected = "", selectedSection = "";   // last selection on the page
+  var quote = "", section = "";              // what is shown and sent
   function showQuote() {
     $("dsthelp-fb-quote").hidden = !quote;
     $("dsthelp-fb-quote-text").textContent = quote;
@@ -1544,9 +1550,17 @@ Recode BEF variables - what do koen, civst and reg mean?
     if (!text || !content || !content.contains(node) || root.contains(node)) return;
     var el = node.nodeType === 1 ? node : node.parentElement;
     var sec = el && el.closest("section[id]");
-    quote = text.slice(0, 2000);   // the worker keeps at most 2000 characters
-    section = sec ? sec.id : "";
+    selected = text.slice(0, 2000);   // the worker keeps at most 2000 characters
+    selectedSection = sec ? sec.id : "";
+    if (status.textContent === t.noSelection) status.textContent = "";   // the hint is now out of date
+  });
+  $("dsthelp-fb-quote-use").addEventListener("click", function () {
+    status.className = "";
+    if (!selected) { status.textContent = t.noSelection; return; }
+    status.textContent = "";
+    quote = selected; section = selectedSection;
     showQuote();
+    $("dsthelp-fb-message").focus();
   });
   $("dsthelp-fb-quote-clear").addEventListener("click", function () {
     quote = ""; section = ""; showQuote();
@@ -1570,7 +1584,7 @@ Recode BEF variables - what do koen, civst and reg mean?
     }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
       form.reset();
-      quote = ""; section = ""; showQuote();
+      quote = ""; section = ""; selected = ""; selectedSection = ""; showQuote();
       status.textContent = t.ok; status.className = "dsthelp-fb-ok";
     }).catch(function () {
       status.textContent = t.err; status.className = "dsthelp-fb-error";
