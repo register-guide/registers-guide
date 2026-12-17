@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-17">
 <meta name="description" content="Load DST’s SAS format files from E:/Formater/ in R and join them on to turn codes into labels: municipality names, SOCIO13 employment and HFAUDD education.">
 
 <title>DST format tables: translate codes to text – Register Guide</title>
@@ -678,7 +678,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 17, 2026</p>
     </div>
   </div>
   
@@ -745,7 +745,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="where-are-the-format-tables" class="level2">
 <h2 class="anchored" data-anchor-id="where-are-the-format-tables">Where are the format tables?</h2>
 <pre><code>E:/Formater/SAS formater i Danmarks Statistik/SAS_datasaet/</code></pre>
-<p>This path was seen on a DST research machine (June 2026), so check it yourself before you rely on it. On a hosted machine it may differ; DST’s guide (below) gives the network path for both kinds of machine.</p>
+<p>This path was seen on a DST research machine, so check it yourself before you rely on it. On a hosted machine it may differ; DST’s guide (below) gives the network path for both kinds of machine.</p>
 <p>The Star (<code>*</code>) on the Windows desktop inside the DST server opens an HTML guide for finding the right table. DST’s written guides sit here:</p>
 <pre><code>E:/Formater/SAS formater i Danmarks Statistik/Vejledning mv/</code></pre>
 <p>The one worth reading is <strong><code>Brugen af SAS formater i Danmarks Statistik.pdf</code></strong> (~2 MB, DST Consulting). It explains the naming systematics used below and has a section per topic - Uddannelserne, Brancherne, DISCO (DST’s occupation classification), Sundhed, Geokoder, DREAM (a register of public benefits, week by week). The same folder holds dated older editions (2012-2019) and a set of <code>Allokering af formatbibliotek (*).sas</code> scripts for pointing SAS at the format catalog - those are for SAS users and are not needed from R.</p>
@@ -771,7 +771,7 @@ Disced/                  ← education, SAS format catalog (see note)
 </div>
 </div>
 </div>
-<p>The base path and subfolder structure above were seen on DST (June 2026), so check them yourself before you rely on them. Filenames and column names further down (e.g.&nbsp;<code>c_kom_v4_t.sas7bdat</code>, <code>KOM_V4_T</code>) are examples: find the real ones with <code>list.files()</code>, <code>names()</code> and <code>head()</code>.</p>
+<p>The base path and subfolder structure above were seen on DST, so check them yourself before you rely on them. Filenames and column names further down (e.g.&nbsp;<code>c_kom_v4_t.sas7bdat</code>, <code>KOM_V4_T</code>) are examples: find the real ones with <code>list.files()</code>, <code>names()</code> and <code>head()</code>.</p>
 </section>
 <section id="load-a-format-table" class="level2">
 <h2 class="anchored" data-anchor-id="load-a-format-table">Load a format table</h2>
