@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-17">
 <meta name="description" content="Join register extracts onto the cohort on pnr and index_date in R with left_join(), validate the joins, and calculate follow-up time, the end of follow-up and the event variable.">
 
 <title>Join extracts and define follow-up time – Register Guide</title>
@@ -674,7 +674,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 17, 2026</p>
     </div>
   </div>
   
@@ -735,7 +735,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="attach-covariates" class="level2">
 <h2 class="anchored" data-anchor-id="attach-covariates">Attach covariates measured at index</h2>
 <p>Sex and date of birth are already on the cohort. Socioeconomic position, the NMI (Nordic Multimorbidity Index) score, medication use, comorbidity and the latest laboratory result are measured relative to the index date, so they are joined on <code>pnr</code> + <code>index_date</code>. <code>distinct()</code> makes sure each extract has one row per key before the join: the same person can be drawn into two matched sets on the same date, and two identical rows on each side would otherwise become four.</p>
-<p>The medication and comorbidity files already have a row for every person and index date in the cohort, with <code>FALSE</code> or 0 for no fill or no diagnosis (<a href="./medication.html#index-date">Medication</a>, <a href="./comorbidity.html#the-extraction-pattern">Comorbidity</a>). So an <code>NA</code> in <code>rx_baseline</code>, a <code>dx_</code> flag or <code>charlson</code> after the join is not “no diagnosis”: the extract was made from another version of the cohort, and the page that made it has to be run again (see above). The laboratory file is different: it has a row only for people with a result in the window, so <code>NA</code> in a <code>value_</code> column means no result before index, which is missing data, not a normal value (<a href="./laboratory-results.html#baseline">Laboratory results</a>).</p>
+<p>The medication and comorbidity files already have a row for every person and index date in the cohort, with <code>FALSE</code> or 0 for no fill or no diagnosis (<a href="./medication.html#index-date">Medication</a>, <a href="./comorbidity.html#the-extraction-pattern">Comorbidity</a>). So an <code>NA</code> in <code>rx_baseline</code>, a <code>dx_</code> flag or <code>charlson</code> after the join is not “no diagnosis”: the extract was made from another version of the cohort, and the page that made it has to be run again (see above). The laboratory file is different: it has a row only for people with a result in the window, so <code>NA</code> in a <code>value_</code> column means no result for that code in the window before index (<code>window_days</code>), which is missing data, not a normal value (<a href="./laboratory-results.html#baseline">Laboratory results</a>).</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>ses_data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_ses.rds"</span>) <span class="sc">%&gt;%</span>    <span class="co"># education_cat, occupation_cat, income_cat</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>nmi_data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_nmi.rds"</span>) <span class="sc">%&gt;%</span>    <span class="co"># NMI score - see nmi.qmd</span></span>
@@ -746,7 +746,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>charlson_data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_charlson.rds"</span>) <span class="sc">%&gt;%</span>    <span class="co"># Charlson score</span></span>
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>lab_data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_laboratory_baseline.rds"</span>) <span class="sc">%&gt;%</span> <span class="co"># latest result per code before index</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>lab_data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_laboratory_baseline.rds"</span>) <span class="sc">%&gt;%</span> <span class="co"># latest result per code in the window before index</span></span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>

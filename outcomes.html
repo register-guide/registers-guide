@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-17">
 <meta name="description" content="Extract the date of the first outcome event after index from LPR hospital diagnoses, filtered to your cohort, for time-to-event register studies.">
 
 <title>Outcomes: first hospital diagnosis after index – Register Guide</title>
@@ -669,7 +669,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 17, 2026</p>
     </div>
   </div>
   
@@ -699,7 +699,7 @@ Why you need death and emigration dates as well as the outcome
 </details>
 <section id="the-pattern" class="level2">
 <h2 class="anchored" data-anchor-id="the-pattern">Extract the first outcome event after index</h2>
-<p>The outcome is typically the first hospital diagnosis after index, taken from LPR. <code>read_register()</code>, which <code>get_lpr_diagnoses()</code> uses, requires fastreg set up with the path to your registers (<a href="./parquet-and-fastreg.html#fastreg-paths">Point fastreg at your registers</a>). If they are still SAS (a statistics program) files, convert them first (<a href="./parquet-and-fastreg.html#convert-sas-to-parquet">Convert SAS files to Parquet</a>).</p>
+<p>The outcome is typically the first hospital diagnosis after index, taken from LPR. LPR codes diagnoses in ICD (the International Classification of Diseases): ICD-10, the 10th revision, from 1994, and ICD-8 before that (<a href="https://doi.org/10.2147/CLEP.S91125">Schmidt et al.&nbsp;2015</a>). <code>read_register()</code>, which <code>get_lpr_diagnoses()</code> uses, requires fastreg set up with the path to your registers (<a href="./parquet-and-fastreg.html#fastreg-paths">Point fastreg at your registers</a>). If they are still SAS (a statistics program) files, convert them first (<a href="./parquet-and-fastreg.html#convert-sas-to-parquet">Convert SAS files to Parquet</a>).</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register(), used inside get_lpr_diagnoses()</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;%, select(), inner_join(), filter(), group_by(), arrange(), slice(), left_join()</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -740,7 +740,7 @@ Why you need death and emigration dates as well as the outcome
 <ol start="2" type="A">
 <li>by default. <code>diagtypes = "A"</code> is a stricter definition (<a href="./understand-lpr.html#diagtype">Diagnosis types</a>).</li>
 </ol></li>
-<li><strong>Contact type:</strong> the function does not filter on inpatient, outpatient or emergency contacts. For many outcomes (hip fracture among them) you may want admissions only. LPR2’s <code>c_pattype</code> is kept in the result; LPR3 records the contact type differently (<a href="./understand-lpr.html#patienttype">Patient type</a>).</li>
+<li><strong>Contact type:</strong> the function does not filter on inpatient, outpatient or emergency contacts. For many outcomes (hip fracture among them) you may want admissions only. LPR2’s <code>c_pattype</code> is kept in the result if your delivery has it; LPR3 records the contact type differently (<a href="./understand-lpr.html#patienttype">Patient type</a>).</li>
 <li><strong>Event date:</strong> the start of the contact (<code>d_inddto</code> in LPR2, <code>kont_starttidspunkt</code> in LPR3), not the day the diagnosis was made. In a long LPR2 contact the two can be far apart (<a href="./understand-lpr.html#lpr2-diagnosis-date">An LPR2 diagnosis has no date of its own</a>).</li>
 </ul>
 </section>
@@ -768,7 +768,7 @@ Why you need death and emigration dates as well as the outcome
 <p>Applying a codelist (regex, <code>%in%</code>) is the easy part. Deciding which codes make up your condition is the hard part. Use a published, ideally validated list where one exists, and document and share your own so others can reproduce it.</p>
 <ul>
 <li><strong>ICD-10:</strong> for example <a href="https://github.com/rprigge-uoe/mltc-codelists">mltc-codelists</a>, codelists for 80 long-term conditions built for UK Biobank and linked UK records, with the accompanying methods paper (<a href="https://doi.org/10.1038/s43856-025-00995-4">Prigge et al. 2025</a>, <em>Communications Medicine</em>). Use only the ICD-10 lists, add the D prefix, and check each code against the Danish version of ICD-10 before you use it.</li>
-<li><strong>ATC (Anatomical Therapeutic Chemical codes, for medication):</strong> define drug groups from the <a href="https://atcddd.fhi.no/atc_ddd_index/">WHO (World Health Organization) ATC/DDD index</a> and published drug-class definitions. See <a href="./medication.html">Medication (ATC)</a>.</li>
+<li><strong>ATC (Anatomical Therapeutic Chemical codes, for medication):</strong> define drug groups from the <a href="https://atcddd.fhi.no/atc_ddd_index/">WHO (World Health Organization) ATC/DDD index</a> and published drug-class definitions. See <a href="./medication.html">Prescriptions (LMDB)</a>.</li>
 </ul>
 </section>
 <section id="other-outcomes" class="level2">

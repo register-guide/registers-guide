@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-17">
 <meta name="description" content="Which R function opens each file type on the DST server: parquet with arrow, fastreg or duckplyr, plus RDS, SAS, CSV and xlsx, and which ones load lazily.">
 
 <title>DST file types and how to open them in R – Register Guide</title>
@@ -644,6 +644,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </ul></li>
   <li><a href="#year-column" id="toc-year-column" class="nav-link" data-scroll-target="#year-column">Reading a register that is split by year</a></li>
   <li><a href="#rds" id="toc-rds" class="nav-link" data-scroll-target="#rds">RDS: the format you write yourself</a></li>
+  <li><a href="#sas-csv" id="toc-sas-csv" class="nav-link" data-scroll-target="#sas-csv">SAS and CSV</a></li>
   <li><a href="#next-step" id="toc-next-step" class="nav-link" data-scroll-target="#next-step">Next step</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/register-guide/registers-guide/edit/main/file-formats.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/register-guide/registers-guide/blob/main/file-formats.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/register-guide/registers-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -670,7 +671,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 17, 2026</p>
     </div>
   </div>
   
@@ -890,43 +891,18 @@ Rarer formats (Stata, SPSS, Feather, RData)
 </table>
 <p><code>.rdata</code>/<code>.rda</code> differs from <code>.rds</code> in that it can save multiple objects at once - but <code>.rds</code> is preferred because you control what the object is called when you read it back in.</p>
 </details>
-<details>
-<summary>
-When to use each format (Parquet, RDS, SAS, CSV)
-</summary>
-<p>The three formats you work with day to day:</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>File type</th>
-<th>Used for</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>Parquet</strong></td>
-<td>The large registers (BEF, LPR, LMDB …). You load them lazily and filter before fetching data.</td>
-</tr>
-<tr class="even">
-<td><strong>RDS</strong></td>
-<td>Your own intermediate results - datasets you save from one script and reload in the next.</td>
-</tr>
-<tr class="odd">
-<td><strong>SAS</strong></td>
-<td>DST’s <a href="./formatting-tables.html">format tables</a> and raw register data not yet converted to parquet.</td>
-</tr>
-</tbody>
-</table>
-<p><strong>SAS:</strong> for format tables and unconverted register data:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r dst-only code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(haven)</span>
+</section>
+<section id="sas-csv" class="level2">
+<h2 class="anchored" data-anchor-id="sas-csv">SAS and CSV</h2>
+<p><strong>SAS:</strong> DST’s <a href="./formatting-tables.html">format tables</a> and raw register data not yet converted to parquet come as SAS files:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r dst-only code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(haven) <span class="co"># read_sas()</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">read_sas</span>(<span class="st">"E:/rawdata/[projectnumber]/Grunddata/[your-file].sas7bdat"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Loading a large SAS file is slow and takes the whole file into RAM, which is why projects convert their registers to parquet. Only use SAS for format tables and files without a parquet version.</p>
+<p><code>read_sas()</code> is slow and takes the whole file into RAM, which is why projects convert their registers to parquet. Only use SAS for format tables and files without a parquet version, and read only the columns you need (see the warning under <a href="#lazy-vs-full">Lazy or full loading</a>).</p>
 <p><strong>CSV:</strong> for exporting finished tables (e.g.&nbsp;at repatriation):</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readr)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readr) <span class="co"># write_csv()</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># my_table: a finished, aggregated table</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">write_csv</span>(my_table, <span class="st">"output/table1.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Use CSV for the aggregated tables you export. For register data inside the project, use parquet or RDS: a CSV stores no column types, so <code>read_csv()</code> has to guess them again when you read it back. See <a href="./export.html">Output control and export</a> for the export rules.</p>
-</details>
 </section>
 <section id="next-step" class="level2">
 <h2 class="anchored" data-anchor-id="next-step">Next step</h2>

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-17">
 <meta name="description" content="OSDC finds the people in the Danish registers with type 1 or type 2 diabetes from BEF, LPR, LMDB, the health insurance registers and lab data. What it gives you, what it needs, and the decisions you must make before you use it.">
 
 <title>OSDC - Open Source Diabetes Classifier – Register Guide</title>
@@ -631,7 +631,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 17, 2026</p>
     </div>
   </div>
   
@@ -649,7 +649,7 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>Article:</strong> Isaksen et al.&nbsp;2023, <a href="https://doi.org/10.2147/CLEP.S407019">Validation of register-based diabetes classifiers in Danish data</a>, <em>Clinical Epidemiology</em> 15:569-581</li>
 <li><strong>Documentation and code:</strong> <a href="https://steno-aarhus.github.io/osdc/">steno-aarhus.github.io/osdc</a></li>
 </ul>
-<p>The validation was in Central Denmark Region, in people aged 18-74 on 31 December 2018, against self-reported diabetes. The type was least reliable in type 1 diabetes starting after age 40 and type 2 diabetes starting before 40. The package README says that minor changes have been made to the algorithm since the validated version, and that more are expected; the changes are listed in the repository.</p>
+<p>The validation was in Central Denmark Region, in people aged 18-74 on 31 December 2018, against self-reported diabetes. The type was least reliable in type 1 diabetes starting after age 40 and type 2 diabetes starting before 40. The package README says that minor changes have been made to the algorithm since the validated version, and that more are expected; the changes are listed in the repository. The algorithm details on this page were checked against osdc 0.11.3; see the version you have with <code>packageVersion("osdc")</code>.</p>
 <section id="what-does-osdc-give-you" class="level2">
 <h2 class="anchored" data-anchor-id="what-does-osdc-give-you">What OSDC gives you</h2>
 <p><code>classify_diabetes()</code> returns one row per person classified as having diabetes, with five columns. People without diabetes are not in the output: “no diabetes” means “not in the table”.</p>
@@ -758,7 +758,9 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div class="callout-body-container">
 <p><strong>Run on all years, the type classification uses information from after your index date.</strong> Type 1 versus type 2 is decided from the person’s whole record: the share of diagnoses that are type 1, and insulin purchase patterns. A person’s type can therefore depend on events that had not happened on your <a href="./build-study-population.html">index date</a>. If you use the type as a baseline variable, you classify people with information from the future (look-ahead misclassification). This applies to any diabetes population someone else has already run for your project, if it was run on all years: ask which data years it used.</p>
-<p>To avoid it, classify on data from before the index date only. If everyone has the same calendar index date, filter each register to dates before it and run <code>classify_diabetes()</code> on the filtered tables. If index dates differ per person, join each register to your cohort by <code>pnr</code> and keep only the rows dated before that person’s <code>index_date</code> (for <code>sysi</code>/<code>sssy</code> the date is <code>honuge</code>, year and week as text). If one <code>pnr</code> has several index dates, osdc counts by <code>pnr</code> and cannot keep them apart: run it once per index date, or use the type from a pre-index run only as a sensitivity analysis. If you change the algorithm itself, for example to count GLP-1 receptor agonists, the published validation no longer applies.</p>
+<p>To avoid it, classify on data from before the index date only. If everyone has the same calendar index date, filter each register to dates before it and run <code>classify_diabetes()</code> on the filtered tables. If index dates differ per person, join each register to your cohort by <code>pnr</code> and keep only the rows dated before that person’s <code>index_date</code> (for <code>sysi</code>/<code>sssy</code> the date is <code>honuge</code>, year and week as text). The LPR diagnosis tables (<code>lpr_diag</code>, <code>lpr_a_diagnose</code>) have no <code>pnr</code> and no contact date, so for LPR filter the prepared <code>lpr</code> table instead: the output of <code>prepare_lpr2()</code> and <code>prepare_lpr3a()</code>, stacked with <code>join_registers()</code>, has <code>pnr</code> and <code>date</code>.</p>
+<p>If one <code>pnr</code> has several index dates, osdc groups only on the <code>pnr</code> column, so one run mixes them. With a few index dates, run it once per index date (a whole-population run takes about 1 h 45 min). With many, a key per person and index date passed as <code>pnr</code> should work for the same reason, but it has not been tested: compare the result with a run for a single index date.</p>
+<p>If you change the algorithm itself, for example to count GLP-1 receptor agonists, the published validation no longer applies.</p>
 </div>
 </div>
 </div>

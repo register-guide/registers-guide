@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-17">
 <meta name="description" content="Pick a statistical test or model by outcome type (numeric, binary, time-to-event) and paired or unpaired data, from t-test to Cox, with the R command.">
 
 <title>Choosing a statistical test or model in R – Register Guide</title>
@@ -636,7 +636,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 17, 2026</p>
     </div>
   </div>
   
@@ -679,7 +679,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <p><strong>Start with your question.</strong> First state your research question: what you want to estimate (for example the hazard ratio of dementia after surgery) and, if you test, the <strong>null hypothesis</strong>.</p>
-<p><em>In the R commands in the tables, <code>x</code>, <code>y</code>, <code>group</code>, <code>m0</code> etc. are placeholders - replace them with your own variable and value names.</em> Commands written as <code>package::function</code> (e.g.&nbsp;<code>survival::coxph</code>, <code>epitools::riskratio</code>) come from a <strong>package</strong> that must be installed on DST (Statistics Denmark, see <a href="./packages-overview.html#analysis-section-packages">Algorithms &amp; special packages</a>); the rest are base R (the <code>stats</code> package, always available). Two rows also need the package loaded with <code>library()</code> first, as their R cell shows (conditional logistic regression and the competing-risks commands); in those rows <code>d</code> is your analysis data frame. Regression and time-to-event are expanded in <a href="./regression.html">Regression</a> and <a href="./time-to-event.html">Time-to-event</a>.</p>
+<p><em>In the R commands in the tables, <code>x</code>, <code>y</code>, <code>group</code>, <code>m0</code> etc. are placeholders - replace them with your own variable and value names.</em> Commands written as <code>package::function</code> (e.g.&nbsp;<code>survival::coxph</code>, <code>car::leveneTest</code>) come from a <strong>package</strong> that must be installed on DST (Statistics Denmark, see <a href="./packages-overview.html#analysis-section-packages">Algorithms &amp; special packages</a>); the rest are base R (the <code>stats</code> package, always available). Two rows also need the package loaded with <code>library()</code> first, as their R cell shows (conditional logistic regression and the competing-risks commands); in those rows <code>d</code> is your analysis data frame. Regression and time-to-event are expanded in <a href="./regression.html">Regression</a> and <a href="./time-to-event.html">Time-to-event</a>.</p>
 <p><strong>Find the right test - three questions:</strong></p>
 <ol type="1">
 <li><strong>What data type is your outcome?</strong> Numeric (a number), binary (yes/no) or time-to-event (time until an event). This picks the <strong>tab</strong> below. If people are followed for different lengths of time (they die, emigrate or the data end before they could get the outcome), your outcome is <strong>time-to-event</strong>, even if you think of it as yes/no: use the Time-to-event tab. The Binary tab fits when everyone is followed equally long, or in a case-control study.</li>
@@ -1119,7 +1119,7 @@ Continuous covariates linear on the log-odds scale
 </table>
 </div>
 <p>* <em>Chi-square, Fisher’s exact, McNemar and the binomial test are called <strong>nonparametric</strong> in many textbooks (they assume no normal distribution). Here the scheme from Erik Parner’s statistics courses (see the end of the page) is followed, where “parametric” means the test assumes a specific distribution for the counts: the <strong>binomial</strong>, or for Fisher’s exact test the <strong>hypergeometric</strong>.</em></p>
-<p><em>For two groups you will usually report an <strong>effect estimate</strong> with a 95% confidence interval (risk difference, RR, OR) rather than only a p-value: compute it with e.g.&nbsp;<code>epitools::riskratio()</code> or <code>epitools::oddsratio()</code>, or with the regression models in the table.</em></p>
+<p><em>For two groups you will usually report an <strong>effect estimate</strong> with a 95% confidence interval (risk difference, RR, OR) rather than only a p-value: compute it with the regression models in the table, or with <code>epitools::riskratio()</code> or <code>epitools::oddsratio()</code>. epitools was removed from CRAN on 30 November 2026, so check that it is installed on your DST server before you rely on it.</em></p>
 <p><em>Log-binomial regression in the table = a <code>glm</code> with a log link, estimating <strong>relative risk</strong> (RR) instead of an odds ratio.</em></p>
 <p><em>Modified Poisson regression = a Poisson <code>glm</code> on the 0/1 outcome with robust standard errors, another way to estimate the relative risk (<a href="https://doi.org/10.1093/aje/kwh090">Zou 2004</a>). Conditional logistic regression is explained in <a href="./regression.html">Regression</a>.</em></p>
 </div>

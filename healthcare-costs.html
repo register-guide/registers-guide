@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-17">
 <meta name="description" content="Healthcare costs from Danish registers: DRG-priced hospital contacts at Statistics Denmark (DST), the tariff year in the LPR3 DRG files, contact or hospital-course prices, and what a DRG price covers.">
 
 <title>Healthcare costs from Danish registers (DRG at DST) – Register Guide</title>
@@ -670,7 +670,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 17, 2026</p>
     </div>
   </div>
   
@@ -703,7 +703,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>Psychiatric hospital contacts:</strong> are not settled by DRG. Inpatients are settled with a bed-day rate and outpatient visits with a visit rate. SDS calculated indicative DRG and DAGS tariffs for psychiatry up to tariff system 2018 (<a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/vwvfpv53/takstvejledning_2024.pdf">Takstvejledning 2024</a>, section 3.2), and DST holds them in <code>DRGPSYK_HEL</code> and <code>DRGPSYK_AMB</code>. Whether the current DRG registers hold psychiatric activity is unclear, see <a href="#psychiatry">Psychiatry in the LPR3 DRG registers</a> (LPR3 is the patient register from 2019). Keep somatic and psychiatric costs apart.</li>
 <li><strong>Primary sector</strong> (general practice, specialists etc.): fees in <code>sysi</code> (1990-2005) and <code>sssy</code> (2005 on), the Health Insurance Register (<a href="./register-reference.html#sysi-sssy">Registers and variables</a>; how to read it: <a href="./primary-care.html">Primary care</a>). These are the fees tied to a service. The fee column, <code>bruhon</code>, is in øre for 1990 to 2004 and in whole kroner from 2005, and it leaves out what the patient pays (<a href="https://www.dst.dk/da/Statistik/dokumentation/Times/sygesikringsstatistik/bruhon">DST, BRUHON</a>). Both tables hold 2005, so take that year from one of them. General practitioners are also paid a basic fee and a practice fee per listed patient, and these are not in <code>sssy</code> (“basishonoraret ikke angivet i SSSY”, the basic fee is not given in SSSY, <a href="https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/laegebesoeg/statistisk-behandling">DST, Lægebesøg, statistical processing</a>). From 2005 DST spreads them over the persons who received services from a general practitioner, in proportion to each person’s fees, in a separate aggregated fee, <code>bruhonagg</code> in the register <code>ssho</code> (Sygesikring, honorarer 2-cifret, fees at the two-digit level) (<a href="https://www.dst.dk/da/Statistik/dokumentation/Times/sygesikringsstatistik/bruhon">DST, BRUHON</a>). A listed patient who never saw the doctor gets none of it. From 2018 a differentiated basic fee and the chronic-care fee (kronikerhonorar) are paid manually, “hvorfor det ikke kan ses i sygesikringsregistret” (which is why they cannot be seen in the Health Insurance Register), and the services the chronic-care fee covers are not registered (<a href="https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/laegebesoeg/sammenlignelighed">DST, Lægebesøg, comparability</a>). General practice costs from <code>sssy</code> are therefore too low, and from 2018 most for patients with chronic disease. If your exposed group has more chronic disease, that biases a difference in costs.</li>
 <li><strong>Prescription medication:</strong> in the prescription register, <a href="./register-reference.html#lmdb">LMDB</a> (Lægemiddeldatabasen): <code>eksp</code> (Ekspeditionspris, the price of the dispensing), <code>ptp</code> (Patientbetaling, the patient’s payment) and <code>tska</code> (Amtskommunalt tilskud, the county, now regional, subsidy) (<a href="https://www.dst.dk/extranet/ForskningVariabellister/LMDB%20-%20L%C3%A6gemiddeldatabasen.html">DST’s variable list</a>).</li>
-<li><strong>Medication given in hospital:</strong> <a href="./hospital-medication.html">Hospital medication</a> (the Hospital Medication Register, SMR), but read <a href="#drg-price-covers">What a DRG price covers</a> before you add it to DRG prices.</li>
+<li><strong>Medication given in hospital:</strong> <a href="./hospital-medication.html">Medicine given in hospital (SMR)</a> (the Hospital Medication Register, SMR), but read <a href="#drg-price-covers">What a DRG price covers</a> before you add it to DRG prices.</li>
 </ul>
 </section>
 <section id="drg-at-dst" class="level2">

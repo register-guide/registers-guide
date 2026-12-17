@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-17">
 <meta name="description" content="Common errors with Danish registers at Statistics Denmark (DST): DODSAARS ends in 2001, BEF is a status snapshot, date formats and immortal time bias.">
 
 <title>Pitfalls with Statistics Denmark (DST) data – Register Guide</title>
@@ -679,7 +679,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 17, 2026</p>
     </div>
   </div>
   
@@ -937,7 +937,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="tolower" class="level2">
 <h2 class="anchored" data-anchor-id="tolower">3. Column names must be in lower case</h2>
-<p>Raw column names vary by register and year: <code>PNR</code>, <code>pnr</code>, <code>Pnr</code>. R treats them as different names, so <code>select(pnr)</code> stops with “Column <code>pnr</code> doesn’t exist”, and on data in R <code>semi_join(..., by = "pnr")</code> stops with “Join columns in <code>x</code> must be present in the data”, even though the column is there under another spelling.</p>
+<p>Raw column names vary by register and year: <code>PNR</code>, <code>pnr</code>. R treats them as different names, so <code>select(pnr)</code> stops with “Column <code>pnr</code> doesn’t exist”, and on data in R <code>semi_join(..., by = "pnr")</code> stops with “Join columns in <code>x</code> must be present in the data”, even though the column is there under another spelling.</p>
 <p>This guide assumes Parquet files with lower-case column names, and its code does not rename columns after reading (<a href="./parquet-and-fastreg.html#lower-case-names">Column names in lower case</a>). fastreg’s <code>convert()</code> (0.6.0 or newer) writes the names in lower case; if your project makes its Parquet files another way, lower-case the names before the files are written.</p>
 <p><strong>Check</strong> the names of each register you use:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(<span class="fu">read_register</span>(<span class="st">"bef"</span>)) <span class="co"># colnames(), not names(): names() gives "src" "lazy_query" on fastreg 0.14.2 and older</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>

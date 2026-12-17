@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-17">
 <meta name="description" content="Extract exposures, outcomes and covariates from Danish registers, filtered to your cohort before collect(), and which register to use for each type of variable.">
 
 <title>Extract variables from Danish registers – Register Guide</title>
@@ -664,7 +664,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 17, 2026</p>
     </div>
   </div>
   
@@ -689,14 +689,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<td><strong>Outcomes</strong> (event date)</td>
-<td><a href="./outcomes.html">Outcomes</a></td>
-<td>LPR (the National Patient Register: hospital diagnoses)</td>
-</tr>
-<tr class="even">
 <td><strong>Hospital diagnoses</strong> (any diagnosis: exposure, exclusion, covariate)</td>
 <td><a href="./extract-from-lpr.html">Hospital diagnoses (LPR): extract them</a>; first read <a href="./understand-lpr.html">Hospital contacts (LPR): about the register</a></td>
-<td>LPR2 (up to 2019) and LPR3 (from 2019)</td>
+<td>LPR (the National Patient Register): LPR2 (up to 2019) and LPR3 (from 2019)</td>
+</tr>
+<tr class="even">
+<td><strong>Outcomes</strong> (event date)</td>
+<td><a href="./outcomes.html">Outcomes</a></td>
+<td>LPR hospital diagnoses</td>
 </tr>
 <tr class="odd">
 <td><strong>Procedures</strong> (operations, examinations, treatments)</td>
@@ -764,8 +764,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>sysi/sssy (the Health Insurance Register)</td>
 </tr>
 <tr class="even">
-<td><strong>Laboratory results</strong> (one row per result)</td>
-<td><a href="./laboratory-results.html">Laboratory results</a></td>
+<td><strong>Laboratory results</strong> (<code>extract_laboratory.rds</code>, one row per result; <code>extract_laboratory_baseline.rds</code>, the latest result per code in a window before index, one row per <code>pnr</code> and <code>index_date</code>)</td>
+<td><a href="./laboratory-results.html">Laboratory results</a>; baseline: <a href="./laboratory-results.html#baseline">The latest result before index</a></td>
 <td>LAB (Laboratoriedatabasen), held by the Danish Health Data Authority, not DST; table <code>laboratorieproevesvar</code> (earlier projects: <code>lab_dm_forsker</code>)</td>
 </tr>
 <tr class="odd">

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-17">
 <meta name="description" content="How the Danish National Patient Register (LPR) is built: LPR2 vs LPR3 from 2019, the D-prefix on ICD codes, the diagnosis types, and patient type.">
 
 <title>LPR: Danish National Patient Register – Register Guide</title>
@@ -693,7 +693,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 17, 2026</p>
     </div>
   </div>
   
@@ -1216,7 +1216,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p>The visible effect, for a count-based analysis, can be a spike in the number of diagnoses around 2019-2020, and it can show even if you restrict to the primary (action) diagnosis. It overlaps with COVID-19 in 2020, which makes the period even harder to interpret.</p>
+<p>The visible effect, for a count-based analysis, is a spike in the number of diagnoses around 2019-2020, present for most diagnoses, and visible even if you restrict to the primary (action) diagnosis. It overlaps with COVID-19 in 2020, which makes the period even harder to interpret.</p>
 <section id="check-your-own-diagnoses-across-the-transition" class="level3">
 <h3 class="anchored" data-anchor-id="check-your-own-diagnoses-across-the-transition">Check your own diagnoses across the transition</h3>
 <p>There is no single agreed fix, and the problem is largest for analyses that rely only on hospital diagnoses. Count the diagnoses used in your study per calendar year (<code>all_dx</code> from <a href="./extract-from-lpr.html#several-outcomes">Extract from LPR</a>) and look at the result:</p>
@@ -1229,7 +1229,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(contact_year) <span class="sc">%&gt;%</span></span>
 <span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(contact_year)</span>
 <span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co"># plot n against contact_year and look for a jump around 2019-2020</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Any diagnosis can show the spike, so check each one your study uses.</p>
+<p>Most diagnoses show the spike. A few are stable across the transition (type 1 diabetes, for example) and make a useful sanity check: if even a stable diagnosis jumps in your data, something else is wrong.</p>
 <p>For inspiration and for evaluating diagnostic stability across the transition, see <a href="https://github.com/Aarhus-Psychiatry-Research/diagnostic-stability-lpr2-lpr3">Aarhus-Psychiatry-Research/diagnostic-stability-lpr2-lpr3</a> (methodological inspiration, not code for reuse).</p>
 </section>
 </section>
