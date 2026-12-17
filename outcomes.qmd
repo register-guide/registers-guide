@@ -114,8 +114,9 @@ in `get_lpr_diagnoses()` and the data it returns:
   types](understand-lpr.qmd#diagtype)).
 - **Contact type:** the function does not filter on inpatient, outpatient or
   emergency contacts. For many outcomes (hip fracture among them) you may want
-  admissions only. LPR2's `c_pattype` is kept in the result; LPR3 records the
-  contact type differently ([Patient type](understand-lpr.qmd#patienttype)).
+  admissions only. LPR2's `c_pattype` is kept in the result if your delivery
+  has it; LPR3 records the contact type differently ([Patient
+  type](understand-lpr.qmd#patienttype)).
 - **Event date:** the start of the contact (`d_inddto` in LPR2,
   `kont_starttidspunkt` in LPR3), not the day the diagnosis was made. In a
   long LPR2 contact the two can be far apart ([An LPR2 diagnosis has no date of
