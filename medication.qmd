@@ -246,81 +246,11 @@ conditions treated largely outside hospital, LMDB catches people LPR never
 sees. Whether to define a condition from diagnoses, prescriptions or both is
 discussed on [Comorbidity](comorbidity.qmd#diagnoses-prescriptions-or-both).
 
-<details>
-<summary>Many ATC conditions at once: `regmorbidity::mb_extract_medication_batch()`</summary>
-
-The recipe above is the one to keep for one drug, or a few. It opens LMDB with
-`read_register()`, filters, collects, and calls `flag_users()`. Use this
-fold-out only when you need many ATC conditions, each with its own "N
-dispensings within a window" rule. Doing that with the recipe above scans LMDB
-once per condition.
-
-`mb_extract_medication_batch()` in
-[`regmorbidity`](https://github.com/sara-schwartz/regmorbidity) puts every
-condition that shares the same `(min_prescriptions, window_days)` into one
-query, and only the onset rows come back to R. In the bundled code list, pain
-is 4 dispensings within 365 days. The other ATC conditions are 2 within 365
-days, so those are one query and pain is a second. Onset is the dispensing
-that meets the rule. The package is on GitHub only and in development; it
-computes no score and is not a comorbidity index.
-
-On 26 September 2026 a prototype script of this batched design ran on the
-real LMDB at DST (Statistics Denmark), for the 15 ATC conditions then in the
-bundled list (14 on the 2-within-365 rule, plus pain). On the first 3,000
-matching people per condition, its onsets matched those of an earlier
-one-condition script. The package functions themselves have not yet run on
-DST, and conditions have been added to the list since.
-
-Do not use `mb_extract_diagnosis_batch()` from this page. It has not been run
-on DST.
-
-The code opens LMDB as a view on one plain DuckDB connection, as in [Several
-registers on one DuckDB
-connection](parquet-and-fastreg.qmd#duckdb-views).
-
-```r
-# remotes::install_github("sara-schwartz/regmorbidity")
-library(regmorbidity) # mb_extract_medication_batch(), mb_codelist()
-library(DBI)          # dbConnect, dbExecute
-library(duckdb)
-library(dplyr)        # tbl
-
-# A dbplyr lazy table on one plain DuckDB connection, as linked above.
-# This function's window step is written for dbplyr.
-# duckplyr::read_parquet_duckdb() gives a
-# duckplyr table, and so does read_register() from fastreg 0.14.3 on
-# (see "Which fastreg version you have" on Set up register reading). The plain connection
-# works whichever fastreg version you have.
-con <- dbConnect(duckdb())
-dbExecute(con, "CREATE VIEW lmdb AS SELECT * FROM read_parquet(
-  'path/to/lmdb/**/*.parquet',
-  hive_partitioning = true)")
-lmdb <- tbl(con, "lmdb")
-
-# from is required. Omitting it is an error, not "start at the beginning".
-# 1997-01-01 is what the package README recommends: children's prescriptions
-# were recorded under the mother until 1996 (see the warning higher up on
-# this page). Pass a later date if your own study starts later.
-rx <- mb_extract_medication_batch(
-  lmdb,
-  codes = mb_codelist(),          # or conditions = c("diabetes", "pain")
-  ids = cohort_pnrs,              # the same cohort as the recipe above
-  code_col = "atc",               # the full code, not atc2 or atc4
-  date_col = "eksd",
-  from = as.Date("1997-01-01"),
-  outdir = "path/to/medication-conditions"
-)
-```
-
-`code_col` has to be `atc`. The shorter columns (`atc1` to `atc4`) do not
-hold the full code the list is matched against.
-
-The result is one `.rds` per condition in `outdir`. Resume skips a
-rule-batch only when every condition in that batch already has a file. If
-one file in the batch is missing, the whole batch runs again and overwrites
-the files that were already there.
-
-</details>
+If you need many ATC conditions at once, each with its own "N dispensings
+within a window" rule, the recipe above scans LMDB once per condition.
+[`regmorbidity`](comorbidity.qmd#regmorbidity) batches them, but it is in
+development, on GitHub only and not tested on DST: see
+[Comorbidity](comorbidity.qmd#regmorbidity) before you use it.
 
 ## Which ATC column? {#atc-columns}
 
