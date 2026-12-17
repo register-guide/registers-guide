@@ -2,7 +2,7 @@
 
 **Source:** [SMR in documentation on digitalsundheddanmark.dk](https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf)
 
-**More in this guide:** [Hospital medication: completeness by region and drug](hospital-medication.qmd#completeness).
+**More in this guide:** [Medicine given in hospital (SMR): completeness by region and drug](hospital-medication.qmd#completeness).
 
 | Column | Type | Role | Label |
 | --- | --- | --- | --- |
