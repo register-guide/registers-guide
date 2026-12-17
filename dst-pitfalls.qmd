@@ -148,7 +148,7 @@ environment](good-coding-practice.qmd#mind-your-ram).
 
 ## 3. Column names must be in lower case {#tolower}
 
-Raw column names vary by register and year: `PNR`, `pnr`, `Pnr`. R treats them
+Raw column names vary by register and year: `PNR`, `pnr`. R treats them
 as different names, so `select(pnr)` stops with "Column `pnr` doesn't exist",
 and on data in R `semi_join(..., by = "pnr")` stops with "Join columns in `x`
 must be present in the data", even though the column is there under another
