@@ -313,6 +313,32 @@ h1.title .title-icon {
   cursor: pointer;
 }
 #dsthelp-fb-close:hover { color: #333; }
+/* Text the reader selected on the page, shown above the message field */
+#dsthelp-fb-quote { position: relative; margin-bottom: 0.8rem; }
+#dsthelp-fb-quote-label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.2rem; }
+#dsthelp-fb-quote-text {
+  margin: 0;
+  padding: 0.35rem 0.55rem;
+  border-left: 3px solid #b8cfe0;
+  background: #f5f8fb;
+  font-size: 0.85rem;
+  color: #444;
+  max-height: 8rem;                   // a long selection scrolls instead of stretching the box
+  overflow-y: auto;
+  white-space: pre-wrap;
+}
+#dsthelp-fb-quote-clear {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: none;
+  border: none;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: #595959;
+  cursor: pointer;
+}
+#dsthelp-fb-quote-clear:hover { color: #333; }
 #dsthelp-fb-status { min-height: 1.2em; margin: 0.6rem 0 0; font-size: 0.85rem; }
 #dsthelp-fb-status.dsthelp-fb-ok { color: #1a7a3d; font-weight: 600; }
 #dsthelp-fb-status.dsthelp-fb-error { color: #b02a2a; font-weight: 600; }
