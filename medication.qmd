@@ -209,13 +209,14 @@ dispensings within a window, with the onset date being the date the definition
 is first met.
 
 ```r
-library(dplyr) # group_by, mutate, lag, filter, summarise
+library(dplyr) # distinct, group_by, mutate, lag, filter, summarise
 
 # Does the person have `min_dispensings` fills inside `window_days`?
 # lag() looks back to the (min_dispensings - 1)th previous fill for that person,
 # so the gap between them is the span of the whole qualifying run.
 flag_users <- function(data, min_dispensings = 2, window_days = 365) {
   data %>%
+    distinct(pnr, eksd) %>%                      # one row per person and day: several rows from one visit = one dispensing
     arrange(pnr, eksd) %>%                       # lag() needs the rows in date order
     group_by(pnr) %>%
     mutate(
@@ -236,6 +237,13 @@ users <- flag_users(medication_rx, min_dispensings = 2, window_days = 365) # ALL
 dates. If the rows are not sorted by person and date, `gap_days` is computed
 against an arbitrary earlier row, and the result is wrong without any error.
 :::
+
+**Everything collected on one day counts as one dispensing.** LMDB has one
+row per dispensed prescription, so one pharmacy visit can give several rows:
+two prescriptions for the same drug, or two drugs from your ATC group. Without
+`distinct(pnr, eksd)` such a visit would meet a two-dispensing rule on that day
+alone, and someone with a later fill would get the visit's date as onset
+instead of the later one. `regmorbidity` counts dispensings the same way.
 
 The two numbers are your choices, not standards, so write them into your
 methods. One dispensing can be enough for a drug taken once; for a chronic
