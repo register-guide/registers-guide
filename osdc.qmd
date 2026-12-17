@@ -183,14 +183,17 @@ dated before that person's `index_date` (for `sysi`/`sssy` the date is
 prepared `lpr` table instead: the output of `prepare_lpr2()` and
 `prepare_lpr3a()`, stacked with `join_registers()`, has `pnr` and `date`.
 
-If one `pnr` has several index dates, osdc counts by `pnr` and cannot keep
-them apart in one run. You can run it once per distinct index date, each
-time on registers cut before that date. That is practical only with a few
-distinct index dates: the osdc authors report about 1 h 45 min for one run
-on the whole population. Otherwise, cut each person's registers before
-their earliest index date and run it once. No information from after any
-index date is used, but for a later index date the classification leaves
-out everything recorded between the earliest index date and that one.
+If one `pnr` has several index dates, that join gives one copy of the
+person's rows per index date. osdc joins and groups only on the `pnr` column
+and only checks that it is text, so give each person and index date its own
+key and pass that as `pnr`. Make the key from your cohort, for example
+`paste(pnr, index_date, sep = "_")`. Join each of the five tables (`lpr`,
+`hsr`, `lab_forsker`, `bef`, `lmdb`) to the cohort by `pnr` (many-to-many),
+keep the rows dated before that row's `index_date` (`bef` has no date, so it
+keeps every row), and replace `pnr` with the key. Run `classify_diabetes()`
+once; its `pnr` column then holds the key, so join it back to the cohort by
+the key to get `pnr` and `index_date`. The tables grow by one copy of a
+person's rows per extra index date.
 
 If you change the algorithm itself, for example to count GLP-1 receptor
 agonists, the published validation no longer applies.
