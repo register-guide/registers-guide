@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-fd081bc21ba7c358ba84dd5ee8adbcda.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-b8fbbf7191117e1e3c196741133edfa4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1374,6 +1374,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <p id="dsthelp-fb-intro"></p>
 
     <form id="dsthelp-fb-form">
+      <div id="dsthelp-fb-quote" hidden="">
+        <span id="dsthelp-fb-quote-label"></span>
+        <button type="button" id="dsthelp-fb-quote-clear">×</button>
+        <blockquote id="dsthelp-fb-quote-text" class="blockquote"></blockquote>
+      </div>
+
       <label for="dsthelp-fb-message" id="dsthelp-fb-message-label"></label>
       <textarea id="dsthelp-fb-message" name="message" rows="4" maxlength="4000" required=""></textarea>
 
@@ -1398,8 +1404,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
   var t = {
     tab: "Feedback", heading: "Feedback on this page",
-    intro: "All input, big or small, is appreciated. It is anonymous unless you give your email, which is used only to reply.",
+    intro: "All input, big or small, is appreciated. It is anonymous unless you give your email, which is used only to reply. To suggest new wording, select the text on the page first. Never paste output from DST.",
     message: "Your feedback", email: "Email",
+    quoteLabel: "Selected text", quoteClear: "Remove selected text",
+    messageQuote: "Your suggested wording, or what is wrong (a source helps)",
     opt: "(optional - for a reply, or to hear when this page is updated)",
     send: "Send", sending: "Sending…",
     ok: "Thanks for your feedback.",
@@ -1418,6 +1426,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   $("dsthelp-fb-note").innerHTML = t.note;
   $("dsthelp-fb-submit").textContent = t.send;
   $("dsthelp-fb-close").setAttribute("aria-label", t.close);
+  $("dsthelp-fb-quote-label").textContent = t.quoteLabel;
+  $("dsthelp-fb-quote-clear").setAttribute("aria-label", t.quoteClear);
 
   var root = $("dsthelp-fb"), tab = $("dsthelp-fb-tab"),
       panel = $("dsthelp-fb-panel"), form = $("dsthelp-fb-form"),
@@ -1470,6 +1480,33 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         root.getAttribute("data-state") === "open") close();
   });
 
+  // --- Suggest new wording ---
+  // When the reader selects text in the page content, the box shows it and sends
+  // it with the message, together with the id of the section it is in (Quarto
+  // wraps each heading and its text in <section id="...">). The text is kept
+  // here because clicking into the message field clears the browser's selection.
+  var quote = "", section = "";
+  function showQuote() {
+    $("dsthelp-fb-quote").hidden = !quote;
+    $("dsthelp-fb-quote-text").textContent = quote;
+    $("dsthelp-fb-message-label").textContent = quote ? t.messageQuote : t.message;
+  }
+  document.addEventListener("selectionchange", function () {
+    var sel = window.getSelection();
+    var text = sel ? sel.toString().trim() : "";
+    var node = sel && sel.anchorNode;
+    // Ignore empty selections and anything outside the page text, including the box itself
+    if (!text || !content || !content.contains(node) || root.contains(node)) return;
+    var el = node.nodeType === 1 ? node : node.parentElement;
+    var sec = el && el.closest("section[id]");
+    quote = text.slice(0, 2000);   // the worker keeps at most 2000 characters
+    section = sec ? sec.id : "";
+    showQuote();
+  });
+  $("dsthelp-fb-quote-clear").addEventListener("click", function () {
+    quote = ""; section = ""; showQuote();
+  });
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     status.textContent = ""; status.className = "";
@@ -1481,11 +1518,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         message: form.message.value,
         email: form.email.value,
         page: location.pathname,
-        title: document.title
+        title: document.title,
+        quote: quote,
+        section: section
       })
     }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
       form.reset();
+      quote = ""; section = ""; showQuote();
       status.textContent = t.ok; status.className = "dsthelp-fb-ok";
     }).catch(function () {
       status.textContent = t.err; status.className = "dsthelp-fb-error";
