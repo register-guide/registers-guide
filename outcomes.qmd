@@ -52,7 +52,10 @@ follow-up and event variable](joins.qmd#follow-up-time).
 ## Extract the first outcome event after index {#the-pattern}
 
 The outcome is typically the first hospital diagnosis after index, taken from
-LPR. `read_register()`, which `get_lpr_diagnoses()` uses,
+LPR. LPR codes diagnoses in ICD (the International Classification of
+Diseases): ICD-10, the 10th revision, from 1994, and ICD-8 before that
+([Schmidt et al. 2015](https://doi.org/10.2147/CLEP.S91125)).
+`read_register()`, which `get_lpr_diagnoses()` uses,
 requires fastreg set up with the path to your registers ([Point fastreg at your
 registers](parquet-and-fastreg.qmd#fastreg-paths)). If they are still SAS (a
 statistics program) files, convert them first ([Convert SAS files to
