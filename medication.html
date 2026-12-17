@@ -831,26 +831,27 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="defining-users" class="level2">
 <h2 class="anchored" data-anchor-id="defining-users">Define users: at least N dispensings within a window</h2>
 <p>One dispensing is weak evidence of treatment, because some people fill a prescription once and stop. A common definition is therefore at least two dispensings within a window, with the onset date being the date the definition is first met.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># group_by, mutate, lag, filter, summarise</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># distinct, group_by, mutate, lag, filter, summarise</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Does the person have `min_dispensings` fills inside `window_days`?</span></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># lag() looks back to the (min_dispensings - 1)th previous fill for that person,</span></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># so the gap between them is the span of the whole qualifying run.</span></span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>flag_users <span class="ot">&lt;-</span> <span class="cf">function</span>(data, <span class="at">min_dispensings =</span> <span class="dv">2</span>, <span class="at">window_days =</span> <span class="dv">365</span>) {</span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  data <span class="sc">%&gt;%</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">arrange</span>(pnr, eksd) <span class="sc">%&gt;%</span>                       <span class="co"># lag() needs the rows in date order</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">lookback =</span> <span class="fu">lag</span>(eksd, <span class="at">n =</span> min_dispensings <span class="sc">-</span> <span class="dv">1</span>),</span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>      <span class="at">gap_days =</span> <span class="fu">as.numeric</span>(eksd <span class="sc">-</span> lookback)</span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(gap_days), gap_days <span class="sc">&lt;=</span> window_days) <span class="sc">%&gt;%</span>  <span class="co"># the run is short enough</span></span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="at">onset_date =</span> <span class="fu">min</span>(eksd), <span class="at">.groups =</span> <span class="st">"drop"</span>)    <span class="co"># first date the rule is met</span></span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>users <span class="ot">&lt;-</span> <span class="fu">flag_users</span>(medication_rx, <span class="at">min_dispensings =</span> <span class="dv">2</span>, <span class="at">window_days =</span> <span class="dv">365</span>) <span class="co"># ALL fills, not the first-only table</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">distinct</span>(pnr, eksd) <span class="sc">%&gt;%</span>                      <span class="co"># one row per person and day: several rows from one visit = one dispensing</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">arrange</span>(pnr, eksd) <span class="sc">%&gt;%</span>                       <span class="co"># lag() needs the rows in date order</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>      <span class="at">lookback =</span> <span class="fu">lag</span>(eksd, <span class="at">n =</span> min_dispensings <span class="sc">-</span> <span class="dv">1</span>),</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>      <span class="at">gap_days =</span> <span class="fu">as.numeric</span>(eksd <span class="sc">-</span> lookback)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(gap_days), gap_days <span class="sc">&lt;=</span> window_days) <span class="sc">%&gt;%</span>  <span class="co"># the run is short enough</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(pnr) <span class="sc">%&gt;%</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="at">onset_date =</span> <span class="fu">min</span>(eksd), <span class="at">.groups =</span> <span class="st">"drop"</span>)    <span class="co"># first date the rule is met</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>users <span class="ot">&lt;-</span> <span class="fu">flag_users</span>(medication_rx, <span class="at">min_dispensings =</span> <span class="dv">2</span>, <span class="at">window_days =</span> <span class="dv">365</span>) <span class="co"># ALL fills, not the first-only table</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -861,6 +862,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
+<p><strong>Everything collected on one day counts as one dispensing.</strong> LMDB has one row per dispensed prescription, so one pharmacy visit can give several rows: two prescriptions for the same drug, or two drugs from your ATC group. Without <code>distinct(pnr, eksd)</code> such a visit would meet a two-dispensing rule on that day alone, and someone with a later fill would get the visit’s date as onset instead of the later one. <code>regmorbidity</code> counts dispensings the same way.</p>
 <p>The two numbers are your choices, not standards, so write them into your methods. One dispensing can be enough for a drug taken once; for a chronic treatment two or more is the usual requirement.</p>
 <p>The same definition is how medication enters a comorbidity definition: for conditions treated largely outside hospital, LMDB catches people LPR never sees. Whether to define a condition from diagnoses, prescriptions or both is discussed on <a href="./comorbidity.html#diagnoses-prescriptions-or-both">Comorbidity</a>.</p>
 <p>If you need many ATC conditions at once, each with its own “N dispensings within a window” rule, rerunning the recipe above for each condition scans LMDB once per condition. The <code>regmorbidity</code> package batches them, but it is in development and on GitHub only, and its functions have not yet run on DST: see <a href="./comorbidity.html#regmorbidity">Comorbidity</a> before you use it.</p>
