@@ -276,30 +276,25 @@ You rarely meet these in a DST cohort study:
 
 </details>
 
-<details>
-<summary>When to use each format (Parquet, RDS, SAS, CSV)</summary>
+## SAS and CSV {#sas-csv}
 
-The three formats you work with day to day:
-
-| File type | Used for |
-|---|---|
-| **Parquet** | The large registers (BEF, LPR, LMDB …). You load them lazily and filter before fetching data. |
-| **RDS** | Your own intermediate results - datasets you save from one script and reload in the next. |
-| **SAS** | DST's [format tables](formatting-tables.qmd) and raw register data not yet converted to parquet. |
-
-**SAS:** for format tables and unconverted register data:
+**SAS:** DST's [format tables](formatting-tables.qmd) and raw register data not
+yet converted to parquet come as SAS files:
 
 ```r {.dst-only}
-library(haven)
+library(haven) # read_sas()
 df <- read_sas("E:/rawdata/[projectnumber]/Grunddata/[your-file].sas7bdat")
 ```
 
-Loading a large SAS file is slow and takes the whole file into RAM, which is why projects convert their registers to parquet. Only use SAS for format tables and files without a parquet version.
+`read_sas()` is slow and takes the whole file into RAM, which is why projects
+convert their registers to parquet. Only use SAS for format tables and files
+without a parquet version, and read only the columns you need (see the warning
+under [Lazy or full loading](#lazy-vs-full)).
 
 **CSV:** for exporting finished tables (e.g. at repatriation):
 
 ```r
-library(readr)
+library(readr) # write_csv()
 # my_table: a finished, aggregated table
 write_csv(my_table, "output/table1.csv")
 ```
@@ -308,8 +303,6 @@ Use CSV for the aggregated tables you export. For register data inside the
 project, use parquet or RDS: a CSV stores no column types, so `read_csv()` has
 to guess them again when you read it back. See [Output control and
 export](export.qmd) for the export rules.
-
-</details>
 
 ## Next step
 

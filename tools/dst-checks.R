@@ -26,8 +26,10 @@ library(fastreg) # read_register(); without it, use open_dataset() and full path
 
 cat("\n=== 1. Packages and versions ===\n")
 
-# duckplyr >= 1.1 is needed for the patterns in the guide, and the version
-# pre-installed on DST is older than that. It reverts after every server reset.
+# fastreg 0.14.3 and newer need duckplyr 1.2.1 or newer (fastreg's DESCRIPTION),
+# and the version pre-installed on DST is older. As far as we know, a newer
+# version you installed is replaced by the old one when the server restarts
+# (parquet-and-fastreg.qmd#how-often), so check it at the start of a session.
 for (p in c("duckplyr", "duckdb", "arrow", "fastreg", "heaven", "osdc")) {
   v <- tryCatch(as.character(packageVersion(p)), error = function(e) "NOT INSTALLED")
   cat(sprintf("  %-10s %s\n", p, v))

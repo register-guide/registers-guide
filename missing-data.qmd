@@ -27,9 +27,11 @@ look like gaps and are not, or not yet:
 - **No row in an event register** (prescriptions, hospital contacts) usually
   means no event, not an unknown value ([Inspect your
   data](inspect-data.qmd#check-missing-values) has the details).
-- **Death or emigration** ends follow-up. It is handled by the [censoring
-  date](joins.qmd#follow-up-time) and the time-to-event model (death can also
-  be a competing risk), not as a missing outcome to impute.
+- **Death or emigration** ends follow-up and is not a missing outcome to impute
+  (see [Calculate follow-up time, end of follow-up and event
+  variable](joins.qmd#follow-up-time)). Death is a competing event, not
+  ordinary censoring: a person who has died cannot get the outcome later
+  ([Competing risks](time-to-event.qmd#competing-risks)).
 - **An "unknown" code** is a value until you turn it into `NA`; naniar and mice
   only see `NA` (see [Inspect missingness](#inspect-missingness)).
 

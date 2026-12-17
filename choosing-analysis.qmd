@@ -36,7 +36,7 @@ if you test, the **null hypothesis**.
 
 *In the R commands in the tables, `x`, `y`, `group`, `m0` etc. are placeholders -
 replace them with your own variable and value names.* Commands written as
-`package::function` (e.g. `survival::coxph`, `epitools::riskratio`) come from a
+`package::function` (e.g. `survival::coxph`, `car::leveneTest`) come from a
 **package** that must be installed on DST (Statistics Denmark, see [Algorithms &
 special packages](packages-overview.qmd#analysis-section-packages)); the rest
 are base R (the `stats` package, always available). Two rows also need the
@@ -188,8 +188,10 @@ the counts: the **binomial**, or for Fisher's exact test the
 
 *For two groups you will usually report an **effect estimate** with a 95%
 confidence interval (risk difference, RR, OR) rather than only a p-value:
-compute it with e.g. `epitools::riskratio()` or `epitools::oddsratio()`, or with
-the regression models in the table.*
+compute it with the regression models in the table, or with
+`epitools::riskratio()` or `epitools::oddsratio()`. epitools was removed from
+CRAN on 30 November 2026, so check that it is installed on your DST server
+before you rely on it.*
 
 *Log-binomial regression in the table = a `glm` with a log link, estimating
 **relative risk** (RR) instead of an odds ratio.*
