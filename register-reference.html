@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-07a318ec0abd700e774c5292b43c334c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-5cc01ec51e61595fcb254872e2f701cc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -10133,8 +10133,8 @@ Value sets for the coded columns (5)
 <p><strong>Worth knowing about the columns above:</strong></p>
 <ul>
 <li><span id="var-akm-socio13"></span><strong><code>socio13</code>:</strong> <span class="col-codes">Codes: <a href="#cs-akm-socio13">Socioøkonomisk klassifikation (SOCIO13)</a>.</span> This is the version to use. It runs from 1991, so it reaches back further than its name suggests and covers the periods of the three older versions as well. See: <a href="./socioeconomic-variables.html#employment">Socioeconomic variables: employment</a>; <a href="./formatting-tables.html#socio13-labels">Format tables: employment status</a>.</li>
-<li><span id="var-akm-socio02"></span><strong><code>socio02</code>:</strong> <span class="col-codes">Codes: <a href="#cs-akm-socio13">Socioøkonomisk klassifikation (SOCIO13)</a>.</span> Uses socio13’s lookup, but the two do not fully agree. Checked 2026-09-09 against <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/Personers-tilknytning-til-arbejdsmarkedet-set-over-hele-aaret--AKM-/SOCIO02">DST’s value table for SOCIO02</a>: code 111 here is “10 or more employees”, the same boundary socio13 uses, so socio02 and socio13 read together safely. <code>socio</code> (the 1994-2001 predecessor) is the one that disagrees: see the note on <code>socio</code>.</li>
-<li><span id="var-akm-socio"></span><strong><code>socio</code>:</strong> <span class="col-codes">Codes: <a href="#cs-akm-socio13">Socioøkonomisk klassifikation (SOCIO13)</a>.</span> Uses socio13’s lookup, but the two do not agree on code 111. Checked 2026-09-09 against <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/Personers-tilknytning-til-arbejdsmarkedet-set-over-hele-aaret--AKM-/SOCIO">DST’s value table for SOCIO</a>: here, 111 is “selvstaendig med 50 eller flere ansatte” (self-employed, 50+ employees). In socio02 and socio13, the same code 111 is “10 eller flere ansatte” (10+ employees). The size boundary moved and the code did not change, so a self-employed person with, say, 20 employees is 111 in one era and a different code in the other, with nothing in the data to flag the switch.</li>
+<li><span id="var-akm-socio02"></span><strong><code>socio02</code>:</strong> <span class="col-codes">Codes: <a href="#cs-akm-socio13">Socioøkonomisk klassifikation (SOCIO13)</a>.</span> Uses socio13’s lookup. Checked 2026-12-18 against <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/Personers-tilknytning-til-arbejdsmarkedet-set-over-hele-aaret--AKM-/SOCIO02">DST’s value table for SOCIO02</a>: every code from 111 to 420 means the same as in socio13 (111 is “10 or more employees” in both), so socio02 and socio13 read together safely. DST’s table also has 0 and 999, “Ikke i AKM” (not in the module), which socio13’s list does not have. <code>socio</code> (the 1994-2001 predecessor) is the one that disagrees: see the note on <code>socio</code>.</li>
+<li><span id="var-akm-socio"></span><strong><code>socio</code>:</strong> <span class="col-codes">Codes: <a href="#cs-akm-socio">Sociokode, 1994-2001 (AKM)</a>.</span> Its own code list, not socio13’s, although many code numbers are the same: the size groups of the self-employed (111-113), 33 and the short codes 2 and 4 mean something else here. See the note on the code list before joining this column to <code>socio02</code> or <code>socio13</code>.</li>
 <li><span id="var-akm-socio_gl"></span><strong><code>socio_gl</code>:</strong> <span class="col-codes">Codes: <a href="#cs-akm-socio13">Socioøkonomisk klassifikation (SOCIO13)</a>.</span></li>
 <li><span id="var-akm-year"></span><strong><code>year</code>:</strong> Not a DST variable. It comes from fastreg’s parquet conversion, which concatenates the yearly deliveries, so it exists in the data you read but not in DST’s own documentation of this register. See: <a href="./dst-pitfalls.html#year-is-not-a-date">Pitfall: year is a folder name, not a date</a>.</li>
 </ul>
@@ -10469,7 +10469,7 @@ All other columns (41)
 </ul>
 <details>
 <summary>
-Value sets for the coded columns (11)
+Value sets for the coded columns (12)
 </summary>
 <table class="caption-top table">
 <thead>
@@ -10484,42 +10484,46 @@ Value sets for the coded columns (11)
 <td><code>11</code> Selvstændige, <code>110</code> Selvstændige, <code>111</code> Selvstændige erhvervsdrivende med 10 eller flere ansatte, <code>112</code> Selvstændige erhvervsdrivende med 5-9 ansatte, <code>113</code> Selvstændige erhvervsdrivende med 1-4 ansatte, <code>114</code> Selvstændige erhvervsdrivende uden ansatte, <code>12</code> Medarbejdende ægtefælle, <code>120</code> Medarbejdende ægtefælle, <code>13</code> Lønmodtagere, <code>131</code> Lønmodtagere med ledelsesarbejde, <code>132</code> Lønmodtager i arbejde der forudsætter færdigheder på højeste niveau, <code>133</code> Lønmodtager i arbejde der forudsætter færdigheder på mellemniveau, <code>134</code> Lønmodtager i arbejde der forudsætter færdigheder på grundniveau, <code>135</code> Andre lønmodtagere, <code>139</code> Lønmodtager uden nærmere angivelse, <code>21</code> Arbejdsløs mindst halvdelen af året, <code>210</code> Arbejdsløse mindst halvdelen af året, <code>22</code> Sygedagpenge, orlov mv., <code>220</code> Modtager af sygedagpenge, uddannelsesgodtgørelse, orlovsydelser mv., <code>31</code> Uddannelsessøgende, <code>310</code> Under uddannelse, inkl. skoleelever på min. 15 år, <code>32</code> Pensionist/efterløn, <code>321</code> Førtidspensionister, <code>322</code> Folkepensionister, <code>323</code> Efterlønsmodtagere mv., <code>33</code> Kontanthjælp, <code>330</code> Kontanthjælpsmodtagere, <code>41</code> Andre, <code>410</code> Andre, <code>42</code> Børn, <code>420</code> Børn under 15 år, ultimo året</td>
 </tr>
 <tr class="even">
+<td><code>socio</code></td>
+<td><code>0</code> Ikke i AKM, <code>11</code> Selvstændig antal ansatte ikke oplyst, <code>111</code> Selvstændig 50 eller flere ansatte, <code>112</code> Selvstændig 10-49 ansatte, <code>113</code> Selvstændig 1-9 ansatte, <code>114</code> Selvstændig ingen ansatte, <code>12</code> Medarbejdende ægtefælle, <code>13</code> Lønmodtager, stillingsangivelse ikke oplyst, <code>131</code> Lønmodtager med ledelsesarbejde, <code>132</code> Lønmodtager i arbejde der forudsætter færdigheder på højeste niveau, <code>133</code> Lønmodtager i arbejde der forudsætter færdigheder på mellemniveau, <code>134</code> Lønmodtager i arbejde der forudsætter færdigheder på grundniveau, <code>135</code> Andre lønmodtagere, <code>2</code> Arbejdsløs mindst halvdelen af året, <code>31</code> Elever min. 15 år, under uddannelse, <code>321</code> Førtidspensionister, <code>322</code> Folkepensionister, <code>323</code> Efterlønsmodtager mv., <code>33</code> Andre, <code>4</code> Børn, <code>999</code> Ikke i AKM</td>
+</tr>
+<tr class="odd">
 <td><code>beskst02</code></td>
 <td><code>01</code> Selvstændig, <code>02</code> Medarbejdende ægtefælle, <code>03</code> Lønmodtager og ejer af virksomhed, <code>04</code> Lønmodtager, <code>05</code> Lønmodtager med understøttelse, <code>06</code> Pensionist og ejer af virksomhed, <code>07</code> Pensionist, <code>08</code> Øvrige, <code>09</code> Efterlønsmodtager, <code>10</code> Arbejdsløs mindst halvdelen af året (nettoledighed), <code>11</code> Modtager af dagpenge (aktivering og lign., sygdom, barsel og orlov), <code>12</code> Kontanthjælpsmodtager, <code>99</code> Ikke i AKM</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>disco08</code></td>
 <td>Not listed here - see <a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/disco08">DST’s DISCO-08 classification</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>nace_db07</code></td>
 <td>Not listed here - see <a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/db07">DST’s DB07 classification</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>beskst</code></td>
 <td><code>01</code> Selvstændig, <code>02</code> Medarbejd., <code>03</code> Lønmodt. m. virksom., <code>04</code> Lønmodtager, <code>05</code> Lønmodtager med understøt., <code>06</code> Pensionist m. virksom., <code>07</code> Pensionist, <code>08</code> Øvrige, <code>99</code> Ikke i AKM</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>branche_77</code></td>
 <td>Not listed here - see <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/Personers-tilknytning-til-arbejdsmarkedet-set-over-hele-aaret--AKM-/BRANCHE-77">DST high-quality variable documentation: BRANCHE-77</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>disco_old</code></td>
 <td>Not listed here - see <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/Personers-tilknytning-til-arbejdsmarkedet-set-over-hele-aaret--AKM-/DISCOALLE-INDK">DST high-quality variable documentation: DISCOALLE_INDK</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>discotyp</code></td>
 <td><code>0</code> Uoplyst, <code>1</code> Stat, <code>2</code> Kommune, <code>3</code> A-kasse, <code>4</code> Privat virksomhed, mindst 10 ansatte, <code>5</code> CPR (1991-1999), <code>6</code> Foregående år, samme arbejdsgiver og arbejdssted (2004-), <code>7</code> Uddannelse igangværende, <code>8</code> A-kasse og branchekode, <code>9</code> Uddannelse afsluttet + branche, <code>10</code> Danmarks Statistiks e-indkomstregister</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>nace_old</code></td>
 <td>Not listed here - see <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/Personers-tilknytning-til-arbejdsmarkedet-set-over-hele-aaret--AKM-/NACE">DST high-quality variable documentation: NACE</a></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>nystgr</code></td>
 <td>Not listed here - see <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/Personers-tilknytning-til-arbejdsmarkedet-set-over-hele-aaret--AKM-/NYSTGR">DST high-quality variable documentation: NYSTGR</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>omfang</code></td>
 <td><code>0</code> Børn under 15 år og uden indkomst og formue (1998-2001), <code>1</code> Fuldt skattepligtig og har bopæl både primo og ultimo året, <code>2</code> Har ikke boet i Danmark hele året, eller er død i løbet af året, <code>3</code> Findes i oplysningsseddelregisteret men ikke i slutligningsregisteret (fra 2002), <code>4</code> Personer under 15 år uden indkomst, samt personer der ikke er skattepligtige, <code>5</code> Er død (bobehandlingskode) og ingen indkomst i slutligningsregisteret, <code>6</code> Indkomst usandsynlig for mindst en person i familien, kan ikke rettes konsistent</td>
 </tr>
@@ -10528,6 +10532,7 @@ Value sets for the coded columns (11)
 <p>What these code systems are:</p>
 <ul>
 <li><span id="cs-akm-socio13"></span><strong><code>socio13</code>, Socioøkonomisk klassifikation (SOCIO13):</strong> Socioeconomic position: what a person mainly lived on during the year. The codes are hierarchical, so the first digit is the broad group and the third the detail. Two codes are easy to misread. <code>410</code> is <strong>Andre</strong> (other), not unemployed: the unemployed are <code>210</code>. And <code>420</code> is <strong>children under 15</strong>, a known category rather than a missing value, so it appearing in an adult cohort means the index date is wrong rather than the data being incomplete.</li>
+<li><span id="cs-akm-socio"></span><strong><code>socio</code>, Sociokode, 1994-2001 (AKM):</strong> Socioeconomic position, 1994-2001: what a person mainly lived on during the year. The predecessor to socio02 and socio13, with partly the same code numbers, partly shorter codes (2, 4, 11, 12, 13, 31, 33). Not the same codes as socio02 and socio13, although many numbers are shared. The self-employed are split by size at other boundaries: here 111 is 50 or more employees, 112 is 10-49 and 113 is 1-9; in socio02 and socio13, 111 is 10 or more, 112 is 5-9 and 113 is 1-4. A self-employed person with 20 employees is 112 here and 111 from 2002, with nothing in the data to flag the switch. 33 is “Andre” (other) here, not the cash-benefit group of socio13, and the unemployed are 2 and children 4.</li>
 <li><span id="cs-akm-beskst02"></span><strong><code>beskst02</code>, Beskaeftigelsesstatus, 2002 onwards (AKM/Indkomst):</strong> A person’s main labour-market position during the year. Longer and finer than the 1976-2001 predecessor (beskst): it splits out efterløn, dagpenge and kontanthjælp recipients as their own categories instead of folding them into broader ones. Shared by beskst02 and beskst13, which use the same codes. Not comparable with beskst (see the note on the <code>beskst</code> code system): DST states this directly, not just a difference of degree. Comparable with beskst13 with named exceptions: self-employment income is measured net of capital income in beskst13 rather than gross, and beskst13’s amount thresholds are price-adjusted where beskst02’s are not. A study spanning both should read DST’s own change note before treating them as one continuous series.</li>
 <li><span id="cs-akm-disco08"></span><strong><code>disco08</code>, DISCO-08 fagklassifikation (occupation):</strong> Danmarks Statistiks Fagklassifikation (DISCO-08), the occupation classification current from 2010. Hierarchical: level 1 is 10 broad groups, level 5 the full six-digit code. The AKM columns do not draw purely from this file. Checked against disco08_alle_indk’s own value list on DST’s high-quality variable page: only 564 of its 790 distinct codes appear in this CSV’s 564 level-5 codes. disco_typ (see the <code>discotyp</code> code system) explains why: the occupation code for a given person-year can come from several source registers of varying vintage and quality, including imputation, so a study will see codes this file’s current edition does not carry. Do not treat a code missing from this CSV as an error in the data before checking discotyp.</li>
 <li><span id="cs-akm-nace_db07"></span><strong><code>nace_db07</code>, DB07 brancheklassifikation (industry, NACE Rev.2):</strong> Danish industry classification DB07, aligned with EU NACE Rev.2, current from 2007-2008. Hierarchical: level 1 is a small set of broad sections, level 2 the detailed code. Two things to check before using this as a lookup. First, format: this file writes the detailed code with dots (01.11.00); nace_db07 and nace_db07_13 hold it without them (011100). Second, coverage: checked against nace_db07’s own value list on DST’s high-quality variable page, only 490 of its 743 distinct codes match this file’s 738 level-2 codes even after stripping dots. As with DISCO-08 (see the <code>disco08</code> code system), the industry code for a given person-year can be sourced from more than one register, so a code absent from this CSV is not necessarily an error.</li>
@@ -10542,6 +10547,7 @@ Value sets for the coded columns (11)
 <p>Where these values come from:</p>
 <ul>
 <li><strong><code>socio13</code>:</strong> <a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/socio">DST’s SOCIO classification</a> (<a href="https://www.dst.dk/klassifikationsbilag/007fb11c-4b35-4c7a-ad2d-f0a2cb0155c0csv_da">the code list as CSV</a>).</li>
+<li><strong><code>socio</code>:</strong> <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/Personers-tilknytning-til-arbejdsmarkedet-set-over-hele-aaret--AKM-/SOCIO">DST high-quality variable documentation: SOCIO</a>.</li>
 <li><strong><code>beskst02</code>:</strong> <a href="https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/Personers-tilknytning-til-arbejdsmarkedet-set-over-hele-aaret--AKM-/BESKST02">DST high-quality variable documentation: BESKST02</a>.</li>
 <li><strong><code>disco08</code>:</strong> <a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/disco08">DST’s DISCO-08 classification</a> (<a href="https://www.dst.dk/klassifikationsbilag/27573556-f064-4660-946b-53ab7938ee2bcsv_da">the code list as CSV</a>).</li>
 <li><strong><code>nace_db07</code>:</strong> <a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/db07">DST’s DB07 classification</a> (<a href="https://www.dst.dk/klassifikationsbilag/5ccbf808-48a1-48ce-86b3-749115087feccsv_da">the code list as CSV</a>).</li>

@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-07a318ec0abd700e774c5292b43c334c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-5cc01ec51e61595fcb254872e2f701cc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -1177,6 +1177,7 @@ Route B on a large pool: pre-split it by sex and birth year for speed
 <ul>
 <li><strong>Matching (design):</strong> you balance the groups on e.g.&nbsp;sex, age and calendar year before you look at the outcome (that is what Step 3 does). The cost is that the matched variables are made independent of the exposure by design (when every exposed gets the same number of comparison persons), so you cannot study how they relate to the exposure, and with censoring (emigration, death from other causes) you may still need to adjust for them in the analysis (<a href="https://doi.org/10.1093/ije/dyt083">Mansournia et al.&nbsp;2013</a>). A small stratum can also leave some exposed without the full ratio.</li>
 <li><strong>Adjustment (analysis):</strong> you take a broader unexposed group <em>without</em> matching and instead control for the same variables in the analysis.</li>
+<li><strong>Who the estimate applies to:</strong> with matching, the comparison group gets the exposed group’s distribution of the matching variables, so the estimate describes the effect in people like the exposed (the same target population as <code>estimand = "ATT"</code> in <a href="./weighting-iptw.html">IP weighting</a>), not in the whole population. Exposed persons who got no comparison person add nothing to a model stratified on <code>match_id</code>, so the estimate does not cover them either: Step 4 counts them; report how many and how they differ.</li>
 </ul>
 <p>If you “just” want a comparison group that is not matched on anything:</p>
 <ol type="1">
