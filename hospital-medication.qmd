@@ -219,9 +219,13 @@ ggplot(smr_counts, aes(x = month, y = n, fill = dose_0)) +
   facet_wrap(~ k_region_id, scales = "free_y") # one panel per region
 ```
 
-The declaration publishes no code list for `k_region_id`: it says only that
-the column holds the region number (section 4.1.3). Look at the values in your
-delivery with `count(smr, k_region_id)` before you label the panels.
+`k_region_id` holds Sundhedsdatastyrelsen's region numbers: 1081 Nordjylland,
+1082 Midtjylland, 1083 Syddanmark, 1084 Hovedstaden and 1085 Sjælland
+([Indberetningsvejledning for SMR
+2.0](https://cdn1.gopublic.dk/sundhedsdatastyrelsen/media/15078/SMR_indberetningsvejledning_2.0.pdf),
+page 19). That list is for what the regions report to Sundhedsdatastyrelsen, so
+look at the values in your delivery with `count(smr, k_region_id)` before you
+label the panels.
 
 A figure that leaves the research machine must be aggregated, as in [Figures
 for publication](figures.qmd). Months with few administrations are small cells,
