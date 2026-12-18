@@ -81,9 +81,14 @@ death.
 
 ### Covariates {#covariates}
 
-Variables you include to account for confounding, that is, factors that
-affect both exposure and outcome. Examples: age, sex, comorbidity,
-socioeconomic status.
+Variables you include in the analysis, most often to account for confounding.
+Confounding is bias that arises when exposure and outcome share a common cause,
+so they are associated even if the exposure has no effect. A confounder is such
+a common cause, or a measured variable that stands in for one (comorbidity from
+hospital diagnoses stands in for the patient's actual health, so adjusting for
+it removes only part of the confounding). Which covariates to adjust for is
+chosen with a causal diagram, see [Choose your covariates using a
+DAG](#covariates-dag). Examples: age, sex, comorbidity, socioeconomic status.
 
 ## 1. What do I want to investigate?
 
