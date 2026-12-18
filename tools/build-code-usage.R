@@ -17,7 +17,8 @@
 #     a # inside a string on the same line is missed as well;
 #   - pnr, which is in every register and in almost every block;
 #   - columns that fastreg adds when it converts the files (year), which are
-#     not DST variables.
+#     not DST variables;
+#   - blocks marked {.wrong}: they show how NOT to use a column.
 # Each link goes to the heading above the first block on the page that uses
 # the column, when that heading has an {#id} of its own, and to the top of the
 # page when it does not. Quarto makes up an id for a heading without one, but
@@ -52,7 +53,7 @@ titles <- character()
 for (f in pages) {
   lines <- readLines(file.path(ROOT, f), warn = FALSE, encoding = "UTF-8")
   all_blocks <- extract_blocks(lines)
-  b <- Filter(function(x) is_r_block(x$info), all_blocks)
+  b <- Filter(function(x) is_r_block(x$info) && !grepl("wrong", x$info, fixed = TRUE), all_blocks)
   if (!length(b)) next
   blocks[[f]] <- vapply(b, function(x) tolower(paste(sub("#.*$", "", x$code), collapse = "\n")),
                         character(1))
