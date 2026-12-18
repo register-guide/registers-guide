@@ -217,6 +217,13 @@ div.sourceCode code span.co {
   background-color: #0d3d7a;
 }
 
+/* People list on the about page: a name without a GitHub link has the same
+   colour as the linked names, but no underline and no bold, since it is not a
+   link (tools/build-contributors-list.R writes the class) */
+.contributor-name {
+  color: $link-color;
+}
+
 // Chapter icon - page title only (hidden in menu, breadcrumb and side nav)
 .title-icon {
   display: none;
