@@ -15,8 +15,13 @@ files (R's own file format), one per date, that [Join extracts and define
 follow-up](joins.qmd#death-emigration) joins onto the cohort, and a third with
 the underlying cause of death if your study needs it.
 
-**Before this page:** `path/to/full_cohort.rds`, your cohort with `pnr` (the pseudonymised person ID) and
+**Before this page:** `path/to/full_cohort.rds`, your cohort with `pnr` and
 `index_date` ([Comparison cohort](comparison-cohort.qmd), [Case-control](case-control.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group).
+The code reads `dod` and `vnds`, and for the cause of death `dodsaars`
+(1970-2001), `dodsaasg` (2002-2022) and `dodsaarsager` (2022 onwards) ([point
+fastreg at your registers](parquet-and-fastreg.qmd#fastreg-paths)). A register
+is in your project folder only if your project ordered it ([Check what your
+project received](delivery-check.qmd)).
 
 **You get:** `path/to/extract_death.rds` and `path/to/extract_emigration.rds`,
 which [Join extracts and define follow-up](joins.qmd) uses to end follow-up, and

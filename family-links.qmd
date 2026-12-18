@@ -12,9 +12,13 @@ there to siblings or to a parent's characteristics. It is the first step of a
 [sibling design](special-designs.qmd#sibling-designs), and also of any study
 that needs the mother's or father's education, income or diagnoses.
 
-**Before this page:** `cohort` and `cohort_pnrs`, your cohort and its `pnr` (the pseudonymised person ID)
+**Before this page:** `cohort` and `cohort_pnrs`, your cohort and its `pnr`
 values ([Comparison cohort](comparison-cohort.qmd#what-now)). `cohort` needs
 `pnr` and `foed_dag`, which `full_cohort.rds` has.
+The code reads `bef`, `ftbarn`, and `mfr` for the parents at birth ([point
+fastreg at your registers](parquet-and-fastreg.qmd#fastreg-paths)). A register
+is in your project folder only if your project ordered it ([Check what your
+project received](delivery-check.qmd)).
 
 **You get:** `path/to/extract_parents.rds`, one row per child with `mor_id` and
 `far_id`, the start for [siblings](#siblings) and [a parent's

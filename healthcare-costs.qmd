@@ -22,11 +22,16 @@ psychiatry, general practice and medication are priced in other ways ([where
 costs come from](#sources)).
 
 **Before this page:** `path/to/analysis.rds`, one row per cohort row, keyed by
-`pnr` (the pseudonymised person ID) and `index_date` ([Join extracts and define
+`pnr` and `index_date` ([Join extracts and define
 follow-up](joins.qmd#follow-up-time); the same `pnr` and `index_date` can
 appear twice when a person was drawn into two matched sets on the same date),
 which also holds `death_date` and `emigration_date`; and a price index file with one row per
 year and the columns `year` and `index` ([Prices](analysing-costs.qmd#price-year)).
+The code reads `drg_sghforlob` and `drg_kontakter`, and for the costs before
+2019 `drgsoma_hel` and `lpr_adm` ([point fastreg at your
+registers](parquet-and-fastreg.qmd#fastreg-paths)). A register is in your
+project folder only if your project ordered it ([Check what your project
+received](delivery-check.qmd)).
 
 **You get:** `path/to/cost_analysis.rds`, which [Analysing
 costs](analysing-costs.qmd) starts from.
