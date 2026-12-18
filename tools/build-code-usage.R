@@ -18,6 +18,10 @@
 #   - pnr, which is in every register and in almost every block;
 #   - columns that fastreg adds when it converts the files (year), which are
 #     not DST variables.
+# Each link goes to the heading above the first block on the page that uses
+# the column, when that heading has an {#id} of its own, and to the top of the
+# page when it does not. Quarto makes up an id for a heading without one, but
+# that id changes when the heading's wording does, so it is not relied on.
 # The match is on the name as written, so a block that reaches a column only
 # through starts_with() or after a rename is not found. The line therefore
 # lists where the code uses the column by name, not every place it matters.
@@ -43,13 +47,28 @@ json_string <- function(x) {
 # title. Only the pages in the repository root: that is where the guide is.
 pages <- sort(list.files(ROOT, pattern = "\\.qmd$"))
 blocks <- list()
+anchors <- list()
 titles <- character()
 for (f in pages) {
   lines <- readLines(file.path(ROOT, f), warn = FALSE, encoding = "UTF-8")
-  b <- Filter(function(x) is_r_block(x$info), extract_blocks(lines))
+  all_blocks <- extract_blocks(lines)
+  b <- Filter(function(x) is_r_block(x$info), all_blocks)
   if (!length(b)) next
   blocks[[f]] <- vapply(b, function(x) tolower(paste(sub("#.*$", "", x$code), collapse = "\n")),
                         character(1))
+
+  # The {#id} of the heading above each block, or "" when that heading has no
+  # id. A line inside a code block is never a heading: "## step 2" in R code is
+  # a comment.
+  in_code <- rep(FALSE, length(lines))
+  for (x in all_blocks) in_code[x$start:(x$start + length(x$code) + 1)] <- TRUE
+  is_heading <- grepl("^#{1,6} ", lines) & !in_code
+  heading_id <- ifelse(grepl("\\{#[^ }]+", lines),
+                       sub(".*\\{#([^ }]+).*", "\\1", lines), "")
+  anchors[[f]] <- vapply(b, function(x) {
+    above <- which(is_heading[seq_len(x$start)])
+    if (length(above)) heading_id[max(above)] else ""
+  }, character(1))
   # The title from the YAML header at the top of the page.
   ends <- which(lines == "---")
   front <- if (length(ends) >= 2 && ends[1] == 1) yaml::yaml.load(paste(lines[2:(ends[2] - 1)], collapse = "\n")) else list()
@@ -66,15 +85,21 @@ for (id in sort(names(schema$registers))) {
   for (cl in get_register(id, schema)$columns) {
     name <- tolower(cl$name)
     if (name == "pnr" || identical(cl$origin, "tooling")) next
-    found <- names(blocks)[vapply(blocks, function(b)
-      any(grepl(word(name), b, perl = TRUE) & grepl(word(id), b, perl = TRUE)), logical(1))]
+    # Per page, the first block that names both the column and the register.
+    first <- vapply(blocks, function(b)
+      which(grepl(word(name), b, perl = TRUE) & grepl(word(id), b, perl = TRUE))[1], integer(1))
+    found <- names(blocks)[!is.na(first)]
     if (!length(found)) next
     # Alphabetical by title, the order a reader scans a short list in.
     found <- found[order(titles[found])]
+    links <- vapply(found, function(f) {
+      a <- anchors[[f]][first[[f]]]
+      if (nzchar(a)) paste0(f, "#", a) else f
+    }, character(1))
     # The key is the register and the column as in the column notes' anchors
     # (var-<register>-<column>), so the column card can find it from the anchor.
     used <- c(used, paste0(json_string(paste0(id, "-", name)), ":[",
-                           paste(json_string(found), collapse = ","), "]"))
+                           paste(json_string(links), collapse = ","), "]"))
     listed <- c(listed, found)
   }
 }

@@ -400,7 +400,9 @@ and fertility tables](birth-and-fertility-tables.qmd).
     var pages = USED.columns[v.register + "-" + v.name];
     if (!pages) return "";
     return '<p class="vf-note">Used in code examples on: ' + pages.map(function (p) {
-      return '<a href="' + esc(toHtml(p)) + '">' + esc(USED.pages[p] || p) + "</a>";
+      // p is "page.qmd#section" (or just "page.qmd"); the title is the page's.
+      var page = p.split("#")[0];
+      return '<a href="' + esc(toHtml(p)) + '">' + esc(USED.pages[page] || page) + "</a>";
     }).join("; ") + ".</p>";
   }
 
