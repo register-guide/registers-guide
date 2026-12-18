@@ -17,7 +17,7 @@
 **Worth knowing about the columns above:**
 
 - []{#var-smr-k_adm_id}**`k_adm_id`:** Unique only together with `k_region_id`. Under reporting guide 2.0 it is a new synthetic key that "Er ikke kompatibel, med nøglen i version 1.x", so it cannot link rows from before and after a region's move to 2.0.
-- []{#var-smr-k_region_id}**`k_region_id`:** The region that gave or dispensed the medicine, not the patient's home region. The declaration says it holds the "regionsnummer" but publishes no code list, so check the values in your delivery before labelling them.
+- []{#var-smr-k_region_id}**`k_region_id`:** [Codes: [Regionsnummer (Sundhedsdatastyrelsen)](#cs-smr-regionsnr).]{.col-codes} The region that gave or dispensed the medicine, not the patient's home region. Sundhedsdatastyrelsen's region numbers 1081 to 1085, not DST's 81 to 85. The codes come from the reporting guide, which describes what the regions send to Sundhedsdatastyrelsen, so check with `count(k_region_id)` that your delivery holds the same values.
 - []{#var-smr-d_adm}**`d_adm`:** A datetime, not a date. For a continuous infusion some regions report the start and some the take-down time, and this changed over time; see the region tables in section 4.1.11.
 - []{#var-smr-v_cpr}**`v_cpr`:** The patient's CPR number or a replacement CPR number. Replacement numbers are not unique across regions, so SDS says to read this column together with `k_region_id`. Check the name in your delivery with `colnames()` before joining to `bef`.
 - []{#var-smr-v_adm_dosis}**`v_adm_dosis`:** The dose given, or the total amount dispensed. Before reporting guide 2.0 several regions also reported dose 0 for administrations that were planned but not given, and the components of a mixture may carry no dose. Read it with `v_adm_dosis_enhed`.
@@ -87,18 +87,21 @@
 - `v_cpr` joins to **BEF** (many-to-one).
 
 <details>
-<summary>Value sets for the coded columns (1)</summary>
+<summary>Value sets for the coded columns (2)</summary>
 
 | Code system | Values |
 | --- | --- |
+| `regionsnr` | `1081` Region Nordjylland, `1082` Region Midtjylland, `1083` Region Syddanmark, `1084` Region Hovedstaden, `1085` Region Sjælland |
 | `atc` | Not listed here - see [WHO ATC/DDD Index](https://atcddd.fhi.no/atc/structure_and_principles/) |
 
 What these code systems are:
 
+- []{#cs-smr-regionsnr}**`regionsnr`, Regionsnummer (Sundhedsdatastyrelsen):** The four-digit region numbers Sundhedsdatastyrelsen uses for the five regions, 1081 to 1085. They are not DST's region codes: DST's classification (code system reg) numbers the same regions 81 to 85.
 - []{#cs-smr-atc}**`atc`, ATC (Anatomical Therapeutic Chemical):** The WHO classification of medicines. Five cumulative levels: 1 character (anatomical main group), 3 (therapeutic subgroup), 4 (pharmacological subgroup), 5 (chemical subgroup), 7 (chemical substance). Each level repeats the levels above it and adds characters, so C09AA05 contains C, C09, C09A and C09AA. As a rule, filter on the full 7-character code rather than on the level columns: `atc2` holds three characters, so a longer pattern matched against it can never match, and it returns nothing at all with no error. The level columns are well suited to grouping, and to filtering when every code you want is the same length as the column.
 
 Where these values come from:
 
+- **`regionsnr`:** [Sundhedsdatastyrelsen: Indberetningsvejledning for Sygehusmedicinregisteret (SMR), version 2.0](https://cdn1.gopublic.dk/sundhedsdatastyrelsen/media/15078/SMR_indberetningsvejledning_2.0.pdf).
 - **`atc`:** [WHO ATC/DDD Index](https://atcddd.fhi.no/atc/structure_and_principles/).
 
 </details>

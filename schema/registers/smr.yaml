@@ -80,16 +80,19 @@ columns:
     role: code
     key: true
     origin: dst
+    code_system: regionsnr
     provenance:
       source_url: https://www.digitalsundheddanmark.dk/assets-dsd/media/cwgflpzs/datadeklaration-smr-v2-juni-2026.pdf
       source_type: sds_documentation
       verified_on: 2026-12-01
-      verified_against: "Datadeklaration SMR, June 2026, section 4.1.3"
+      verified_against: "Datadeklaration SMR, June 2026, section 4.1.3. Codes: Indberetningsvejledning for SMR 2.0, PDF page 19 (checked 2026-12-18)."
       type_inferred: true
     reader_note: >-
       The region that gave or dispensed the medicine, not the patient's home
-      region. The declaration says it holds the "regionsnummer" but publishes no
-      code list, so check the values in your delivery before labelling them.
+      region. Sundhedsdatastyrelsen's region numbers 1081 to 1085, not DST's 81
+      to 85. The codes come from the reporting guide, which describes what the
+      regions send to Sundhedsdatastyrelsen, so check with `count(k_region_id)`
+      that your delivery holds the same values.
   - id: c_sor
     name: c_sor
     label: {da: "C_SOR", en: "Administering unit (SOR code)"}
