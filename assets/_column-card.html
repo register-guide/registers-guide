@@ -121,8 +121,9 @@
       pages.forEach(function (page, i) {
         if (i) p.appendChild(document.createTextNode("; "));
         var a = p.appendChild(document.createElement("a"));
-        a.href = page.replace(/\.qmd$/, ".html");
-        a.textContent = u.pages[page] || page;
+        // "page.qmd#section" becomes "page.html#section"; the title is the page's.
+        a.href = page.replace(/\.qmd(#|$)/, ".html$1");
+        a.textContent = u.pages[page.split("#")[0]] || page;
       });
       p.appendChild(document.createTextNode("."));
     });
