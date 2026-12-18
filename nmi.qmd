@@ -17,6 +17,10 @@ and index date.
 `index_date` ([Comparison cohort](comparison-cohort.qmd) or [Case-control](case-control.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group);
 `get_lpr_diagnoses()` ([Extract from
 LPR](extract-from-lpr.qmd#reusable-function)).
+The code reads `lmdb`, and the LPR tables through `get_lpr_diagnoses()` ([point
+fastreg at your registers](parquet-and-fastreg.qmd#fastreg-paths)). A register
+is in your project folder only if your project ordered it ([Check what your
+project received](delivery-check.qmd)).
 
 **You get:** `path/to/extract_nmi.rds`, one score per `pnr` and `index_date`,
 for [Join extracts and define follow-up](joins.qmd).

@@ -31,6 +31,12 @@ The examples also use `inner_join()` and `bind_rows()`, explained in
 
 **Before this page:** `cohort`, a data.frame with `pnr` and `index_date` per
 person, saved as `path/to/full_cohort.rds` ([Comparison cohort](comparison-cohort.qmd), [Case-control](case-control.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group).
+The code reads `lpr_adm`, `lpr_diag`, `lpr_a_kontakt` and `lpr_a_diagnose`,
+`uaf_adm` and `uaf_diag` for contacts that were never closed, and `t_psyk_adm`
+and `t_psyk_diag` for psychiatry ([point fastreg at your
+registers](parquet-and-fastreg.qmd#fastreg-paths)). A register is in your
+project folder only if your project ordered it ([Check what your project
+received](delivery-check.qmd)).
 
 **You get:** `path/to/all_dx.rds`, the diagnoses of your cohort, which [Collapse
 and reshape: slice and pivot](long-wide.qmd) starts from, and later scripts can

@@ -17,6 +17,11 @@ population](build-study-population.qmd#save-cohort) if you have no comparison
 group). If the procedure *defines* your cohort, you do not have a cohort yet:
 [Example A on Build your study population](build-study-population.qmd)
 uses the same pattern on the whole register.
+The code reads `lpr_adm` and `lpr_sksopr` (LPR2), and `lpr_a_kontakt` and
+`lpr_a_procregistrering` (LPR3) ([point fastreg at your
+registers](parquet-and-fastreg.qmd#fastreg-paths)). A register is in your
+project folder only if your project ordered it ([Check what your project
+received](delivery-check.qmd)).
 
 **You get:** `path/to/extract_procedures.rds`, one row per procedure. Reduce it
 to one row per key ([Collapse and reshape: slice and pivot](long-wide.qmd)),
