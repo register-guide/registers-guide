@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-17">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="Join register extracts onto the cohort on pnr and index_date in R with left_join(), validate the joins, and calculate follow-up time, the end of follow-up and the event variable.">
 
 <title>Join extracts and define follow-up time – Register Guide</title>
@@ -674,7 +674,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 17, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -687,7 +687,69 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>Use this page to turn your cohort and your separate extracts into the one analysis-ready dataset that every analysis page starts from. Your extracts from <a href="./extract-from-lpr.html">Extract from LPR (the National Patient Register)</a> and <a href="./extract-variables.html">Extract variables</a> are stored as separate RDS (R’s own file format, .rds) files. Once each extract is down to one row per key (<a href="./long-wide.html">Collapse and reshape: slice and pivot</a>), you join them onto the cohort, check the joins, and calculate follow-up time and the event variable. When you are done you have <code>analysis.rds</code>.</p>
-<p><strong>Before this page:</strong> <code>path/to/full_cohort.rds</code> (<a href="./comparison-cohort.html">Comparison cohort</a>, <a href="./case-control.html">Case-control</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group); <code>path/to/extract_hip_fracture.rds</code> (<a href="./outcomes.html">Outcomes</a>); <code>path/to/extract_death.rds</code> (<a href="./death-and-emigration.html#date-of-death">Date of death</a>) and <code>path/to/extract_emigration.rds</code> (<a href="./death-and-emigration.html#emigration">Emigration date</a>); <code>path/to/extract_ses.rds</code> (<a href="./socioeconomic-variables.html">Socioeconomic variables</a>); <code>path/to/extract_nmi.rds</code> (<a href="./nmi.html">Nordic Multimorbidity Index</a>); <code>path/to/extract_medication.rds</code> (<a href="./medication.html#index-date">Medication</a>); <code>path/to/extract_comorbidity.rds</code> and <code>path/to/extract_charlson.rds</code> (<a href="./comorbidity.html">Comorbidity</a>); <code>path/to/extract_laboratory_baseline.rds</code> (<a href="./laboratory-results.html#baseline">Laboratory results</a>). Drop the lines for the files your study does not have.</p>
+<p><strong>Before this page:</strong> your cohort and the extracts below (<a href="./data-manipulation.html#data-flow">how the files flow</a>). Drop the lines in the code for the files your study does not have. A case-control study needs only the cohort, the exposure and the covariates (<a href="./case-control.html#what-now">Case-control: next step</a>).</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Made on</th>
+<th>Needed?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>path/to/full_cohort.rds</code></td>
+<td><a href="./comparison-cohort.html">Comparison cohort</a>, <a href="./case-control.html">Case-control</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td><code>path/to/extract_hip_fracture.rds</code></td>
+<td><a href="./outcomes.html">Outcomes</a></td>
+<td>Yes: your outcome</td>
+</tr>
+<tr class="odd">
+<td><code>path/to/extract_death.rds</code></td>
+<td><a href="./death-and-emigration.html#date-of-death">Date of death</a></td>
+<td>Yes: ends follow-up</td>
+</tr>
+<tr class="even">
+<td><code>path/to/extract_emigration.rds</code></td>
+<td><a href="./death-and-emigration.html#emigration">Emigration date</a></td>
+<td>Yes: ends follow-up</td>
+</tr>
+<tr class="odd">
+<td><code>path/to/extract_ses.rds</code></td>
+<td><a href="./socioeconomic-variables.html">Socioeconomic variables</a></td>
+<td>If your study uses it</td>
+</tr>
+<tr class="even">
+<td><code>path/to/extract_nmi.rds</code></td>
+<td><a href="./nmi.html">Nordic Multimorbidity Index</a></td>
+<td>If your study uses it</td>
+</tr>
+<tr class="odd">
+<td><code>path/to/extract_medication.rds</code></td>
+<td><a href="./medication.html#index-date">Medication</a></td>
+<td>If your study uses it</td>
+</tr>
+<tr class="even">
+<td><code>path/to/extract_comorbidity.rds</code>, <code>path/to/extract_charlson.rds</code></td>
+<td><a href="./comorbidity.html">Comorbidity</a></td>
+<td>If your study uses them</td>
+</tr>
+<tr class="odd">
+<td><code>path/to/extract_laboratory_baseline.rds</code></td>
+<td><a href="./laboratory-results.html#baseline">Laboratory results</a></td>
+<td>If your study uses it</td>
+</tr>
+<tr class="even">
+<td>Any other extract, such as <code>extract_first_cancer.rds</code> or <code>extract_origin.rds</code></td>
+<td><a href="./extract-variables.html">Extract variables</a></td>
+<td>Join it the same way</td>
+</tr>
+</tbody>
+</table>
+<p><strong>You get:</strong> <code>path/to/analysis.rds</code>, one row per cohort row, which every page under <a href="./analysis.html">Analysis</a> starts from.</p>
 <p>Every extract has to be made from the same <code>full_cohort.rds</code> you join it onto. If you rebuild the cohort, run the extract pages again first: a person or an index date that is missing from an extract gets <code>NA</code> in the join, and <code>NA</code> reads as “no event”, “alive” or “did not emigrate”.</p>
 <p><em>Paths and variable names in the examples are generic - replace them with your own.</em></p>
 <div class="callout callout-style-simple callout-important">

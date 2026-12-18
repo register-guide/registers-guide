@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="Build a matched comparison cohort from Danish registers: risk-set matching on the index date with BEF data and heaven::exposureMatch() or a manual loop in R.">
 
 <title>Matched comparison cohort in Danish registers – Register Guide</title>
@@ -688,7 +688,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -703,6 +703,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Use this page when your study compares exposed people with a matched group of unexposed people from the population. Here you build the comparison group: people who are not exposed, resemble the exposed on the variables you match on, and were at risk on the index date they are assigned. When you are done you have <code>full_cohort.rds</code> with both groups, a matched-set id and the index date per row.</p>
 <p>If you would rather not match and instead adjust for confounders in the analysis, go to <a href="#without-matching-an-unmatched-comparison-group">Without matching</a> near the end of the page.</p>
 <p><strong>Before this page:</strong> four files from <a href="./build-study-population.html">Build your study population</a>: <code>00_population.R</code> (the person table, migrations and residence functions, <a href="./build-study-population.html#person-table">Step 1</a>); <code>path/to/exposure_events.rds</code> (every exposure event, Step 2 there: identify the exposed); <code>path/to/outcome_diagnoses.rds</code> (Step 3 there: outcome contacts for everyone, used to exclude prevalent cases); and <code>path/to/exposed.rds</code> (the exposed after <a href="./build-study-population.html#step-4">Step 4</a>, with <code>pnr</code>, <code>index_date</code>, <code>exposed = 1</code>, <code>foed_dag</code>, <code>koen</code> and <code>age_at_index</code>).</p>
+<p><strong>You get:</strong> <code>path/to/full_cohort.rds</code>, the exposed and their comparators with <code>pnr</code> and <code>index_date</code>, which the <a href="./extract-variables.html">extract pages</a> and <a href="./joins.html">Join extracts and define follow-up</a> start from.</p>
 <div class="callout callout-style-simple callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">

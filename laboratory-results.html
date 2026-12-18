@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="Extract laboratory results from LAB (laboratorieproevesvar) for your cohort in R: which table you have, filtering before collect(), coverage from 2008, text values, the latest result before index.">
 
 <title>Laboratory results (LAB, laboratorieproevesvar) – Register Guide</title>
@@ -646,6 +646,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#coverage" id="toc-coverage" class="nav-link" data-scroll-target="#coverage">Coverage: from 2008, complete by region and specialty from 2010-2016</a></li>
   <li><a href="#value-is-text" id="toc-value-is-text" class="nav-link" data-scroll-target="#value-is-text">Results are text: convert <code>value</code> with care</a></li>
   <li><a href="#baseline" id="toc-baseline" class="nav-link" data-scroll-target="#baseline">The latest result before index</a></li>
+  <li><a href="#next-step" id="toc-next-step" class="nav-link" data-scroll-target="#next-step">Next step</a></li>
   <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also">See also</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/register-guide/registers-guide/edit/main/laboratory-results.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/register-guide/registers-guide/blob/main/laboratory-results.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/register-guide/registers-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -672,7 +673,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -686,6 +687,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <p>Use this page when a laboratory value is part of your study: an exposure, a covariate at baseline or an outcome (for example HbA1c (glycated haemoglobin) or creatinine). You need the list of analysis codes you want. You end with an <code>.rds</code> file of results for your cohort, one row per result, filtered to the cohort before <code>collect()</code>, and, for a covariate at baseline, a file with the latest result before index, one row per person and index date (<a href="#baseline">The latest result before index</a>). The column dictionary is <a href="./register-reference.html#laboratory-results">Registers and variables: laboratory results</a>.</p>
 <p><strong>Before this page:</strong> <code>path/to/full_cohort.rds</code>, your cohort (<a href="./comparison-cohort.html">Comparison cohort</a>, <a href="./case-control.html">Case-control</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group).</p>
+<p><strong>You get:</strong> <code>path/to/extract_laboratory_baseline.rds</code>, the latest result per code before index, for <a href="./joins.html">Join extracts and define follow-up</a>. <code>path/to/extract_laboratory.rds</code> keeps every result, for example for <a href="./time-varying.html">Time-varying variables</a>.</p>
 <section id="not-a-dst-register-and-not-lpr" class="level2">
 <h2 class="anchored" data-anchor-id="not-a-dst-register-and-not-lpr">What the laboratory table is: LAB, not DST, not LPR</h2>
 <p><strong>LAB</strong> (Laboratoriedatabasen, the national laboratory database) is held by Sundhedsdatastyrelsen (SDS, the Danish Health Data Authority) until the end of 2026 and by Digital Sundhed Danmark from 1 January 2027. It is delivered to research projects through Forskerservice, the research service. Its research table was earlier documented as Laboratoriedatabasens Forskertabel (LAB_F). In the clinical epidemiology literature it is usually called <strong>RLRR</strong> (Register of Laboratory Results for Research). It is not on Statistics Denmark’s (DST’s) register list.</p>
@@ -854,6 +856,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(lab_baseline, <span class="st">"path/to/extract_laboratory_baseline.rds"</span>) <span class="co"># pnr + index_date, one set of columns per code</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>value</code> is still text here. Convert it the way you decided above (<a href="#value-is-text">Results are text</a>). A person with no result in the window has no row in the file, so after the join on <a href="./joins.html#attach-covariates">Join extracts and define follow-up</a> the columns are <code>NA</code>: not measured, not a normal value.</p>
+</section>
+<section id="next-step" class="level2">
+<h2 class="anchored" data-anchor-id="next-step">Next step</h2>
+<p>Add the next variable your study needs from <a href="./extract-variables.html">Extract variables</a>, or, once you have them all, join the extracts onto the cohort in <a href="./joins.html">Join extracts and define follow-up</a>.</p>
 </section>
 <section id="see-also" class="level2">
 <h2 class="anchored" data-anchor-id="see-also">See also</h2>

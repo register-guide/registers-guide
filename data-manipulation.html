@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="Turn register extracts (LPR, LMDB, BEF) into one analysis-ready dataset in R: reduce each to one row per key (pnr, or pnr and index date), then join them onto the cohort.">
 
 <title>Assemble an analysis-ready dataset in R – Register Guide</title>
@@ -78,6 +78,10 @@ ul.task-list li input[type="checkbox"] {
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
+<meta name="mermaid-theme" content="neutral">
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 <script data-goatcounter="https://dsthelp.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/favicon-192.png">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
@@ -601,7 +605,8 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#join-key" id="toc-join-key" class="nav-link active" data-scroll-target="#join-key">The join key: <code>pnr</code>, or <code>pnr</code> and <code>index_date</code></a></li>
+  <li><a href="#data-flow" id="toc-data-flow" class="nav-link active" data-scroll-target="#data-flow">How the files flow</a></li>
+  <li><a href="#join-key" id="toc-join-key" class="nav-link" data-scroll-target="#join-key">The join key: <code>pnr</code>, or <code>pnr</code> and <code>index_date</code></a></li>
   <li><a href="#what-is-an-analysis-ready-dataset" id="toc-what-is-an-analysis-ready-dataset" class="nav-link" data-scroll-target="#what-is-an-analysis-ready-dataset">What is an analysis-ready dataset?</a>
   <ul class="collapse">
   <li><a href="#what-have-you-already-saved" id="toc-what-have-you-already-saved" class="nav-link" data-scroll-target="#what-have-you-already-saved">What have you already saved?</a></li>
@@ -634,7 +639,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -653,6 +658,49 @@ ul.task-list li input[type="checkbox"] {
 <li>Assemble them into <strong>one analysis-ready dataset</strong> with <code>left_join()</code></li>
 </ol>
 <p>The technique for step 1 is either <code>group_by() + slice()</code> or <code>pivot_wider()</code> - the choice depends on what you want out of the register. Step 2 is a <code>left_join()</code> onto the cohort, so everyone in the cohort is kept.</p>
+<section id="data-flow" class="level2">
+<h2 class="anchored" data-anchor-id="data-flow">How the files flow</h2>
+<p>Each page saves a file that a later page reads. The cohort is made once; the subject pages each add one extract, and you go back for the next variable until you have them all; the join turns them into one analysis dataset.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TD
+    A["Build your study population,&lt;br&gt;then Comparison cohort or Case-control"]:::step
+    B[("full_cohort.rds&lt;br&gt;pnr + index_date")]:::store
+    C["Subject pages: Outcomes, Death and emigration,&lt;br&gt;Prescriptions, Comorbidity, ..."]:::step
+    D[("extract_*.rds&lt;br&gt;one file per subject")]:::store
+    E["Collapse and reshape&lt;br&gt;(one row per key)"]:::optional
+    F["Join extracts and define follow-up"]:::step
+    G[("analysis.rds&lt;br&gt;one row per cohort row")]:::store
+    H["Analysis pages"]:::step
+    I["Output control and export&lt;br&gt;(before anything leaves DST)"]:::result
+
+    A --&gt; B
+    B --&gt; C
+    C --&gt; D
+    D -.-&gt;|next variable| C
+    D --&gt; E
+    E --&gt; F
+    B --&gt; F
+    F --&gt; G
+    G --&gt; H
+    H --&gt; I
+
+    classDef store fill:#eef0f2,stroke:#8a94a6,color:#1f2733;
+    classDef step fill:#eaf2fb,stroke:#4a78b5,color:#173a5e;
+    classDef optional fill:#fff3e0,stroke:#e69500,color:#7a4f00;
+    classDef result fill:#e9f7ef,stroke:#3fae6b,color:#14532d;
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<p>The pages: <a href="./build-study-population.html">Build your study population</a>, <a href="./comparison-cohort.html">Comparison cohort</a>, <a href="./case-control.html">Case-control</a>, the subject pages listed on <a href="./extract-variables.html">Extract variables</a>, <a href="./long-wide.html">Collapse and reshape: slice and pivot</a> (only for an extract with more than one row per key), <a href="./joins.html">Join extracts and define follow-up</a>, <a href="./analysis.html">Analysis</a> and <a href="./export.html">Output control and export</a>. Each page says at the top which files it needs and which it saves.</p>
+</section>
 <section id="join-key" class="level2">
 <h2 class="anchored" data-anchor-id="join-key">The join key: <code>pnr</code>, or <code>pnr</code> and <code>index_date</code></h2>
 <p>One rule decides which columns an extract carries and what you join it on:</p>

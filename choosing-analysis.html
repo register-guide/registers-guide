@@ -50,9 +50,6 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-a1308d87ca9a4d3d926e0ae5ecbbf60c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
-<script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
-<link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
-<link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -88,11 +85,7 @@ ul.task-list li input[type="checkbox"] {
 
 <meta property="og:title" content="Choosing a statistical test or model in R">
 <meta property="og:description" content="Pick a statistical test or model by outcome type (numeric, binary, time-to-event) and paired or unpaired data, from t-test to Cox, with the R command.">
-<meta property="og:image" content="https://registerguide.org/images/distribution_normal_vs_skewed.png">
 <meta property="og:site_name" content="Register Guide">
-<meta property="og:image:alt" content="Two distributions (simulated data): a bell-shaped normal distribution and a right-skewed one.">
-<meta property="og:image:height" content="472">
-<meta property="og:image:width" content="1062">
 </head>
 
 <body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
@@ -608,8 +601,7 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#concepts-in-brief" id="toc-concepts-in-brief" class="nav-link active" data-scroll-target="#concepts-in-brief">Concepts in brief</a></li>
-  <li><a href="#assumptions" id="toc-assumptions" class="nav-link" data-scroll-target="#assumptions">Assumptions</a></li>
+  <li><a href="#assumptions" id="toc-assumptions" class="nav-link active" data-scroll-target="#assumptions">Assumptions the data cannot check</a></li>
   <li><a href="#next-step" id="toc-next-step" class="nav-link" data-scroll-target="#next-step">Next step</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/register-guide/registers-guide/edit/main/choosing-analysis.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/register-guide/registers-guide/blob/main/choosing-analysis.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/register-guide/registers-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -693,7 +685,7 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>Are your data paired or unpaired?</strong> The same person measured several times or in 1:1 matched pairs = paired; otherwise unpaired. This picks the <strong>row</strong> in the table.</li>
 <li><strong>Are the assumptions for a parametric test met?</strong> If they are, use the parametric one; otherwise the nonparametric counterpart. This picks between the two <strong>rows</strong> in each block.</li>
 </ol>
-<p>New to the concepts? Expand them under <a href="#concepts-in-brief">Concepts in brief</a> at the bottom.</p>
+<p>New to the statistics behind the tests (distributions, parametric or nonparametric)? See the resources at the <a href="#assumptions">bottom of the page</a>.</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Numeric / continuous data</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Binary / dichotomous data</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Time to event</a></li></ul>
 <div class="tab-content">
@@ -1314,109 +1306,13 @@ Independent right censoring; proportional subdistribution hazards
 </div>
 </div>
 </div>
-<section id="concepts-in-brief" class="level2">
-<h2 class="anchored" data-anchor-id="concepts-in-brief">Concepts in brief</h2>
-<p>New to statistics? Expand for the concepts the tables build on.</p>
-<details>
-<summary>
-Which data type is my outcome?
-</summary>
-<p>The data type decides which table you need:</p>
-<ul>
-<li><strong>Numeric (continuous):</strong> a number, e.g.&nbsp;age, BMI or blood pressure.</li>
-<li><strong>Binary (dichotomous):</strong> yes/no, e.g.&nbsp;whether a person got a diagnosis or not.</li>
-<li><strong>Time-to-event:</strong> the <em>time</em> until an event happens, where not everyone reaches it during follow-up (censoring) - e.g.&nbsp;time to diagnosis or death.</li>
-</ul>
-</details>
-<details>
-<summary>
-What is a normal distribution?
-</summary>
-<p>A <strong>normal distribution</strong> is bell-shaped: most values lie in the middle, with few very small or very large ones. A <strong>skewed</strong> (or irregular) distribution does not - it may have a long tail to one side.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><a href="images/distribution_normal_vs_skewed.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Two distributions (simulated data): a bell-shaped normal distribution and a right-skewed one."><img src="images/distribution_normal_vs_skewed.png" class="img-fluid figure-img" alt="Two distributions (simulated data): a bell-shaped normal distribution and a right-skewed one."></a></p>
-<figcaption>Two distributions (simulated data): a bell-shaped normal distribution and a right-skewed one.</figcaption>
-</figure>
-</div>
-<p>Most <strong>parametric</strong> tests (e.g.&nbsp;t-test) assume the data are roughly normal; if they are clearly skewed, that points to a <strong>nonparametric</strong> test. Check the shape with a histogram (<code>hist()</code>) or a Q-Q plot (<code>qqnorm()</code> + <code>qqline()</code>).</p>
-</details>
-<details>
-<summary>
-Mean or median?
-</summary>
-<p>The <strong>mean</strong> can be pulled by extreme values (outliers), while the <strong>median</strong> (the middle value) is more robust. In a right-skewed distribution the mean therefore sits to the right of the median:</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><a href="images/mean_vs_median.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Right-skewed distribution (simulated data) with the mean and median marked; the mean lies to the right of the median."><img src="images/mean_vs_median.png" class="img-fluid figure-img" alt="Right-skewed distribution (simulated data) with the mean and median marked; the mean lies to the right of the median."></a></p>
-<figcaption>Right-skewed distribution (simulated data) with the mean and median marked; the mean lies to the right of the median.</figcaption>
-</figure>
-</div>
-<p>Parametric tests typically work with the <strong>mean</strong>; nonparametric tests use <strong>ranks/median</strong> and are therefore less sensitive to outliers and skew.</p>
-</details>
-<details>
-<summary>
-Dependent vs.&nbsp;independent variable
-</summary>
-<ul>
-<li>A <strong>dependent variable</strong> is your <strong>outcome</strong> - the result you are studying (e.g.&nbsp;weight loss).</li>
-<li>An <strong>independent variable</strong> is something you have measured that might affect the outcome (e.g.&nbsp;treatment, sex, age). In a study of two diets, weight loss is the dependent variable and diet an independent variable.</li>
-</ul>
-<p>(Don’t confuse “independent variable” with “independent data” - see the next box.)</p>
-</details>
-<details>
-<summary>
-Paired or unpaired data
-</summary>
-<ul>
-<li><strong>Unpaired or independent data:</strong> different, unrelated people in each group (e.g.&nbsp;one group gets diet 1, another diet 2). Recording e.g.&nbsp;sex on each person does not make it paired - sex and outcome are just two different variables.</li>
-<li><strong>Paired/dependent data:</strong> the <strong>same</strong> unit is measured more than once (e.g.&nbsp;weight before and after a treatment) or forms 1:1 matched pairs. This decides whether you use a paired or unpaired test (see the tables).</li>
-</ul>
-</details>
-<details>
-<summary>
-Paired and matched are not the same
-</summary>
-<p>A <strong>1:1 matched pair</strong> (one case + one matched control) corresponds to paired data and is analysed as paired. But if you match with <strong>several controls</strong> (e.g.&nbsp;1:5 case-control) or have a <strong>matched cohort</strong>, there are matched sets with more than two members each - a paired test needs pairs and so does not fit. A matched case-control study is analysed with <strong>conditional logistic regression</strong> (<code>clogit</code> + <code>strata()</code>, see <a href="./regression.html">Regression</a>), and a matched cohort with <strong>stratified or clustered Cox</strong> (see <a href="./time-to-event.html">Time-to-event</a>). Both generalise the pairing idea to matched sets of any size.</p>
-</details>
-<details>
-<summary>
-Parametric or nonparametric
-</summary>
-<p>A <em>parametric</em> test or model assumes a particular distribution - usually the normal for tests on numbers, or the binomial for tests on proportions. A <em>nonparametric</em> test assumes no particular distribution and instead works on the <strong>ranks</strong> of the values (e.g.&nbsp;Wilcoxon); it is more robust to skewed distributions and outliers, but usually has slightly less power. Rule of thumb: if the parametric test’s assumptions hold (see <a href="#assumptions-details">Assumptions</a> below), use it; otherwise the nonparametric one. (Cox is called <em>semi-parametric</em>: it assumes no particular distribution for the survival time, but a fixed structure for how covariates affect the hazard, the event rate.)</p>
-</details>
-<details>
-<summary>
-The nonparametric “twin” of each t-test
-</summary>
-<p>Each t-test has a nonparametric counterpart, used when the normality assumption does not hold:</p>
-<ul>
-<li><strong>One-sample t-test</strong> → <strong>one-sample Wilcoxon signed-rank</strong> (tests the median against a value)</li>
-<li><strong>Unpaired t-test</strong> → <strong>Mann-Whitney U</strong> (= Wilcoxon <strong>rank-sum</strong>; two independent groups)</li>
-<li><strong>Paired t-test</strong> → <strong>Wilcoxon signed-rank</strong> (paired measurements)</li>
-</ul>
-<p>Mind the names: <strong>Mann-Whitney U</strong> is also called Wilcoxon <strong>rank-sum</strong> - not the same as Wilcoxon <strong>signed-rank</strong> (the paired/one-sample one). In R both are <code>wilcox.test()</code>; the difference is <code>paired =</code> and whether you give two groups or two measurements.</p>
-</details>
-</section>
 <section id="assumptions" class="level2">
-<h2 class="anchored" data-anchor-id="assumptions">Assumptions</h2>
-<details id="assumptions-details">
-<summary>
-What each assumption in the tables means, and how to check it
-</summary>
-<p>Every test rests on some assumptions. Some you can <strong>test or inspect</strong> in the data; others are <strong>design questions</strong> you must judge from how the data were collected. Here are the ones named in the tables:</p>
-<p><strong>Normal distribution</strong> (t-tests, linear regression, ANOVA). That the values - or for regression the model’s <em>residuals</em> - are roughly normally distributed. <em>Check:</em> visually with a histogram (<code>hist()</code>) and Q-Q plot (<code>qqnorm()</code> + <code>qqline()</code>); optionally a formal test (<code>shapiro.test()</code>), but it is oversensitive in large samples, so trust the visual most. With large samples, t-tests and means are also robust (the central limit theorem).</p>
-<p><strong>Normally distributed paired differences</strong> (paired t-test). It is the <em>differences</em> (e.g.&nbsp;before minus after) that should be roughly normal - not each group separately. <em>Check:</em> histogram/Q-Q plot of the differences.</p>
-<p><strong>Symmetric distribution</strong> (Wilcoxon signed-rank). The test assumes the distribution of the values (about the median) or of the paired differences is <strong>symmetric</strong> - not necessarily normal. <em>Check:</em> histogram of the values/differences; if it is clearly skewed, a sign test may be more appropriate.</p>
-<p><strong>Equal variance (homoscedasticity)</strong> (unpaired t-test, ANOVA, linear regression). The groups (or residuals) have roughly the same spread. <em>Check:</em> boxplot per group; <code>var.test()</code> (two groups) or <code>car::leveneTest()</code> (several groups); for regression a residual plot via <code>plot(model)</code>. Note: Welch’s t-test (R’s default) does <em>not</em> assume equal variance, so it is rarely a problem there.</p>
-<p><strong>Independent observations</strong> (almost all tests). Each observation contributes independent information - e.g.&nbsp;not several rows from the same person or other clusters. <em>Cannot be tested in the data</em> - it is a design / data-structure question. <em>Inspect:</em> do you have repeated rows per person, matched pairs or clusters? Then use a method that accounts for it (paired test, clustered standard errors - see <a href="./regression.html#clustered-standard-errors">Regression</a> - or a mixed model).</p>
-<p><strong>Same distribution shape</strong> (rank tests that compare groups: Mann-Whitney/Wilcoxon rank-sum, Kruskal-Wallis). For the comparison to be meaningful, the groups should have roughly the same distribution shape. <em>Check:</em> compare density curves/histograms or boxplots per group (hard to test formally, so inspect visually).</p>
-<p><strong>Binomial distribution</strong> (binomial test). A yes/no outcome counted over independent units with the same probability. <em>Mostly a design question</em> - judge whether the data fit it (independent people, same outcome definition).</p>
-<p><strong>Adequate expected cell counts</strong> (chi-square). The test is unreliable if the <em>expected</em> counts in the cells are too small (rule of thumb: below 5). <em>Check:</em> look at the expected counts with <code>chisq.test(table)$expected</code>; if some are small, use <code>fisher.test()</code> instead.</p>
-<p><strong>Independent pairs</strong> (McNemar). The pairs are matched, and the pairs themselves are independent of each other. <em>Design question</em> - follows from how you paired.</p>
-<p><strong>Independent (right) censoring</strong> (Kaplan-Meier, log-rank, Cox). That those who are censored (e.g.&nbsp;lost to follow-up) do not systematically have higher or lower risk than those still followed. <em>Cannot be tested directly</em> - argue from why people are censored (administrative end of follow-up = typically independent; loss to follow-up tied to health = problematic). Sensitivity analyses if needed.</p>
-<p><strong>Proportional hazards</strong> (Cox regression). That a variable’s effect (hazard ratio) is roughly constant over time. <em>Check:</em> <code>survival::cox.zph()</code> (scaled Schoenfeld residuals), see <a href="./time-to-event.html">Time-to-event</a>.</p>
-</details>
+<h2 class="anchored" data-anchor-id="assumptions">Assumptions the data cannot check</h2>
+<p>Most assumptions in the tables can be inspected in the data: normal distribution, equal variance and expected cell counts with the resources at the bottom of the page, proportional hazards with <code>cox.zph()</code> (<a href="./time-to-event.html">Time-to-event</a>). Two cannot. You have to argue them from how the data were collected:</p>
+<ul>
+<li><strong>Independent observations</strong> (almost every row). Each row must add independent information. Several rows per person, matched sets or family clusters break it, and no test on the data will tell you. Handle it with the decisions at the <a href="#settle-first">top of the page</a>.</li>
+<li><strong>Independent right censoring</strong> (every time-to-event row). People who are censored must not have a systematically higher or lower risk than those still followed. Administrative end of follow-up is usually fine; emigration or loss to follow-up tied to health is not. If in doubt, weight against selective censoring as a sensitivity analysis (<a href="./weighting-iptw.html#part-2-ipcw---weighting-against-censoring-and-missing-outcomes">IP weighting</a>).</li>
+</ul>
 <p><em>This overview is based on notes from <a href="https://pure.au.dk/portal/da/persons/parner@ph.au.dk/">Erik Parner’s</a> statistics courses at Aarhus University - courses I warmly recommend.</em></p>
 <div class="callout callout-style-simple callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -2377,38 +2273,6 @@ What each assumption in the tables means, and how to check it
   }
 })();
 </script>
-<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
-(function() {
-  let previousOnload = window.onload;
-  window.onload = () => {
-    if (previousOnload) {
-      previousOnload();
-    }
-    lightboxQuarto.on('slide_before_load', (data) => {
-      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
-      const href = trigger.getAttribute('href');
-      if (href !== null) {
-        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
-        if (imgEl !== null) {
-          const srcAttr = imgEl.getAttribute("src");
-          if (srcAttr && srcAttr.startsWith("data:")) {
-            slideConfig.href = srcAttr;
-          }
-        }
-      } 
-    });
-  
-    lightboxQuarto.on('slide_after_load', (data) => {
-      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
-      if (window.Quarto?.typesetMath) {
-        window.Quarto.typesetMath(slideNode);
-      }
-    });
-  
-  };
-  
-})();
-          </script>
 
 
 

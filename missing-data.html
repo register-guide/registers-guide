@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-17">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="Inspect missing values in register data with naniar, then handle them in R with complete-case analysis or multiple imputation using the mice package.">
 
 <title>Missing data in register studies (R) – Register Guide</title>
@@ -645,6 +645,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#cox-model" id="toc-cox-model" class="nav-link" data-scroll-target="#cox-model">With a Cox model</a></li>
   <li><a href="#how-does-it-find-the-values" id="toc-how-does-it-find-the-values" class="nav-link" data-scroll-target="#how-does-it-find-the-values">How does it find the values?</a></li>
   </ul></li>
+  <li><a href="#next-step" id="toc-next-step" class="nav-link" data-scroll-target="#next-step">Next step</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/register-guide/registers-guide/edit/main/missing-data.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/register-guide/registers-guide/blob/main/missing-data.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/register-guide/registers-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -670,7 +671,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 17, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -870,6 +871,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>“Chained equations” describes <em>how</em> mice handles several variables with gaps at once: it takes them one at a time, imputes the first from the others, moves on to the next and now uses the just-filled first variable as well, and so on. It runs a fixed number of rounds through (the chain), 5 by default (<code>maxit = 5</code>), and does not check by itself that 5 is enough. <code>plot(imp)</code> shows the mean and standard deviation of the imputed values in each round, one line per imputed dataset. The lines should mix and show no trend. If they still drift at the last round, run more rounds: <code>imp &lt;- mice.mids(imp, maxit = 10)</code>.</p>
 <p>Imputation affects <strong>both the estimate and the confidence interval</strong>. The estimate is the average across the 20 datasets. The confidence interval is built on <strong>Rubin’s rules</strong>, the standard method for combining results from several imputed datasets (<a href="https://onlinelibrary.wiley.com/doi/book/10.1002/9780470316696">Rubin 1987</a>): it adds the <em>spread between the datasets</em> on top of the model’s own uncertainty. The more the imputed values disagree from dataset to dataset, the larger that contribution, and the wider the confidence interval. That is exactly the point: if there is little in the observed data to impute from, the uncertainty should reflect it.</p>
 <p>The analysis models themselves are in <a href="./analysis.html">Analysis</a>; fit them inside <code>with(imp, ...)</code> and pool as above.</p>
+</section>
+</section>
+<section id="next-step" class="level2">
+<h2 class="anchored" data-anchor-id="next-step">Next step</h2>
+<p>Describe the cohort (<a href="./descriptive-tables.html">Descriptive tables</a>) and fit your model (<a href="./choosing-analysis.html">Choosing an analysis</a>). Every table and figure goes through <a href="./export.html">Output control and export</a> before it leaves DST.</p>
 <div class="callout callout-style-simple callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -888,7 +894,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 
 
-</section>
 </section>
 
 <a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->

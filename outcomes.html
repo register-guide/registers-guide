@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-17">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="Extract the date of the first outcome event after index from LPR hospital diagnoses, filtered to your cohort, for time-to-event register studies.">
 
 <title>Outcomes: first hospital diagnosis after index – Register Guide</title>
@@ -643,6 +643,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#misclassification" id="toc-misclassification" class="nav-link" data-scroll-target="#misclassification">Misclassification: a diagnosis code is a proxy</a></li>
   <li><a href="#where-does-your-codelist-come-from" id="toc-where-does-your-codelist-come-from" class="nav-link" data-scroll-target="#where-does-your-codelist-come-from">Where does your codelist come from?</a></li>
   <li><a href="#other-outcomes" id="toc-other-outcomes" class="nav-link" data-scroll-target="#other-outcomes">Other kinds of outcome</a></li>
+  <li><a href="#next-step" id="toc-next-step" class="nav-link" data-scroll-target="#next-step">Next step</a></li>
   <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also">See also</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/register-guide/registers-guide/edit/main/outcomes.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/register-guide/registers-guide/blob/main/outcomes.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/register-guide/registers-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -669,7 +670,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 17, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -688,6 +689,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>People who had the outcome on or before their index date already excluded (<a href="./build-study-population.html#step-3">Build your study population, Step 3</a>). Otherwise a new event after index in someone who already had the disease is counted as their first.</li>
 <li><code>get_lpr_diagnoses()</code>, the helper that extracts diagnoses from LPR (Landspatientregisteret, the Danish National Patient Register), defined on <a href="./extract-from-lpr.html#reusable-function">Extract from LPR</a>. Run its code first.</li>
 </ul>
+<p><strong>You get:</strong> <code>path/to/extract_hip_fracture.rds</code> (name it after your outcome), one row per <code>pnr</code> and <code>index_date</code>, for <a href="./joins.html">Join extracts and define follow-up</a>.</p>
 <p>In a case-control study the outcome is already your case definition, so you do not need this page.</p>
 <details>
 <summary>
@@ -781,6 +783,10 @@ Why you need death and emigration dates as well as the outcome
 <li><strong>A new treatment (first prescription after index):</strong> <a href="./medication.html#roles">Medication: exposure, outcome or covariate</a></li>
 <li><strong>A laboratory value:</strong> <a href="./laboratory-results.html">Laboratory results</a></li>
 </ul>
+</section>
+<section id="next-step" class="level2">
+<h2 class="anchored" data-anchor-id="next-step">Next step</h2>
+<p>Extract the dates that end follow-up on <a href="./death-and-emigration.html">Death and emigration</a>, then the covariates your study needs from <a href="./extract-variables.html">Extract variables</a>. All of them are joined onto the cohort in <a href="./joins.html">Join extracts and define follow-up</a>.</p>
 </section>
 <section id="see-also" class="level2">
 <h2 class="anchored" data-anchor-id="see-also">See also</h2>

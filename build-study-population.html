@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="Define the source population with BEF and VNDS, find exposed or cases via LPR diagnoses or SKS codes, exclude prevalent cases and draw a STROBE flow diagram.">
 
 <title>Build a study population from DST registers – Register Guide</title>
@@ -682,7 +682,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -697,7 +697,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Use this page to build your study population, once you know which registers your study needs and before you extract any covariates. You decide who could have entered the study at all (the source population), find the exposed people or cases, give each of them an index date, and exclude those who already had the outcome. When you are done you have a cohort: a table with <code>pnr</code> (the pseudonymised person ID) and <code>index_date</code> per person, which the pages after this one build on (<a href="./extract-variables.html">Extract variables</a> to <a href="./analysis.html">Analysis</a>).</p>
 <p>What you do after this page depends on your study design, see <a href="#what-now-choose-your-design">the end of this page</a>.</p>
 <p><strong>Before this page:</strong> fastreg pointed at your registers, because the code reads them with <code>read_register()</code> from Step 1 on (<a href="./parquet-and-fastreg.html#fastreg-paths">Point fastreg at your registers</a>; SAS (a statistics program) files <a href="./parquet-and-fastreg.html#convert-sas-to-parquet">converted to Parquet</a> first). For Step 3, the helper function <code>get_lpr_diagnoses()</code>, which fetches diagnoses from LPR (the National Patient Register) (<a href="./extract-from-lpr.html#reusable-function">Extract from LPR</a>).</p>
-<p><strong>What this page saves.</strong> The later pages start from these files, so keep the names:</p>
+<p><strong>You get:</strong> these files. The later pages start from them, so keep the names:</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">

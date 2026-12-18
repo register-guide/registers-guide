@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-17">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="Extract drug exposure from LMDB, the Danish Prescription Register, in R: filter ATC codes for your cohort, define users, and tell products apart with vnr.">
 
 <title>Prescriptions (LMDB): medication by ATC code – Register Guide</title>
@@ -648,6 +648,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </ul></li>
   <li><a href="#same-atc-different-product" id="toc-same-atc-different-product" class="nav-link" data-scroll-target="#same-atc-different-product">Tell products apart when they share an ATC code: <code>vnr</code> and <code>indo</code></a></li>
   <li><a href="#exposure-time" id="toc-exposure-time" class="nav-link" data-scroll-target="#exposure-time">From dispensings to exposure time: DDD, PDC and MPR</a></li>
+  <li><a href="#next-step" id="toc-next-step" class="nav-link" data-scroll-target="#next-step">Next step</a></li>
   <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also">See also</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/register-guide/registers-guide/edit/main/medication.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/register-guide/registers-guide/blob/main/medication.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/register-guide/registers-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -674,7 +675,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 17, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -688,6 +689,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <p>Use this page to extract dispensed prescriptions for your cohort and turn them into a variable: a first dispensing date, a user/non-user flag, or the raw material for exposure time. You end with two <code>.rds</code> files: every dispensing, one row per fill, and one row per person and index date with medication at baseline and the first dispensing after index, ready to join onto the cohort.</p>
 <p><strong>Before this page:</strong> <code>path/to/full_cohort.rds</code>, your cohort with <code>pnr</code> (the pseudonymised person ID) and <code>index_date</code> (<a href="./comparison-cohort.html">Comparison cohort</a>, <a href="./case-control.html">Case-control</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group).</p>
+<p><strong>You get:</strong> <code>path/to/extract_medication.rds</code>, one row per <code>pnr</code> and <code>index_date</code>, for <a href="./joins.html">Join extracts and define follow-up</a>, and <code>path/to/extract_medication_rx.rds</code>, every fill, which <a href="./case-control.html">Case-control</a> reads.</p>
 <p>Looking for medication given in hospital (the Hospital Medication Register, SMR)? That is on <a href="./hospital-medication.html">Medicine given in hospital (SMR)</a>.</p>
 <p>Prescriptions are in LMDB (Lægemiddeldatabasen). In the literature the same data are described as the Danish National Prescription Registry, the part of the Register of Medicinal Product Statistics that holds prescriptions filled by individuals at community pharmacies (<a href="https://doi.org/10.1093/ije/dyw213">Pottegård et al. 2017</a>). LMDB has one row per dispensed prescription, so one person can have hundreds of rows. The two columns you almost always use are:</p>
 <ul>
@@ -1087,6 +1089,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
+</section>
+<section id="next-step" class="level2">
+<h2 class="anchored" data-anchor-id="next-step">Next step</h2>
+<p>Add the next variable your study needs from <a href="./extract-variables.html">Extract variables</a>, or, once you have them all, join the extracts onto the cohort in <a href="./joins.html">Join extracts and define follow-up</a>.</p>
 </section>
 <section id="see-also" class="level2">
 <h2 class="anchored" data-anchor-id="see-also">See also</h2>

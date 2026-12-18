@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="R code to extract diagnoses from the Danish National Patient Register (LPR2 and LPR3): one or several outcomes, a reusable function and one row per person.">
 
 <title>Extract diagnoses from LPR2 and LPR3 in R – Register Guide</title>
@@ -682,7 +682,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -699,6 +699,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>Arrived from <a href="./build-study-population.html">Build your study population</a>?</strong> You need only <a href="#reusable-function"><code>get_lpr_diagnoses()</code></a>: copy it into your script and go back. You do not need a cohort for that.</p>
 <p>The examples also use <code>inner_join()</code> and <code>bind_rows()</code>, explained in <a href="./function-guide.html#join-assemble-tables">Functions: overview</a>.</p>
 <p><strong>Before this page:</strong> <code>cohort</code>, a data.frame with <code>pnr</code> and <code>index_date</code> per person, saved as <code>path/to/full_cohort.rds</code> (<a href="./comparison-cohort.html">Comparison cohort</a>, <a href="./case-control.html">Case-control</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group).</p>
+<p><strong>You get:</strong> <code>path/to/all_dx.rds</code>, the diagnoses of your cohort, which <a href="./long-wide.html">Collapse and reshape: slice and pivot</a> starts from, and later scripts can reuse instead of querying LPR again.</p>
 <p>Looking for which LPR tables your study period needs, or the breaks that change what a count means? That is on <a href="./understand-lpr.html">Understand LPR</a>.</p>
 <section id="before-you-run" class="level2">
 <h2 class="anchored" data-anchor-id="before-you-run">Before you run the code</h2>

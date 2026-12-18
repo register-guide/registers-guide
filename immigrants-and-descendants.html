@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="Statistics Denmark’s definitions of persons of Danish origin, immigrants and descendants (IE_TYPE), country of origin (OPR_LAND), the Western and non-Western grouping, and the limits of these variables in register studies.">
 
 <title>Immigrants, descendants and country of origin in Danish registers – Register Guide</title>
@@ -646,6 +646,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#add-group" id="toc-add-group" class="nav-link" data-scroll-target="#add-group">Add a country group</a></li>
   </ul></li>
+  <li><a href="#next-step" id="toc-next-step" class="nav-link" data-scroll-target="#next-step">Next step</a></li>
   <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also">See also</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/register-guide/registers-guide/edit/main/immigrants-and-descendants.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/register-guide/registers-guide/blob/main/immigrants-and-descendants.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/register-guide/registers-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -672,7 +673,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -687,6 +688,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Use this page if your study needs to describe or adjust for immigrant status or country of origin. The registers do not hold ethnicity. They hold what the Civil Registration System (CPR) records about birthplace and citizenship, for the person and for the parents, and Statistics Denmark (DST) derives groups from that. This page says how DST defines the groups and what to check before you use them.</p>
 <p>SEPLINE, the Danish national guideline on socioeconomic position in register research (<a href="https://doi.org/10.2147/CLEP.S520772">Hjorth et al.&nbsp;2025</a>, and the basis of the <a href="./socioeconomic-variables.html#sepline-in-brief">socioeconomic variables</a> page), says the same in its section on ethnicity: country of origin and immigration status approximate ethnic minority status, not ethnicity itself.</p>
 <p><strong>Before this page:</strong> <code>cohort</code>, one row per person (per matched set, if drawn more than once), with <code>pnr</code> and <code>index_date</code> (<a href="./comparison-cohort.html">Comparison cohort</a>, <a href="./case-control.html">Case-control</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group); BEF readable with fastreg’s <code>read_register()</code> (<a href="./parquet-and-fastreg.html">Set up register reading</a>), with <a href="./parquet-and-fastreg.html#lower-case-names">column names in lower case</a>.</p>
+<p><strong>You get:</strong> <code>path/to/extract_origin.rds</code>, one row per <code>pnr</code> and <code>index_date</code> with the origin group, to join onto the cohort in <a href="./joins.html">Join extracts and define follow-up</a> like the extracts listed there.</p>
 <section id="variables" class="level2">
 <h2 class="anchored" data-anchor-id="variables">Where the variables are</h2>
 <table class="caption-top table">
@@ -905,7 +907,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(cohort) <span class="sc">==</span> n_rows) <span class="co"># nobody lost or duplicated</span></span>
 <span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(cohort, origin_group)</span>
-<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(cohort, origin_after_index) <span class="co"># TRUE = status taken after index; report how many</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(cohort, origin_after_index) <span class="co"># TRUE = status taken after index; report how many</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="co"># One row per pnr and index date, for Join extracts and define follow-up</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(cohort, pnr, index_date, origin_group, origin_after_index, ie_type, opr_land),</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>  <span class="st">"path/to/extract_origin.rds"</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <section id="add-group" class="level3">
 <h3 class="anchored" data-anchor-id="add-group">Add a country group</h3>
 <p>To split by Western and non-Western, or by EU/EEA, use DST’s own file rather than typing the countries. On DST’s <a href="https://www.dst.dk/da/Statistik/dokumentation/nomenklaturer/lande-psd">Lande i personstatistik</a> page, under <em>Varianter</em>, download the grouping you need as CSV, and bring the file into your project the way you bring in other files. The file lists each group (<code>NIVEAU</code> 1) followed by its countries (<code>NIVEAU</code> 2), with the code in <code>KODE</code> and the name in <code>TITEL</code>.</p>
@@ -935,6 +943,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(cohort, country_group)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Give any code the file does not have a group by hand, once, and say so in your methods. Look at where the unknown codes land too: in the Western grouping, stateless (5103) and unknown abroad (5102, 5999) are non-Western, and in the EU/EEA grouping the unknown codes it lists are outside the EU/EEA, apart from unspecified Faroe Islands (5901). Set them apart if that matters for your question.</p>
 </section>
+</section>
+<section id="next-step" class="level2">
+<h2 class="anchored" data-anchor-id="next-step">Next step</h2>
+<p>Add the next variable your study needs from <a href="./extract-variables.html">Extract variables</a>, or, once you have them all, join the extracts onto the cohort in <a href="./joins.html">Join extracts and define follow-up</a>.</p>
 </section>
 <section id="see-also" class="level2">
 <h2 class="anchored" data-anchor-id="see-also">See also</h2>

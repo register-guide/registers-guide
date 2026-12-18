@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="Comorbidity as a covariate in Danish register studies: individual diagnoses or a combined measure, defined from LPR diagnoses, LMDB prescriptions or both.">
 
 <title>Comorbidity in Danish register studies – Register Guide</title>
@@ -641,6 +641,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#the-extraction-pattern" id="toc-the-extraction-pattern" class="nav-link" data-scroll-target="#the-extraction-pattern">Extract diagnoses before index for your cohort</a></li>
   <li><a href="#charlson" id="toc-charlson" class="nav-link" data-scroll-target="#charlson">Charlson Comorbidity Index from LPR</a></li>
   <li><a href="#regmorbidity" id="toc-regmorbidity" class="nav-link" data-scroll-target="#regmorbidity"><code>regmorbidity</code>: many conditions from editable code lists</a></li>
+  <li><a href="#next-step" id="toc-next-step" class="nav-link" data-scroll-target="#next-step">Next step</a></li>
   <li><a href="#see-also" id="toc-see-also" class="nav-link" data-scroll-target="#see-also">See also</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/register-guide/registers-guide/edit/main/comorbidity.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/register-guide/registers-guide/blob/main/comorbidity.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li><li><a href="https://github.com/register-guide/registers-guide/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -667,7 +668,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -681,6 +682,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <p>Use this page when your analysis plan has comorbidity at baseline as a covariate. It helps you decide between adjusting for individual conditions and adjusting for one combined measure, and whether to define a condition from hospital diagnoses, dispensed prescriptions or both. It then shows the extraction of diagnoses before index. For the prescription half of a condition it builds on <a href="./medication.html">Prescriptions (LMDB)</a>. You end with one 0/1 flag per condition per person and index date (<code>extract_comorbidity.rds</code>), or a Charlson score (<code>extract_charlson.rds</code>).</p>
 <p><strong>Before this page:</strong> <code>path/to/full_cohort.rds</code>, your cohort with <code>pnr</code> (the pseudonymised person ID) and <code>index_date</code>, the date each person’s follow-up starts (<a href="./comparison-cohort.html">Comparison cohort</a>, <a href="./case-control.html">Case-control</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group); <code>get_lpr_diagnoses()</code> (<a href="./extract-from-lpr.html#reusable-function">Extract from LPR</a>).</p>
+<p><strong>You get:</strong> <code>path/to/extract_comorbidity.rds</code> and <code>path/to/extract_charlson.rds</code>, one row per <code>pnr</code> and <code>index_date</code>, for <a href="./joins.html">Join extracts and define follow-up</a>.</p>
 <p>Looking for one score that predicts 5-year mortality? That is on <a href="./nmi.html">NMI - Nordic Multimorbidity Index</a>.</p>
 <section id="two-approaches" class="level2">
 <h2 class="anchored" data-anchor-id="two-approaches">Individual conditions or one combined measure?</h2>
@@ -933,6 +935,10 @@ How the package is designed, if you are writing your own code
 <li><strong>The bundled code lists take <a href="https://doi.org/10.1093/aje/kwv324">Prior et al. 2016</a> as their starting point.</strong> They are meant to be revised for your own study and are not an implementation of that paper’s index.</li>
 </ul>
 </details>
+</section>
+<section id="next-step" class="level2">
+<h2 class="anchored" data-anchor-id="next-step">Next step</h2>
+<p>Add the next variable your study needs from <a href="./extract-variables.html">Extract variables</a>, or, once you have them all, join the extracts onto the cohort in <a href="./joins.html">Join extracts and define follow-up</a>.</p>
 </section>
 <section id="see-also" class="level2">
 <h2 class="anchored" data-anchor-id="see-also">See also</h2>
