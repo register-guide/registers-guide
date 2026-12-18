@@ -888,7 +888,7 @@ The other consistent way: one tariff system
 <span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>censor_date, <span class="sc">-</span>time_days) <span class="sc">%&gt;%</span></span>
 <span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>  <span class="fu">saveRDS</span>(<span class="st">"path/to/cost_analysis.rds"</span>)   <span class="co"># read by Analysing costs</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Check before you go on: count the courses per <code>tariff_year</code> (each activity year should come from one file only), and look at <code>price_index</code> for every <code>tariff_year</code> you have, since a year missing from it gives a missing cost. Then count the contacts in the courses you kept by specialty (the count is of contacts, not courses), to find out whether psychiatric units are among them (<a href="#psychiatry">Psychiatry in the LPR3 DRG registers</a>):</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r dst-only code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># DRG_SGHFORLOB has no specialty column, so look it up on the courses'</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># DRG_SGHFORLOB has no specialty column, so look it up on the courses'</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># contacts in DRG_KONTAKTER, within the same yearly file (year)</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">read_register</span>(<span class="st">"drg_kontakter"</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(year, drgsghforlob_id, speciale) <span class="sc">%&gt;%</span></span>
@@ -897,7 +897,6 @@ The other consistent way: one tariff system
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(speciale) <span class="sc">%&gt;%</span></span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(n)) <span class="sc">%&gt;%</span></span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The block is marked as DST-only because the synthetic registers the guide’s code is tested on do not hold <code>drg_kontakter</code> in the layout <code>read_register()</code> reads.</p>
 <p>How to analyse the result is on <a href="./analysing-costs.html">Analysing costs</a>.</p>
 </section>
 <section id="drg-lpr2-dates" class="level2">
