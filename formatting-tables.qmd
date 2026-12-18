@@ -200,8 +200,10 @@ bef_with_mun <- bef %>%
   filter(year == 2020) %>% # only the rows you need (your cohort, your years)
   select(pnr, year, kom) %>% # only the columns you use
   collect() %>% # into R before joining with the SAS file
-  mutate(kom = as.character(kom)) %>% # c_ file: START is character, kom is often numeric
-  left_join(mun_table, by = c("kom" = "START")) # attach municipality name via the kom code
+  # c_ file: START is character, kom is often numeric
+  mutate(kom = as.character(kom)) %>%
+  # attach municipality name via the kom code
+  left_join(mun_table, by = c("kom" = "START"))
 ```
 
 ### Employment status (socio13) {#socio13-labels}
@@ -386,21 +388,26 @@ list.files(paste0(fmt_root, "Uddannelser/"), pattern = "audd", ignore.case = TRU
 # Then read the newest completed-education, main-area, level 1 -> 5 file in
 # the type that matches hfaudd (c_ for character, n_ for numeric), code only.
 # The filename below is the pattern to look for, not a confirmed name.
-udda_level <- read_sas(paste0(fmt_root, "Disced/c_audd2023_hoved_l1l5_k.sas7bdat")) # (example) EDIT to the newest file
+# (example) EDIT to the newest file
+udda_level <- read_sas(paste0(fmt_root, "Disced/c_audd2023_hoved_l1l5_k.sas7bdat"))
 names(udda_level) # find the START column and the label column
 head(udda_level)
 
 udda_level <- udda_level %>%
-  mutate(START = str_pad(trimws(as.character(START)), width = 4, pad = "0")) # same form as hfaudd below; trimws() drops SAS padding
+  # same form as hfaudd below; trimws() drops SAS padding
+  mutate(START = str_pad(trimws(as.character(START)), width = 4, pad = "0"))
 
 # Join it on, then check how many found no match
 udda_with_level <- udda %>%
-  select(pnr, year, hfaudd) %>% # only the columns you use; filter to your cohort and years too
+  # only the columns you use; filter to your cohort and years too
+  select(pnr, year, hfaudd) %>%
   collect() %>% # into R before joining with the SAS file
-  mutate(hfaudd = str_pad(as.character(hfaudd), width = 4, pad = "0")) %>% # four-character text with leading zeros, as in the c_ file (NA stays NA)
+  # four-character text with leading zeros, as in the c_ file (NA stays NA)
+  mutate(hfaudd = str_pad(as.character(hfaudd), width = 4, pad = "0")) %>%
   left_join(udda_level, by = c("hfaudd" = "START"))
 
-label_col <- setdiff(names(udda_level), "START")[1] # the column the join adds; check it against names() above
+# the column the join adds; check it against names() above
+label_col <- setdiff(names(udda_level), "START")[1]
 udda_with_level %>% summarise(unmatched = sum(is.na(.data[[label_col]])), total = n())
 ```
 
@@ -439,7 +446,8 @@ variables](socioeconomic-variables.qmd#education), which also covers the
 3. Load the table and look at the columns with `names()` and `head()`
 
 ```r {.dst-only}
-names(mun_table) # see what the columns are called - find START and the label column
+# see what the columns are called - find START and the label column
+names(mun_table)
 head(mun_table) # see the first rows and understand the structure
 ```
 

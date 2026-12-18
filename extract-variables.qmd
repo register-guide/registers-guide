@@ -75,8 +75,11 @@ cohort_pnrs <- unique(cohort$pnr) # every pnr in the cohort, once each
 # column names in lower case (parquet-and-fastreg.qmd#lower-case-names). The
 # person column must be called pnr: where it is not, rename it before the
 # semi_join (k_cprnr in the Cancer Register, cprnummer or patient_cpr in LAB)
-register <- read_register("registername") %>% # not in fastreg's layout: read_parquet_dataset("path/to/register/")
-  semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>% # keep only the cohort's rows - runs in the database (lazy), see Read a register
+# not in fastreg's layout: read_parquet_dataset("path/to/register/")
+register <- read_register("registername") %>%
+  # keep only the cohort's rows - runs in the database (lazy), see Read a
+  # register
+  semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%
   select(pnr, ...) %>% # select only the columns you need
   collect() # ONLY now is data pulled into R
 ```

@@ -114,7 +114,8 @@ the variable enter as a smooth curve instead of a straight line - see
 ```r {.fragment}
 # bmi stands for any continuous outcome. The example dataset has none (it comes
 # from the page Join extracts and define follow-up), so use your own column.
-model_lm <- lm(bmi ~ exposure + age + sex, data = df) # linear model for a continuous outcome
+# linear model for a continuous outcome
+model_lm <- lm(bmi ~ exposure + age + sex, data = df)
 
 model_lm %>%
   tbl_regression() # coefficients (no exponentiation)
@@ -143,7 +144,8 @@ library(survival)  # clogit()
 cc <- readRDS("path/to/cc_analysis.rds")
 
 model_cc <- clogit(
-  case ~ exposure + education_cat + strata(match_id), # strata() = the matched set
+  # strata() = the matched set
+  case ~ exposure + education_cat + strata(match_id),
   data = cc
 )
 
@@ -229,13 +231,15 @@ than women. This is called **effect modification** (or statistical
 ```r
 # `*` expands to: exposure + sex + exposure:sex (the interaction term itself)
 model <- glm(
-  outcome ~ exposure * sex + age, # tests whether the exposure's effect depends on sex
+  # tests whether the exposure's effect depends on sex
+  outcome ~ exposure * sex + age,
   data = df,
   family = binomial
 )
 
 model %>%
-  tbl_regression(exponentiate = TRUE) # OR for each term, including the interaction term
+  # OR for each term, including the interaction term
+  tbl_regression(exponentiate = TRUE)
 ```
 
 - `exposure * sex` means "both variables plus their interplay". The
@@ -307,7 +311,8 @@ placed at the 33rd and 67th percentiles of the variable.
 library(splines) # ns() = "natural spline" (a smooth curve)
 
 model_spline <- glm(
-  outcome ~ ns(age, df = 3) + exposure + sex, # age as a smooth curve instead of a straight line
+  # age as a smooth curve instead of a straight line
+  outcome ~ ns(age, df = 3) + exposure + sex,
   data = df,
   family = binomial
 )
@@ -318,7 +323,8 @@ age_grid <- data.frame(
   exposure = 0,       # unexposed
   sex      = "Female" # women
 )
-age_grid$risk <- predict(model_spline, newdata = age_grid, type = "response") # risk, not log-odds
+# risk, not log-odds
+age_grid$risk <- predict(model_spline, newdata = age_grid, type = "response")
 plot(age_grid$age, age_grid$risk, type = "l", xlab = "Age at index", ylab = "Predicted risk")
 ```
 
@@ -340,16 +346,21 @@ plot(age_grid$age, age_grid$risk, type = "l", xlab = "Age at index", ylab = "Pre
 When the same person appears several times in the dataset - e.g. if the comparison cohort is matched **with replacement**, or a comparison person later becomes exposed (crossover, see [Comparison cohort](comparison-cohort.qmd)) - the rows are not independent. If you ignore this, the confidence intervals can come out too narrow. The fix is **clustered (robust) standard errors**: a way of computing the uncertainty that accounts for rows from the same person being linked. If each person appears only once, you do not need this for repeated persons (other clusters, such as hospitals or siblings, are in the fold-out below).
 
 ```r
-library(sandwich)                        # vcovCL(): "sandwich" estimator of the variance
-library(lmtest)                          # coeftest(): test the coefficients with a chosen variance
+# vcovCL(): "sandwich" estimator of the variance
+library(sandwich)
+# coeftest(): test the coefficients with a chosen variance
+library(lmtest)
 
 model <- glm(outcome ~ exposure + age + sex, data = df, family = binomial)
 
-vc <- vcovCL(model, cluster = ~ pnr)     # covariance matrix clustered on person id
+# covariance matrix clustered on person id
+vc <- vcovCL(model, cluster = ~ pnr)
 
-coeftest(model, vcov = vc)               # coefficients with clustered standard errors (log-odds scale)
+# coefficients with clustered standard errors (log-odds scale)
+coeftest(model, vcov = vc)
 
-exp(cbind(OR = coef(model), coefci(model, vcov. = vc))) # exp() turns log-odds into OR with 95% CI
+# exp() turns log-odds into OR with 95% CI
+exp(cbind(OR = coef(model), coefci(model, vcov. = vc)))
 ```
 
 - `vcovCL(model, cluster = ~ pnr)` is the cluster-robust covariance matrix (clustered on `pnr`). "Sandwich" only refers to the shape of the formula - the point is that it does not assume independent rows.

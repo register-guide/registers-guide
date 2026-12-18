@@ -124,17 +124,20 @@ library(dplyr) # %>%, semi_join(), filter(), select(), collect(), tibble()
 
 # Filter early - never collect() first
 # column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
-lmdb <- read_register("lmdb") # lazy connection - no RAM used yet (fastreg gets the path)
+# lazy connection - no RAM used yet (fastreg gets the path)
+lmdb <- read_register("lmdb")
 # Not in fastreg's layout: read_parquet_dataset("path/to/lmdb/")
 
 result <- lmdb %>%
-  semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>% # only the cohort's pnr's
+  # only the cohort's pnr's
+  semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%
   filter(substr(atc, 1, 4) == "N06D") %>% # filter before collect
   select(pnr, atc, eksd) %>%
   collect() # only now is data moved to R
 
 # Free large objects when you are done with them
-rm(lmdb) # delete the lazy connection - it does not use much, but it is good practice
+# delete the lazy connection - it does not use much, but it is good practice
+rm(lmdb)
 gc() # free the memory of removed objects
 ```
 
@@ -163,7 +166,9 @@ files another way, lower-case the names before the files are written.
 **Check** the names of each register you use:
 
 ```r
-colnames(read_register("bef")) # colnames(), not names(): names() gives "src" "lazy_query" on fastreg 0.14.2 and older
+# colnames(), not names(): names() gives "src" "lazy_query" on fastreg 0.14.2
+# and older
+colnames(read_register("bef"))
 ```
 
 **If they are upper case and you cannot rewrite the files** (for example
@@ -172,7 +177,8 @@ first step after every read of those files:
 
 ```r
 bef <- read_register("bef") %>%
-  rename_all(tolower) # only for files with upper-case names that you cannot rewrite
+  # only for files with upper-case names that you cannot rewrite
+  rename_all(tolower)
 ```
 
 Use `rename_all()`, not `rename_with()`: on fastreg 0.14.3 or newer,
@@ -201,11 +207,13 @@ calculations.
 
 ```r {.fragment}
 # $ does not work on a lazy table, so pull one value into R and check its class
-lpr_a_kontakt %>% select(kont_starttidspunkt) %>% head(1) %>% collect() %>% pull() %>% class() # "POSIXct" "POSIXt" - datetime, not Date
+# "POSIXct" "POSIXt" - datetime, not Date
+lpr_a_kontakt %>% select(kont_starttidspunkt) %>% head(1) %>% collect() %>% pull() %>% class()
 # Fix - AFTER collect(), when the data are in R (see the warning below):
 mutate(date = as.Date(kont_starttidspunkt))
 
-bef %>% select(foed_dag) %>% head(1) %>% collect() %>% pull() %>% class() # "Date" - can be used directly
+# "Date" - can be used directly
+bef %>% select(foed_dag) %>% head(1) %>% collect() %>% pull() %>% class()
 ```
 
 ::: {.callout-warning title="Filter a datetime column with a datetime, not a date"}
@@ -227,8 +235,11 @@ server:
 
 ```r {.fragment .wrong}
 # Wrong on a lazy table - a date where the column is a datetime
-filter(as.Date(kont_starttidspunkt) >= as.Date("2023-01-01")) # 0 rows or an error, see the list above
-filter(kont_starttidspunkt >= as.Date("2023-01-01")) # kept EVERY row on a read_parquet_duckdb() table (synthetic data, duckplyr 1.2.1, duckdb 1.5.2)
+# 0 rows or an error, see the list above
+filter(as.Date(kont_starttidspunkt) >= as.Date("2023-01-01"))
+# kept EVERY row on a read_parquet_duckdb() table (synthetic data, duckplyr
+# 1.2.1, duckdb 1.5.2)
+filter(kont_starttidspunkt >= as.Date("2023-01-01"))
 ```
 
 ```r {.fragment}
@@ -286,13 +297,19 @@ library(dplyr) # filter, semi_join, group_by, slice_max, collect
 # One date for everyone: the status on 30 June 2020 -----------------------------
 status_date <- as.Date("2020-06-30")
 
-bef_status <- bef %>%                                         # bef = read_register("bef")
+# bef = read_register("bef")
+bef_status <- bef %>%
   semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%
-  filter(referencetid <= !!status_date) %>%                   # snapshots on or before the date
-  select(pnr, referencetid, kom) %>%                          # kom (municipality) as the example
-  collect() %>%                                               # into R first: grouped slice_max() stops on arrow and on duckplyr tables (fastreg 0.14.3+)
+  # snapshots on or before the date
+  filter(referencetid <= !!status_date) %>%
+  # kom (municipality) as the example
+  select(pnr, referencetid, kom) %>%
+  # into R first: grouped slice_max() stops on arrow and on duckplyr tables
+  # (fastreg 0.14.3+)
+  collect() %>%
   group_by(pnr) %>%
-  slice_max(referencetid, n = 1, with_ties = FALSE) %>%       # the latest of them
+  # the latest of them
+  slice_max(referencetid, n = 1, with_ties = FALSE) %>%
   ungroup()
 
 # Each person's own index date: the status at index -----------------------------
@@ -304,7 +321,8 @@ bef_at_index <- bef %>%
   select(pnr, referencetid, kom) %>%
   collect() %>%
   inner_join(cohort %>% distinct(pnr, index_date), by = "pnr",
-             relationship = "many-to-many") %>%               # every snapshot x every index date of that pnr
+             # every snapshot x every index date of that pnr
+             relationship = "many-to-many") %>%
   filter(referencetid <= index_date) %>%
   group_by(pnr, index_date) %>%
   slice_max(referencetid, n = 1, with_ties = FALSE) %>%
@@ -362,7 +380,8 @@ register](extraction-step-by-step.qmd#in-text-column)).
 
 ```r {.fragment}
 lpr_a_diagnose %>%
-  semi_join(tibble(diag_kode_type = c("A", "B")), by = "diag_kode_type", copy = TRUE) %>% # state the types you want; do not assume the table is A only
+  # state the types you want; do not assume the table is A only
+  semi_join(tibble(diag_kode_type = c("A", "B")), by = "diag_kode_type", copy = TRUE) %>%
   ...
 ```
 
@@ -382,7 +401,8 @@ need to compare the same variable in another register. But if you do, always
 check with `count()` and `class()` before using the variable:
 
 ```r
-register_a %>% count(koen) %>% collect() # the actual values, NA included (works on a lazy table)
+# the actual values, NA included (works on a lazy table)
+register_a %>% count(koen) %>% collect()
 register_a %>% select(koen) %>% head(1) %>% collect() %>% pull() %>% class()
 register_b %>% count(koen) %>% collect()
 register_b %>% select(koen) %>% head(1) %>% collect() %>% pull() %>% class()
@@ -403,7 +423,9 @@ year <- c(2018, 2019, 2020) # local R vector - unluckily named like the column
 
 ```r {.wrong}
 # WRONG - "year" is taken to be the column, so this compares the column with itself
-bef %>% filter(year %in% year) # read_register() on fastreg 0.14.1: "Binder Error: No function matches ... contains"; data in R: keeps every row
+# read_register() on fastreg 0.14.1: "Binder Error: No function matches ...
+# contains"; data in R: keeps every row
+bef %>% filter(year %in% year)
 ```
 
 ```r

@@ -50,7 +50,8 @@ LPR](understand-lpr.qmd#lpr-is-split-into-two-periods).
 `fiktive` is not on CRAN - install directly from GitHub:
 
 ```r
-install.packages(c("remotes", "arrow")) # only the first time; arrow reads and writes parquet
+# only the first time; arrow reads and writes parquet
+install.packages(c("remotes", "arrow"))
 remotes::install_github("register-guide/fiktive")
 ```
 
@@ -75,7 +76,8 @@ tables <- generate_registers(
   seed = 1
 )
 
-dir.create("synth_data/bef", recursive = TRUE, showWarnings = FALSE) # create folders
+# create folders
+dir.create("synth_data/bef", recursive = TRUE, showWarnings = FALSE)
 dir.create("synth_data/lpr_adm", recursive = TRUE, showWarnings = FALSE)
 write_parquet(tables$bef, "synth_data/bef/bef.parquet") # save as parquet
 write_parquet(tables$lpr_adm, "synth_data/lpr_adm/lpr_adm.parquet")
@@ -122,7 +124,9 @@ cohort_pnrs <- bef %>%
   filter(year == 2015) %>% # rows from the year 2015
   distinct(pnr) %>% # one row per person
   collect() %>% # HERE data is fetched into R
-  arrange(pnr) %>% # sort first: Arrow returns rows in no fixed order, and set.seed() only repeats the draw on the same order
+  # sort first: Arrow returns rows in no fixed order, and set.seed() only
+  # repeats the draw on the same order
+  arrange(pnr) %>%
   slice_sample(n = 30) %>%
   pull(pnr)
 
@@ -207,7 +211,8 @@ lpr_adm <- open_dataset("synth_data/lpr_adm/")
 
 # Extract: subset to the cohort BEFORE collect - on a real register, collecting first can crash the session
 contacts <- lpr_adm %>%
-  semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>% # only our cohort
+  # only our cohort
+  semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%
   select(pnr, recnum, d_inddto) %>% # only the columns we use
   collect() # HERE data is moved into R
 
@@ -265,7 +270,8 @@ Save with `saveRDS()` so the next script can reload it without re-running all
 the extractions.
 
 ```r
-saveRDS(contacts, "synth_data/extract_contacts.rds") # on DST: your project's datasets/ folder
+# on DST: your project's datasets/ folder
+saveRDS(contacts, "synth_data/extract_contacts.rds")
 
 # Reload in the next script:
 contacts <- readRDS("synth_data/extract_contacts.rds")
@@ -303,7 +309,8 @@ before 2016; replace `raw` and `clean` with your own objects:
 
 ```r
 raw <- contacts
-early <- raw %>% filter(year < 2016) %>% distinct(pnr) # persons with a contact before 2016
+# persons with a contact before 2016
+early <- raw %>% filter(year < 2016) %>% distinct(pnr)
 clean <- raw %>% anti_join(early, by = "pnr") # drop all rows of those persons
 
 cat("Persons before exclusion:", n_distinct(raw$pnr), "\n")

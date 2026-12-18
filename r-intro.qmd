@@ -106,8 +106,10 @@ in an object so you can keep working with it:
 ```r
 library(fastreg) # read_register()
 library(dplyr) # %>%, filter(), collect()
-bef <- read_register("bef") # open the population register (BEF) without loading it
-bef_data <- bef %>% filter(year == 2020) %>% collect() # keep 2020, fetch the rows, store them in bef_data
+# open the population register (BEF) without loading it
+bef <- read_register("bef")
+# keep 2020, fetch the rows, store them in bef_data
+bef_data <- bef %>% filter(year == 2020) %>% collect()
 ```
 
 Read this block, but do not run it yet: `library()`, `%>%`, `filter()` and
@@ -146,7 +148,9 @@ such as `dplyr` and `fastreg`.
 **`library()`** loads a package so its functions are available in your session.
 
 ```r
-install.packages("dplyr") # install the package once; again if a server restart undoes it (parquet-and-fastreg.qmd#how-often)
+# install the package once; again if a server restart undoes it
+# (parquet-and-fastreg.qmd#how-often)
+install.packages("dplyr")
 library(dplyr) # load the package at the start of each session
 ```
 

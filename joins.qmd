@@ -97,7 +97,8 @@ library(dplyr) # %>%, select(), distinct(), left_join()
 # Attach the outcome, date of death and emigration to the cohort ---------------
 cohort <- readRDS("path/to/full_cohort.rds") %>%
   select(pnr, index_date, exposed, sex, foed_dag,
-         any_of(c("match_id", "crossover_date"))) # any_of(): kept if the column exists
+         # any_of(): kept if the column exists
+         any_of(c("match_id", "crossover_date")))
 n_start <- nrow(cohort)   # to check below that no join adds or loses rows
 
 # The outcome extract (Outcomes): pnr + index_date + event_date, the first event
@@ -105,13 +106,15 @@ n_start <- nrow(cohort)   # to check below that no join adds or loses rows
 hip_fracture <- readRDS("path/to/extract_hip_fracture.rds") %>%
   distinct(pnr, index_date, event_date)
 death      <- readRDS("path/to/extract_death.rds")      # pnr + death_date
-emigration <- readRDS("path/to/extract_emigration.rds") # pnr + index_date + emigration_date
+# pnr + index_date + emigration_date
+emigration <- readRDS("path/to/extract_emigration.rds")
 
 # Join: all cohort members retained
 cohort <- cohort %>%
   left_join(hip_fracture, by = c("pnr", "index_date")) %>% # NA = no event
   left_join(death, by = "pnr") %>%                         # NA = still alive
-  left_join(emigration, by = c("pnr", "index_date"))       # NA = no exit after index
+  # NA = no exit after index
+  left_join(emigration, by = c("pnr", "index_date"))
 stopifnot(nrow(cohort) == n_start)   # a join that multiplied rows stops here
 ```
 
@@ -140,17 +143,21 @@ column means no result for that code in the window before index
 results](laboratory-results.qmd#baseline)).
 
 ```r
-ses_data <- readRDS("path/to/extract_ses.rds") %>%    # education_cat, occupation_cat, income_cat
+# education_cat, occupation_cat, income_cat
+ses_data <- readRDS("path/to/extract_ses.rds") %>%
   distinct(pnr, index_date, .keep_all = TRUE)
 nmi_data <- readRDS("path/to/extract_nmi.rds") %>%    # NMI score - see nmi.qmd
   distinct(pnr, index_date, .keep_all = TRUE)
-medication_data <- readRDS("path/to/extract_medication.rds") %>% # rx_baseline (fill in the year before index), first_rx_after
+# rx_baseline (fill in the year before index), first_rx_after
+medication_data <- readRDS("path/to/extract_medication.rds") %>%
   distinct(pnr, index_date, .keep_all = TRUE)
-comorbidity_data <- readRDS("path/to/extract_comorbidity.rds") %>% # one 0/1 dx_ flag per condition
+# one 0/1 dx_ flag per condition
+comorbidity_data <- readRDS("path/to/extract_comorbidity.rds") %>%
   distinct(pnr, index_date, .keep_all = TRUE)
 charlson_data <- readRDS("path/to/extract_charlson.rds") %>%    # Charlson score
   distinct(pnr, index_date, .keep_all = TRUE)
-lab_data <- readRDS("path/to/extract_laboratory_baseline.rds") %>% # latest result per code in the window before index
+# latest result per code in the window before index
+lab_data <- readRDS("path/to/extract_laboratory_baseline.rds") %>%
   distinct(pnr, index_date, .keep_all = TRUE)
 
 cohort <- cohort %>%
@@ -161,7 +168,8 @@ cohort <- cohort %>%
   left_join(charlson_data, by = c("pnr", "index_date")) %>%
   left_join(lab_data, by = c("pnr", "index_date"))
 stopifnot(nrow(cohort) == n_start)   # a join that multiplied rows stops here
-sum(is.na(cohort$charlson))          # 0, or the extract was made from another cohort (see above)
+# 0, or the extract was made from another cohort (see above)
+sum(is.na(cohort$charlson))
 ```
 
 ## Validate your join {#validate-your-join}
@@ -179,8 +187,12 @@ sum(!is.na(cohort$event_date)) # number with outcome
 sum(is.na(cohort$event_date)) # number without - expected censored?
 
 # Check 3: who did NOT match? (diagnostic - not necessarily an error)
-missing <- anti_join(cohort, hip_fracture, by = c("pnr", "index_date")) # cohort rows not found in hip_fracture
-nrow(missing) # outcome extract: 0 if it keeps every cohort row (event_date = NA for no event), > 0 if it holds only the events; covariate extract: > 0 means investigate
+# cohort rows not found in hip_fracture
+missing <- anti_join(cohort, hip_fracture, by = c("pnr", "index_date"))
+# outcome extract: 0 if it keeps every cohort row (event_date = NA for no
+# event), > 0 if it holds only the events; covariate extract: > 0 means
+# investigate
+nrow(missing)
 
 # Check 4: did every join actually add the columns you expected?
 names(cohort)
@@ -262,7 +274,9 @@ attached [above](#death-emigration). Three things in the code below:
 
 ```r
 # Calculate follow-up time, end of follow-up and event variable ----------------
-study_end <- as.Date("2022-12-31") # your study end ("yyyy-mm-dd"); if you matched, STUDY_END from Comparison cohort
+# your study end ("yyyy-mm-dd"); if you matched, STUDY_END from Comparison
+# cohort
+study_end <- as.Date("2022-12-31")
 
 cohort <- cohort %>%
   mutate(
@@ -271,9 +285,10 @@ cohort <- cohort %>%
       event_date,
       death_date,
       emigration_date,
-      crossover_date, # comparison person becomes exposed (NA for everyone else).
-                      # No crossover_date column (no comparison group)? Delete this
-                      # line, or the block stops with "object 'crossover_date' not found"
+      # comparison person becomes exposed (NA for everyone else). No
+      # crossover_date column (no comparison group)? Delete this line, or the
+      # block stops with "object 'crossover_date' not found"
+      crossover_date,
       study_end,
       na.rm = TRUE
     ),
@@ -329,7 +344,8 @@ date of death and emigration](#death-emigration), run checks 2 and 3 in
 and put this line just before the follow-up block above, which stays as it is:
 
 ```r {.fragment}
-cohort <- cohort %>% mutate(event_date = death_date) # the event is the death itself
+# the event is the death itself
+cohort <- cohort %>% mutate(event_date = death_date)
 ```
 
 `outcome` is then 1 for a person who died during follow-up, and the three-value
@@ -359,8 +375,10 @@ cohort <- cohort %>%
   mutate(
     # status_code: which date "won" the pmin() above?
     status_code = case_when(
-      !is.na(event_date) & event_date <= censor_date ~ 1, # outcome first (also on a tie with death)
-      !is.na(death_date) & death_date <= censor_date ~ 2, # death first (competing risk)
+      # outcome first (also on a tie with death)
+      !is.na(event_date) & event_date <= censor_date ~ 1,
+      # death first (competing risk)
+      !is.na(death_date) & death_date <= censor_date ~ 2,
       TRUE ~ 0 # otherwise censored (emigration, crossover or study end)
     )
   )
@@ -382,7 +400,8 @@ cohort_final <- cohort %>%
     followup_years,
     outcome,
     any_of("status_code"), # only if you built the competing-risks status above
-    death_date,      # kept for pages that need their own end date (Healthcare costs)
+    # kept for pages that need their own end date (Healthcare costs)
+    death_date,
     emigration_date,
     age, # from Derived variables above
     sex,
@@ -390,11 +409,15 @@ cohort_final <- cohort %>%
     occupation_cat,
     education_cat,
     income_cat,
-    rx_baseline, # rx_baseline, the dx_ flags and charlson: from Attach covariates above
+    # rx_baseline, the dx_ flags and charlson: from Attach covariates above
+    rx_baseline,
     starts_with("dx_"),
     charlson,
-    starts_with("value_"), # latest laboratory result per code (Attach covariates above), text until you convert it
-    any_of("match_id") # the matched set, if you matched (Time to event: strata(match_id))
+    # latest laboratory result per code (Attach covariates above), text until
+    # you convert it
+    starts_with("value_"),
+    # the matched set, if you matched (Time to event: strata(match_id))
+    any_of("match_id")
   )
 
 saveRDS(cohort_final, "path/to/analysis.rds") # save the final dataset

@@ -44,7 +44,8 @@ library(dplyr) # %>%, filter(), collect()
 
 # column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
 bef <- read_register("bef") # lazy connection: nothing is read yet
-bef_data <- bef %>% filter(year == 2015) %>% collect() # one year, fetched into R
+# one year, fetched into R
+bef_data <- bef %>% filter(year == 2015) %>% collect()
 # One year of BEF can hold up to four rows per person: from 2008 it is
 # delivered quarterly. The shape check below shows whether yours does.
 ```
@@ -88,7 +89,8 @@ every join and count on it must take that into account:
 
 ```r
 nrow(bef_data) # rows
-n_distinct(bef_data$pnr) # different people: fewer than the rows = several rows per person
+# different people: fewer than the rows = several rows per person
+n_distinct(bef_data$pnr)
 bef_data %>% count(referencetid) # BEF: one count per snapshot in the year
 ```
 
@@ -118,7 +120,8 @@ names(collect(head(bef, 0))) # column names of a lazy object, nothing read
 To count the rows without fetching them, let the query do the counting:
 
 ```r
-bef %>% filter(year == 2015) %>% count() %>% collect() # rows in 2015; only the count comes back
+# rows in 2015; only the count comes back
+bef %>% filter(year == 2015) %>% count() %>% collect()
 ```
 
 For the column types as well, use `glimpse()` (next block), which also works on
@@ -129,9 +132,11 @@ the lazy `bef`. `arrow::schema()` also gives them, but only on an object you ope
 **What type is each column?**
 
 ```r
-glimpse(bef_data) # column name, type and first values - compact and readable (requires dplyr)
+# column name, type and first values - compact and readable (requires dplyr)
+glimpse(bef_data)
 str(bef_data) # same information, but more verbose output
-class(bef_data) # object type - is data actually in R, or is it still a connection?
+# object type - is data actually in R, or is it still a connection?
+class(bef_data)
 class(bef_data$alder) # type for one column: "numeric", "character", "Date" etc.
 ```
 
@@ -190,8 +195,10 @@ slice before you dig into the values.
 ```r
 unique(bef_data$koen) # which unique values exist in the koen column?
 table(bef_data$koen) # frequency table: how many rows have each value?
-table(bef_data$koen, bef_data$civst) # cross-table: distribution of sex across marital status
-table(bef_data$koen, useNA = "ifany") # count NAs too - otherwise they are hidden (see warning below)
+# cross-table: distribution of sex across marital status
+table(bef_data$koen, bef_data$civst)
+# count NAs too - otherwise they are hidden (see warning below)
+table(bef_data$koen, useNA = "ifany")
 ```
 
 To see what a code such as `G` in `civst` means, look the column up in [Find a
@@ -231,14 +238,17 @@ table(df$sex, df$age_group)
 ## Summarise data
 
 ```r
-summary(bef_data) # numbers and dates: min, quartiles, mean, max; text columns only show their length - use table() for those
+# numbers and dates: min, quartiles, mean, max; text columns only show their
+# length - use table() for those
+summary(bef_data)
 summary(bef_data$foed_dag) # summary of one column
 ```
 
 For continuous variables:
 
 ```r
-min(bef_data$alder, na.rm = TRUE) # smallest value (na.rm removes NAs - rm = remove)
+# smallest value (na.rm removes NAs - rm = remove)
+min(bef_data$alder, na.rm = TRUE)
 max(bef_data$alder, na.rm = TRUE) # largest value
 mean(bef_data$alder, na.rm = TRUE) # mean
 median(bef_data$alder, na.rm = TRUE) # median
@@ -271,8 +281,10 @@ so you detect unexpected gaps before they propagate silently through the
 analysis.
 
 ```r
-sum(is.na(bef_data$koen)) # number of NAs in the koen column - replace with your own column name
-colSums(is.na(bef_data)) # number of NAs per column - gives an overview of the entire dataset
+# number of NAs in the koen column - replace with your own column name
+sum(is.na(bef_data$koen))
+# number of NAs per column - gives an overview of the entire dataset
+colSums(is.na(bef_data))
 ```
 
 `colSums(is.na(bef_data))` returns one line with a counter per column:
@@ -307,10 +319,12 @@ min(bef_data$foed_dag, na.rm = TRUE) # is the earliest birth date plausible?
 max(bef_data$foed_dag, na.rm = TRUE) # is the latest birth date plausible?
 
 # Check for dates BEFORE an expected interval:
-sum(bef_data$foed_dag < as.Date("1900-01-01"), na.rm = TRUE) # replace the date with your lower bound
+# replace the date with your lower bound
+sum(bef_data$foed_dag < as.Date("1900-01-01"), na.rm = TRUE)
 
 # Check for dates AFTER an expected interval:
-sum(bef_data$foed_dag > as.Date("2015-12-31"), na.rm = TRUE) # replace the date with your upper bound
+# replace the date with your upper bound
+sum(bef_data$foed_dag > as.Date("2015-12-31"), na.rm = TRUE)
 ```
 
 See [DST

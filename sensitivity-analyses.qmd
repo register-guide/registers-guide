@@ -94,7 +94,9 @@ more).
 ```r
 library(survival) # coxph(), Surv()
 
-df <- readRDS("path/to/analysis.rds") # analysis-ready dataset, one row per person (per person and index date if matched with replacement)
+# analysis-ready dataset, one row per person (per person and index date if
+# matched with replacement)
+df <- readRDS("path/to/analysis.rds")
 
 # Main analysis: the effect on the REAL outcome
 coxph(Surv(time_days, outcome) ~ exposure + age + sex, data = df)

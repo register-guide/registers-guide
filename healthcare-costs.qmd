@@ -376,9 +376,12 @@ library(readr)   # read_csv()
 # can repeat), with death_date and emigration_date (NA = alive, did not emigrate)
 cohort <- readRDS("path/to/analysis.rds")
 
-HORIZON_YEARS <- 5                       # the horizon of your estimand (Analysing costs)
-study_end     <- as.Date("2022-12-31")   # the same study_end as on Join extracts
-COUNT_INDEX_COURSE <- TRUE               # FALSE: leave out the course under way at index
+# the horizon of your estimand (Analysing costs)
+HORIZON_YEARS <- 5
+# the same study_end as on Join extracts
+study_end     <- as.Date("2022-12-31")
+# FALSE: leave out the course under way at index
+COUNT_INDEX_COURSE <- TRUE
 
 # crossover_date from Comparison cohort: the day a comparison person became
 # exposed (NA for everyone else). No crossover_date (no comparison group)? Leave
@@ -389,15 +392,18 @@ cohort <- cohort %>%
 
 # The end of the cost window. Not censor_date, which also stops at the outcome
 cohort <- cohort %>%
-  mutate(cost_end = pmin(index_date + round(365.25 * HORIZON_YEARS), # end of the horizon
+  # end of the horizon
+  mutate(cost_end = pmin(index_date + round(365.25 * HORIZON_YEARS),
                          death_date, emigration_date, crossover_date, study_end, na.rm = TRUE))
 
 # price_index: one row per year with the columns year and index, taken from
 # StatBank PRIS8 or the Danish Regions' health price index (see Analysing costs)
 price_index <- read_csv("path/to/price_index.csv")
-PRICE_YEAR  <- 2024                                  # the price year you report in
+# the price year you report in
+PRICE_YEAR  <- 2024
 base_index  <- price_index$index[price_index$year == PRICE_YEAR]
-DISCOUNT_RATE <- 0.035                               # the rate you chose on Analysing costs (Discounting)
+# the rate you chose on Analysing costs (Discounting)
+DISCOUNT_RATE <- 0.035
 
 courses <- read_register("drg_sghforlob") %>%
   # year is the tariff year (the year in the file name). Keep each activity year
@@ -415,15 +421,21 @@ courses <- read_register("drg_sghforlob") %>%
 courses_kept <- courses %>%
   # distinct(): a pnr + index_date that repeats across matched sets must count its courses once
   inner_join(cohort %>% distinct(pnr, index_date, cost_end), by = "pnr",
-             relationship = "many-to-many") %>%      # every course meets every index date of that pnr
-  filter(course_end > index_date, course_end <= cost_end) %>%   # ended in the cost window
-  filter(COUNT_INDEX_COURSE | course_start > index_date)        # see the text above
+             # every course meets every index date of that pnr
+             relationship = "many-to-many") %>%
+  # ended in the cost window
+  filter(course_end > index_date, course_end <= cost_end) %>%
+  # see the text above
+  filter(COUNT_INDEX_COURSE | course_start > index_date)
 
 hospital_cost <- courses_kept %>%
   left_join(price_index, by = c("tariff_year" = "year")) %>%
-  mutate(cost = cost * base_index / index,          # from tariff-year prices to PRICE_YEAR prices
-         year_since_index = floor(as.numeric(course_end - index_date) / 365.25), # 0 in the first year
-         cost = cost / (1 + DISCOUNT_RATE)^year_since_index) %>%  # discounted to the index date
+  # from tariff-year prices to PRICE_YEAR prices
+  mutate(cost = cost * base_index / index,
+         # 0 in the first year
+         year_since_index = floor(as.numeric(course_end - index_date) / 365.25),
+         # discounted to the index date
+         cost = cost / (1 + DISCOUNT_RATE)^year_since_index) %>%
   group_by(pnr, index_date) %>%
   summarise(hospital_cost = sum(cost), .groups = "drop")
 

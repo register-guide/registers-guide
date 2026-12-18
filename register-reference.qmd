@@ -189,7 +189,8 @@ so the date columns match, and note that the two registers overlap for 1970-2001
 library(fastreg) # read_register()
 library(dplyr)   # %>%, select(), collect(), bind_rows(), mutate(), distinct()
 
-deaths <- bind_rows(                          # bind_rows() needs tables in R, hence collect()
+# bind_rows() needs tables in R, hence collect()
+deaths <- bind_rows(
   # column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
   read_register("dod") %>%
     select(pnr, death_date = doddato) %>% collect(),
@@ -197,7 +198,8 @@ deaths <- bind_rows(                          # bind_rows() needs tables in R, h
     select(pnr, death_date = d_dodsdto) %>% collect()
 ) %>%
   mutate(death_date = as.Date(death_date)) %>% # one date type for both
-  distinct(pnr, .keep_all = TRUE)              # keeps the DOD row, since it comes first
+  # keeps the DOD row, since it comes first
+  distinct(pnr, .keep_all = TRUE)
 ```
 
 </details>
@@ -407,7 +409,8 @@ library(fastreg) # read_register()
 library(dplyr) # %>%, rename(), any_of()
 
 psyk_adm <- read_register("t_psyk_adm") %>%
-  rename(any_of(c(pnr = "v_cpr", recnum = "k_recnum"))) # renames only if your delivery has these names
+  # renames only if your delivery has these names
+  rename(any_of(c(pnr = "v_cpr", recnum = "k_recnum")))
 ```
 
 {{< include _generated/t_psyk_adm-columns.md >}}
@@ -416,7 +419,8 @@ psyk_adm <- read_register("t_psyk_adm") %>%
 
 ```r
 psyk_diag <- read_register("t_psyk_diag") %>%
-  rename(any_of(c(recnum = "v_recnum"))) # renames only if your delivery has this name
+  # renames only if your delivery has this name
+  rename(any_of(c(recnum = "v_recnum")))
 ```
 
 {{< include _generated/t_psyk_diag-columns.md >}}
