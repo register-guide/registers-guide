@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="Logistic, linear and conditional logistic regression (clogit) in R for register data: interaction, splines, reading output and cluster-robust standard errors.">
 
 <title>Logistic and linear regression in R – Register Guide</title>
@@ -670,7 +670,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -683,7 +683,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>Use this page when you have the analysis-ready dataset and want an adjusted estimate for an outcome without follow-up time: logistic regression for a binary outcome, linear regression for a continuous one, and conditional logistic regression for a matched case-control study. It also covers interaction, splines, how to read the output, and robust standard errors when the same person is in the data more than once.</p>
-<p><strong>Before this page:</strong> <code>path/to/analysis.rds</code> (<a href="./joins.html">Join extracts and define follow-up</a>), with <code>outcome</code> (0/1), <code>exposure</code>, <code>age</code>, <code>sex</code> and <code>pnr</code> (the pseudonymised person ID). The conditional model instead uses <code>path/to/cc_analysis.rds</code>, the file saved at the end of <a href="./case-control.html#what-now">Case-control</a>, with <code>case</code>, <code>match_id</code>, <code>exposure</code> and covariates.</p>
+<p><strong>Before this page:</strong> <code>path/to/analysis.rds</code> (<a href="./joins.html">Join extracts and define follow-up</a>), with <code>outcome</code> (0/1), <code>exposure</code>, <code>age</code>, <code>sex</code> and <code>pnr</code>. The conditional model instead uses <code>path/to/cc_analysis.rds</code>, the file saved at the end of <a href="./case-control.html#what-now">Case-control</a>, with <code>case</code>, <code>match_id</code>, <code>exposure</code> and covariates.</p>
 <p><strong>Does a model without time fit your outcome?</strong> Logistic regression fits an outcome that everyone is followed for over the same fixed window (for example death within 30 days of the index date, with nobody censored before day 30), or one measured at a single time point (for example caesarean section at birth). The <code>analysis.rds</code> from Join extracts and define follow-up has follow-up of different lengths (<code>time_days</code>). If your <code>outcome</code> counts events over that follow-up, or people are censored by death or emigration before they could have the outcome, use a model with time instead: Cox or Poisson (<a href="./rates-poisson.html#when-do-you-choose-poisson">which to choose</a>).</p>
 <p>Regression relates an outcome to one or more explanatory variables (your exposure plus covariates), and is how you adjust for confounding in the analysis. The outcome is also called the <em>dependent</em> variable and the explanatory variables the <em>independent</em> ones. Explanatory variables can be continuous (e.g.&nbsp;age) or categorical (e.g.&nbsp;sex).</p>
 <ul>

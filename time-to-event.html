@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="Survival analysis in R: Kaplan-Meier curves, Cox regression, checking proportional hazards, and competing risks with cause-specific Cox and Fine-Gray.">
 
 <title>Time-to-event: survival analysis in R – Register Guide</title>
@@ -683,7 +683,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -696,7 +696,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>Use this page when your cohort is built and you want to analyse the time until the outcome: Kaplan-Meier curves, a Cox model for the hazard ratio, the check of proportional hazards, and what to do when death (or another event) can come first. Time-to-event analysis (survival analysis) handles the fact that not everyone reaches the event during follow-up (censoring). When you are done you have curves and estimates to take through <a href="./export.html">output control</a>.</p>
-<p><strong>Before this page:</strong> <code>path/to/analysis.rds</code> (<a href="./joins.html">Join extracts and define follow-up</a>), with <code>time_days</code>, <code>outcome</code> (0/1), <code>exposure</code>, <code>age</code>, <code>sex</code> and <code>pnr</code> (the pseudonymised person ID), <code>match_id</code> (the matched set) if you matched, and for competing risks <code>status_code</code> (0/1/2, see <a href="./joins.html#competing-risks-status">Competing risks: a status with three values</a>).</p>
+<p><strong>Before this page:</strong> <code>path/to/analysis.rds</code> (<a href="./joins.html">Join extracts and define follow-up</a>), with <code>time_days</code>, <code>outcome</code> (0/1), <code>exposure</code>, <code>age</code>, <code>sex</code> and <code>pnr</code>, <code>match_id</code> (the matched set) if you matched, and for competing risks <code>status_code</code> (0/1/2, see <a href="./joins.html#competing-risks-status">Competing risks: a status with three values</a>).</p>
 <p><em>Paths and variable names in the examples are generic - replace them with your own.</em> The code uses <code>survival</code>, <code>survminer</code>, <code>gtsummary</code>, <code>tidycmprsk</code> and <code>dplyr</code> (and <code>survRM2</code> for restricted mean survival time). Check that they are installed in your R environment on DST (Statistics Denmark); see <a href="./packages-overview.html#analysis-section-packages">Algorithms &amp; special packages</a>.</p>
 <section id="starting-point" class="level2">
 <h2 class="anchored" data-anchor-id="starting-point">Starting point</h2>
