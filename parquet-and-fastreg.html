@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a731c980ba85dc312e779ccfa0d43ae9.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-a1308d87ca9a4d3d926e0ae5ecbbf60c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -2046,8 +2046,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       pages.forEach(function (page, i) {
         if (i) p.appendChild(document.createTextNode("; "));
         var a = p.appendChild(document.createElement("a"));
-        a.href = page.replace(/\.qmd$/, ".html");
-        a.textContent = u.pages[page] || page;
+        // "page.qmd#section" becomes "page.html#section"; the title is the page's.
+        a.href = page.replace(/\.qmd(#|$)/, ".html$1");
+        a.textContent = u.pages[page.split("#")[0]] || page;
       });
       p.appendChild(document.createTextNode("."));
     });

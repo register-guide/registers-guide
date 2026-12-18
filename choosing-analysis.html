@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-17">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="Pick a statistical test or model by outcome type (numeric, binary, time-to-event) and paired or unpaired data, from t-test to Cox, with the R command.">
 
 <title>Choosing a statistical test or model in R – Register Guide</title>
@@ -49,7 +49,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a731c980ba85dc312e779ccfa0d43ae9.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-a1308d87ca9a4d3d926e0ae5ecbbf60c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -636,7 +636,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 17, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -648,7 +648,7 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>Use this page to find the test or model that fits your outcome before you start the analysis, and the R command for it. It is a quick pointer to the right test, not the final word: always check the test’s assumptions and your analysis plan, and look things up if in doubt. Use it once you have the analysis-ready dataset (<a href="./joins.html">Join extracts and define follow-up</a>).</p>
+<p>Use this page to find the test or model that fits your outcome before you start the analysis, and the R command for it. It is a quick pointer to the right test, not the final word: the tables pick a test from the outcome type and whether the data are paired, but they do not make the design decisions under <a href="#settle-first">Start with your question</a> for you. Always check the test’s assumptions and your analysis plan, and look things up if in doubt. Use it once you have the analysis-ready dataset (<a href="./joins.html">Join extracts and define follow-up</a>).</p>
 <div class="callout callout-style-simple callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -678,7 +678,14 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 </div>
-<p><strong>Start with your question.</strong> First state your research question: what you want to estimate (for example the hazard ratio of dementia after surgery) and, if you test, the <strong>null hypothesis</strong>.</p>
+<p><span id="settle-first"><strong>Start with your question.</strong></span> First state your research question: what you want to estimate (for example the hazard ratio of dementia after surgery) and, if you test, the <strong>null hypothesis</strong>. Then settle the decisions below. The tables do not make them for you, and each one can change which test or model is right. (Whether everyone is followed equally long is question 1 further down.)</p>
+<ul>
+<li><strong>Risk, rate or hazard?</strong> A risk is the proportion with the outcome by a fixed time, a rate is events per person-time, and a hazard ratio compares the event rate among those still at risk. They answer different questions; <a href="./rates-poisson.html#when-do-you-choose-poisson">Poisson, Cox or logistic regression</a> helps you choose.</li>
+<li><strong>Competing events?</strong> If death or another event can prevent the outcome, Kaplan-Meier overestimates the risk, and a yes/no outcome at a fixed time counts those who died first as outcome-free, so an exposure that raises mortality can look protective. See <a href="./time-to-event.html#competing-risks">Competing risks</a>.</li>
+<li><strong>Repeated observations?</strong> Several rows per person (repeated measurements, recurrent events, or the same person in several cohort rows) are not independent. Use <a href="./regression.html#clustered-standard-errors">clustered standard errors</a>, and see <a href="./time-varying.html">Time-varying variables</a> for values that change during follow-up.</li>
+<li><strong>Matching or clustering?</strong> 1:1 pairs are paired data (question 2 below). Matched sets with more members need conditional logistic regression (<a href="./regression.html#matched-case-control-conditional-logistic-regression">Regression</a>) or a stratified Cox model (<a href="./time-to-event.html#matched-main-analysis">Time-to-event</a>). Siblings and other family clusters: <a href="./special-designs.html#sibling-designs">Sibling designs</a>.</li>
+<li><strong>Confounding?</strong> Almost every comparison in register data is confounded. The tests in the tables (t-test, chi-square, log-rank) compare groups without adjustment, so they describe the data but do not estimate an effect. Choose the covariates with a DAG (directed acyclic graph, see <a href="./plan-your-study.html#covariates-dag">Choose your covariates using a DAG</a>), then adjust in the regression model or use <a href="./weighting-iptw.html">inverse probability weighting</a>. A confounder that changes during follow-up and is itself affected by earlier treatment needs more: see <a href="./time-varying.html#feedback">Treatment-confounder feedback</a>.</li>
+</ul>
 <p><em>In the R commands in the tables, <code>x</code>, <code>y</code>, <code>group</code>, <code>m0</code> etc. are placeholders - replace them with your own variable and value names.</em> Commands written as <code>package::function</code> (e.g.&nbsp;<code>survival::coxph</code>, <code>car::leveneTest</code>) come from a <strong>package</strong> that must be installed on DST (Statistics Denmark, see <a href="./packages-overview.html#analysis-section-packages">Algorithms &amp; special packages</a>); the rest are base R (the <code>stats</code> package, always available). Two rows also need the package loaded with <code>library()</code> first, as their R cell shows (conditional logistic regression and the competing-risks commands); in those rows <code>d</code> is your analysis data frame. Regression and time-to-event are expanded in <a href="./regression.html">Regression</a> and <a href="./time-to-event.html">Time-to-event</a>.</p>
 <p><strong>Find the right test - three questions:</strong></p>
 <ol type="1">
@@ -2328,8 +2335,9 @@ What each assumption in the tables means, and how to check it
       pages.forEach(function (page, i) {
         if (i) p.appendChild(document.createTextNode("; "));
         var a = p.appendChild(document.createElement("a"));
-        a.href = page.replace(/\.qmd$/, ".html");
-        a.textContent = u.pages[page] || page;
+        // "page.qmd#section" becomes "page.html#section"; the title is the page's.
+        a.href = page.replace(/\.qmd(#|$)/, ".html$1");
+        a.textContent = u.pages[page.split("#")[0]] || page;
       });
       p.appendChild(document.createTextNode("."));
     });

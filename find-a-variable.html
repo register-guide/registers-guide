@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="Search columns across Danish registers such as BEF, LPR and LMDB by name or meaning: R type, register, join key, years covered and value sets for coded columns.">
 
 <title>Find a variable in the Danish registers – Register Guide</title>
@@ -49,7 +49,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a731c980ba85dc312e779ccfa0d43ae9.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-a1308d87ca9a4d3d926e0ae5ecbbf60c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -621,7 +621,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -1094,7 +1094,9 @@ ul.task-list li input[type="checkbox"] {
     var pages = USED.columns[v.register + "-" + v.name];
     if (!pages) return "";
     return '<p class="vf-note">Used in code examples on: ' + pages.map(function (p) {
-      return '<a href="' + esc(toHtml(p)) + '">' + esc(USED.pages[p] || p) + "</a>";
+      // p is "page.qmd#section" (or just "page.qmd"); the title is the page's.
+      var page = p.split("#")[0];
+      return '<a href="' + esc(toHtml(p)) + '">' + esc(USED.pages[page] || page) + "</a>";
     }).join("; ") + ".</p>";
   }
 
@@ -2609,8 +2611,9 @@ ul.task-list li input[type="checkbox"] {
       pages.forEach(function (page, i) {
         if (i) p.appendChild(document.createTextNode("; "));
         var a = p.appendChild(document.createElement("a"));
-        a.href = page.replace(/\.qmd$/, ".html");
-        a.textContent = u.pages[page] || page;
+        // "page.qmd#section" becomes "page.html#section"; the title is the page's.
+        a.href = page.replace(/\.qmd(#|$)/, ".html$1");
+        a.textContent = u.pages[page.split("#")[0]] || page;
       });
       p.appendChild(document.createTextNode("."));
     });
