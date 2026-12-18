@@ -711,7 +711,7 @@ Case-control or cohort: what is the difference?
 </table>
 <p>A <strong>cohort</strong> study follows people forward in time from the index date and measures how many develop the outcome, which is why you can compute incidence and risk. It is well suited when you have several outcomes (<a href="./extract-from-lpr.html">Extract from LPR</a> shows how to extract all diagnoses once and reuse them for each outcome).</p>
 <p>A <strong>case-control</strong> study starts from those who already have the outcome and matches each case with controls who were still at risk on the case’s date (risk-set sampling: a control can become a case later). That is efficient for rare outcomes, but it does not directly give absolute risks.</p>
-<p>With register data you can do both, because the whole population is covered, back to each register’s start year.</p>
+<p>With register data you can do both, because the population registers cover everyone living in Denmark (the other registers differ in coverage, completeness and start year, so check each one you use).</p>
 </details>
 <p><a href="./build-study-population.html">Build your study population</a> shows a matched cohort study step by step, and <a href="./case-control.html">Case-control</a> the other design. When the person or the family can serve as their own control, see <a href="./special-designs.html">Self-controlled and sibling designs</a>.</p>
 </section>
@@ -736,7 +736,7 @@ Case-control or cohort: what is the difference?
 </section>
 <section id="covariates" class="level3">
 <h3 class="anchored" data-anchor-id="covariates">Covariates</h3>
-<p>Variables you include to account for confounding, that is, factors that affect both exposure and outcome. Examples: age, sex, comorbidity, socioeconomic status.</p>
+<p>Variables you include in the analysis, most often to account for confounding. Confounding is bias that arises when exposure and outcome share a common cause, so they are associated even if the exposure has no effect. A confounder is such a common cause, or a measured variable that stands in for one (comorbidity from hospital diagnoses stands in for the patient’s actual health, so adjusting for it removes only part of the confounding). Which covariates to adjust for is chosen with a causal diagram, see <a href="#covariates-dag">Choose your covariates using a DAG</a>. Examples: age, sex, comorbidity, socioeconomic status.</p>
 </section>
 </section>
 <section id="what-do-i-want-to-investigate" class="level2">
