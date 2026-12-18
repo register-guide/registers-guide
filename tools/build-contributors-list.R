@@ -46,7 +46,9 @@ row <- function(p) {
     if (length(name) == 0 || !nzchar(name)) name <- login
   }
   if (is.null(name)) stop("an entry in includes/contributors.yml has neither github nor name")
-  line <- if (is.null(login)) sprintf("**%s**", plain(name)) else
+  # A name without a GitHub link gets the link colour (class in
+  # assets/custom.scss), so it matches the linked names above and below it
+  line <- if (is.null(login)) sprintf("[%s]{.contributor-name}", plain(name)) else
     sprintf('**[%s](https://github.com/%s/commits?author=%s "Contributions on GitHub")**',
             plain(name), repo, login)
   if (!is.null(p$text)) line <- paste0(line, ", ", plain(p$text))
