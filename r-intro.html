@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="The minimum R to start register research at Statistics Denmark (DST): RStudio panes, running a script, functions, packages, library() and keyboard shortcuts.">
 
 <title>R: the bare essentials for DST register work – Register Guide</title>
@@ -680,7 +680,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -749,8 +749,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>You <em>name</em> something so you can reuse it later without writing it out again. Almost everything in R is an object: a single number, an entire table, a model. When you fetch (part of) a register with <code>collect()</code>, for example, you typically store it in an object so you can keep working with it:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register()</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># %&gt;%, filter(), collect()</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"bef"</span>) <span class="co"># open the population register (BEF) without loading it</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>bef_data <span class="ot">&lt;-</span> bef <span class="sc">%&gt;%</span> <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2020</span>) <span class="sc">%&gt;%</span> <span class="fu">collect</span>() <span class="co"># keep 2020, fetch the rows, store them in bef_data</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># open the population register (BEF) without loading it</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>bef <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"bef"</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># keep 2020, fetch the rows, store them in bef_data</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>bef_data <span class="ot">&lt;-</span> bef <span class="sc">%&gt;%</span> <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2020</span>) <span class="sc">%&gt;%</span> <span class="fu">collect</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Read this block, but do not run it yet: <code>library()</code>, <code>%&gt;%</code>, <code>filter()</code> and <code>collect()</code> are explained further down this page, and <code>read_register()</code> needs the setup in <a href="./parquet-and-fastreg.html">Set up register reading</a>. BEF holds one snapshot per quarter since 2008, so one year can have up to four rows per person.</p>
 <p>The objects you create appear in the <strong>Environment</strong> pane in the top right of RStudio.</p>
 </section>
@@ -767,8 +769,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Rule of thumb: <em>in a pipe</em>, empty parentheses usually mean the function acts on <em>what has been passed forward via the pipe</em>, without needing anything extra from you. Outside a pipe, empty parentheses just mean the function needs no input, e.g.&nbsp;<code>getwd()</code>, <code>Sys.Date()</code> or <code>gc()</code>.</p>
 <p><strong>A package</strong> is a collection of functions written by others that you can load. R comes with base functions, but most of what this guide uses is in packages such as <code>dplyr</code> and <code>fastreg</code>.</p>
 <p><strong><code>library()</code></strong> loads a package so its functions are available in your session.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"dplyr"</span>) <span class="co"># install the package once; again if a server restart undoes it (parquet-and-fastreg.qmd#how-often)</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># load the package at the start of each session</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># install the package once; again if a server restart undoes it</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># (parquet-and-fastreg.qmd#how-often)</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"dplyr"</span>)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># load the package at the start of each session</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>You will see <code>library(dplyr)</code> at the top of almost every script.</p>
 </section>
 <section id="six-functions" class="level2">

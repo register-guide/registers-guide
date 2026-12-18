@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="Write reproducible R code for register research: one script per step, run top to bottom, clear names, functions, early data checks and RAM use on DST.">
 
 <title>Good R code practice for register research – Register Guide</title>
@@ -683,7 +683,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -746,9 +746,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="co"># ... varies from script to script - here e.g.: Table 1, Cox model, sensitivity analyses ...</span></span>
 <span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. Save output ---------------------------------------------------------------</span></span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(cox_model, <span class="st">"datasets/cox_model.rds"</span>) <span class="co"># stays on DST: a model object holds data, so not in output/</span></span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>cox_table <span class="ot">&lt;-</span> broom<span class="sc">::</span><span class="fu">tidy</span>(cox_model, <span class="at">exponentiate =</span> <span class="cn">TRUE</span>, <span class="at">conf.int =</span> <span class="cn">TRUE</span>) <span class="co"># HR with 95% CI, one row per term</span></span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(cox_table, <span class="st">"output/cox_hr.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>) <span class="co"># the table is what you export (see Export)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="co"># stays on DST: a model object holds data, so not in output/</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(cox_model, <span class="st">"datasets/cox_model.rds"</span>)</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="co"># HR with 95% CI, one row per term</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>cox_table <span class="ot">&lt;-</span> broom<span class="sc">::</span><span class="fu">tidy</span>(cox_model, <span class="at">exponentiate =</span> <span class="cn">TRUE</span>, <span class="at">conf.int =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="co"># the table is what you export (see Export)</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(cox_table, <span class="st">"output/cox_hr.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The same frame - header, packages, register paths, data in, save - recurs in <em>every</em> script; only the actual work changes. The <code>options()</code> call belongs here, once, next to the <code>library()</code> calls: it is what lets <code>read_register("bef")</code> find a register by name, and forgetting it is an easy first error. See <a href="./parquet-and-fastreg.html#fastreg-paths">Point fastreg at your registers</a>. The header at the top tells you in five seconds what the script does, who wrote it and what it needs. More on good section headings and comments in section 5.</p>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
@@ -990,7 +993,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Use it</span></span>
 <span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="fu">compute_age</span>(<span class="fu">as.Date</span>(<span class="st">"1950-03-01"</span>), <span class="fu">as.Date</span>(<span class="st">"2020-01-01"</span>)) <span class="co"># 69</span></span>
-<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="fu">compute_age</span>(<span class="fu">as.Date</span>(<span class="st">"1953-03-01"</span>), <span class="fu">as.Date</span>(<span class="st">"2023-03-01"</span>)) <span class="co"># 70: the 70th birthday</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 70: the 70th birthday</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="fu">compute_age</span>(<span class="fu">as.Date</span>(<span class="st">"1953-03-01"</span>), <span class="fu">as.Date</span>(<span class="st">"2023-03-01"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>You can read more about writing functions - arguments, default values and when they pay off - in <a href="https://www.epirhandbook.com/en/new_pages/writing_functions.html">Writing functions</a> in <em>The Epidemiologist R Handbook</em>.</p>
 </section>
 <section id="functions-file" class="level3">
@@ -1145,9 +1149,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>]</span>
 <span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a><span class="co"># dplyr: prescriptions &lt;- prescriptions %&gt;% mutate(purchase_year = year(eksd))</span></span>
-<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>prescriptions[, purchase_year <span class="sc">:</span><span class="er">=</span> <span class="fu">year</span>(eksd)] <span class="co"># note: no `&lt;-`, the table itself changes</span></span>
-<span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a>per_person <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">as_tibble</span>(per_person) <span class="co"># back to a tibble, if you prefer</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a><span class="co"># note: no `&lt;-`, the table itself changes</span></span>
+<span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a>prescriptions[, purchase_year <span class="sc">:</span><span class="er">=</span> <span class="fu">year</span>(eksd)]</span>
+<span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-17"><a href="#cb28-17" aria-hidden="true" tabindex="-1"></a>per_person <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">as_tibble</span>(per_person) <span class="co"># back to a tibble, if you prefer</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>You do not have to choose one package for the whole project. A <code>data.table</code> is still a data frame, so <code>filter()</code>, <code>left_join()</code> and the rest keep working on it. Rewrite only the step that is slow, and leave the rest of the script as it is. <code>data.table</code> is on DST, so <code>library(data.table)</code> is all you need. It is also the package <code>heaven</code> is built on (see <a href="./packages-overview.html#heaven---danish-register-data-toolkit"><code>heaven</code> in the package overview</a>). An introduction is in <a href="https://www.epirhandbook.com/en/new_pages/data_table.html">Data Table</a> in <em>The Epidemiologist R Handbook</em>.</p>
 </div>
 </div>

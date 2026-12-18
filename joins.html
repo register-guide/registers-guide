@@ -765,50 +765,58 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Attach the outcome, date of death and emigration to the cohort ---------------</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, index_date, exposed, sex, foed_dag,</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>         <span class="fu">any_of</span>(<span class="fu">c</span>(<span class="st">"match_id"</span>, <span class="st">"crossover_date"</span>))) <span class="co"># any_of(): kept if the column exists</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>n_start <span class="ot">&lt;-</span> <span class="fu">nrow</span>(cohort)   <span class="co"># to check below that no join adds or loses rows</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># The outcome extract (Outcomes): pnr + index_date + event_date, the first event</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># after index, one row per person and index date</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>hip_fracture <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_hip_fracture.rds"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date, event_date)</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>death      <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_death.rds"</span>)      <span class="co"># pnr + death_date</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>emigration <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_emigration.rds"</span>) <span class="co"># pnr + index_date + emigration_date</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Join: all cohort members retained</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(hip_fracture, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="sc">%&gt;%</span> <span class="co"># NA = no event</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(death, <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="sc">%&gt;%</span>                         <span class="co"># NA = still alive</span></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(emigration, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>))       <span class="co"># NA = no exit after index</span></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(cohort) <span class="sc">==</span> n_start)   <span class="co"># a join that multiplied rows stops here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>         <span class="co"># any_of(): kept if the column exists</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>         <span class="fu">any_of</span>(<span class="fu">c</span>(<span class="st">"match_id"</span>, <span class="st">"crossover_date"</span>)))</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>n_start <span class="ot">&lt;-</span> <span class="fu">nrow</span>(cohort)   <span class="co"># to check below that no join adds or loses rows</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># The outcome extract (Outcomes): pnr + index_date + event_date, the first event</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># after index, one row per person and index date</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>hip_fracture <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_hip_fracture.rds"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date, event_date)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>death      <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_death.rds"</span>)      <span class="co"># pnr + death_date</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co"># pnr + index_date + emigration_date</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>emigration <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_emigration.rds"</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Join: all cohort members retained</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(hip_fracture, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="sc">%&gt;%</span> <span class="co"># NA = no event</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(death, <span class="at">by =</span> <span class="st">"pnr"</span>) <span class="sc">%&gt;%</span>                         <span class="co"># NA = still alive</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  <span class="co"># NA = no exit after index</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(emigration, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>))</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(cohort) <span class="sc">==</span> n_start)   <span class="co"># a join that multiplied rows stops here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Death is joined on <code>pnr</code> alone, and the outcome and emigration on <code>pnr</code> + <code>index_date</code> (<a href="./death-and-emigration.html#emigration">why the keys differ</a>).</p>
 </section>
 <section id="attach-covariates" class="level2">
 <h2 class="anchored" data-anchor-id="attach-covariates">Attach covariates measured at index</h2>
 <p>Sex and date of birth are already on the cohort. Socioeconomic position, the NMI (Nordic Multimorbidity Index) score, medication use, comorbidity and the latest laboratory result are measured relative to the index date, so they are joined on <code>pnr</code> + <code>index_date</code>. <code>distinct()</code> makes sure each extract has one row per key before the join: the same person can be drawn into two matched sets on the same date, and two identical rows on each side would otherwise become four.</p>
 <p>The medication and comorbidity files already have a row for every person and index date in the cohort, with <code>FALSE</code> or 0 for no fill or no diagnosis (<a href="./medication.html#index-date">Medication</a>, <a href="./comorbidity.html#the-extraction-pattern">Comorbidity</a>). So an <code>NA</code> in <code>rx_baseline</code>, a <code>dx_</code> flag or <code>charlson</code> after the join is not “no diagnosis”: the extract was made from another version of the cohort, and the page that made it has to be run again (see above). The laboratory file is different: it has a row only for people with a result in the window, so <code>NA</code> in a <code>value_</code> column means no result for that code in the window before index (<code>window_days</code>), which is missing data, not a normal value (<a href="./laboratory-results.html#baseline">Laboratory results</a>).</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>ses_data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_ses.rds"</span>) <span class="sc">%&gt;%</span>    <span class="co"># education_cat, occupation_cat, income_cat</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>nmi_data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_nmi.rds"</span>) <span class="sc">%&gt;%</span>    <span class="co"># NMI score - see nmi.qmd</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>medication_data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_medication.rds"</span>) <span class="sc">%&gt;%</span> <span class="co"># rx_baseline (fill in the year before index), first_rx_after</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>comorbidity_data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_comorbidity.rds"</span>) <span class="sc">%&gt;%</span> <span class="co"># one 0/1 dx_ flag per condition</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># education_cat, occupation_cat, income_cat</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>ses_data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_ses.rds"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>nmi_data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_nmi.rds"</span>) <span class="sc">%&gt;%</span>    <span class="co"># NMI score - see nmi.qmd</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># rx_baseline (fill in the year before index), first_rx_after</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>medication_data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_medication.rds"</span>) <span class="sc">%&gt;%</span></span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>charlson_data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_charlson.rds"</span>) <span class="sc">%&gt;%</span>    <span class="co"># Charlson score</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>lab_data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_laboratory_baseline.rds"</span>) <span class="sc">%&gt;%</span> <span class="co"># latest result per code in the window before index</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(ses_data, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(nmi_data, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(medication_data, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(comorbidity_data, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(charlson_data, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(lab_data, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>))</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(cohort) <span class="sc">==</span> n_start)   <span class="co"># a join that multiplied rows stops here</span></span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(cohort<span class="sc">$</span>charlson))          <span class="co"># 0, or the extract was made from another cohort (see above)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># one 0/1 dx_ flag per condition</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>comorbidity_data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_comorbidity.rds"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>charlson_data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_charlson.rds"</span>) <span class="sc">%&gt;%</span>    <span class="co"># Charlson score</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="co"># latest result per code in the window before index</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>lab_data <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/extract_laboratory_baseline.rds"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date, <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(ses_data, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(nmi_data, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(medication_data, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(comorbidity_data, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(charlson_data, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(lab_data, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>))</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(cohort) <span class="sc">==</span> n_start)   <span class="co"># a join that multiplied rows stops here</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="co"># 0, or the extract was made from another cohort (see above)</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(cohort<span class="sc">$</span>charlson))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="validate-your-join" class="level2">
 <h2 class="anchored" data-anchor-id="validate-your-join">Validate your join</h2>
@@ -822,11 +830,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(cohort<span class="sc">$</span>event_date)) <span class="co"># number without - expected censored?</span></span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Check 3: who did NOT match? (diagnostic - not necessarily an error)</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>missing <span class="ot">&lt;-</span> <span class="fu">anti_join</span>(cohort, hip_fracture, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="co"># cohort rows not found in hip_fracture</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(missing) <span class="co"># outcome extract: 0 if it keeps every cohort row (event_date = NA for no event), &gt; 0 if it holds only the events; covariate extract: &gt; 0 means investigate</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Check 4: did every join actually add the columns you expected?</span></span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(cohort)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co"># cohort rows not found in hip_fracture</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>missing <span class="ot">&lt;-</span> <span class="fu">anti_join</span>(cohort, hip_fracture, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>))</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co"># outcome extract: 0 if it keeps every cohort row (event_date = NA for no</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="co"># event), &gt; 0 if it holds only the events; covariate extract: &gt; 0 means</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co"># investigate</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(missing)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Check 4: did every join actually add the columns you expected?</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(cohort)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Check 3 works the same way for every extract: for death, a cohort member with no record is expected (alive, or died outside what DOD, the register of deaths, covers); for a covariate extract, a missing person is unexpected and worth investigating (<a href="./function-guide.html#anti-join"><code>anti_join()</code></a>).</p>
 </section>
 <section id="derived-variables-create-new-columns" class="level2">
@@ -868,37 +880,41 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>The outcome counts only up to the end of follow-up</strong> (<code>event_date &lt;= censor_date</code>), so a diagnosis recorded after the person emigrated does not count.</li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate follow-up time, end of follow-up and event variable ----------------</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>study_end <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">"2022-12-31"</span>) <span class="co"># your study end ("yyyy-mm-dd"); if you matched, STUDY_</span><span class="re">END</span><span class="co"> from Comparison cohort</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># End of follow-up = the earliest of the event and every censoring reason</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">censor_date =</span> <span class="fu">pmin</span>(</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>      event_date,</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>      death_date,</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>      emigration_date,</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>      crossover_date, <span class="co"># comparison person becomes exposed (NA for everyone else).</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>                      <span class="co"># No crossover_date column (no comparison group)? Delete this</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>                      <span class="co"># line, or the block stops with "object 'crossover_date' not found"</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>      study_end,</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>      <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Follow-up time in days (Cox) and in years (rates, Poisson)</span></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">time_days =</span> <span class="fu">as.numeric</span>(censor_date <span class="sc">-</span> index_date),</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">followup_years =</span> time_days <span class="sc">/</span> <span class="fl">365.25</span>,</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Outcome variable: 1 = outcome on or before the end of follow-up, 0 = censored</span></span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">outcome =</span> <span class="fu">as.integer</span>(<span class="sc">!</span><span class="fu">is.na</span>(event_date) <span class="sc">&amp;</span> event_date <span class="sc">&lt;=</span> censor_date)</span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(time_days <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="co"># drop zero/negative follow-up (see below)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># your study end ("yyyy-mm-dd"); if you matched, STUDY_</span><span class="re">END</span><span class="co"> from Comparison</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># cohort</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>study_end <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">"2022-12-31"</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># End of follow-up = the earliest of the event and every censoring reason</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">censor_date =</span> <span class="fu">pmin</span>(</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>      event_date,</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>      death_date,</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>      emigration_date,</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>      <span class="co"># comparison person becomes exposed (NA for everyone else). No</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>      <span class="co"># crossover_date column (no comparison group)? Delete this line, or the</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>      <span class="co"># block stops with "object 'crossover_date' not found"</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>      crossover_date,</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>      study_end,</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>      <span class="at">na.rm =</span> <span class="cn">TRUE</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Follow-up time in days (Cox) and in years (rates, Poisson)</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">time_days =</span> <span class="fu">as.numeric</span>(censor_date <span class="sc">-</span> index_date),</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">followup_years =</span> time_days <span class="sc">/</span> <span class="fl">365.25</span>,</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Outcome variable: 1 = outcome on or before the end of follow-up, 0 = censored</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">outcome =</span> <span class="fu">as.integer</span>(<span class="sc">!</span><span class="fu">is.na</span>(event_date) <span class="sc">&amp;</span> event_date <span class="sc">&lt;=</span> censor_date)</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(time_days <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="co"># drop zero/negative follow-up (see below)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Crossover.</strong> A comparison person who later becomes exposed stops being a comparison person on that day, so follow-up is censored at <code>crossover_date</code> (made in <a href="./comparison-cohort.html">Comparison cohort</a>, <code>NA</code> for the exposed and for comparison persons who never become exposed). Without that line, time after their own exposure is counted as unexposed time. If your cohort has no <code>crossover_date</code> column (no comparison group, or one that can never become exposed), leave the line out. The alternative to censoring is to let the person <strong>switch group</strong> at crossover and contribute exposed time from then on. That needs start/stop data with several rows per person; <a href="./time-varying.html#exposure-during-follow-up">Time-varying variables</a> builds them with <code>tmerge()</code>.</p>
 <p><strong>Zero or negative follow-up.</strong> The outcome and emigration dates are taken only <em>after</em> index when they are extracted, and both are joined on <code>pnr</code> + <code>index_date</code>, so they cannot give <code>time_days &lt;= 0</code>. A death date on or before the index date can, and so can an index date after <code>study_end</code>. Such a person was never at risk, and zero or negative time breaks the analysis (a Poisson model with <code>offset(log(time))</code> stops with an error on <code>log(0)</code>; <code>survival::coxph()</code> runs without a warning, tested with R 4.5 and survival 3.8, and gives a wrong answer), so the <code>filter()</code> above drops them. Count how many, and look at a death on or before index: it points to a problem in the cohort or the death register.</p>
 <p>The <code>filter()</code> does not catch prevalent cases. A person who had the outcome before index stays in the cohort, and if they have a later contact with the same code (a check-up, say), it counts as a new event soon after index. Prevalent cases are removed earlier: for the exposed in <a href="./build-study-population.html">Build your study population</a>, for comparison persons on <a href="./comparison-cohort.html">Comparison cohort</a>, which draws only people who are outcome-free on the index date. Check by counting the people in the cohort with an outcome code on or before index in LPR.</p>
 <section id="death-as-outcome" class="level3">
 <h3 class="anchored" data-anchor-id="death-as-outcome">Death as the outcome</h3>
 <p>If you study death from any cause, there is no outcome extract: the death date is the event date. Leave out the lines that read and join <code>extract_hip_fracture.rds</code> in <a href="#death-emigration">Attach the outcome, date of death and emigration</a>, run checks 2 and 3 in <a href="#validate-your-join">Validate your join</a> on <code>death_date</code> and <code>death</code> instead, and put this line just before the follow-up block above, which stays as it is:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">event_date =</span> death_date) <span class="co"># the event is the death itself</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r fragment code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># the event is the death itself</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">event_date =</span> death_date)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>outcome</code> is then 1 for a person who died during follow-up, and the three-value status below is not needed: death is no longer a competing event. Follow-up ends at death, emigration, crossover or the end of the study, whichever comes first, so:</p>
 <ul>
 <li><strong>A death after emigration does not count.</strong> It lies after the date follow-up ended, so the person is censored at emigration.</li>
@@ -913,11 +929,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="co"># status_code: which date "won" the pmin() above?</span></span>
 <span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">status_code =</span> <span class="fu">case_when</span>(</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>      <span class="sc">!</span><span class="fu">is.na</span>(event_date) <span class="sc">&amp;</span> event_date <span class="sc">&lt;=</span> censor_date <span class="sc">~</span> <span class="dv">1</span>, <span class="co"># outcome first (also on a tie with death)</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>      <span class="sc">!</span><span class="fu">is.na</span>(death_date) <span class="sc">&amp;</span> death_date <span class="sc">&lt;=</span> censor_date <span class="sc">~</span> <span class="dv">2</span>, <span class="co"># death first (competing risk)</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="dv">0</span> <span class="co"># otherwise censored (emigration, crossover or study end)</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>      <span class="co"># outcome first (also on a tie with death)</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>      <span class="sc">!</span><span class="fu">is.na</span>(event_date) <span class="sc">&amp;</span> event_date <span class="sc">&lt;=</span> censor_date <span class="sc">~</span> <span class="dv">1</span>,</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>      <span class="co"># death first (competing risk)</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>      <span class="sc">!</span><span class="fu">is.na</span>(death_date) <span class="sc">&amp;</span> death_date <span class="sc">&lt;=</span> censor_date <span class="sc">~</span> <span class="dv">2</span>,</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="dv">0</span> <span class="co"># otherwise censored (emigration, crossover or study end)</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 </section>
 <section id="assemble-the-final-analysis-dataset" class="level2">
@@ -933,24 +951,29 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    followup_years,</span>
 <span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    outcome,</span>
 <span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">any_of</span>(<span class="st">"status_code"</span>), <span class="co"># only if you built the competing-risks status above</span></span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    death_date,      <span class="co"># kept for pages that need their own end date (Healthcare costs)</span></span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    emigration_date,</span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    age, <span class="co"># from Derived variables above</span></span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    sex,</span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    nmi, <span class="co"># nmi and the three _cat columns: from Attach covariates above</span></span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    occupation_cat,</span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    education_cat,</span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    income_cat,</span>
-<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    rx_baseline, <span class="co"># rx_baseline, the dx_ flags and charlson: from Attach covariates above</span></span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">starts_with</span>(<span class="st">"dx_"</span>),</span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    charlson,</span>
-<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">starts_with</span>(<span class="st">"value_"</span>), <span class="co"># latest laboratory result per code (Attach covariates above), text until you convert it</span></span>
-<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">any_of</span>(<span class="st">"match_id"</span>) <span class="co"># the matched set, if you matched (Time to event: strata(match_id))</span></span>
-<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(cohort_final, <span class="st">"path/to/analysis.rds"</span>) <span class="co"># save the final dataset</span></span>
-<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(cohort_final)   <span class="co"># n_start minus the rows dropped for zero follow-up</span></span>
-<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(cohort_final)  <span class="co"># every column the analysis needs, and nothing else</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># kept for pages that need their own end date (Healthcare costs)</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    death_date,</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    emigration_date,</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    age, <span class="co"># from Derived variables above</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    sex,</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    nmi, <span class="co"># nmi and the three _cat columns: from Attach covariates above</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    occupation_cat,</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    education_cat,</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    income_cat,</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># rx_baseline, the dx_ flags and charlson: from Attach covariates above</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    rx_baseline,</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">starts_with</span>(<span class="st">"dx_"</span>),</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    charlson,</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>    <span class="co"># latest laboratory result per code (Attach covariates above), text until</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>    <span class="co"># you convert it</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">starts_with</span>(<span class="st">"value_"</span>),</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    <span class="co"># the matched set, if you matched (Time to event: strata(match_id))</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">any_of</span>(<span class="st">"match_id"</span>)</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(cohort_final, <span class="st">"path/to/analysis.rds"</span>) <span class="co"># save the final dataset</span></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(cohort_final)   <span class="co"># n_start minus the rows dropped for zero follow-up</span></span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(cohort_final)  <span class="co"># every column the analysis needs, and nothing else</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="next-steps" class="level2">
 <h2 class="anchored" data-anchor-id="next-steps">Next steps</h2>

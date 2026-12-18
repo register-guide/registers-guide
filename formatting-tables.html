@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-17">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="Load DST’s SAS format files from E:/Formater/ in R and join them on to turn codes into labels: municipality names, SOCIO13 employment and HFAUDD education.">
 
 <title>DST format tables: translate codes to text – Register Guide</title>
@@ -678,7 +678,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 17, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -856,8 +856,10 @@ Disced/                  ← education, SAS format catalog (see note)
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="dv">2020</span>) <span class="sc">%&gt;%</span> <span class="co"># only the rows you need (your cohort, your years)</span></span>
 <span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, year, kom) <span class="sc">%&gt;%</span> <span class="co"># only the columns you use</span></span>
 <span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span> <span class="co"># into R before joining with the SAS file</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">kom =</span> <span class="fu">as.character</span>(kom)) <span class="sc">%&gt;%</span> <span class="co"># c_ file: START is character, kom is often numeric</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(mun_table, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"kom"</span> <span class="ot">=</span> <span class="st">"START"</span>)) <span class="co"># attach municipality name via the kom code</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="co"># c_ file: START is character, kom is often numeric</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">kom =</span> <span class="fu">as.character</span>(kom)) <span class="sc">%&gt;%</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="co"># attach municipality name via the kom code</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(mun_table, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"kom"</span> <span class="ot">=</span> <span class="st">"START"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="socio13-labels" class="level3">
 <h3 class="anchored" data-anchor-id="socio13-labels">Employment status (socio13)</h3>
@@ -1082,22 +1084,27 @@ Disced/                  ← education, SAS format catalog (see note)
 <span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Then read the newest completed-education, main-area, level 1 -&gt; 5 file in</span></span>
 <span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="co"># the type that matches hfaudd (c_ for character, n_ for numeric), code only.</span></span>
 <span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="co"># The filename below is the pattern to look for, not a confirmed name.</span></span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>udda_level <span class="ot">&lt;-</span> <span class="fu">read_sas</span>(<span class="fu">paste0</span>(fmt_root, <span class="st">"Disced/c_audd2023_hoved_l1l5_k.sas7bdat"</span>)) <span class="co"># (example) EDIT to the newest file</span></span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(udda_level) <span class="co"># find the START column and the label column</span></span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(udda_level)</span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>udda_level <span class="ot">&lt;-</span> udda_level <span class="sc">%&gt;%</span></span>
-<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">START =</span> <span class="fu">str_pad</span>(<span class="fu">trimws</span>(<span class="fu">as.character</span>(START)), <span class="at">width =</span> <span class="dv">4</span>, <span class="at">pad =</span> <span class="st">"0"</span>)) <span class="co"># same form as hfaudd below; trimws() drops SAS padding</span></span>
-<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Join it on, then check how many found no match</span></span>
-<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>udda_with_level <span class="ot">&lt;-</span> udda <span class="sc">%&gt;%</span></span>
-<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, year, hfaudd) <span class="sc">%&gt;%</span> <span class="co"># only the columns you use; filter to your cohort and years too</span></span>
-<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span> <span class="co"># into R before joining with the SAS file</span></span>
-<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">hfaudd =</span> <span class="fu">str_pad</span>(<span class="fu">as.character</span>(hfaudd), <span class="at">width =</span> <span class="dv">4</span>, <span class="at">pad =</span> <span class="st">"0"</span>)) <span class="sc">%&gt;%</span> <span class="co"># four-character text with leading zeros, as in the c_ file (NA stays NA)</span></span>
-<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(udda_level, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"hfaudd"</span> <span class="ot">=</span> <span class="st">"START"</span>))</span>
-<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>label_col <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(<span class="fu">names</span>(udda_level), <span class="st">"START"</span>)[<span class="dv">1</span>] <span class="co"># the column the join adds; check it against names() above</span></span>
-<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>udda_with_level <span class="sc">%&gt;%</span> <span class="fu">summarise</span>(<span class="at">unmatched =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(.data[[label_col]])), <span class="at">total =</span> <span class="fu">n</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="co"># (example) EDIT to the newest file</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>udda_level <span class="ot">&lt;-</span> <span class="fu">read_sas</span>(<span class="fu">paste0</span>(fmt_root, <span class="st">"Disced/c_audd2023_hoved_l1l5_k.sas7bdat"</span>))</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(udda_level) <span class="co"># find the START column and the label column</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(udda_level)</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>udda_level <span class="ot">&lt;-</span> udda_level <span class="sc">%&gt;%</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>  <span class="co"># same form as hfaudd below; trimws() drops SAS padding</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">START =</span> <span class="fu">str_pad</span>(<span class="fu">trimws</span>(<span class="fu">as.character</span>(START)), <span class="at">width =</span> <span class="dv">4</span>, <span class="at">pad =</span> <span class="st">"0"</span>))</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Join it on, then check how many found no match</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>udda_with_level <span class="ot">&lt;-</span> udda <span class="sc">%&gt;%</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>  <span class="co"># only the columns you use; filter to your cohort and years too</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, year, hfaudd) <span class="sc">%&gt;%</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span> <span class="co"># into R before joining with the SAS file</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>  <span class="co"># four-character text with leading zeros, as in the c_ file (NA stays NA)</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">hfaudd =</span> <span class="fu">str_pad</span>(<span class="fu">as.character</span>(hfaudd), <span class="at">width =</span> <span class="dv">4</span>, <span class="at">pad =</span> <span class="st">"0"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(udda_level, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"hfaudd"</span> <span class="ot">=</span> <span class="st">"START"</span>))</span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a><span class="co"># the column the join adds; check it against names() above</span></span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>label_col <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(<span class="fu">names</span>(udda_level), <span class="st">"START"</span>)[<span class="dv">1</span>]</span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>udda_with_level <span class="sc">%&gt;%</span> <span class="fu">summarise</span>(<span class="at">unmatched =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(.data[[label_col]])), <span class="at">total =</span> <span class="fu">n</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-simple callout-warning">
 <div class="callout-body d-flex">
 <div class="callout-icon-container">
@@ -1125,8 +1132,9 @@ Disced/                  ← education, SAS format catalog (see note)
 <li>Use <code>list.files()</code> on the subfolder, and expect several files per format (<code>c_</code>/<code>n_</code> times <code>_k</code>/<code>_t</code>/<code>_kt</code>)</li>
 <li>Load the table and look at the columns with <code>names()</code> and <code>head()</code></li>
 </ol>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r dst-only code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(mun_table) <span class="co"># see what the columns are called - find START and the label column</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(mun_table) <span class="co"># see the first rows and understand the structure</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r dst-only code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># see what the columns are called - find START and the label column</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(mun_table)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(mun_table) <span class="co"># see the first rows and understand the structure</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="see-also" class="level2">
 <h2 class="anchored" data-anchor-id="see-also">See also</h2>

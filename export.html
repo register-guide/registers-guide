@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="What may leave Statistics Denmark (DST): aggregated tables, figures and model results. The small-cell rule (3 or 5), hidden-cell back-calculation, how the upload works and a checklist.">
 
 <title>Output control and export of results from DST – Register Guide</title>
@@ -671,7 +671,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -828,11 +828,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="missing-values-na-are-cells-too">Missing values (NA) are cells too</h2>
 <p>A count of missing values is a cell like any other. If 1 to 4 people are missing on a variable, that count may not be repatriated. Merge it into another category, or hide it the way you hide any other small cell (and check that it cannot be worked out from the total). If neither fits, ask a more experienced user who has access to the same project.</p>
 <p>Make a quick overview of missing values, so you see the small cells immediately instead of adding figures up in your head:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/analysis.rds"</span>) <span class="co"># the analysis dataset (Join extracts and define follow-up)</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(df)) <span class="co"># number of NAs per column, over the whole dataset - spot any 1-4 at a glance</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(df<span class="sc">$</span>sex, df<span class="sc">$</span>exposure, <span class="at">useNA =</span> <span class="st">"always"</span>) <span class="co"># per group, as in the table you export; NA as its own row</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(df<span class="sc">$</span>income_cat, df<span class="sc">$</span>exposure) <span class="co"># a column coded with a "Missing" category has no NA: check that row</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># the analysis dataset (Join extracts and define follow-up)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/analysis.rds"</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># number of NAs per column, over the whole dataset - spot any 1-4 at a glance</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(df))</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># per group, as in the table you export; NA as its own row</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(df<span class="sc">$</span>sex, df<span class="sc">$</span>exposure, <span class="at">useNA =</span> <span class="st">"always"</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># a column coded with a "Missing" category has no NA: check that row</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(df<span class="sc">$</span>income_cat, df<span class="sc">$</span>exposure)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The count that leaves DST is the one per group, so a whole-dataset count of 40 can hide a 3 in one column of your table. <code>table()</code> hides NA by default; <code>useNA = "always"</code> shows the NA row. See <a href="./inspect-data.html#the-values">Inspect your data: <code>table()</code> hides NA</a>. The socioeconomic recipes code missing values as a “Missing” category, not <code>NA</code>, so for those columns the “Missing” row is the cell to check.</p>
 </section>
 <section id="how-it-works" class="level2">

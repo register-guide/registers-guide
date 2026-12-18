@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-17">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="How the Danish National Patient Register (LPR) is built: LPR2 vs LPR3 from 2019, the D-prefix on ICD codes, the diagnosis types, and patient type.">
 
 <title>LPR: Danish National Patient Register – Register Guide</title>
@@ -693,7 +693,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 17, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -1008,8 +1008,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>         d_uddto <span class="sc">&lt;=</span> <span class="fu">as.Date</span>(<span class="st">"1994-12-31"</span>)) <span class="sc">%&gt;%</span> <span class="co"># discharged in 1994</span></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(recnum) <span class="sc">%&gt;%</span></span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(lpr_diag, <span class="at">by =</span> <span class="st">"recnum"</span>) <span class="sc">%&gt;%</span> <span class="co"># your lpr_diag extract: the codes</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">starts_with_d =</span> <span class="fu">grepl</span>(<span class="st">"^D"</span>, c_diag)) <span class="sc">%&gt;%</span> <span class="co"># ICD-10 in LPR starts with D, ICD-8 never does</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(starts_with_d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ICD-10 in LPR starts with D, ICD-8 never does</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">starts_with_d =</span> <span class="fu">grepl</span>(<span class="st">"^D"</span>, c_diag)) <span class="sc">%&gt;%</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(starts_with_d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>If the 1994 switch holds, every row is <code>TRUE</code>. If you find ICD-8 codes in 1994, or know the answer for certain, please tell us through the feedback box on this page.</p>
 </div>
 </div>
@@ -1120,13 +1121,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>lpr2_type <span class="ot">&lt;-</span> lpr_adm <span class="sc">%&gt;%</span> <span class="co"># your lpr_adm extract</span></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">patienttype =</span> <span class="fu">case_when</span>(</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>      c_pattype <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"0"</span>, <span class="st">"1"</span>) <span class="sc">~</span> <span class="st">"inpatient"</span>, <span class="co"># "0" full/admitted, "1" part-day</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>      c_pattype <span class="sc">==</span> <span class="st">"3"</span> <span class="sc">~</span> <span class="st">"emergency"</span>, <span class="co"># explicit ER, discontinued in 2014</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>      c_pattype <span class="sc">==</span> <span class="st">"2"</span> <span class="sc">&amp;</span> c_indm <span class="sc">==</span> <span class="st">"1"</span> <span class="sc">~</span> <span class="st">"emergency"</span>, <span class="co"># from 2014: "3" became "2" + acute</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>      c_pattype <span class="sc">==</span> <span class="st">"2"</span> <span class="sc">~</span> <span class="st">"outpatient"</span>,</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="cn">NA_character_</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>      <span class="co"># "0" full/admitted, "1" part-day</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>      c_pattype <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"0"</span>, <span class="st">"1"</span>) <span class="sc">~</span> <span class="st">"inpatient"</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>      c_pattype <span class="sc">==</span> <span class="st">"3"</span> <span class="sc">~</span> <span class="st">"emergency"</span>, <span class="co"># explicit ER, discontinued in 2014</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>      <span class="co"># from 2014: "3" became "2" + acute</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>      c_pattype <span class="sc">==</span> <span class="st">"2"</span> <span class="sc">&amp;</span> c_indm <span class="sc">==</span> <span class="st">"1"</span> <span class="sc">~</span> <span class="st">"emergency"</span>,</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>      c_pattype <span class="sc">==</span> <span class="st">"2"</span> <span class="sc">~</span> <span class="st">"outpatient"</span>,</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="cn">NA_character_</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="patienttype-lpr3" class="level3">
 <h3 class="anchored" data-anchor-id="patienttype-lpr3">Patient type in LPR3: the hospital stay (<code>lpr_a_sghophold</code>)</h3>
@@ -1159,19 +1162,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Without the stay table you can approximate patient type from the contact’s duration and priority. The <code>kont_type</code> code <code>ALCA00</code> means physical attendance (not admission): the patient came in, whether for an outpatient visit or an admission. The other contact types are <code>ALCA01</code> home or outreach visit, <code>ALCA03</code> virtual contact, <code>ALCA10</code> death and <code>ALCA20</code> a pseudo-contact for reporting diagnoses only (Sundhedsdatastyrelsen, <a href="https://www.digitalsundheddanmark.dk/assets-dsd/media/rnbj0tsm/bilag1_model_og_regler_v51.pdf">LPR reporting guide, Bilag 1</a>). The <code>prioritet</code> (priority) code <code>ATA1</code> means acute. <a href="https://osf.io/zhfyp/overview">The Plana-Ripoll group’s code on OSF (Open Science Framework)</a>, which this rule is adapted from, also requires the responsible unit to be an emergency room. DST’s <code>lpr_a_kontakt</code> and <code>lpr_a_kontaktlokation</code> have no column for the type of unit, so the rule below leaves that condition out: an acute contact shorter than 8 hours is the closest you get to an emergency-room visit:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># filter, mutate, case_when</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>lpr3_type <span class="ot">&lt;-</span> lpr3_k <span class="sc">%&gt;%</span> <span class="co"># your lpr_a_kontakt extract, already fetched into R with collect() - datetime arithmetic is not reliable on a lazy table</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(kont_type <span class="sc">==</span> <span class="st">"ALCA00"</span>) <span class="sc">%&gt;%</span> <span class="co"># physical attendances only; drops home visits, virtual, death and diagnosis-only contacts</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">duration_hours =</span> <span class="fu">as.numeric</span>(</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>      <span class="fu">difftime</span>(kont_sluttidspunkt, kont_starttidspunkt, <span class="at">units =</span> <span class="st">"hours"</span>) <span class="co"># verify the end-time column name</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">patienttype =</span> <span class="fu">case_when</span>(</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>      <span class="fu">is.na</span>(duration_hours) <span class="sc">~</span> <span class="cn">NA_character_</span>, <span class="co"># contact not ended: duration unknown</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>      duration_hours <span class="sc">&gt;=</span> <span class="dv">8</span> <span class="sc">~</span> <span class="st">"inpatient"</span>, <span class="co"># &gt;= 8 hours ~ admission</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>      prioritet <span class="sc">==</span> <span class="st">"ATA1"</span> <span class="sc">~</span> <span class="st">"emergency"</span>, <span class="co"># acute and shorter than 8 hours</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">"outpatient"</span></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># your lpr_a_kontakt extract, already fetched into R with collect() - datetime</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># arithmetic is not reliable on a lazy table</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>lpr3_type <span class="ot">&lt;-</span> lpr3_k <span class="sc">%&gt;%</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># physical attendances only; drops home visits, virtual, death and</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># diagnosis-only contacts</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(kont_type <span class="sc">==</span> <span class="st">"ALCA00"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">duration_hours =</span> <span class="fu">as.numeric</span>(</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>      <span class="co"># verify the end-time column name</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">difftime</span>(kont_sluttidspunkt, kont_starttidspunkt, <span class="at">units =</span> <span class="st">"hours"</span>)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">patienttype =</span> <span class="fu">case_when</span>(</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>      <span class="co"># contact not ended: duration unknown</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>      <span class="fu">is.na</span>(duration_hours) <span class="sc">~</span> <span class="cn">NA_character_</span>,</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>      duration_hours <span class="sc">&gt;=</span> <span class="dv">8</span> <span class="sc">~</span> <span class="st">"inpatient"</span>, <span class="co"># &gt;= 8 hours ~ admission</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>      prioritet <span class="sc">==</span> <span class="st">"ATA1"</span> <span class="sc">~</span> <span class="st">"emergency"</span>, <span class="co"># acute and shorter than 8 hours</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">"outpatient"</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>The 8-hour cut-off is a heuristic, not an official definition.</strong> It is applied to one contact, and one admission can span several contacts, so it can label part of an admission as a short visit. DST’s hospital statistics split stays (not contacts) at 12 hours (<a href="https://www.dst.dk/da/Statistik/dokumentation/statistikdokumentation/sygehusbenyttelse/statistisk-behandling">DST, documentation of the hospital utilisation statistics</a>). Pick a threshold, write it in your methods, and clarify it with your data manager.</p>
 </div>
 </div>
@@ -1225,10 +1234,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>all_dx <span class="sc">%&gt;%</span></span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># not `year`: that name belongs to the parquet partition column, and</span></span>
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># assigning to it would overwrite it</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">contact_year =</span> lubridate<span class="sc">::</span><span class="fu">year</span>(date_contact)) <span class="sc">%&gt;%</span> <span class="co"># date_contact from your extract</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(contact_year) <span class="sc">%&gt;%</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(contact_year)</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co"># plot n against contact_year and look for a jump around 2019-2020</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># date_contact from your extract</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">contact_year =</span> lubridate<span class="sc">::</span><span class="fu">year</span>(date_contact)) <span class="sc">%&gt;%</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(contact_year) <span class="sc">%&gt;%</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(contact_year)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co"># plot n against contact_year and look for a jump around 2019-2020</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Most diagnoses show the spike. A few are stable across the transition (type 1 diabetes, for example) and make a useful sanity check: if even a stable diagnosis jumps in your data, something else is wrong.</p>
 <p>For inspiration and for evaluating diagnostic stability across the transition, see <a href="https://github.com/Aarhus-Psychiatry-Research/diagnostic-stability-lpr2-lpr3">Aarhus-Psychiatry-Research/diagnostic-stability-lpr2-lpr3</a> (methodological inspiration, not code for reuse).</p>
 </section>

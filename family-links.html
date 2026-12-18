@@ -919,18 +919,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">case_when</span>(</span>
 <span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    code <span class="sc">%in%</span> <span class="dv">21</span><span class="sc">:</span><span class="dv">23</span> <span class="sc">~</span> <span class="st">"presumed biological"</span>,</span>
 <span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    code <span class="sc">%in%</span> <span class="dv">11</span><span class="sc">:</span><span class="dv">18</span> <span class="sc">~</span> <span class="st">"presumed non-biological"</span>,</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    code <span class="sc">==</span> <span class="dv">35</span>      <span class="sc">~</span> <span class="st">"adopted, born abroad or before 1973"</span>, <span class="co"># DST groups 35 under 30-39, but it marks an adoption</span></span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    code <span class="sc">==</span> <span class="dv">0</span>       <span class="sc">~</span> <span class="st">"no parent"</span>,</span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">.default        =</span> <span class="st">"unknown"</span>   <span class="co"># 31-33, 39, 99 (2019-2023) and missing;</span></span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>                                  <span class="co"># for fathers, probably most children born before 1991</span></span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>ftbarn <span class="ot">&lt;-</span> ftbarn <span class="sc">%&gt;%</span></span>
-<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">mother_relation =</span> <span class="fu">foed_adop_group</span>(mor_foed_adop),</span>
-<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">father_relation =</span> <span class="fu">foed_adop_group</span>(far_foed_adop)</span>
-<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># DST groups 35 under 30-39, but it marks an adoption</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    code <span class="sc">==</span> <span class="dv">35</span>      <span class="sc">~</span> <span class="st">"adopted, born abroad or before 1973"</span>,</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    code <span class="sc">==</span> <span class="dv">0</span>       <span class="sc">~</span> <span class="st">"no parent"</span>,</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">.default        =</span> <span class="st">"unknown"</span>   <span class="co"># 31-33, 39, 99 (2019-2023) and missing;</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>                                  <span class="co"># for fathers, probably most children born before 1991</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>ftbarn <span class="ot">&lt;-</span> ftbarn <span class="sc">%&gt;%</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">mother_relation =</span> <span class="fu">foed_adop_group</span>(mor_foed_adop),</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">father_relation =</span> <span class="fu">foed_adop_group</span>(far_foed_adop)</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>State in your methods that the group is <em>presumed</em> biological, and how many children were “unknown”. If your cohort has children born before 1991, their fathers are “unknown” because of DST’s rule, not because of an adoption, so say how you treat them.</p>
 </section>
 <section id="siblings" class="level2">

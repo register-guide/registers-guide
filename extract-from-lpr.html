@@ -753,9 +753,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fastreg) <span class="co"># read_register - read a register by name</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>cohort      <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>) <span class="co"># your cohort: pnr + index_date</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>cohort_pnrs <span class="ot">&lt;-</span> <span class="fu">unique</span>(cohort<span class="sc">$</span>pnr)</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>CODES_REGEX <span class="ot">&lt;-</span> <span class="st">"^DE1[0-4]"</span>   <span class="co"># diabetes mellitus (E10-E14) - with D-prefix</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># your cohort: pnr + index_date</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>cohort      <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>cohort_pnrs <span class="ot">&lt;-</span> <span class="fu">unique</span>(cohort<span class="sc">$</span>pnr)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>CODES_REGEX <span class="ot">&lt;-</span> <span class="st">"^DE1[0-4]"</span>   <span class="co"># diabetes mellitus (E10-E14) - with D-prefix</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Codes before 1994 are ICD-8.</strong> LPR2 starts in 1977, but these recipes match ICD-10 only: an ICD-8 code has no D-prefix, so <code>^DE1[0-4]</code> never matches it. If your lookback or follow-up reaches before 1994, you need an ICD-8 code list as well (<a href="./understand-lpr.html#icd8">why</a>). The <a href="#reusable-function">function below</a> takes it in <code>icd8_codes</code>. Step 1 and the function give ICD-8 rows <code>icd3 = NA</code>, since they have no ICD-10 code, so match them on <code>c_diag</code> with your ICD-8 list, not on <code>icd3</code>.</p>
 <section id="step-1-lpr2-somatic" class="level3">
 <h3 class="anchored" data-anchor-id="step-1-lpr2-somatic">Step 1: LPR2 somatic</h3>
@@ -764,21 +765,29 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>lpr_diag <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_diag"</span>)</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>lpr2_dm <span class="ot">&lt;-</span> lpr_adm <span class="sc">%&gt;%</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort_pnrs), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span>   <span class="co"># ONLY your cohort. OMIT this line if you want the WHOLE population</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># d_inddto is RENAMED to date_contact (see below); c_pattype and d_uddto</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># are kept for the sensitivity analyses in step 4. any_of(): not every</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="co"># delivery has c_pattype (Understand LPR, Patient type)</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, recnum, <span class="fu">any_of</span>(<span class="st">"c_pattype"</span>), <span class="at">date_contact =</span> d_inddto, <span class="at">date_end =</span> d_uddto) <span class="sc">%&gt;%</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    lpr_diag <span class="sc">%&gt;%</span>                                    <span class="co"># diagnosis register: has recnum + ICD code, but neither pnr nor date</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">c_diagtype =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>)),   <span class="co"># A + B = action/secondary diagnoses; add "G" if you also want underlying conditions</span></span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>                <span class="at">by =</span> <span class="st">"c_diagtype"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(<span class="fu">grepl</span>(CODES_REGEX, c_diag)) <span class="sc">%&gt;%</span>        <span class="co"># keep only your codes - filter BEFORE collect (D-prefix in the regex)</span></span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(recnum, c_diag, c_diagtype),</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"recnum"</span>                                   <span class="co"># recnum = the key linking contact and diagnosis in LPR2</span></span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span>                                      <span class="co"># ONLY here is data pulled into RAM (everything above runs in the database)</span></span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">icd3 =</span> <span class="fu">if_else</span>(<span class="fu">grepl</span>(<span class="st">"^D"</span>, c_diag), <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>), <span class="cn">NA_character_</span>)) <span class="co"># strip the D-prefix: "DE11" -&gt; "E11"; NA for ICD-8 (no D)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ONLY your cohort. OMIT this line if you want the WHOLE population</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort_pnrs), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># d_inddto is RENAMED to date_contact (see below); c_pattype and d_uddto</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="co"># are kept for the sensitivity analyses in step 4. any_of(): not every</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="co"># delivery has c_pattype (Understand LPR, Patient type)</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, recnum, <span class="fu">any_of</span>(<span class="st">"c_pattype"</span>), <span class="at">date_contact =</span> d_inddto, <span class="at">date_end =</span> d_uddto) <span class="sc">%&gt;%</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># diagnosis register: has recnum + ICD code, but neither pnr nor date</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    lpr_diag <span class="sc">%&gt;%</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>      <span class="co"># A + B = action/secondary diagnoses; add "G" if you also want underlying</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>      <span class="co"># conditions</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>      <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">c_diagtype =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>)),</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>                <span class="at">by =</span> <span class="st">"c_diagtype"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>      <span class="co"># keep only your codes - filter BEFORE collect (D-prefix in the regex)</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(<span class="fu">grepl</span>(CODES_REGEX, c_diag)) <span class="sc">%&gt;%</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(recnum, c_diag, c_diagtype),</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="co"># recnum = the key linking contact and diagnosis in LPR2</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"recnum"</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ONLY here is data pulled into RAM (everything above runs in the database)</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>  <span class="co"># strip the D-prefix: "DE11" -&gt; "E11"; NA for ICD-8 (no D)</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">icd3 =</span> <span class="fu">if_else</span>(<span class="fu">grepl</span>(<span class="st">"^D"</span>, c_diag), <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>), <span class="cn">NA_character_</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <section id="step-1-open-contacts" class="level4">
 <h4 class="anchored" data-anchor-id="step-1-open-contacts">LPR2 contacts that never closed</h4>
 <p><code>uaf_adm</code> + <code>uaf_diag</code>. A contact that was never closed, for example one still open after the switch to LPR3, is not in <code>lpr_adm</code> at all, only in the open-contact tables (<a href="./understand-lpr.html#lpr2-open-contacts">why</a>). Same shape as above, with one addition: read only the <strong>last year</strong> of the open tables, because a contact that is open for several years is in each of them.</p>
@@ -786,27 +795,30 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>uaf_adm  <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"uaf_adm"</span>)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>uaf_diag <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"uaf_diag"</span>)</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>uaf_last_year <span class="ot">&lt;-</span> uaf_adm <span class="sc">%&gt;%</span>                        <span class="co"># the last year of the open tables (2019 in DST's files)</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">last_year =</span> <span class="fu">max</span>(year, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(last_year)</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>lpr2_open_dm <span class="ot">&lt;-</span> uaf_adm <span class="sc">%&gt;%</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="sc">!!</span>uaf_last_year) <span class="sc">%&gt;%</span>               <span class="co"># ONLY the last year: the contacts still open when DST took its copy</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort_pnrs), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="co"># d_inddto = the date the contact started; d_uddto is empty, the contact</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="co"># has not ended</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, recnum, <span class="fu">any_of</span>(<span class="st">"c_pattype"</span>), <span class="at">date_contact =</span> d_inddto, <span class="at">date_end =</span> d_uddto) <span class="sc">%&gt;%</span></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    uaf_diag <span class="sc">%&gt;%</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(year <span class="sc">==</span> <span class="sc">!!</span>uaf_last_year,               <span class="co"># the same year on the diagnosis table</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>             <span class="fu">grepl</span>(CODES_REGEX, c_diag)) <span class="sc">%&gt;%</span></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>      <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">c_diagtype =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>)), <span class="at">by =</span> <span class="st">"c_diagtype"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(recnum, c_diag, c_diagtype),</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"recnum"</span></span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">icd3 =</span> <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># the last year of the open tables (2019 in DST's files)</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>uaf_last_year <span class="ot">&lt;-</span> uaf_adm <span class="sc">%&gt;%</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">last_year =</span> <span class="fu">max</span>(year, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(last_year)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>lpr2_open_dm <span class="ot">&lt;-</span> uaf_adm <span class="sc">%&gt;%</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ONLY the last year: the contacts still open when DST took its copy</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">==</span> <span class="sc">!!</span>uaf_last_year) <span class="sc">%&gt;%</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort_pnrs), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="co"># d_inddto = the date the contact started; d_uddto is empty, the contact</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="co"># has not ended</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, recnum, <span class="fu">any_of</span>(<span class="st">"c_pattype"</span>), <span class="at">date_contact =</span> d_inddto, <span class="at">date_end =</span> d_uddto) <span class="sc">%&gt;%</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    uaf_diag <span class="sc">%&gt;%</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>      <span class="co"># the same year on the diagnosis table</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(year <span class="sc">==</span> <span class="sc">!!</span>uaf_last_year,</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>             <span class="fu">grepl</span>(CODES_REGEX, c_diag)) <span class="sc">%&gt;%</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>      <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">c_diagtype =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>)), <span class="at">by =</span> <span class="st">"c_diagtype"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(recnum, c_diag, c_diagtype),</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"recnum"</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">icd3 =</span> <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Reading only the last year is what keeps a contact from being counted twice: those contacts had not ended when DST’s copy was made, so none of them is in <code>lpr_adm</code>. Two things have to hold for that:</p>
 <ul>
 <li><strong>Your <code>lpr_adm</code> reaches the same year.</strong> Check with <code>lpr_adm %&gt;% summarise(last_year = max(year, na.rm = TRUE)) %&gt;% collect()</code>. If the two differ, read <a href="./understand-lpr.html#lpr2-open-contacts">Understand LPR</a> before you combine more years.</li>
@@ -831,24 +843,31 @@ Does DST’s copy keep a contact out of both tables? A third check
 <h3 class="anchored" data-anchor-id="step-2-lpr3">Step 2: LPR3</h3>
 <p><code>lpr_a_kontakt</code> + <code>lpr_a_diagnose</code>, from early 2019 onwards. Same shape, different table and column names, plus two things LPR2 does not have: the <code>lprindberetningssystem</code> filter on both tables and the retracted-diagnosis filter. The variable is not in every delivery - <a href="./dst-pitfalls.html#lpr-a-not-pure-lpr3">check that you have it</a> first.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>lpr3_k <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_a_kontakt"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR3"</span>)   <span class="co"># keep only LPR3-system rows (avoid the LPR2 overlap)</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>lpr3_d <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_a_diagnose"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR3"</span>)   <span class="co"># same column on the diagnosis table; the join key does not carry it</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>lpr3_dm <span class="ot">&lt;-</span> lpr3_k <span class="sc">%&gt;%</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort_pnrs), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, dw_ek_kontakt, <span class="at">date_contact =</span> kont_starttidspunkt) <span class="sc">%&gt;%</span>  <span class="co"># LPR3's date column renamed to the SAME name</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    lpr3_d <span class="sc">%&gt;%</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">diag_kode_type =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>)), <span class="at">by =</span> <span class="st">"diag_kode_type"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(<span class="fu">is.na</span>(senere_afkraeftet) <span class="sc">|</span> senere_afkraeftet <span class="sc">!=</span> <span class="st">"Ja"</span>,  <span class="co"># drop withdrawn diagnoses (LPR3 only)</span></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>             <span class="fu">grepl</span>(CODES_REGEX, diag_kode)) <span class="sc">%&gt;%</span></span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(dw_ek_kontakt, <span class="at">c_diag =</span> diag_kode, <span class="at">c_diagtype =</span> diag_kode_type),  <span class="co"># rename LPR3 names -&gt; same names as LPR2</span></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"dw_ek_kontakt"</span>                               <span class="co"># LPR3's contact key (NOT recnum as in LPR2)</span></span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">date_contact =</span> <span class="fu">as.Date</span>(date_contact),         <span class="co"># the LPR3 date is a datetime -&gt; make it a plain date</span></span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>         <span class="at">icd3 =</span> <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># keep only LPR3-system rows (avoid the LPR2 overlap)</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR3"</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>lpr3_d <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_a_diagnose"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># same column on the diagnosis table; the join key does not carry it</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR3"</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>lpr3_dm <span class="ot">&lt;-</span> lpr3_k <span class="sc">%&gt;%</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> cohort_pnrs), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="co"># LPR3's date column renamed to the SAME name</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, dw_ek_kontakt, <span class="at">date_contact =</span> kont_starttidspunkt) <span class="sc">%&gt;%</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    lpr3_d <span class="sc">%&gt;%</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>      <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">diag_kode_type =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>)), <span class="at">by =</span> <span class="st">"diag_kode_type"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>      <span class="co"># drop withdrawn diagnoses (LPR3 only)</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(<span class="fu">is.na</span>(senere_afkraeftet) <span class="sc">|</span> senere_afkraeftet <span class="sc">!=</span> <span class="st">"Ja"</span>,</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>             <span class="fu">grepl</span>(CODES_REGEX, diag_kode)) <span class="sc">%&gt;%</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>      <span class="co"># rename LPR3 names -&gt; same names as LPR2</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(dw_ek_kontakt, <span class="at">c_diag =</span> diag_kode, <span class="at">c_diagtype =</span> diag_kode_type),</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># LPR3's contact key (NOT recnum as in LPR2)</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"dw_ek_kontakt"</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>  <span class="co"># the LPR3 date is a datetime -&gt; make it a plain date</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">date_contact =</span> <span class="fu">as.Date</span>(date_contact),</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>         <span class="at">icd3 =</span> <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="step-3-lpr2-psychiatric" class="level3">
 <h3 class="anchored" data-anchor-id="step-3-lpr2-psychiatric">Step 3: LPR2 psychiatric, only if you need F-codes</h3>
@@ -975,134 +994,151 @@ Show the function (copy all of it into your script)
 <span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>  <span class="co"># below, BEFORE collect(), so only the wanted rows are pulled (that's why it appears</span></span>
 <span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a>  <span class="co"># four times). icd_codes and icd8_codes both NULL -&gt; no filter (pull everything).</span></span>
 <span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>  keep_codes <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
-<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">is.null</span>(icd_codes) <span class="sc">&amp;&amp;</span> <span class="fu">is.null</span>(icd8_codes)) <span class="fu">return</span>(x)         <span class="co"># nothing given = pull everything</span></span>
-<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>    patterns <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
-<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(icd_codes))  <span class="fu">paste0</span>(<span class="st">"^D("</span>, <span class="fu">paste</span>(icd_codes,  <span class="at">collapse =</span> <span class="st">"|"</span>), <span class="st">")"</span>), <span class="co"># ICD-10: D-prefix + code (3 or 4 chars)</span></span>
-<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(icd8_codes)) <span class="fu">paste0</span>(<span class="st">"^("</span>,  <span class="fu">paste</span>(icd8_codes, <span class="at">collapse =</span> <span class="st">"|"</span>), <span class="st">")"</span>)  <span class="co"># ICD-8: no prefix, e.g. "250"</span></span>
-<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>    pattern <span class="ot">&lt;-</span> <span class="fu">paste</span>(patterns, <span class="at">collapse =</span> <span class="st">"|"</span>)                        <span class="co"># built here, outside the query</span></span>
-<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>    x <span class="sc">%&gt;%</span> <span class="fu">filter</span>(<span class="fu">grepl</span>(pattern, c_diag))</span>
-<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Open registers</span></span>
-<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a>  lpr_adm   <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_adm"</span>)   <span class="co"># LPR2 somatic contacts</span></span>
-<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a>  lpr_diag  <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_diag"</span>)  <span class="co"># LPR2 somatic diagnoses</span></span>
-<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (open_contacts) {</span>
-<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Not every delivery has the open-contact tables: warn and go on without them</span></span>
-<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a>    uaf_adm  <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="fu">read_register</span>(<span class="st">"uaf_adm"</span>),  <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">NULL</span>)</span>
-<span id="cb13-43"><a href="#cb13-43" aria-hidden="true" tabindex="-1"></a>    uaf_diag <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="fu">read_register</span>(<span class="st">"uaf_diag"</span>), <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">NULL</span>)</span>
-<span id="cb13-44"><a href="#cb13-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">is.null</span>(uaf_adm) <span class="sc">||</span> <span class="fu">is.null</span>(uaf_diag)) {</span>
-<span id="cb13-45"><a href="#cb13-45" aria-hidden="true" tabindex="-1"></a>      <span class="fu">warning</span>(<span class="st">"uaf_adm or uaf_diag not found, so LPR2 contacts that never closed "</span>,</span>
-<span id="cb13-46"><a href="#cb13-46" aria-hidden="true" tabindex="-1"></a>              <span class="st">"are left out. Set open_contacts = FALSE to drop this warning."</span>)</span>
-<span id="cb13-47"><a href="#cb13-47" aria-hidden="true" tabindex="-1"></a>      open_contacts <span class="ot">&lt;-</span> <span class="cn">FALSE</span></span>
-<span id="cb13-48"><a href="#cb13-48" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb13-49"><a href="#cb13-49" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb13-50"><a href="#cb13-50" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (open_contacts) {</span>
-<span id="cb13-51"><a href="#cb13-51" aria-hidden="true" tabindex="-1"></a>    uaf_years <span class="ot">&lt;-</span> uaf_adm <span class="sc">%&gt;%</span> <span class="fu">distinct</span>(year) <span class="sc">%&gt;%</span> <span class="fu">collect</span>() <span class="sc">%&gt;%</span> <span class="fu">pull</span>(year)</span>
-<span id="cb13-52"><a href="#cb13-52" aria-hidden="true" tabindex="-1"></a>    <span class="co"># One year value can mean the column labels the delivery, not the year, and</span></span>
-<span id="cb13-53"><a href="#cb13-53" aria-hidden="true" tabindex="-1"></a>    <span class="co"># then every yearly table would be stacked (step 1 above)</span></span>
-<span id="cb13-54"><a href="#cb13-54" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">length</span>(uaf_years) <span class="sc">==</span> <span class="dv">1</span>) {</span>
-<span id="cb13-55"><a href="#cb13-55" aria-hidden="true" tabindex="-1"></a>      <span class="fu">warning</span>(<span class="st">"uaf_adm has a single value of year. Check that it is split by year "</span>,</span>
-<span id="cb13-56"><a href="#cb13-56" aria-hidden="true" tabindex="-1"></a>              <span class="st">"(Extract from LPR, step 1), or open contacts may be counted twice."</span>)</span>
-<span id="cb13-57"><a href="#cb13-57" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb13-58"><a href="#cb13-58" aria-hidden="true" tabindex="-1"></a>    uaf_last_year <span class="ot">&lt;-</span> <span class="fu">max</span>(uaf_years, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)                    <span class="co"># last year of the open tables</span></span>
-<span id="cb13-59"><a href="#cb13-59" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb13-60"><a href="#cb13-60" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Some deliveries keep Sundhedsdatastyrelsen's names for the psychiatric keys (v_cpr, k_recnum, v_recnum).</span></span>
-<span id="cb13-61"><a href="#cb13-61" aria-hidden="true" tabindex="-1"></a>  <span class="co"># any_of() renames them if they are there and does nothing if they are not.</span></span>
-<span id="cb13-62"><a href="#cb13-62" aria-hidden="true" tabindex="-1"></a>  psyk_adm  <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"t_psyk_adm"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb13-63"><a href="#cb13-63" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rename</span>(<span class="fu">any_of</span>(<span class="fu">c</span>(<span class="at">pnr =</span> <span class="st">"v_cpr"</span>, <span class="at">recnum =</span> <span class="st">"k_recnum"</span>)))            <span class="co"># LPR2 psychiatric contacts</span></span>
-<span id="cb13-64"><a href="#cb13-64" aria-hidden="true" tabindex="-1"></a>  psyk_diag <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"t_psyk_diag"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb13-65"><a href="#cb13-65" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rename</span>(<span class="fu">any_of</span>(<span class="fu">c</span>(<span class="at">recnum =</span> <span class="st">"v_recnum"</span>)))                             <span class="co"># LPR2 psychiatric diagnoses</span></span>
-<span id="cb13-66"><a href="#cb13-66" aria-hidden="true" tabindex="-1"></a>  lpr3_k    <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_a_kontakt"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb13-67"><a href="#cb13-67" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR3"</span>)</span>
-<span id="cb13-68"><a href="#cb13-68" aria-hidden="true" tabindex="-1"></a>  lpr3_d    <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_a_diagnose"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb13-69"><a href="#cb13-69" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR3"</span>)                            <span class="co"># same filter as the contact table</span></span>
-<span id="cb13-70"><a href="#cb13-70" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-71"><a href="#cb13-71" aria-hidden="true" tabindex="-1"></a>  <span class="co"># LPR2 somatic</span></span>
-<span id="cb13-72"><a href="#cb13-72" aria-hidden="true" tabindex="-1"></a>  lpr2_dx <span class="ot">&lt;-</span> lpr_adm <span class="sc">%&gt;%</span></span>
-<span id="cb13-73"><a href="#cb13-73" aria-hidden="true" tabindex="-1"></a>    <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> pnr_vector), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb13-74"><a href="#cb13-74" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(pnr, recnum, <span class="fu">any_of</span>(<span class="st">"c_pattype"</span>), <span class="at">date_contact =</span> d_inddto, <span class="at">date_end =</span> d_uddto) <span class="sc">%&gt;%</span> <span class="co"># any_of(): not every delivery has c_pattype</span></span>
-<span id="cb13-75"><a href="#cb13-75" aria-hidden="true" tabindex="-1"></a>    <span class="fu">inner_join</span>(</span>
-<span id="cb13-76"><a href="#cb13-76" aria-hidden="true" tabindex="-1"></a>      lpr_diag <span class="sc">%&gt;%</span></span>
-<span id="cb13-77"><a href="#cb13-77" aria-hidden="true" tabindex="-1"></a>        <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">c_diagtype =</span> diagtypes), <span class="at">by =</span> <span class="st">"c_diagtype"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> <span class="co"># not %in%: see above</span></span>
-<span id="cb13-78"><a href="#cb13-78" aria-hidden="true" tabindex="-1"></a>        <span class="fu">select</span>(recnum, c_diag, c_diagtype),</span>
-<span id="cb13-79"><a href="#cb13-79" aria-hidden="true" tabindex="-1"></a>      <span class="at">by =</span> <span class="st">"recnum"</span></span>
-<span id="cb13-80"><a href="#cb13-80" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
-<span id="cb13-81"><a href="#cb13-81" aria-hidden="true" tabindex="-1"></a>    <span class="fu">keep_codes</span>() <span class="sc">%&gt;%</span> <span class="co"># filter to icd_codes (before collect)</span></span>
-<span id="cb13-82"><a href="#cb13-82" aria-hidden="true" tabindex="-1"></a>    <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb13-83"><a href="#cb13-83" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">icd3 =</span> <span class="fu">if_else</span>(<span class="fu">grepl</span>(<span class="st">"^D"</span>, c_diag), <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>), <span class="cn">NA_character_</span>)) <span class="co"># strip D-prefix; NA for ICD-8 (no ICD-10 code)</span></span>
-<span id="cb13-84"><a href="#cb13-84" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-85"><a href="#cb13-85" aria-hidden="true" tabindex="-1"></a>  <span class="co"># LPR2 somatic, contacts that never closed: last year of the open tables only.</span></span>
-<span id="cb13-86"><a href="#cb13-86" aria-hidden="true" tabindex="-1"></a>  <span class="co"># NULL when open_contacts = FALSE; bind_rows() below skips a NULL.</span></span>
-<span id="cb13-87"><a href="#cb13-87" aria-hidden="true" tabindex="-1"></a>  lpr2_open_dx <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
-<span id="cb13-88"><a href="#cb13-88" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (open_contacts) {</span>
-<span id="cb13-89"><a href="#cb13-89" aria-hidden="true" tabindex="-1"></a>    lpr2_open_dx <span class="ot">&lt;-</span> uaf_adm <span class="sc">%&gt;%</span></span>
-<span id="cb13-90"><a href="#cb13-90" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(year <span class="sc">==</span> <span class="sc">!!</span>uaf_last_year) <span class="sc">%&gt;%</span></span>
-<span id="cb13-91"><a href="#cb13-91" aria-hidden="true" tabindex="-1"></a>      <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> pnr_vector), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb13-92"><a href="#cb13-92" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(pnr, recnum, <span class="fu">any_of</span>(<span class="st">"c_pattype"</span>), <span class="at">date_contact =</span> d_inddto, <span class="at">date_end =</span> d_uddto) <span class="sc">%&gt;%</span></span>
-<span id="cb13-93"><a href="#cb13-93" aria-hidden="true" tabindex="-1"></a>      <span class="fu">inner_join</span>(</span>
-<span id="cb13-94"><a href="#cb13-94" aria-hidden="true" tabindex="-1"></a>        uaf_diag <span class="sc">%&gt;%</span></span>
-<span id="cb13-95"><a href="#cb13-95" aria-hidden="true" tabindex="-1"></a>          <span class="fu">filter</span>(year <span class="sc">==</span> <span class="sc">!!</span>uaf_last_year) <span class="sc">%&gt;%</span></span>
-<span id="cb13-96"><a href="#cb13-96" aria-hidden="true" tabindex="-1"></a>          <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">c_diagtype =</span> diagtypes), <span class="at">by =</span> <span class="st">"c_diagtype"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb13-97"><a href="#cb13-97" aria-hidden="true" tabindex="-1"></a>          <span class="fu">select</span>(recnum, c_diag, c_diagtype),</span>
-<span id="cb13-98"><a href="#cb13-98" aria-hidden="true" tabindex="-1"></a>        <span class="at">by =</span> <span class="st">"recnum"</span></span>
-<span id="cb13-99"><a href="#cb13-99" aria-hidden="true" tabindex="-1"></a>      ) <span class="sc">%&gt;%</span></span>
-<span id="cb13-100"><a href="#cb13-100" aria-hidden="true" tabindex="-1"></a>      <span class="fu">keep_codes</span>() <span class="sc">%&gt;%</span> <span class="co"># filter to icd_codes (before collect)</span></span>
-<span id="cb13-101"><a href="#cb13-101" aria-hidden="true" tabindex="-1"></a>      <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb13-102"><a href="#cb13-102" aria-hidden="true" tabindex="-1"></a>      <span class="fu">mutate</span>(<span class="at">icd3 =</span> <span class="fu">if_else</span>(<span class="fu">grepl</span>(<span class="st">"^D"</span>, c_diag), <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>), <span class="cn">NA_character_</span>))</span>
-<span id="cb13-103"><a href="#cb13-103" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb13-104"><a href="#cb13-104" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-105"><a href="#cb13-105" aria-hidden="true" tabindex="-1"></a>  <span class="co"># LPR2 psychiatric</span></span>
-<span id="cb13-106"><a href="#cb13-106" aria-hidden="true" tabindex="-1"></a>  lpr2_psyk_dx <span class="ot">&lt;-</span> psyk_adm <span class="sc">%&gt;%</span></span>
-<span id="cb13-107"><a href="#cb13-107" aria-hidden="true" tabindex="-1"></a>    <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> pnr_vector), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb13-108"><a href="#cb13-108" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(pnr, recnum, <span class="fu">any_of</span>(<span class="st">"c_pattype"</span>), <span class="at">date_contact =</span> d_inddto, <span class="at">date_end =</span> d_uddto) <span class="sc">%&gt;%</span> <span class="co"># any_of(): not every delivery has c_pattype</span></span>
-<span id="cb13-109"><a href="#cb13-109" aria-hidden="true" tabindex="-1"></a>    <span class="fu">inner_join</span>(</span>
-<span id="cb13-110"><a href="#cb13-110" aria-hidden="true" tabindex="-1"></a>      psyk_diag <span class="sc">%&gt;%</span></span>
-<span id="cb13-111"><a href="#cb13-111" aria-hidden="true" tabindex="-1"></a>        <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">c_diagtype =</span> diagtypes), <span class="at">by =</span> <span class="st">"c_diagtype"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb13-112"><a href="#cb13-112" aria-hidden="true" tabindex="-1"></a>        <span class="fu">select</span>(recnum, c_diag, c_diagtype),</span>
-<span id="cb13-113"><a href="#cb13-113" aria-hidden="true" tabindex="-1"></a>      <span class="at">by =</span> <span class="st">"recnum"</span></span>
-<span id="cb13-114"><a href="#cb13-114" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
-<span id="cb13-115"><a href="#cb13-115" aria-hidden="true" tabindex="-1"></a>    <span class="fu">keep_codes</span>() <span class="sc">%&gt;%</span> <span class="co"># filter to icd_codes (before collect)</span></span>
-<span id="cb13-116"><a href="#cb13-116" aria-hidden="true" tabindex="-1"></a>    <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb13-117"><a href="#cb13-117" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">icd3 =</span> <span class="fu">if_else</span>(<span class="fu">grepl</span>(<span class="st">"^D"</span>, c_diag), <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>), <span class="cn">NA_character_</span>))</span>
-<span id="cb13-118"><a href="#cb13-118" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-119"><a href="#cb13-119" aria-hidden="true" tabindex="-1"></a>  <span class="co"># LPR3</span></span>
-<span id="cb13-120"><a href="#cb13-120" aria-hidden="true" tabindex="-1"></a>  lpr3_dx <span class="ot">&lt;-</span> lpr3_k <span class="sc">%&gt;%</span></span>
-<span id="cb13-121"><a href="#cb13-121" aria-hidden="true" tabindex="-1"></a>    <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> pnr_vector), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb13-122"><a href="#cb13-122" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(pnr, dw_ek_kontakt, <span class="at">date_contact =</span> kont_starttidspunkt) <span class="sc">%&gt;%</span></span>
-<span id="cb13-123"><a href="#cb13-123" aria-hidden="true" tabindex="-1"></a>    <span class="fu">inner_join</span>(</span>
-<span id="cb13-124"><a href="#cb13-124" aria-hidden="true" tabindex="-1"></a>      lpr3_d <span class="sc">%&gt;%</span></span>
-<span id="cb13-125"><a href="#cb13-125" aria-hidden="true" tabindex="-1"></a>        <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">diag_kode_type =</span> diagtypes), <span class="at">by =</span> <span class="st">"diag_kode_type"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb13-126"><a href="#cb13-126" aria-hidden="true" tabindex="-1"></a>        <span class="fu">filter</span>(<span class="fu">is.na</span>(senere_afkraeftet) <span class="sc">|</span> senere_afkraeftet <span class="sc">!=</span> <span class="st">"Ja"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb13-127"><a href="#cb13-127" aria-hidden="true" tabindex="-1"></a>        <span class="fu">select</span>(dw_ek_kontakt, <span class="at">c_diag =</span> diag_kode, <span class="at">c_diagtype =</span> diag_kode_type),</span>
-<span id="cb13-128"><a href="#cb13-128" aria-hidden="true" tabindex="-1"></a>      <span class="at">by =</span> <span class="st">"dw_ek_kontakt"</span></span>
-<span id="cb13-129"><a href="#cb13-129" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
-<span id="cb13-130"><a href="#cb13-130" aria-hidden="true" tabindex="-1"></a>    <span class="fu">keep_codes</span>() <span class="sc">%&gt;%</span> <span class="co"># filter to icd_codes (before collect)</span></span>
-<span id="cb13-131"><a href="#cb13-131" aria-hidden="true" tabindex="-1"></a>    <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb13-132"><a href="#cb13-132" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">date_contact =</span> <span class="fu">as.Date</span>(date_contact),               <span class="co"># datetime → date</span></span>
-<span id="cb13-133"><a href="#cb13-133" aria-hidden="true" tabindex="-1"></a>           <span class="at">icd3 =</span> <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>))                       <span class="co"># LPR3 is ICD-10 only</span></span>
-<span id="cb13-134"><a href="#cb13-134" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-135"><a href="#cb13-135" aria-hidden="true" tabindex="-1"></a>  <span class="co"># combine the four sources; source, c_pattype and date_end are for the</span></span>
-<span id="cb13-136"><a href="#cb13-136" aria-hidden="true" tabindex="-1"></a>  <span class="co"># sensitivity analyses on the LPR2 diagnosis date (step 4 above)</span></span>
-<span id="cb13-137"><a href="#cb13-137" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>(<span class="at">lpr2 =</span> lpr2_dx, <span class="at">lpr2_open =</span> lpr2_open_dx,</span>
-<span id="cb13-138"><a href="#cb13-138" aria-hidden="true" tabindex="-1"></a>            <span class="at">lpr2_psyk =</span> lpr2_psyk_dx, <span class="at">lpr3 =</span> lpr3_dx, <span class="at">.id =</span> <span class="st">"source"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb13-139"><a href="#cb13-139" aria-hidden="true" tabindex="-1"></a>    <span class="co"># drop the join keys (recnum, dw_ek_kontakt)</span></span>
-<span id="cb13-140"><a href="#cb13-140" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(source, pnr, <span class="fu">any_of</span>(<span class="st">"c_pattype"</span>), date_contact, date_end, c_diag, c_diagtype, icd3)</span>
-<span id="cb13-141"><a href="#cb13-141" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>    <span class="co"># nothing given = pull everything</span></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">is.null</span>(icd_codes) <span class="sc">&amp;&amp;</span> <span class="fu">is.null</span>(icd8_codes)) <span class="fu">return</span>(x)</span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>    patterns <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>      <span class="co"># ICD-10: D-prefix + code (3 or 4 chars)</span></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(icd_codes))  <span class="fu">paste0</span>(<span class="st">"^D("</span>, <span class="fu">paste</span>(icd_codes,  <span class="at">collapse =</span> <span class="st">"|"</span>), <span class="st">")"</span>),</span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>      <span class="co"># ICD-8: no prefix, e.g. "250"</span></span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(icd8_codes)) <span class="fu">paste0</span>(<span class="st">"^("</span>,  <span class="fu">paste</span>(icd8_codes, <span class="at">collapse =</span> <span class="st">"|"</span>), <span class="st">")"</span>)</span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a>    <span class="co"># built here, outside the query</span></span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a>    pattern <span class="ot">&lt;-</span> <span class="fu">paste</span>(patterns, <span class="at">collapse =</span> <span class="st">"|"</span>)</span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a>    x <span class="sc">%&gt;%</span> <span class="fu">filter</span>(<span class="fu">grepl</span>(pattern, c_diag))</span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Open registers</span></span>
+<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a>  lpr_adm   <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_adm"</span>)   <span class="co"># LPR2 somatic contacts</span></span>
+<span id="cb13-43"><a href="#cb13-43" aria-hidden="true" tabindex="-1"></a>  lpr_diag  <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_diag"</span>)  <span class="co"># LPR2 somatic diagnoses</span></span>
+<span id="cb13-44"><a href="#cb13-44" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (open_contacts) {</span>
+<span id="cb13-45"><a href="#cb13-45" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Not every delivery has the open-contact tables: warn and go on without them</span></span>
+<span id="cb13-46"><a href="#cb13-46" aria-hidden="true" tabindex="-1"></a>    uaf_adm  <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="fu">read_register</span>(<span class="st">"uaf_adm"</span>),  <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">NULL</span>)</span>
+<span id="cb13-47"><a href="#cb13-47" aria-hidden="true" tabindex="-1"></a>    uaf_diag <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="fu">read_register</span>(<span class="st">"uaf_diag"</span>), <span class="at">error =</span> <span class="cf">function</span>(e) <span class="cn">NULL</span>)</span>
+<span id="cb13-48"><a href="#cb13-48" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">is.null</span>(uaf_adm) <span class="sc">||</span> <span class="fu">is.null</span>(uaf_diag)) {</span>
+<span id="cb13-49"><a href="#cb13-49" aria-hidden="true" tabindex="-1"></a>      <span class="fu">warning</span>(<span class="st">"uaf_adm or uaf_diag not found, so LPR2 contacts that never closed "</span>,</span>
+<span id="cb13-50"><a href="#cb13-50" aria-hidden="true" tabindex="-1"></a>              <span class="st">"are left out. Set open_contacts = FALSE to drop this warning."</span>)</span>
+<span id="cb13-51"><a href="#cb13-51" aria-hidden="true" tabindex="-1"></a>      open_contacts <span class="ot">&lt;-</span> <span class="cn">FALSE</span></span>
+<span id="cb13-52"><a href="#cb13-52" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb13-53"><a href="#cb13-53" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb13-54"><a href="#cb13-54" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (open_contacts) {</span>
+<span id="cb13-55"><a href="#cb13-55" aria-hidden="true" tabindex="-1"></a>    uaf_years <span class="ot">&lt;-</span> uaf_adm <span class="sc">%&gt;%</span> <span class="fu">distinct</span>(year) <span class="sc">%&gt;%</span> <span class="fu">collect</span>() <span class="sc">%&gt;%</span> <span class="fu">pull</span>(year)</span>
+<span id="cb13-56"><a href="#cb13-56" aria-hidden="true" tabindex="-1"></a>    <span class="co"># One year value can mean the column labels the delivery, not the year, and</span></span>
+<span id="cb13-57"><a href="#cb13-57" aria-hidden="true" tabindex="-1"></a>    <span class="co"># then every yearly table would be stacked (step 1 above)</span></span>
+<span id="cb13-58"><a href="#cb13-58" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">length</span>(uaf_years) <span class="sc">==</span> <span class="dv">1</span>) {</span>
+<span id="cb13-59"><a href="#cb13-59" aria-hidden="true" tabindex="-1"></a>      <span class="fu">warning</span>(<span class="st">"uaf_adm has a single value of year. Check that it is split by year "</span>,</span>
+<span id="cb13-60"><a href="#cb13-60" aria-hidden="true" tabindex="-1"></a>              <span class="st">"(Extract from LPR, step 1), or open contacts may be counted twice."</span>)</span>
+<span id="cb13-61"><a href="#cb13-61" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb13-62"><a href="#cb13-62" aria-hidden="true" tabindex="-1"></a>    <span class="co"># last year of the open tables</span></span>
+<span id="cb13-63"><a href="#cb13-63" aria-hidden="true" tabindex="-1"></a>    uaf_last_year <span class="ot">&lt;-</span> <span class="fu">max</span>(uaf_years, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb13-64"><a href="#cb13-64" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb13-65"><a href="#cb13-65" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Some deliveries keep Sundhedsdatastyrelsen's names for the psychiatric keys (v_cpr, k_recnum, v_recnum).</span></span>
+<span id="cb13-66"><a href="#cb13-66" aria-hidden="true" tabindex="-1"></a>  <span class="co"># any_of() renames them if they are there and does nothing if they are not.</span></span>
+<span id="cb13-67"><a href="#cb13-67" aria-hidden="true" tabindex="-1"></a>  psyk_adm  <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"t_psyk_adm"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-68"><a href="#cb13-68" aria-hidden="true" tabindex="-1"></a>    <span class="co"># LPR2 psychiatric contacts</span></span>
+<span id="cb13-69"><a href="#cb13-69" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rename</span>(<span class="fu">any_of</span>(<span class="fu">c</span>(<span class="at">pnr =</span> <span class="st">"v_cpr"</span>, <span class="at">recnum =</span> <span class="st">"k_recnum"</span>)))</span>
+<span id="cb13-70"><a href="#cb13-70" aria-hidden="true" tabindex="-1"></a>  psyk_diag <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"t_psyk_diag"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-71"><a href="#cb13-71" aria-hidden="true" tabindex="-1"></a>    <span class="co"># LPR2 psychiatric diagnoses</span></span>
+<span id="cb13-72"><a href="#cb13-72" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rename</span>(<span class="fu">any_of</span>(<span class="fu">c</span>(<span class="at">recnum =</span> <span class="st">"v_recnum"</span>)))</span>
+<span id="cb13-73"><a href="#cb13-73" aria-hidden="true" tabindex="-1"></a>  lpr3_k    <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_a_kontakt"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-74"><a href="#cb13-74" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR3"</span>)</span>
+<span id="cb13-75"><a href="#cb13-75" aria-hidden="true" tabindex="-1"></a>  lpr3_d    <span class="ot">&lt;-</span> <span class="fu">read_register</span>(<span class="st">"lpr_a_diagnose"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-76"><a href="#cb13-76" aria-hidden="true" tabindex="-1"></a>    <span class="co"># same filter as the contact table</span></span>
+<span id="cb13-77"><a href="#cb13-77" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR3"</span>)</span>
+<span id="cb13-78"><a href="#cb13-78" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-79"><a href="#cb13-79" aria-hidden="true" tabindex="-1"></a>  <span class="co"># LPR2 somatic</span></span>
+<span id="cb13-80"><a href="#cb13-80" aria-hidden="true" tabindex="-1"></a>  lpr2_dx <span class="ot">&lt;-</span> lpr_adm <span class="sc">%&gt;%</span></span>
+<span id="cb13-81"><a href="#cb13-81" aria-hidden="true" tabindex="-1"></a>    <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> pnr_vector), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-82"><a href="#cb13-82" aria-hidden="true" tabindex="-1"></a>    <span class="co"># any_of(): not every delivery has c_pattype</span></span>
+<span id="cb13-83"><a href="#cb13-83" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(pnr, recnum, <span class="fu">any_of</span>(<span class="st">"c_pattype"</span>), <span class="at">date_contact =</span> d_inddto, <span class="at">date_end =</span> d_uddto) <span class="sc">%&gt;%</span></span>
+<span id="cb13-84"><a href="#cb13-84" aria-hidden="true" tabindex="-1"></a>    <span class="fu">inner_join</span>(</span>
+<span id="cb13-85"><a href="#cb13-85" aria-hidden="true" tabindex="-1"></a>      lpr_diag <span class="sc">%&gt;%</span></span>
+<span id="cb13-86"><a href="#cb13-86" aria-hidden="true" tabindex="-1"></a>        <span class="co"># not %in%: see above</span></span>
+<span id="cb13-87"><a href="#cb13-87" aria-hidden="true" tabindex="-1"></a>        <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">c_diagtype =</span> diagtypes), <span class="at">by =</span> <span class="st">"c_diagtype"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-88"><a href="#cb13-88" aria-hidden="true" tabindex="-1"></a>        <span class="fu">select</span>(recnum, c_diag, c_diagtype),</span>
+<span id="cb13-89"><a href="#cb13-89" aria-hidden="true" tabindex="-1"></a>      <span class="at">by =</span> <span class="st">"recnum"</span></span>
+<span id="cb13-90"><a href="#cb13-90" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
+<span id="cb13-91"><a href="#cb13-91" aria-hidden="true" tabindex="-1"></a>    <span class="fu">keep_codes</span>() <span class="sc">%&gt;%</span> <span class="co"># filter to icd_codes (before collect)</span></span>
+<span id="cb13-92"><a href="#cb13-92" aria-hidden="true" tabindex="-1"></a>    <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb13-93"><a href="#cb13-93" aria-hidden="true" tabindex="-1"></a>    <span class="co"># strip D-prefix; NA for ICD-8 (no ICD-10 code)</span></span>
+<span id="cb13-94"><a href="#cb13-94" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">icd3 =</span> <span class="fu">if_else</span>(<span class="fu">grepl</span>(<span class="st">"^D"</span>, c_diag), <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>), <span class="cn">NA_character_</span>))</span>
+<span id="cb13-95"><a href="#cb13-95" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-96"><a href="#cb13-96" aria-hidden="true" tabindex="-1"></a>  <span class="co"># LPR2 somatic, contacts that never closed: last year of the open tables only.</span></span>
+<span id="cb13-97"><a href="#cb13-97" aria-hidden="true" tabindex="-1"></a>  <span class="co"># NULL when open_contacts = FALSE; bind_rows() below skips a NULL.</span></span>
+<span id="cb13-98"><a href="#cb13-98" aria-hidden="true" tabindex="-1"></a>  lpr2_open_dx <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb13-99"><a href="#cb13-99" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (open_contacts) {</span>
+<span id="cb13-100"><a href="#cb13-100" aria-hidden="true" tabindex="-1"></a>    lpr2_open_dx <span class="ot">&lt;-</span> uaf_adm <span class="sc">%&gt;%</span></span>
+<span id="cb13-101"><a href="#cb13-101" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(year <span class="sc">==</span> <span class="sc">!!</span>uaf_last_year) <span class="sc">%&gt;%</span></span>
+<span id="cb13-102"><a href="#cb13-102" aria-hidden="true" tabindex="-1"></a>      <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> pnr_vector), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-103"><a href="#cb13-103" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(pnr, recnum, <span class="fu">any_of</span>(<span class="st">"c_pattype"</span>), <span class="at">date_contact =</span> d_inddto, <span class="at">date_end =</span> d_uddto) <span class="sc">%&gt;%</span></span>
+<span id="cb13-104"><a href="#cb13-104" aria-hidden="true" tabindex="-1"></a>      <span class="fu">inner_join</span>(</span>
+<span id="cb13-105"><a href="#cb13-105" aria-hidden="true" tabindex="-1"></a>        uaf_diag <span class="sc">%&gt;%</span></span>
+<span id="cb13-106"><a href="#cb13-106" aria-hidden="true" tabindex="-1"></a>          <span class="fu">filter</span>(year <span class="sc">==</span> <span class="sc">!!</span>uaf_last_year) <span class="sc">%&gt;%</span></span>
+<span id="cb13-107"><a href="#cb13-107" aria-hidden="true" tabindex="-1"></a>          <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">c_diagtype =</span> diagtypes), <span class="at">by =</span> <span class="st">"c_diagtype"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-108"><a href="#cb13-108" aria-hidden="true" tabindex="-1"></a>          <span class="fu">select</span>(recnum, c_diag, c_diagtype),</span>
+<span id="cb13-109"><a href="#cb13-109" aria-hidden="true" tabindex="-1"></a>        <span class="at">by =</span> <span class="st">"recnum"</span></span>
+<span id="cb13-110"><a href="#cb13-110" aria-hidden="true" tabindex="-1"></a>      ) <span class="sc">%&gt;%</span></span>
+<span id="cb13-111"><a href="#cb13-111" aria-hidden="true" tabindex="-1"></a>      <span class="fu">keep_codes</span>() <span class="sc">%&gt;%</span> <span class="co"># filter to icd_codes (before collect)</span></span>
+<span id="cb13-112"><a href="#cb13-112" aria-hidden="true" tabindex="-1"></a>      <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb13-113"><a href="#cb13-113" aria-hidden="true" tabindex="-1"></a>      <span class="fu">mutate</span>(<span class="at">icd3 =</span> <span class="fu">if_else</span>(<span class="fu">grepl</span>(<span class="st">"^D"</span>, c_diag), <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>), <span class="cn">NA_character_</span>))</span>
+<span id="cb13-114"><a href="#cb13-114" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb13-115"><a href="#cb13-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-116"><a href="#cb13-116" aria-hidden="true" tabindex="-1"></a>  <span class="co"># LPR2 psychiatric</span></span>
+<span id="cb13-117"><a href="#cb13-117" aria-hidden="true" tabindex="-1"></a>  lpr2_psyk_dx <span class="ot">&lt;-</span> psyk_adm <span class="sc">%&gt;%</span></span>
+<span id="cb13-118"><a href="#cb13-118" aria-hidden="true" tabindex="-1"></a>    <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> pnr_vector), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-119"><a href="#cb13-119" aria-hidden="true" tabindex="-1"></a>    <span class="co"># any_of(): not every delivery has c_pattype</span></span>
+<span id="cb13-120"><a href="#cb13-120" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(pnr, recnum, <span class="fu">any_of</span>(<span class="st">"c_pattype"</span>), <span class="at">date_contact =</span> d_inddto, <span class="at">date_end =</span> d_uddto) <span class="sc">%&gt;%</span></span>
+<span id="cb13-121"><a href="#cb13-121" aria-hidden="true" tabindex="-1"></a>    <span class="fu">inner_join</span>(</span>
+<span id="cb13-122"><a href="#cb13-122" aria-hidden="true" tabindex="-1"></a>      psyk_diag <span class="sc">%&gt;%</span></span>
+<span id="cb13-123"><a href="#cb13-123" aria-hidden="true" tabindex="-1"></a>        <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">c_diagtype =</span> diagtypes), <span class="at">by =</span> <span class="st">"c_diagtype"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-124"><a href="#cb13-124" aria-hidden="true" tabindex="-1"></a>        <span class="fu">select</span>(recnum, c_diag, c_diagtype),</span>
+<span id="cb13-125"><a href="#cb13-125" aria-hidden="true" tabindex="-1"></a>      <span class="at">by =</span> <span class="st">"recnum"</span></span>
+<span id="cb13-126"><a href="#cb13-126" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
+<span id="cb13-127"><a href="#cb13-127" aria-hidden="true" tabindex="-1"></a>    <span class="fu">keep_codes</span>() <span class="sc">%&gt;%</span> <span class="co"># filter to icd_codes (before collect)</span></span>
+<span id="cb13-128"><a href="#cb13-128" aria-hidden="true" tabindex="-1"></a>    <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb13-129"><a href="#cb13-129" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">icd3 =</span> <span class="fu">if_else</span>(<span class="fu">grepl</span>(<span class="st">"^D"</span>, c_diag), <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>), <span class="cn">NA_character_</span>))</span>
+<span id="cb13-130"><a href="#cb13-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-131"><a href="#cb13-131" aria-hidden="true" tabindex="-1"></a>  <span class="co"># LPR3</span></span>
+<span id="cb13-132"><a href="#cb13-132" aria-hidden="true" tabindex="-1"></a>  lpr3_dx <span class="ot">&lt;-</span> lpr3_k <span class="sc">%&gt;%</span></span>
+<span id="cb13-133"><a href="#cb13-133" aria-hidden="true" tabindex="-1"></a>    <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">pnr =</span> pnr_vector), <span class="at">by =</span> <span class="st">"pnr"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-134"><a href="#cb13-134" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(pnr, dw_ek_kontakt, <span class="at">date_contact =</span> kont_starttidspunkt) <span class="sc">%&gt;%</span></span>
+<span id="cb13-135"><a href="#cb13-135" aria-hidden="true" tabindex="-1"></a>    <span class="fu">inner_join</span>(</span>
+<span id="cb13-136"><a href="#cb13-136" aria-hidden="true" tabindex="-1"></a>      lpr3_d <span class="sc">%&gt;%</span></span>
+<span id="cb13-137"><a href="#cb13-137" aria-hidden="true" tabindex="-1"></a>        <span class="fu">semi_join</span>(<span class="fu">tibble</span>(<span class="at">diag_kode_type =</span> diagtypes), <span class="at">by =</span> <span class="st">"diag_kode_type"</span>, <span class="at">copy =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-138"><a href="#cb13-138" aria-hidden="true" tabindex="-1"></a>        <span class="fu">filter</span>(<span class="fu">is.na</span>(senere_afkraeftet) <span class="sc">|</span> senere_afkraeftet <span class="sc">!=</span> <span class="st">"Ja"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-139"><a href="#cb13-139" aria-hidden="true" tabindex="-1"></a>        <span class="fu">select</span>(dw_ek_kontakt, <span class="at">c_diag =</span> diag_kode, <span class="at">c_diagtype =</span> diag_kode_type),</span>
+<span id="cb13-140"><a href="#cb13-140" aria-hidden="true" tabindex="-1"></a>      <span class="at">by =</span> <span class="st">"dw_ek_kontakt"</span></span>
+<span id="cb13-141"><a href="#cb13-141" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
+<span id="cb13-142"><a href="#cb13-142" aria-hidden="true" tabindex="-1"></a>    <span class="fu">keep_codes</span>() <span class="sc">%&gt;%</span> <span class="co"># filter to icd_codes (before collect)</span></span>
+<span id="cb13-143"><a href="#cb13-143" aria-hidden="true" tabindex="-1"></a>    <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb13-144"><a href="#cb13-144" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">date_contact =</span> <span class="fu">as.Date</span>(date_contact),               <span class="co"># datetime → date</span></span>
+<span id="cb13-145"><a href="#cb13-145" aria-hidden="true" tabindex="-1"></a>           <span class="co"># LPR3 is ICD-10 only</span></span>
+<span id="cb13-146"><a href="#cb13-146" aria-hidden="true" tabindex="-1"></a>           <span class="at">icd3 =</span> <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>))</span>
+<span id="cb13-147"><a href="#cb13-147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-148"><a href="#cb13-148" aria-hidden="true" tabindex="-1"></a>  <span class="co"># combine the four sources; source, c_pattype and date_end are for the</span></span>
+<span id="cb13-149"><a href="#cb13-149" aria-hidden="true" tabindex="-1"></a>  <span class="co"># sensitivity analyses on the LPR2 diagnosis date (step 4 above)</span></span>
+<span id="cb13-150"><a href="#cb13-150" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>(<span class="at">lpr2 =</span> lpr2_dx, <span class="at">lpr2_open =</span> lpr2_open_dx,</span>
+<span id="cb13-151"><a href="#cb13-151" aria-hidden="true" tabindex="-1"></a>            <span class="at">lpr2_psyk =</span> lpr2_psyk_dx, <span class="at">lpr3 =</span> lpr3_dx, <span class="at">.id =</span> <span class="st">"source"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-152"><a href="#cb13-152" aria-hidden="true" tabindex="-1"></a>    <span class="co"># drop the join keys (recnum, dw_ek_kontakt)</span></span>
+<span id="cb13-153"><a href="#cb13-153" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(source, pnr, <span class="fu">any_of</span>(<span class="st">"c_pattype"</span>), date_contact, date_end, c_diag, c_diagtype, icd3)</span>
+<span id="cb13-154"><a href="#cb13-154" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <p><strong>Use the function.</strong> One call pulls every A and B diagnosis for the cohort into <code>all_dx</code>; save it once and reuse it:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>cohort      <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>) <span class="co"># your cohort: pnr + index_date, as in the Setup</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>cohort_pnrs <span class="ot">&lt;-</span> <span class="fu">unique</span>(cohort<span class="sc">$</span>pnr)</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># all_dx: every A and B diagnosis for the cohort (no icd_codes = no filter on codes)</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>all_dx <span class="ot">&lt;-</span> <span class="fu">get_lpr_diagnoses</span>(</span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">pnr_vector    =</span> cohort_pnrs,</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">diagtypes     =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>)    <span class="co"># A=action, B=secondary. To also include grundmorbus, add "G" (LPR2 only): c("A", "B", "G")</span></span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Returns: source | pnr | c_pattype | date_contact | date_end | c_diag | c_diagtype | icd3</span></span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(all_dx, <span class="st">"path/to/all_dx.rds"</span>) <span class="co"># later scripts reuse it instead of querying LPR again</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># your cohort: pnr + index_date, as in the Setup</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>cohort      <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"path/to/full_cohort.rds"</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>cohort_pnrs <span class="ot">&lt;-</span> <span class="fu">unique</span>(cohort<span class="sc">$</span>pnr)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="co"># all_dx: every A and B diagnosis for the cohort (no icd_codes = no filter on codes)</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>all_dx <span class="ot">&lt;-</span> <span class="fu">get_lpr_diagnoses</span>(</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">pnr_vector    =</span> cohort_pnrs,</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  <span class="co"># A=action, B=secondary. To also include grundmorbus, add "G" (LPR2 only):</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="co"># c("A", "B", "G")</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">diagtypes     =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Returns: source | pnr | c_pattype | date_contact | date_end | c_diag | c_diagtype | icd3</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="co"># later scripts reuse it instead of querying LPR again</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(all_dx, <span class="st">"path/to/all_dx.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>all_dx</code> is large: it holds every A and B diagnosis for your whole cohort in RAM. On a big cohort, save it and work from the <code>.rds</code>, and free the memory with <code>rm()</code> + <code>gc()</code> when you are done (<a href="./extraction-step-by-step.html">Read a register</a>).</p>
 <div class="callout callout-style-simple callout-tip">
 <div class="callout-body d-flex">
@@ -1120,48 +1156,52 @@ Show the function (copy all of it into your script)
 <p><strong>Match on <code>c_diag</code> when a code has more than three characters.</strong> <code>icd3</code> holds only the first three characters of the code, so it can only select whole categories: <code>icd3 == "S72"</code> keeps every fracture of the femur, not only hip fractures (S72.0-S72.2). If every code on your list is a whole three-character category (E11, I21), <code>filter(icd3 %in% CODES)</code> works and is the easiest to read. If any code is more detailed, as hip fracture is, match on <code>c_diag</code> with a pattern, as below.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># filter, inner_join, group_by, arrange, slice, left_join</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>CODES_REGEX <span class="ot">&lt;-</span> <span class="st">"^D(S720|S721|S722)"</span> <span class="co"># hip fracture (example study): ICD-10 S72.0-S72.2 - change to your outcome</span></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co"># How to read the pattern "^D(S720|S721|S722)":</span></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="co">#   ^                 = "starts with"</span></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="co">#   D                 = the letter D (LPR writes every ICD-10 code with a D in front)</span></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="co">#   (S720|S721|S722)  = followed by one of the codes in the brackets; | means "or"</span></span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="co"># So: keep the diagnoses whose c_diag starts with DS720, DS721 or DS722.</span></span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Only the start is checked, so a longer code such as DS720A counts too.</span></span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>outcome <span class="ot">&lt;-</span> all_dx <span class="sc">%&gt;%</span></span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 1. Keep only the diagnoses that count as your outcome. Match on c_diag, not on</span></span>
-<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>  <span class="co">#    icd3: icd3 is only the first 3 characters ("S72" = every femur fracture).</span></span>
-<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">grepl</span>(CODES_REGEX, c_diag)) <span class="sc">%&gt;%</span></span>
-<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 2. Attach each person's index_date. inner_join also DROPS anyone who is not</span></span>
-<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>  <span class="co">#    in the cohort, so this filters and adds a column in one step.</span></span>
-<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(cohort <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, index_date), <span class="at">by =</span> <span class="st">"pnr"</span>,</span>
-<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>             <span class="at">relationship =</span> <span class="st">"many-to-many"</span>) <span class="sc">%&gt;%</span> <span class="co"># a pnr can have several diagnoses AND several index dates</span></span>
-<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 3. Keep only contacts AFTER index. This is what makes it an outcome rather</span></span>
-<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>  <span class="co">#    than pre-existing disease. For a baseline covariate use &lt; instead</span></span>
-<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>  <span class="co">#    (strictly before index, see plan-your-study.qmd#baseline-before-index).</span></span>
-<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(date_contact <span class="sc">&gt;</span> index_date) <span class="sc">%&gt;%</span></span>
-<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 4. Reduce to the FIRST event per person and index date (a person matched</span></span>
-<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a>  <span class="co">#    with replacement is in the cohort once per index date):</span></span>
-<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr, index_date) <span class="sc">%&gt;%</span>  <span class="co">#    handle each person and index date separately</span></span>
-<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(date_contact) <span class="sc">%&gt;%</span>      <span class="co">#    oldest contact first</span></span>
-<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">%&gt;%</span>                   <span class="co">#    keep row 1 of each person = earliest contact</span></span>
-<span id="cb15-31"><a href="#cb15-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span>                  <span class="co">#    remove the grouping again (see note below)</span></span>
-<span id="cb15-32"><a href="#cb15-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-33"><a href="#cb15-33" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 5. Rename the surviving date to something that says what it is</span></span>
-<span id="cb15-34"><a href="#cb15-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, index_date, <span class="at">event_date =</span> date_contact)</span>
-<span id="cb15-35"><a href="#cb15-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-36"><a href="#cb15-36" aria-hidden="true" tabindex="-1"></a><span class="co"># Back onto the full cohort. left_join keeps EVERYONE, so people with no</span></span>
-<span id="cb15-37"><a href="#cb15-37" aria-hidden="true" tabindex="-1"></a><span class="co"># diagnosis get NA in event_date - that is the correct value for "no event",</span></span>
-<span id="cb15-38"><a href="#cb15-38" aria-hidden="true" tabindex="-1"></a><span class="co"># and they are censored at end of follow-up rather than dropped.</span></span>
-<span id="cb15-39"><a href="#cb15-39" aria-hidden="true" tabindex="-1"></a>result <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
-<span id="cb15-40"><a href="#cb15-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date) <span class="sc">%&gt;%</span>   <span class="co"># one row per person and index date</span></span>
-<span id="cb15-41"><a href="#cb15-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(outcome, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>))</span>
-<span id="cb15-42"><a href="#cb15-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-43"><a href="#cb15-43" aria-hidden="true" tabindex="-1"></a><span class="co"># Outcomes (outcomes.qmd) saves this table as extract_hip_fracture.rds, the file</span></span>
-<span id="cb15-44"><a href="#cb15-44" aria-hidden="true" tabindex="-1"></a><span class="co"># Joins reads. Save another outcome under its own name, e.g. extract_&lt;outcome&gt;.rds.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co"># hip fracture (example study): ICD-10 S72.0-S72.2 - change to your outcome</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>CODES_REGEX <span class="ot">&lt;-</span> <span class="st">"^D(S720|S721|S722)"</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="co"># How to read the pattern "^D(S720|S721|S722)":</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="co">#   ^                 = "starts with"</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="co">#   D                 = the letter D (LPR writes every ICD-10 code with a D in front)</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="co">#   (S720|S721|S722)  = followed by one of the codes in the brackets; | means "or"</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="co"># So: keep the diagnoses whose c_diag starts with DS720, DS721 or DS722.</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Only the start is checked, so a longer code such as DS720A counts too.</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>outcome <span class="ot">&lt;-</span> all_dx <span class="sc">%&gt;%</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 1. Keep only the diagnoses that count as your outcome. Match on c_diag, not on</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>  <span class="co">#    icd3: icd3 is only the first 3 characters ("S72" = every femur fracture).</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">grepl</span>(CODES_REGEX, c_diag)) <span class="sc">%&gt;%</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 2. Attach each person's index_date. inner_join also DROPS anyone who is not</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>  <span class="co">#    in the cohort, so this filters and adds a column in one step.</span></span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(cohort <span class="sc">%&gt;%</span> <span class="fu">select</span>(pnr, index_date), <span class="at">by =</span> <span class="st">"pnr"</span>,</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>             <span class="co"># a pnr can have several diagnoses AND several index dates</span></span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>             <span class="at">relationship =</span> <span class="st">"many-to-many"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 3. Keep only contacts AFTER index. This is what makes it an outcome rather</span></span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>  <span class="co">#    than pre-existing disease. For a baseline covariate use &lt; instead</span></span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>  <span class="co">#    (strictly before index, see plan-your-study.qmd#baseline-before-index).</span></span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(date_contact <span class="sc">&gt;</span> index_date) <span class="sc">%&gt;%</span></span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 4. Reduce to the FIRST event per person and index date (a person matched</span></span>
+<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a>  <span class="co">#    with replacement is in the cohort once per index date):</span></span>
+<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a>  <span class="co"># handle each person and index date separately</span></span>
+<span id="cb15-31"><a href="#cb15-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr, index_date) <span class="sc">%&gt;%</span></span>
+<span id="cb15-32"><a href="#cb15-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(date_contact) <span class="sc">%&gt;%</span>      <span class="co">#    oldest contact first</span></span>
+<span id="cb15-33"><a href="#cb15-33" aria-hidden="true" tabindex="-1"></a>  <span class="co"># keep row 1 of each person = earliest contact</span></span>
+<span id="cb15-34"><a href="#cb15-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb15-35"><a href="#cb15-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span>                  <span class="co">#    remove the grouping again (see note below)</span></span>
+<span id="cb15-36"><a href="#cb15-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-37"><a href="#cb15-37" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 5. Rename the surviving date to something that says what it is</span></span>
+<span id="cb15-38"><a href="#cb15-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, index_date, <span class="at">event_date =</span> date_contact)</span>
+<span id="cb15-39"><a href="#cb15-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-40"><a href="#cb15-40" aria-hidden="true" tabindex="-1"></a><span class="co"># Back onto the full cohort. left_join keeps EVERYONE, so people with no</span></span>
+<span id="cb15-41"><a href="#cb15-41" aria-hidden="true" tabindex="-1"></a><span class="co"># diagnosis get NA in event_date - that is the correct value for "no event",</span></span>
+<span id="cb15-42"><a href="#cb15-42" aria-hidden="true" tabindex="-1"></a><span class="co"># and they are censored at end of follow-up rather than dropped.</span></span>
+<span id="cb15-43"><a href="#cb15-43" aria-hidden="true" tabindex="-1"></a>result <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
+<span id="cb15-44"><a href="#cb15-44" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(pnr, index_date) <span class="sc">%&gt;%</span>   <span class="co"># one row per person and index date</span></span>
+<span id="cb15-45"><a href="#cb15-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(outcome, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>))</span>
+<span id="cb15-46"><a href="#cb15-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-47"><a href="#cb15-47" aria-hidden="true" tabindex="-1"></a><span class="co"># Outcomes (outcomes.qmd) saves this table as extract_hip_fracture.rds, the file</span></span>
+<span id="cb15-48"><a href="#cb15-48" aria-hidden="true" tabindex="-1"></a><span class="co"># Joins reads. Save another outcome under its own name, e.g. extract_&lt;outcome&gt;.rds.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>What <code>slice(1)</code> does.</strong> <code>slice(n)</code> picks rows by position, not by value: <code>slice(1)</code> keeps the first row of each group. It only means “earliest” because <code>arrange(date_contact)</code> put the oldest first. With <code>arrange(desc(date_contact))</code> the same <code>slice(1)</code> gives you the latest contact instead. See <a href="./function-guide.html#slicen"><code>slice()</code></a>.</p>
 <p>Three things to check in this block:</p>
 <ul>
@@ -1221,54 +1261,77 @@ Try it yourself: runnable example on synthetic data (local R, not DST)
 <p>On this fixture <code>senere_afkraeftet</code> is never <code>"Ja"</code>, so the retracted-diagnosis filter below removes nothing. Keep it: that is the filter you use on real LPR3.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r local-only code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Extract CVD diagnoses (step 1 and step 2 above) ------------------------------</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="co"># The ICD codes we are looking for - change these to your own outcome</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>CVD_CODES <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"I20"</span>, <span class="st">"I21"</span>, <span class="st">"I22"</span>, <span class="st">"I23"</span>, <span class="st">"I24"</span>, <span class="st">"I25"</span>)   <span class="co"># ischaemic heart disease</span></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="co"># LPR2 somatic (up to March 2019) ----------------------------------------------</span></span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>lpr_adm  <span class="ot">&lt;-</span> <span class="fu">open_dataset</span>(<span class="st">"synth_data/lpr_adm/"</span>)  <span class="co"># LPR2 contact table - synthetic</span></span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>lpr_diag <span class="ot">&lt;-</span> <span class="fu">open_dataset</span>(<span class="st">"synth_data/lpr_diag/"</span>) <span class="co"># LPR2 diagnosis table - synthetic</span></span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>lpr2_cvd <span class="ot">&lt;-</span> lpr_adm <span class="sc">%&gt;%</span></span>
-<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, recnum, <span class="at">date_contact =</span> d_inddto) <span class="sc">%&gt;%</span>           <span class="co"># select only necessary columns</span></span>
-<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
-<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>    lpr_diag <span class="sc">%&gt;%</span></span>
-<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(c_diagtype <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>),                    <span class="co"># only action and secondary diagnoses (%in% on text works on arrow; on read_register() use semi_join, see above)</span></span>
-<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>             <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>) <span class="sc">%in%</span> <span class="sc">!!</span>CVD_CODES) <span class="sc">%&gt;%</span>       <span class="co"># !! puts the local R vector into the query</span></span>
-<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(recnum, c_diag),                    <span class="co"># only join key and diagnosis code</span></span>
-<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"recnum"</span>                                             <span class="co"># join key in LPR2</span></span>
-<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span>                                              <span class="co"># HERE data is fetched into R</span></span>
-<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">icd3 =</span> <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>))                        <span class="co"># save cleaned code as new column</span></span>
-<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a><span class="co"># LPR3 (February/March 2019 and onwards) ---------------------------------------</span></span>
-<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a>lpr3_k <span class="ot">&lt;-</span> <span class="fu">open_dataset</span>(<span class="st">"synth_data/lpr_a_kontakt/"</span>) <span class="sc">%&gt;%</span>  <span class="co"># LPR3 contact table - synthetic</span></span>
-<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR3"</span>)                <span class="co"># keep only LPR3-system rows, as in step 2</span></span>
-<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a>lpr3_d <span class="ot">&lt;-</span> <span class="fu">open_dataset</span>(<span class="st">"synth_data/lpr_a_diagnose/"</span>) <span class="sc">%&gt;%</span> <span class="co"># LPR3 diagnosis table - synthetic</span></span>
-<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR3"</span>)</span>
-<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a>lpr3_cvd <span class="ot">&lt;-</span> lpr3_k <span class="sc">%&gt;%</span></span>
-<span id="cb17-28"><a href="#cb17-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, dw_ek_kontakt, <span class="at">date_contact =</span> kont_starttidspunkt) <span class="sc">%&gt;%</span>   <span class="co"># dw_ek_kontakt is join key to lpr_a_diagnose</span></span>
-<span id="cb17-29"><a href="#cb17-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
-<span id="cb17-30"><a href="#cb17-30" aria-hidden="true" tabindex="-1"></a>    lpr3_d <span class="sc">%&gt;%</span></span>
-<span id="cb17-31"><a href="#cb17-31" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(diag_kode_type <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>),</span>
-<span id="cb17-32"><a href="#cb17-32" aria-hidden="true" tabindex="-1"></a>             <span class="fu">is.na</span>(senere_afkraeftet) <span class="sc">|</span> senere_afkraeftet <span class="sc">!=</span> <span class="st">"Ja"</span>,  <span class="co"># exclude retracted diagnoses; on this fixture the synthetic flag is never "Ja", so the filter removes nothing</span></span>
-<span id="cb17-33"><a href="#cb17-33" aria-hidden="true" tabindex="-1"></a>             <span class="fu">substr</span>(diag_kode, <span class="dv">2</span>, <span class="dv">4</span>) <span class="sc">%in%</span> <span class="sc">!!</span>CVD_CODES) <span class="sc">%&gt;%</span>   <span class="co"># !! puts the local R vector into the query</span></span>
-<span id="cb17-34"><a href="#cb17-34" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(dw_ek_kontakt, <span class="at">c_diag =</span> diag_kode),             <span class="co"># rename to c_diag for consistency with LPR2</span></span>
-<span id="cb17-35"><a href="#cb17-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"dw_ek_kontakt"</span>                                     <span class="co"># join key in LPR3</span></span>
-<span id="cb17-36"><a href="#cb17-36" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
-<span id="cb17-37"><a href="#cb17-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span>                                              <span class="co"># fetch into R</span></span>
-<span id="cb17-38"><a href="#cb17-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb17-39"><a href="#cb17-39" aria-hidden="true" tabindex="-1"></a>    <span class="at">date_contact =</span> <span class="fu">as.Date</span>(date_contact),                    <span class="co"># datetime → date</span></span>
-<span id="cb17-40"><a href="#cb17-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">icd3         =</span> <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>)                      <span class="co"># strip D-prefix: "DI21" → "I21"</span></span>
-<span id="cb17-41"><a href="#cb17-41" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb17-42"><a href="#cb17-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-43"><a href="#cb17-43" aria-hidden="true" tabindex="-1"></a><span class="co"># Combine and save -------------------------------------------------------------</span></span>
-<span id="cb17-44"><a href="#cb17-44" aria-hidden="true" tabindex="-1"></a>all_cvd <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(lpr2_cvd, lpr3_cvd)                   <span class="co"># stack LPR2 and LPR3</span></span>
-<span id="cb17-45"><a href="#cb17-45" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-46"><a href="#cb17-46" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(all_cvd)                                               <span class="co"># check: number of diagnosis rows</span></span>
-<span id="cb17-47"><a href="#cb17-47" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">unique</span>(all_cvd<span class="sc">$</span>pnr))                                 <span class="co"># check: number of unique individuals</span></span>
-<span id="cb17-48"><a href="#cb17-48" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(all_cvd<span class="sc">$</span>icd3)                                         <span class="co"># distribution across codes</span></span>
-<span id="cb17-49"><a href="#cb17-49" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-50"><a href="#cb17-50" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(all_cvd, <span class="st">"synth_data/extract_cvd.rds"</span>)            <span class="co"># on DST: your project's datasets/ folder</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ischaemic heart disease</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>CVD_CODES <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"I20"</span>, <span class="st">"I21"</span>, <span class="st">"I22"</span>, <span class="st">"I23"</span>, <span class="st">"I24"</span>, <span class="st">"I25"</span>)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="co"># LPR2 somatic (up to March 2019) ----------------------------------------------</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="co"># LPR2 contact table - synthetic</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>lpr_adm  <span class="ot">&lt;-</span> <span class="fu">open_dataset</span>(<span class="st">"synth_data/lpr_adm/"</span>)</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="co"># LPR2 diagnosis table - synthetic</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>lpr_diag <span class="ot">&lt;-</span> <span class="fu">open_dataset</span>(<span class="st">"synth_data/lpr_diag/"</span>)</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>lpr2_cvd <span class="ot">&lt;-</span> lpr_adm <span class="sc">%&gt;%</span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>  <span class="co"># select only necessary columns</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, recnum, <span class="at">date_contact =</span> d_inddto) <span class="sc">%&gt;%</span></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>    lpr_diag <span class="sc">%&gt;%</span></span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>      <span class="co"># only action and secondary diagnoses (%in% on text works on arrow; on</span></span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>      <span class="co"># read_register() use semi_join, see above)</span></span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(c_diagtype <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>),</span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>             <span class="co"># !! puts the local R vector into the query</span></span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>             <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>) <span class="sc">%in%</span> <span class="sc">!!</span>CVD_CODES) <span class="sc">%&gt;%</span></span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a>      <span class="co"># only join key and diagnosis code</span></span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(recnum, c_diag),</span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"recnum"</span>                                             <span class="co"># join key in LPR2</span></span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a>  <span class="co"># HERE data is fetched into R</span></span>
+<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb17-28"><a href="#cb17-28" aria-hidden="true" tabindex="-1"></a>  <span class="co"># save cleaned code as new column</span></span>
+<span id="cb17-29"><a href="#cb17-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">icd3 =</span> <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>))</span>
+<span id="cb17-30"><a href="#cb17-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-31"><a href="#cb17-31" aria-hidden="true" tabindex="-1"></a><span class="co"># LPR3 (February/March 2019 and onwards) ---------------------------------------</span></span>
+<span id="cb17-32"><a href="#cb17-32" aria-hidden="true" tabindex="-1"></a><span class="co"># LPR3 contact table - synthetic</span></span>
+<span id="cb17-33"><a href="#cb17-33" aria-hidden="true" tabindex="-1"></a>lpr3_k <span class="ot">&lt;-</span> <span class="fu">open_dataset</span>(<span class="st">"synth_data/lpr_a_kontakt/"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb17-34"><a href="#cb17-34" aria-hidden="true" tabindex="-1"></a>  <span class="co"># keep only LPR3-system rows, as in step 2</span></span>
+<span id="cb17-35"><a href="#cb17-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR3"</span>)</span>
+<span id="cb17-36"><a href="#cb17-36" aria-hidden="true" tabindex="-1"></a><span class="co"># LPR3 diagnosis table - synthetic</span></span>
+<span id="cb17-37"><a href="#cb17-37" aria-hidden="true" tabindex="-1"></a>lpr3_d <span class="ot">&lt;-</span> <span class="fu">open_dataset</span>(<span class="st">"synth_data/lpr_a_diagnose/"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb17-38"><a href="#cb17-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(lprindberetningssystem <span class="sc">==</span> <span class="st">"LPR3"</span>)</span>
+<span id="cb17-39"><a href="#cb17-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-40"><a href="#cb17-40" aria-hidden="true" tabindex="-1"></a>lpr3_cvd <span class="ot">&lt;-</span> lpr3_k <span class="sc">%&gt;%</span></span>
+<span id="cb17-41"><a href="#cb17-41" aria-hidden="true" tabindex="-1"></a>  <span class="co"># dw_ek_kontakt is join key to lpr_a_diagnose</span></span>
+<span id="cb17-42"><a href="#cb17-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(pnr, dw_ek_kontakt, <span class="at">date_contact =</span> kont_starttidspunkt) <span class="sc">%&gt;%</span></span>
+<span id="cb17-43"><a href="#cb17-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(</span>
+<span id="cb17-44"><a href="#cb17-44" aria-hidden="true" tabindex="-1"></a>    lpr3_d <span class="sc">%&gt;%</span></span>
+<span id="cb17-45"><a href="#cb17-45" aria-hidden="true" tabindex="-1"></a>      <span class="fu">filter</span>(diag_kode_type <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>),</span>
+<span id="cb17-46"><a href="#cb17-46" aria-hidden="true" tabindex="-1"></a>             <span class="co"># exclude retracted diagnoses; on this fixture the synthetic flag</span></span>
+<span id="cb17-47"><a href="#cb17-47" aria-hidden="true" tabindex="-1"></a>             <span class="co"># is never "Ja", so the filter removes nothing</span></span>
+<span id="cb17-48"><a href="#cb17-48" aria-hidden="true" tabindex="-1"></a>             <span class="fu">is.na</span>(senere_afkraeftet) <span class="sc">|</span> senere_afkraeftet <span class="sc">!=</span> <span class="st">"Ja"</span>,</span>
+<span id="cb17-49"><a href="#cb17-49" aria-hidden="true" tabindex="-1"></a>             <span class="co"># !! puts the local R vector into the query</span></span>
+<span id="cb17-50"><a href="#cb17-50" aria-hidden="true" tabindex="-1"></a>             <span class="fu">substr</span>(diag_kode, <span class="dv">2</span>, <span class="dv">4</span>) <span class="sc">%in%</span> <span class="sc">!!</span>CVD_CODES) <span class="sc">%&gt;%</span></span>
+<span id="cb17-51"><a href="#cb17-51" aria-hidden="true" tabindex="-1"></a>      <span class="co"># rename to c_diag for consistency with LPR2</span></span>
+<span id="cb17-52"><a href="#cb17-52" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(dw_ek_kontakt, <span class="at">c_diag =</span> diag_kode),</span>
+<span id="cb17-53"><a href="#cb17-53" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"dw_ek_kontakt"</span>                                     <span class="co"># join key in LPR3</span></span>
+<span id="cb17-54"><a href="#cb17-54" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb17-55"><a href="#cb17-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">collect</span>() <span class="sc">%&gt;%</span>                                              <span class="co"># fetch into R</span></span>
+<span id="cb17-56"><a href="#cb17-56" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb17-57"><a href="#cb17-57" aria-hidden="true" tabindex="-1"></a>    <span class="at">date_contact =</span> <span class="fu">as.Date</span>(date_contact),                    <span class="co"># datetime → date</span></span>
+<span id="cb17-58"><a href="#cb17-58" aria-hidden="true" tabindex="-1"></a>    <span class="co"># strip D-prefix: "DI21" → "I21"</span></span>
+<span id="cb17-59"><a href="#cb17-59" aria-hidden="true" tabindex="-1"></a>    <span class="at">icd3         =</span> <span class="fu">substr</span>(c_diag, <span class="dv">2</span>, <span class="dv">4</span>)</span>
+<span id="cb17-60"><a href="#cb17-60" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb17-61"><a href="#cb17-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-62"><a href="#cb17-62" aria-hidden="true" tabindex="-1"></a><span class="co"># Combine and save -------------------------------------------------------------</span></span>
+<span id="cb17-63"><a href="#cb17-63" aria-hidden="true" tabindex="-1"></a>all_cvd <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(lpr2_cvd, lpr3_cvd)                   <span class="co"># stack LPR2 and LPR3</span></span>
+<span id="cb17-64"><a href="#cb17-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-65"><a href="#cb17-65" aria-hidden="true" tabindex="-1"></a><span class="co"># check: number of diagnosis rows</span></span>
+<span id="cb17-66"><a href="#cb17-66" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(all_cvd)</span>
+<span id="cb17-67"><a href="#cb17-67" aria-hidden="true" tabindex="-1"></a><span class="co"># check: number of unique individuals</span></span>
+<span id="cb17-68"><a href="#cb17-68" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">unique</span>(all_cvd<span class="sc">$</span>pnr))</span>
+<span id="cb17-69"><a href="#cb17-69" aria-hidden="true" tabindex="-1"></a><span class="co"># distribution across codes</span></span>
+<span id="cb17-70"><a href="#cb17-70" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(all_cvd<span class="sc">$</span>icd3)</span>
+<span id="cb17-71"><a href="#cb17-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-72"><a href="#cb17-72" aria-hidden="true" tabindex="-1"></a><span class="co"># on DST: your project's datasets/ folder</span></span>
+<span id="cb17-73"><a href="#cb17-73" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(all_cvd, <span class="st">"synth_data/extract_cvd.rds"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </section>
 </section>
@@ -1284,26 +1347,29 @@ Try it yourself: runnable example on synthetic data (local R, not DST)
 <span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Build your flags (one expression per variable)</span></span>
 <span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>diagnosis_flags <span class="ot">&lt;-</span> all_dx <span class="sc">%&gt;%</span></span>
 <span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(cohort <span class="sc">%&gt;%</span> <span class="fu">distinct</span>(pnr, index_date), <span class="at">by =</span> <span class="st">"pnr"</span>,</span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>             <span class="at">relationship =</span> <span class="st">"many-to-many"</span>) <span class="sc">%&gt;%</span> <span class="co"># attach index_date (every index date the person has); a pnr can have several diagnoses AND several index dates</span></span>
-<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(date_contact <span class="sc">&lt;</span> index_date) <span class="sc">%&gt;%</span> <span class="co"># before index only (baseline covariate)</span></span>
-<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
-<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># icd3 is NA for ICD-8 rows (before 1994): add an ICD-8 pattern on c_diag if your lookback reaches that far</span></span>
-<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">dx_diabetes =</span> icd3 <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"E10"</span>, <span class="st">"E11"</span>, <span class="st">"E12"</span>, <span class="st">"E13"</span>, <span class="st">"E14"</span>), <span class="co"># diabetes mellitus, as in the Setup</span></span>
-<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">dx_copd =</span> <span class="fu">str_detect</span>(c_diag, <span class="st">"^DJ4[1-4]"</span>),</span>
-<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">dx_heart_failure =</span> <span class="fu">str_detect</span>(c_diag, <span class="st">"^DI50"</span>)</span>
-<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Collapse to one row per person and index date: any() = at least one in that window?</span></span>
-<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a><span class="co">#    index_date is in the grouping because the window "before index" is</span></span>
-<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a><span class="co">#    different for each index date the person has.</span></span>
-<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>diagnosis_flags_collapsed <span class="ot">&lt;-</span> diagnosis_flags <span class="sc">%&gt;%</span></span>
-<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr, index_date) <span class="sc">%&gt;%</span></span>
-<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">starts_with</span>(<span class="st">"dx_"</span>), <span class="sc">~</span> <span class="fu">as.integer</span>(<span class="fu">any</span>(.))), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
-<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Merge onto the cohort; people with no diagnosis get NA -&gt; set to 0</span></span>
-<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a>cohort_diagnoses <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
-<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(diagnosis_flags_collapsed, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">starts_with</span>(<span class="st">"dx_"</span>), <span class="sc">~</span> <span class="fu">replace_na</span>(., <span class="dv">0</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>             <span class="co"># attach index_date (every index date the person has); a pnr can</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>             <span class="co"># have several diagnoses AND several index dates</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>             <span class="at">relationship =</span> <span class="st">"many-to-many"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(date_contact <span class="sc">&lt;</span> index_date) <span class="sc">%&gt;%</span> <span class="co"># before index only (baseline covariate)</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># icd3 is NA for ICD-8 rows (before 1994): add an ICD-8 pattern on c_diag if your lookback reaches that far</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>    <span class="co"># diabetes mellitus, as in the Setup</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">dx_diabetes =</span> icd3 <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"E10"</span>, <span class="st">"E11"</span>, <span class="st">"E12"</span>, <span class="st">"E13"</span>, <span class="st">"E14"</span>),</span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">dx_copd =</span> <span class="fu">str_detect</span>(c_diag, <span class="st">"^DJ4[1-4]"</span>),</span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">dx_heart_failure =</span> <span class="fu">str_detect</span>(c_diag, <span class="st">"^DI50"</span>)</span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Collapse to one row per person and index date: any() = at least one in that window?</span></span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a><span class="co">#    index_date is in the grouping because the window "before index" is</span></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a><span class="co">#    different for each index date the person has.</span></span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>diagnosis_flags_collapsed <span class="ot">&lt;-</span> diagnosis_flags <span class="sc">%&gt;%</span></span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(pnr, index_date) <span class="sc">%&gt;%</span></span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">starts_with</span>(<span class="st">"dx_"</span>), <span class="sc">~</span> <span class="fu">as.integer</span>(<span class="fu">any</span>(.))), <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Merge onto the cohort; people with no diagnosis get NA -&gt; set to 0</span></span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a>cohort_diagnoses <span class="ot">&lt;-</span> cohort <span class="sc">%&gt;%</span></span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(diagnosis_flags_collapsed, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"pnr"</span>, <span class="st">"index_date"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">starts_with</span>(<span class="st">"dx_"</span>), <span class="sc">~</span> <span class="fu">replace_na</span>(., <span class="dv">0</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>It gives one 0/1 flag per comorbidity per person, ready to enter your model as covariates. (The same <code>group_by(pnr, index_date) %&gt;% summarise(any(.))</code> pattern is used on the <a href="./nmi.html">Nordic Multimorbidity Index, NMI</a> page, for example.)</p>
 <p>Step 2 groups on <code>pnr</code> and <code>index_date</code>, and step 3 rejoins on both. If your cohort has one row per person, that gives the same result as <code>pnr</code> alone. If a <code>pnr</code> is repeated (e.g.&nbsp;a comparison group matched with replacement), it keeps each row’s flags tied to that row’s own index date, see <a href="./comparison-cohort.html#pnr-not-safe-key">the callout on repeated <code>pnr</code> on Comparison cohort</a>.</p>
 </section>
