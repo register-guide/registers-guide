@@ -28,6 +28,10 @@ comparison group); BEF readable
 with fastreg's `read_register()` ([Set up register reading](parquet-and-fastreg.qmd)),
 with [column names in lower case](parquet-and-fastreg.qmd#lower-case-names).
 
+**You get:** `path/to/extract_origin.rds`, one row per `pnr` and `index_date`
+with the origin group, to join onto the cohort in [Join extracts and define
+follow-up](joins.qmd) like the extracts listed there.
+
 ## Where the variables are {#variables}
 
 | Information | Register | Variables | From |
@@ -291,6 +295,12 @@ cohort <- cohort %>%
 stopifnot(nrow(cohort) == n_rows) # nobody lost or duplicated
 count(cohort, origin_group)
 count(cohort, origin_after_index) # TRUE = status taken after index; report how many
+
+# One row per pnr and index date, for Join extracts and define follow-up
+saveRDS(
+  distinct(cohort, pnr, index_date, origin_group, origin_after_index, ie_type, opr_land),
+  "path/to/extract_origin.rds"
+)
 ```
 
 ### Add a country group {#add-group}
@@ -335,6 +345,12 @@ stateless (5103) and unknown abroad (5102, 5999) are non-Western, and in the
 EU/EEA grouping the unknown codes it lists are outside the EU/EEA, apart from
 unspecified Faroe Islands (5901). Set them
 apart if that matters for your question.
+
+## Next step
+
+Add the next variable your study needs from [Extract
+variables](extract-variables.qmd), or, once you have them all, join the extracts
+onto the cohort in [Join extracts and define follow-up](joins.qmd).
 
 ## See also
 

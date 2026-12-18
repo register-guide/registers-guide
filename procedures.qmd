@@ -18,6 +18,10 @@ group). If the procedure *defines* your cohort, you do not have a cohort yet:
 [Example A on Build your study population](build-study-population.qmd)
 uses the same pattern on the whole register.
 
+**You get:** `path/to/extract_procedures.rds`, one row per procedure. Reduce it
+to one row per key ([Collapse and reshape: slice and pivot](long-wide.qmd)),
+then join it onto the cohort in [Join extracts and define follow-up](joins.qmd).
+
 ## SKS codes {#sks-codes}
 
 SKS (Sundhedsvæsenets Klassifikations System, the Danish health care
@@ -134,6 +138,13 @@ the lookback window.
   come from the change of register, not from practice ([Diagnosis counts jump
   around 2019-2020](understand-lpr.qmd#lpr3-spike) shows the same for
   diagnoses).
+
+## Next step
+
+Get the extract down to one row per key ([Collapse and reshape: slice and
+pivot](long-wide.qmd)). Then add the next variable your study needs from
+[Extract variables](extract-variables.qmd), or, once you have them all, join the
+extracts onto the cohort in [Join extracts and define follow-up](joins.qmd).
 
 ## See also
 

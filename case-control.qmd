@@ -25,6 +25,11 @@ population](build-study-population.qmd): `00_population.R` (the person table,
 migrations and residence functions, [Step 1](build-study-population.qmd#person-table))
 and `path/to/outcome_diagnoses.rds` (Step 3).
 
+**You get:** `path/to/full_cohort.rds`, cases and controls with `pnr` and
+`index_date`, for the [extract pages](extract-variables.qmd). After the
+covariate joins, `path/to/cc_analysis.rds`, which [Regression](regression.qmd)
+reads for conditional logistic regression.
+
 ::: {.callout-warning title="Structural guidance, not verified code"}
 The examples show the shape of each step. They have **not yet been run end to end
 on real register data**, so treat them as a starting point: check the column names

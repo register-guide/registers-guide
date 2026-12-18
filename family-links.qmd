@@ -16,6 +16,11 @@ that needs the mother's or father's education, income or diagnoses.
 values ([Comparison cohort](comparison-cohort.qmd#what-now)). `cohort` needs
 `pnr` and `foed_dag`, which `full_cohort.rds` has.
 
+**You get:** `path/to/extract_parents.rds`, one row per child with `mor_id` and
+`far_id`, the start for [siblings](#siblings) and [a parent's
+characteristics](#parent-characteristics). Join it on `pnr` alone, in [Join
+extracts and define follow-up](joins.qmd).
+
 ## What the link is {#what-the-link-is}
 
 [BEF](register-reference.qmd#bef) (the population register) has two columns for the link: `mor_id` and `far_id`, the person id of the
@@ -202,6 +207,10 @@ cohort_parents <- cohort %>%
   left_join(parents %>% select(-foed_dag), by = "pnr")
 
 count(cohort_parents, birth_year, no_parent = is.na(mor_id) & is.na(far_id))
+
+# One row per child. The link does not depend on the index date, so it is
+# joined on pnr alone (data-manipulation.qmd#join-key)
+saveRDS(cohort_parents, "path/to/extract_parents.rds")
 ```
 
 Report how many children each analysis loses on that account. Without the
@@ -568,6 +577,14 @@ will have no row. That is a missing value in your analysis, so handle it as one
 - How half-siblings and pairs with a missing parent were handled.
 - If you use the adoption markers, which codes you used and that the relation
   is presumed.
+
+## Next step
+
+For a sibling design, go on to [Self-controlled and sibling
+designs](special-designs.qmd#sibling-designs). Otherwise, add the next variable
+your study needs from [Extract variables](extract-variables.qmd), or, once you
+have them all, join the extracts onto the cohort in [Join extracts and define
+follow-up](joins.qmd).
 
 ## Further information
 

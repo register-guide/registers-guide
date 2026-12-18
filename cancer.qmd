@@ -18,6 +18,9 @@ cohort](comparison-cohort.qmd), [Case-control](case-control.qmd), or [Build your
 population](build-study-population.qmd#save-cohort) if you have no comparison
 group).
 
+**You get:** `path/to/extract_first_cancer.rds`, one row per person with the
+earliest tumour, for [Join extracts and define follow-up](joins.qmd).
+
 ## What to know first {#first}
 
 - **It is not a DST register.** The Cancer Register is held by
@@ -87,6 +90,12 @@ make a person prevalent ([Build your study population, Step
   study end: a cancer after the last registered year looks like no cancer.
 - **Cancers before 1978.** Rows from before 1978 can have an empty `c_icd10`.
   Count them before you decide how to handle them.
+
+## Next step
+
+Add the next variable your study needs from [Extract
+variables](extract-variables.qmd), or, once you have them all, join the extracts
+onto the cohort in [Join extracts and define follow-up](joins.qmd).
 
 ## See also
 

@@ -18,6 +18,11 @@ results](register-reference.qmd#laboratory-results).
 
 **Before this page:** `path/to/full_cohort.rds`, your cohort ([Comparison cohort](comparison-cohort.qmd), [Case-control](case-control.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group).
 
+**You get:** `path/to/extract_laboratory_baseline.rds`, the latest result per
+code before index, for [Join extracts and define follow-up](joins.qmd).
+`path/to/extract_laboratory.rds` keeps every result, for example for
+[Time-varying variables](time-varying.qmd).
+
 ## What the laboratory table is: LAB, not DST, not LPR {#not-a-dst-register-and-not-lpr}
 
 **LAB** (Laboratoriedatabasen, the national laboratory database) is held by
@@ -309,6 +314,12 @@ saveRDS(lab_baseline, "path/to/extract_laboratory_baseline.rds") # pnr + index_d
 no row in the file, so after the join on [Join extracts and define
 follow-up](joins.qmd#attach-covariates) the columns are `NA`: not measured, not
 a normal value.
+
+## Next step
+
+Add the next variable your study needs from [Extract
+variables](extract-variables.qmd), or, once you have them all, join the extracts
+onto the cohort in [Join extracts and define follow-up](joins.qmd).
 
 ## See also
 
