@@ -17,18 +17,23 @@ extract is down to one row per key ([Collapse and reshape: slice and pivot](long
 you join them onto the cohort, check the joins, and calculate follow-up time and
 the event variable. When you are done you have `analysis.rds`.
 
-**Before this page:** `path/to/full_cohort.rds` ([Comparison cohort](comparison-cohort.qmd), [Case-control](case-control.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group); `path/to/extract_hip_fracture.rds`
-([Outcomes](outcomes.qmd)); `path/to/extract_death.rds` ([Date of
-death](death-and-emigration.qmd#date-of-death)) and
-`path/to/extract_emigration.rds` ([Emigration
-date](death-and-emigration.qmd#emigration)); `path/to/extract_ses.rds`
-([Socioeconomic variables](socioeconomic-variables.qmd));
-`path/to/extract_nmi.rds` ([Nordic Multimorbidity Index](nmi.qmd));
-`path/to/extract_medication.rds` ([Medication](medication.qmd#index-date));
-`path/to/extract_comorbidity.rds` and `path/to/extract_charlson.rds`
-([Comorbidity](comorbidity.qmd)); `path/to/extract_laboratory_baseline.rds`
-([Laboratory results](laboratory-results.qmd#baseline)). Drop the lines for the
-files your study does not have.
+**Before this page:** your cohort and the extracts below. Drop the lines in the
+code for the files your study does not have. A case-control study needs only
+the cohort, the exposure and the covariates ([Case-control: next
+step](case-control.qmd#what-now)).
+
+  | File                                                                          | Made on                                                                                                                                                                                | Needed?                 |
+  | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+  | `path/to/full_cohort.rds`                                                     | [Comparison cohort](comparison-cohort.qmd), [Case-control](case-control.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group | Yes                     |
+  | `path/to/extract_hip_fracture.rds`                                            | [Outcomes](outcomes.qmd)                                                                                                                                                               | Yes: your outcome       |
+  | `path/to/extract_death.rds`                                                   | [Date of death](death-and-emigration.qmd#date-of-death)                                                                                                                                | Yes: ends follow-up     |
+  | `path/to/extract_emigration.rds`                                              | [Emigration date](death-and-emigration.qmd#emigration)                                                                                                                                 | Yes: ends follow-up     |
+  | `path/to/extract_ses.rds`                                                     | [Socioeconomic variables](socioeconomic-variables.qmd)                                                                                                                                 | If your study uses it   |
+  | `path/to/extract_nmi.rds`                                                     | [Nordic Multimorbidity Index](nmi.qmd)                                                                                                                                                 | If your study uses it   |
+  | `path/to/extract_medication.rds`                                              | [Medication](medication.qmd#index-date)                                                                                                                                                | If your study uses it   |
+  | `path/to/extract_comorbidity.rds`, `path/to/extract_charlson.rds`             | [Comorbidity](comorbidity.qmd)                                                                                                                                                         | If your study uses them |
+  | `path/to/extract_laboratory_baseline.rds`                                     | [Laboratory results](laboratory-results.qmd#baseline)                                                                                                                                  | If your study uses it   |
+  | Any other extract, such as `extract_first_cancer.rds` or `extract_origin.rds` | [Extract variables](extract-variables.qmd)                                                                                                                                             | Join it the same way    |
 
 **You get:** `path/to/analysis.rds`, one row per cohort row, which every page
 under [Analysis](analysis.qmd) starts from.
