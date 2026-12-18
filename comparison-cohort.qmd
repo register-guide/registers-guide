@@ -711,6 +711,13 @@ two ways to handle the same confounders:
   A small stratum can also leave some exposed without the full ratio.
 - **Adjustment (analysis):** you take a broader unexposed group *without*
   matching and instead control for the same variables in the analysis.
+- **Who the estimate applies to:** with matching, the comparison group gets
+  the exposed group's distribution of the matching variables, so the estimate
+  describes the effect in people like the exposed (the same target population
+  as `estimand = "ATT"` in [IP weighting](weighting-iptw.qmd)), not in the
+  whole population. Exposed persons who got no comparison person add nothing to a
+  model stratified on `match_id`, so the estimate does not cover them either:
+  Step 4 counts them; report how many and how they differ.
 
 If you "just" want a comparison group that is not matched on anything:
 
