@@ -122,12 +122,12 @@ pattern as [Collapse and reshape: slice and pivot](long-wide.qmd).
 
 ### Synthetic data, on your own computer
 
-[`fiktive`](https://github.com/sara-schwartz/fiktive) can build a
+[`fiktive`](https://github.com/register-guide/fiktive) can build a
 `laboratorieproevesvar` table for local practice. It is not on DST. This synthetic
 table has not been run against a DST delivery, so do not treat it as a check
 that the pipeline works on the server.
 
-Install once with `remotes::install_github("sara-schwartz/fiktive")`, as in
+Install once with `remotes::install_github("register-guide/fiktive")`, as in
 [Practice run on synthetic data](first-extraction.qmd#preparation-install-fiktive-and-generate-synthetic-data).
 To use real IFCC/NPU terms, set `options(fiktive.labterm_fetch_ifcc = TRUE)`
 before generating. That option downloads and caches a public IFCC code list.
@@ -138,7 +138,7 @@ LabTerm or IFCC file you already have, not a download. Without one of those,
 [Coverage](#coverage)).
 
 ```r {.local-only}
-# remotes::install_github("sara-schwartz/fiktive")
+# remotes::install_github("register-guide/fiktive")
 options(fiktive.labterm_fetch_ifcc = TRUE) # or set FIKTIVE_LABTERM to a file you have
 
 library(fiktive) # synthetic register data, local only

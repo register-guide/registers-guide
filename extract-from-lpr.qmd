@@ -765,11 +765,11 @@ It uses `open_dataset()` on local `synth_data/` folders; fastreg's `read_registe
 
 The example extracts ischaemic heart disease (ICD-10 I20–I25), one kind of CVD (cardiovascular disease), from LPR2 and LPR3 combined: the LPR2 somatic and LPR3 steps from above (no open contacts or psychiatry), runnable locally on synthetic data. It follows the [one-outcome route](#one-outcome): specific codes are filtered out *before* `collect()`.
 
-The synthetic LPR data is generated with [`fiktive`](https://github.com/sara-schwartz/fiktive), installed as in [Practice run on synthetic data](first-extraction.qmd#preparation-install-fiktive-and-generate-synthetic-data). That page saves `bef` and `lpr_adm` only. Run the block below for the diagnosis tables. It uses the same `n`, window, and seed, so `lpr_adm` matches.
+The synthetic LPR data is generated with [`fiktive`](https://github.com/register-guide/fiktive), installed as in [Practice run on synthetic data](first-extraction.qmd#preparation-install-fiktive-and-generate-synthetic-data). That page saves `bef` and `lpr_adm` only. Run the block below for the diagnosis tables. It uses the same `n`, window, and seed, so `lpr_adm` matches.
 
 ```r {.local-only}
 # Install fiktive for the first time:
-# install.packages("remotes"); remotes::install_github("sara-schwartz/fiktive")
+# install.packages("remotes"); remotes::install_github("register-guide/fiktive")
 
 library(fiktive)    # synthetic DST register data
 library(dplyr)      # filter, select, mutate, inner_join, bind_rows

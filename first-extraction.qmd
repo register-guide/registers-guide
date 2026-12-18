@@ -32,7 +32,7 @@ your project's registers.
 :::
 
 The data is synthetic, from
-[`fiktive`](https://github.com/sara-schwartz/fiktive) (MIT licence, Sara
+[`fiktive`](https://github.com/register-guide/fiktive) (MIT licence, Sara
 Schwartz): fictitious persons with the structure and column names of DST
 registers. `generate_registers()` returns a list with one tibble per register
 (`tables$bef`, `tables$lpr_adm`). You save those with `write_parquet()`, and
@@ -51,7 +51,7 @@ LPR](understand-lpr.qmd#lpr-is-split-into-two-periods).
 
 ```r
 install.packages(c("remotes", "arrow")) # only the first time; arrow reads and writes parquet
-remotes::install_github("sara-schwartz/fiktive")
+remotes::install_github("register-guide/fiktive")
 ```
 
 ```r
