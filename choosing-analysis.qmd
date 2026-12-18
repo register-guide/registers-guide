@@ -96,8 +96,8 @@ your analysis data frame. Regression and time-to-event are expanded in
    parametric one; otherwise the nonparametric counterpart. This picks between
    the two **rows** in each block.
 
-New to the concepts? Expand them under [Concepts in
-brief](#concepts-in-brief) at the bottom.
+New to the statistics behind the tests (distributions, parametric or
+nonparametric)? See the resources at the [bottom of the page](#assumptions).
 
 ::: {.panel-tabset}
 #### Numeric / continuous data
@@ -298,118 +298,24 @@ rate ratio (IRR)** and also shows the rates themselves. See
 over Cox.
 :::
 
-## Concepts in brief {#concepts-in-brief}
+## Assumptions the data cannot check {#assumptions}
 
-New to statistics? Expand for the concepts the tables build on.
+Most assumptions in the tables can be inspected in the data: normal
+distribution, equal variance and expected cell counts with the resources at the
+bottom of the page, proportional hazards with `cox.zph()` ([Time-to-event](time-to-event.qmd)).
+Two cannot. You have to argue
+them from how the data were collected:
 
-<details>
-<summary>Which data type is my outcome?</summary>
-
-The data type decides which table you need:
-
-- **Numeric (continuous):** a number, e.g. age, BMI or blood pressure.
-- **Binary (dichotomous):** yes/no, e.g. whether a person got a diagnosis or not.
-- **Time-to-event:** the *time* until an event happens, where not everyone reaches it during follow-up (censoring) - e.g. time to diagnosis or death.
-
-</details>
-
-<details>
-<summary>What is a normal distribution?</summary>
-
-A **normal distribution** is bell-shaped: most values lie in the middle, with few very small or very large ones. A **skewed** (or irregular) distribution does not - it may have a long tail to one side.
-
-![Two distributions (simulated data): a bell-shaped normal distribution and a right-skewed one.](images/distribution_normal_vs_skewed.png)
-
-Most **parametric** tests (e.g. t-test) assume the data are roughly normal; if they are clearly skewed, that points to a **nonparametric** test. Check the shape with a histogram (`hist()`) or a Q-Q plot (`qqnorm()` + `qqline()`).
-
-</details>
-
-<details>
-<summary>Mean or median?</summary>
-
-The **mean** can be pulled by extreme values (outliers), while the **median** (the middle value) is more robust. In a right-skewed distribution the mean therefore sits to the right of the median:
-
-![Right-skewed distribution (simulated data) with the mean and median marked; the mean lies to the right of the median.](images/mean_vs_median.png)
-
-Parametric tests typically work with the **mean**; nonparametric tests use **ranks/median** and are therefore less sensitive to outliers and skew.
-
-</details>
-
-<details>
-<summary>Dependent vs. independent variable</summary>
-
-- A **dependent variable** is your **outcome** - the result you are studying (e.g. weight loss).
-- An **independent variable** is something you have measured that might affect the outcome (e.g. treatment, sex, age). In a study of two diets, weight loss is the dependent variable and diet an independent variable.
-
-(Don't confuse "independent variable" with "independent data" - see the next box.)
-
-</details>
-
-<details>
-<summary>Paired or unpaired data</summary>
-
-- **Unpaired or independent data:** different, unrelated people in each group (e.g. one group gets diet 1, another diet 2). Recording e.g. sex on each person does not make it paired - sex and outcome are just two different variables.
-- **Paired/dependent data:** the **same** unit is measured more than once (e.g. weight before and after a treatment) or forms 1:1 matched pairs. This decides whether you use a paired or unpaired test (see the tables).
-
-</details>
-
-<details>
-<summary>Paired and matched are not the same</summary>
-
-A **1:1 matched pair** (one case + one matched control) corresponds to paired data and is analysed as paired. But if you match with **several controls** (e.g. 1:5 case-control) or have a **matched cohort**, there are matched sets with more than two members each - a paired test needs pairs and so does not fit. A matched case-control study is analysed with **conditional logistic regression** (`clogit` + `strata()`, see [Regression](regression.qmd)), and a matched cohort with **stratified or clustered Cox** (see [Time-to-event](time-to-event.qmd)). Both generalise the pairing idea to matched sets of any size.
-
-</details>
-
-<details>
-<summary>Parametric or nonparametric</summary>
-
-A *parametric* test or model assumes a particular distribution - usually the normal for tests on numbers, or the binomial for tests on proportions. A *nonparametric* test assumes no particular distribution and instead works on the **ranks** of the values (e.g. Wilcoxon); it is more robust to skewed distributions and outliers, but usually has slightly less power. Rule of thumb: if the parametric test's assumptions hold (see [Assumptions](#assumptions-details) below), use it; otherwise the nonparametric one. (Cox is called *semi-parametric*: it assumes no particular distribution for the survival time, but a fixed structure for how covariates affect the hazard, the event rate.)
-
-</details>
-
-<details>
-<summary>The nonparametric "twin" of each t-test</summary>
-
-Each t-test has a nonparametric counterpart, used when the normality assumption does not hold:
-
-- **One-sample t-test** → **one-sample Wilcoxon signed-rank** (tests the median against a value)
-- **Unpaired t-test** → **Mann-Whitney U** (= Wilcoxon **rank-sum**; two independent groups)
-- **Paired t-test** → **Wilcoxon signed-rank** (paired measurements)
-
-Mind the names: **Mann-Whitney U** is also called Wilcoxon **rank-sum** - not the same as Wilcoxon **signed-rank** (the paired/one-sample one). In R both are `wilcox.test()`; the difference is `paired =` and whether you give two groups or two measurements.
-
-</details>
-
-## Assumptions
-
-<details id="assumptions-details">
-<summary>What each assumption in the tables means, and how to check it</summary>
-
-Every test rests on some assumptions. Some you can **test or inspect** in the data; others are **design questions** you must judge from how the data were collected. Here are the ones named in the tables:
-
-**Normal distribution** (t-tests, linear regression, ANOVA). That the values - or for regression the model's *residuals* - are roughly normally distributed. *Check:* visually with a histogram (`hist()`) and Q-Q plot (`qqnorm()` + `qqline()`); optionally a formal test (`shapiro.test()`), but it is oversensitive in large samples, so trust the visual most. With large samples, t-tests and means are also robust (the central limit theorem).
-
-**Normally distributed paired differences** (paired t-test). It is the *differences* (e.g. before minus after) that should be roughly normal - not each group separately. *Check:* histogram/Q-Q plot of the differences.
-
-**Symmetric distribution** (Wilcoxon signed-rank). The test assumes the distribution of the values (about the median) or of the paired differences is **symmetric** - not necessarily normal. *Check:* histogram of the values/differences; if it is clearly skewed, a sign test may be more appropriate.
-
-**Equal variance (homoscedasticity)** (unpaired t-test, ANOVA, linear regression). The groups (or residuals) have roughly the same spread. *Check:* boxplot per group; `var.test()` (two groups) or `car::leveneTest()` (several groups); for regression a residual plot via `plot(model)`. Note: Welch's t-test (R's default) does *not* assume equal variance, so it is rarely a problem there.
-
-**Independent observations** (almost all tests). Each observation contributes independent information - e.g. not several rows from the same person or other clusters. *Cannot be tested in the data* - it is a design / data-structure question. *Inspect:* do you have repeated rows per person, matched pairs or clusters? Then use a method that accounts for it (paired test, clustered standard errors - see [Regression](regression.qmd#clustered-standard-errors) - or a mixed model).
-
-**Same distribution shape** (rank tests that compare groups: Mann-Whitney/Wilcoxon rank-sum, Kruskal-Wallis). For the comparison to be meaningful, the groups should have roughly the same distribution shape. *Check:* compare density curves/histograms or boxplots per group (hard to test formally, so inspect visually).
-
-**Binomial distribution** (binomial test). A yes/no outcome counted over independent units with the same probability. *Mostly a design question* - judge whether the data fit it (independent people, same outcome definition).
-
-**Adequate expected cell counts** (chi-square). The test is unreliable if the *expected* counts in the cells are too small (rule of thumb: below 5). *Check:* look at the expected counts with `chisq.test(table)$expected`; if some are small, use `fisher.test()` instead.
-
-**Independent pairs** (McNemar). The pairs are matched, and the pairs themselves are independent of each other. *Design question* - follows from how you paired.
-
-**Independent (right) censoring** (Kaplan-Meier, log-rank, Cox). That those who are censored (e.g. lost to follow-up) do not systematically have higher or lower risk than those still followed. *Cannot be tested directly* - argue from why people are censored (administrative end of follow-up = typically independent; loss to follow-up tied to health = problematic). Sensitivity analyses if needed.
-
-**Proportional hazards** (Cox regression). That a variable's effect (hazard ratio) is roughly constant over time. *Check:* `survival::cox.zph()` (scaled Schoenfeld residuals), see [Time-to-event](time-to-event.qmd).
-
-</details>
+- **Independent observations** (almost every row). Each row must add
+  independent information. Several rows per person, matched sets or family
+  clusters break it, and no test on the data will tell you. Handle it with the
+  decisions at the [top of the page](#settle-first).
+- **Independent right censoring** (every time-to-event row). People who are
+  censored must not have a systematically higher or lower risk than those still
+  followed. Administrative end of follow-up is usually fine; emigration or
+  loss to follow-up tied to health is not. If in doubt, weight against
+  selective censoring as a sensitivity analysis ([IP
+  weighting](weighting-iptw.qmd#part-2-ipcw---weighting-against-censoring-and-missing-outcomes)).
 
 *This overview is based on notes from [Erik
 Parner's](https://pure.au.dk/portal/da/persons/parner@ph.au.dk/) statistics
