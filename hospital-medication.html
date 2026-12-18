@@ -758,7 +758,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>Worth knowing about the columns above:</strong></p>
 <ul>
 <li><span id="var-smr-k_adm_id"></span><strong><code>k_adm_id</code>:</strong> Unique only together with <code>k_region_id</code>. Under reporting guide 2.0 it is a new synthetic key that “Er ikke kompatibel, med nøglen i version 1.x”, so it cannot link rows from before and after a region’s move to 2.0.</li>
-<li><span id="var-smr-k_region_id"></span><strong><code>k_region_id</code>:</strong> The region that gave or dispensed the medicine, not the patient’s home region. The declaration says it holds the “regionsnummer” but publishes no code list, so check the values in your delivery before labelling them.</li>
+<li><span id="var-smr-k_region_id"></span><strong><code>k_region_id</code>:</strong> <span class="col-codes">Codes: <a href="#cs-smr-regionsnr">Regionsnummer (Sundhedsdatastyrelsen)</a>.</span> The region that gave or dispensed the medicine, not the patient’s home region. Sundhedsdatastyrelsen’s region numbers 1081 to 1085, not DST’s 81 to 85. The codes come from the reporting guide, which describes what the regions send to Sundhedsdatastyrelsen, so check with <code>count(k_region_id)</code> that your delivery holds the same values.</li>
 <li><span id="var-smr-d_adm"></span><strong><code>d_adm</code>:</strong> A datetime, not a date. For a continuous infusion some regions report the start and some the take-down time, and this changed over time; see the region tables in section 4.1.11.</li>
 <li><span id="var-smr-v_cpr"></span><strong><code>v_cpr</code>:</strong> The patient’s CPR number or a replacement CPR number. Replacement numbers are not unique across regions, so SDS says to read this column together with <code>k_region_id</code>. Check the name in your delivery with <code>colnames()</code> before joining to <code>bef</code>.</li>
 <li><span id="var-smr-v_adm_dosis"></span><strong><code>v_adm_dosis</code>:</strong> The dose given, or the total amount dispensed. Before reporting guide 2.0 several regions also reported dose 0 for administrations that were planned but not given, and the components of a mixture may carry no dose. Read it with <code>v_adm_dosis_enhed</code>.</li>
@@ -967,7 +967,7 @@ All other columns (26)
 </ul>
 <details>
 <summary>
-Value sets for the coded columns (1)
+Value sets for the coded columns (2)
 </summary>
 <table class="caption-top table">
 <thead>
@@ -978,6 +978,10 @@ Value sets for the coded columns (1)
 </thead>
 <tbody>
 <tr class="odd">
+<td><code>regionsnr</code></td>
+<td><code>1081</code> Region Nordjylland, <code>1082</code> Region Midtjylland, <code>1083</code> Region Syddanmark, <code>1084</code> Region Hovedstaden, <code>1085</code> Region Sjælland</td>
+</tr>
+<tr class="even">
 <td><code>atc</code></td>
 <td>Not listed here - see <a href="https://atcddd.fhi.no/atc/structure_and_principles/">WHO ATC/DDD Index</a></td>
 </tr>
@@ -985,10 +989,12 @@ Value sets for the coded columns (1)
 </table>
 <p>What these code systems are:</p>
 <ul>
+<li><span id="cs-smr-regionsnr"></span><strong><code>regionsnr</code>, Regionsnummer (Sundhedsdatastyrelsen):</strong> The four-digit region numbers Sundhedsdatastyrelsen uses for the five regions, 1081 to 1085. They are not DST’s region codes: DST’s classification (code system reg) numbers the same regions 81 to 85.</li>
 <li><span id="cs-smr-atc"></span><strong><code>atc</code>, ATC (Anatomical Therapeutic Chemical):</strong> The WHO classification of medicines. Five cumulative levels: 1 character (anatomical main group), 3 (therapeutic subgroup), 4 (pharmacological subgroup), 5 (chemical subgroup), 7 (chemical substance). Each level repeats the levels above it and adds characters, so C09AA05 contains C, C09, C09A and C09AA. As a rule, filter on the full 7-character code rather than on the level columns: <code>atc2</code> holds three characters, so a longer pattern matched against it can never match, and it returns nothing at all with no error. The level columns are well suited to grouping, and to filtering when every code you want is the same length as the column.</li>
 </ul>
 <p>Where these values come from:</p>
 <ul>
+<li><strong><code>regionsnr</code>:</strong> <a href="https://cdn1.gopublic.dk/sundhedsdatastyrelsen/media/15078/SMR_indberetningsvejledning_2.0.pdf">Sundhedsdatastyrelsen: Indberetningsvejledning for Sygehusmedicinregisteret (SMR), version 2.0</a>.</li>
 <li><strong><code>atc</code>:</strong> <a href="https://atcddd.fhi.no/atc/structure_and_principles/">WHO ATC/DDD Index</a>.</li>
 </ul>
 </details>
@@ -1104,7 +1110,7 @@ Value sets for the coded columns (1)
 <span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  <span class="co"># stacked: the dose-0 rows show as their own colour</span></span>
 <span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
 <span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> k_region_id, <span class="at">scales =</span> <span class="st">"free_y"</span>) <span class="co"># one panel per region</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The declaration publishes no code list for <code>k_region_id</code>: it says only that the column holds the region number (section 4.1.3). Look at the values in your delivery with <code>count(smr, k_region_id)</code> before you label the panels.</p>
+<p><code>k_region_id</code> holds Sundhedsdatastyrelsen’s region numbers: 1081 Nordjylland, 1082 Midtjylland, 1083 Syddanmark, 1084 Hovedstaden and 1085 Sjælland (<a href="https://cdn1.gopublic.dk/sundhedsdatastyrelsen/media/15078/SMR_indberetningsvejledning_2.0.pdf">Indberetningsvejledning for SMR 2.0</a>, page 19). That list is for what the regions report to Sundhedsdatastyrelsen, so look at the values in your delivery with <code>count(smr, k_region_id)</code> before you label the panels.</p>
 <p>A figure that leaves the research machine must be aggregated, as in <a href="./figures.html">Figures for publication</a>. Months with few administrations are small cells, see <a href="./export.html">Output control and export</a>.</p>
 </section>
 <section id="next-step" class="level2">
