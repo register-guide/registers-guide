@@ -8,8 +8,10 @@ description: "Pick a statistical test or model by outcome type (numeric, binary,
 
 Use this page to find the test or model that fits your outcome before you start
 the analysis, and the R command for it. It is a quick pointer to the right test,
-not the final word: always check the test's assumptions and your analysis plan,
-and look things up if in doubt. Use it once you have the analysis-ready dataset
+not the final word: the tables pick a test from the outcome type and whether
+the data are paired, but they do not make the design decisions under [Start
+with your question](#settle-first) for you. Always check the test's assumptions
+and your analysis plan, and look things up if in doubt. Use it once you have the analysis-ready dataset
 ([Join extracts and define follow-up](joins.qmd)).
 
 ::: {.callout-note title="The usual routes in a register study"}
@@ -30,9 +32,43 @@ is an excellent visual companion to the tables here - you click through data
 type, number of groups, paired/unpaired and distribution.
 :::
 
-**Start with your question.** First state your research question: what you
-want to estimate (for example the hazard ratio of dementia after surgery) and,
-if you test, the **null hypothesis**.
+[**Start with your question.**]{#settle-first} First state your research
+question: what you want to estimate (for example the hazard ratio of dementia
+after surgery) and, if you test, the **null hypothesis**. Then settle the
+decisions below. The tables do not make them for you, and each one can change
+which test or model is right. (Whether everyone is followed equally long is
+question 1 further down.)
+
+- **Risk, rate or hazard?** A risk is the proportion with the outcome by a
+  fixed time, a rate is events per person-time, and a hazard ratio compares the
+  event rate among those still at risk. They answer different questions; [Poisson,
+  Cox or logistic regression](rates-poisson.qmd#when-do-you-choose-poisson)
+  helps you choose.
+- **Competing events?** If death or another event can prevent the outcome,
+  Kaplan-Meier overestimates the risk, and a yes/no outcome at a fixed time
+  counts those who died first as outcome-free, so an exposure that raises
+  mortality can look protective. See [Competing
+  risks](time-to-event.qmd#competing-risks).
+- **Repeated observations?** Several rows per person (repeated measurements,
+  recurrent events, or the same person in several cohort rows) are not
+  independent. Use [clustered standard
+  errors](regression.qmd#clustered-standard-errors), and see [Time-varying
+  variables](time-varying.qmd) for values that change during follow-up.
+- **Matching or clustering?** 1:1 pairs are paired data (question 2 below).
+  Matched sets with more members need conditional logistic regression
+  ([Regression](regression.qmd#matched-case-control-conditional-logistic-regression))
+  or a stratified Cox model ([Time-to-event](time-to-event.qmd#matched-main-analysis)).
+  Siblings and other family clusters: [Sibling
+  designs](special-designs.qmd#sibling-designs).
+- **Confounding?** Almost every comparison in register data is confounded. The
+  tests in the tables (t-test, chi-square, log-rank) compare groups without
+  adjustment, so they describe the data but do not estimate an effect. Choose
+  the covariates with a DAG (directed acyclic graph, see [Choose your
+  covariates using a DAG](plan-your-study.qmd#covariates-dag)), then adjust in
+  the regression model or use [inverse probability
+  weighting](weighting-iptw.qmd). A confounder that changes during follow-up
+  and is itself affected by earlier treatment needs more: see
+  [Treatment-confounder feedback](time-varying.qmd#feedback).
 
 *In the R commands in the tables, `x`, `y`, `group`, `m0` etc. are placeholders -
 replace them with your own variable and value names.* Commands written as
