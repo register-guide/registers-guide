@@ -291,6 +291,12 @@ cohort <- cohort %>%
 stopifnot(nrow(cohort) == n_rows) # nobody lost or duplicated
 count(cohort, origin_group)
 count(cohort, origin_after_index) # TRUE = status taken after index; report how many
+
+# One row per pnr and index date, for Join extracts and define follow-up
+saveRDS(
+  distinct(cohort, pnr, index_date, origin_group, origin_after_index, ie_type, opr_land),
+  "path/to/extract_origin.rds"
+)
 ```
 
 ### Add a country group {#add-group}

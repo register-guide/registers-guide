@@ -202,6 +202,10 @@ cohort_parents <- cohort %>%
   left_join(parents %>% select(-foed_dag), by = "pnr")
 
 count(cohort_parents, birth_year, no_parent = is.na(mor_id) & is.na(far_id))
+
+# One row per child. The link does not depend on the index date, so it is
+# joined on pnr alone (data-manipulation.qmd#join-key)
+saveRDS(cohort_parents, "path/to/extract_parents.rds")
 ```
 
 Report how many children each analysis loses on that account. Without the
