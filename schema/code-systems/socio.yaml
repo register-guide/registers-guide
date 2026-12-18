@@ -1,0 +1,52 @@
+# Socioeconomic classification, 1994-2001 (AKM column `socio`). Its own list,
+# not socio13's: several codes have the same number and a different meaning.
+
+id: socio
+name: "Sociokode, 1994-2001 (AKM)"
+description: >-
+  Socioeconomic position, 1994-2001: what a person mainly lived on during the
+  year. The predecessor to socio02 and socio13, with partly the same code
+  numbers, partly shorter codes (2, 4, 11, 12, 13, 31, 33).
+source_url: https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/Personers-tilknytning-til-arbejdsmarkedet-set-over-hele-aaret--AKM-/SOCIO
+source_name: "DST high-quality variable documentation: SOCIO"
+
+enumerated: true
+values_complete: true
+labels_complete: true
+lookup:
+  "0": {da: "Ikke i AKM", en: null}
+  "11": {da: "Selvstændig antal ansatte ikke oplyst", en: null}
+  "111": {da: "Selvstændig 50 eller flere ansatte", en: null}
+  "112": {da: "Selvstændig 10-49 ansatte", en: null}
+  "113": {da: "Selvstændig 1-9 ansatte", en: null}
+  "114": {da: "Selvstændig ingen ansatte", en: null}
+  "12": {da: "Medarbejdende ægtefælle", en: null}
+  "13": {da: "Lønmodtager, stillingsangivelse ikke oplyst", en: null}
+  "131": {da: "Lønmodtager med ledelsesarbejde", en: null}
+  "132": {da: "Lønmodtager i arbejde der forudsætter færdigheder på højeste niveau", en: null}
+  "133": {da: "Lønmodtager i arbejde der forudsætter færdigheder på mellemniveau", en: null}
+  "134": {da: "Lønmodtager i arbejde der forudsætter færdigheder på grundniveau", en: null}
+  "135": {da: "Andre lønmodtagere", en: null}
+  "2": {da: "Arbejdsløs mindst halvdelen af året", en: null}
+  "31": {da: "Elever min. 15 år, under uddannelse", en: null}
+  "321": {da: "Førtidspensionister", en: null}
+  "322": {da: "Folkepensionister", en: null}
+  "323": {da: "Efterlønsmodtager mv.", en: null}
+  "33": {da: "Andre", en: null}
+  "4": {da: "Børn", en: null}
+  "999": {da: "Ikke i AKM", en: null}
+
+provenance:
+  source_url: https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/Personers-tilknytning-til-arbejdsmarkedet-set-over-hele-aaret--AKM-/SOCIO
+  source_type: dst_documentation
+  verified_on: 2026-12-18
+  verified_against: "DST's value table for SOCIO (D460202.TXT_SOCIO), all 21 codes"
+
+reader_note: >-
+  Not the same codes as socio02 and socio13, although many numbers are shared.
+  The self-employed are split by size at other boundaries: here 111 is 50 or
+  more employees, 112 is 10-49 and 113 is 1-9; in socio02 and socio13, 111 is
+  10 or more, 112 is 5-9 and 113 is 1-4. A self-employed person with 20
+  employees is 112 here and 111 from 2002, with nothing in the data to flag the
+  switch. 33 is "Andre" (other) here, not the cash-benefit group of socio13,
+  and the unemployed are 2 and children 4.

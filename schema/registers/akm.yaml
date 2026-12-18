@@ -102,11 +102,11 @@ columns:
       verified_against: "DST variable list AKM"
       type_inferred: true
     reader_note: >-
-      Uses socio13's lookup, but the two do not fully agree. Checked 2026-09-09
-      against [DST's value table for SOCIO02](https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/Personers-tilknytning-til-arbejdsmarkedet-set-over-hele-aaret--AKM-/SOCIO02):
-      code 111 here
-      is "10 or more employees", the same boundary socio13 uses, so socio02 and
-      socio13 read together safely. `socio` (the 1994-2001 predecessor) is the
+      Uses socio13's lookup. Checked 2026-12-18 against [DST's value table for SOCIO02](https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/Personers-tilknytning-til-arbejdsmarkedet-set-over-hele-aaret--AKM-/SOCIO02):
+      every code from 111 to 420 means the same as in socio13 (111 is "10 or
+      more employees" in both), so socio02 and socio13 read together safely.
+      DST's table also has 0 and 999, "Ikke i AKM" (not in the module), which
+      socio13's list does not have. `socio` (the 1994-2001 predecessor) is the
       one that disagrees: see the note on `socio`.
   - id: socio
     name: socio
@@ -117,7 +117,7 @@ columns:
     role: code
     key: true
     origin: dst
-    code_system: socio13
+    code_system: socio
     coverage: {from: 1994, to: 2001}
     superseded_by: socio02
     provenance:
@@ -127,14 +127,10 @@ columns:
       verified_against: "DST variable list AKM"
       type_inferred: true
     reader_note: >-
-      Uses socio13's lookup, but the two do not agree on code 111. Checked
-      2026-09-09 against [DST's value table for SOCIO](https://www.dst.dk/da/TilSalg/data-til-forskning/generelt-om-data/dokumentation-af-data/hoejkvalitetsvariable/Personers-tilknytning-til-arbejdsmarkedet-set-over-hele-aaret--AKM-/SOCIO):
-      here, 111 is
-      "selvstaendig med 50 eller flere ansatte" (self-employed, 50+ employees).
-      In socio02 and socio13, the same code 111 is "10 eller flere ansatte"
-      (10+ employees). The size boundary moved and the code did not change, so
-      a self-employed person with, say, 20 employees is 111 in one era and a
-      different code in the other, with nothing in the data to flag the switch.
+      Its own code list, not socio13's, although many code numbers are the
+      same: the size groups of the self-employed (111-113), 33 and the short
+      codes 2 and 4 mean something else here. See the note on the code list
+      before joining this column to `socio02` or `socio13`.
   - id: socio_gl
     name: socio_gl
     label:
