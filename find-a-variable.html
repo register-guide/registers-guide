@@ -830,11 +830,11 @@ ul.task-list li input[type="checkbox"] {
 <div class="callout-body-container callout-body">
 <p><strong>Names</strong> are shown in lower case, as the guide’s code reads them (<a href="./parquet-and-fastreg.html#lower-case-names">Column names in lower case</a>). Your delivery may spell them in capitals.</p>
 <p><strong>Type</strong> is the R type you get after loading. Where it says <em>unverified</em>, no source for the type of that column is recorded here, so the one shown is our own assumption: DST publishes data types for none of its registers, and only Sundhedsdatastyrelsen does, for the health registers. Confirm with <code>sapply(df, class)</code> on your own data before relying on it, especially for code columns, which lose their leading zeros if they arrive as numbers.</p>
-<p><strong>Years</strong> is what DST or Sundhedsdatastyrelsen documents that they hold, not what your project was delivered. It is shown only when a column covers a different period from its register, which is the case worth noticing: a column that stops in 2003 is a silent hole in a series that runs to 2024.</p>
+<p><strong>Years</strong> is what DST or Sundhedsdatastyrelsen documents that they hold, not what your project was delivered. A result shows its register’s years, and the column’s own years, marked, when they differ, which is the case worth noticing: a column that stops in 2003 is a silent hole in a series that runs to 2024.</p>
 <p><strong>One thing, several registers</strong> is the reason this page exists. Search “køn” or “sex” and you get <code>koen</code> in BEF (the population register; codes 1, 2 and 9), <code>c_sex</code> in LPR2 (the patient register up to 2019; 1 and 2 until 2004, M and K from 2005) and <code>borger_koen</code> in LPR3 (no published value set) in one list. Three answers to one question, and the register pages show them one at a time.</p>
-<p><strong>The value set</strong> is folded under each coded column: what <code>U</code> means in <code>civst</code>, what <code>3</code> meant in <code>c_pattype</code> before 2014. Working that out is normally the slow part, and where the codes are too many to list, the fold-out links to the classification instead.</p>
+<p><strong>The value set</strong> is on each coded column: what <code>U</code> means in <code>civst</code>, what <code>3</code> meant in <code>c_pattype</code> before 2014. Working that out is normally the slow part. Up to ten codes are listed on the result itself; longer lists are folded, and where the codes are too many to list, the result links to the classification instead.</p>
 <p><strong>Role</strong> sorts the columns: a join key (the column you join the register on, such as <code>pnr</code> or <code>recnum</code>) or another identifier (such as <code>mor_id</code>), a code (look it up in the value set), a value (an amount, a count or other content that is not a code), a date, or derived (worked out from another column, such as the text of a code). <strong>Only often-used columns</strong> keeps the handful per register that most studies reach for.</p>
-<p><strong>Under the register name</strong> you get how to join it, what period it covers, and a warning if it is closed, that is, no longer updated: use it for the years it covers. A column in <code>dodsaars</code> is fine for causes of death and wrong for censoring, and the search says so before you use it.</p>
+<p><strong>The row of facts</strong> under the label gives the register, the type, the role, the years, how to join the register and what one row is, and a warning follows if the register is closed, that is, no longer updated: use it for the years it covers. The register’s description and the source are under <strong>More about</strong>. A column in <code>dodsaars</code> is fine for causes of death and wrong for censoring, and the search says so before you use it.</p>
 <p><strong>Replaced by</strong> marks a column with a successor, like <code>socio02</code> in AKM (the labour classification module), replaced by <code>socio13</code>. Using it alone leaves a silent hole in the middle of a series.</p>
 </div>
 </div>
@@ -871,8 +871,24 @@ ul.task-list li input[type="checkbox"] {
 .vf-group { border-top: 1px solid var(--bs-border-color, #ddd); padding: .9rem 0; }
 .vf-name { font-family: var(--bs-font-monospace, monospace); font-size: 1.05rem; font-weight: 600; }
 .vf-multi { font-size: .8rem; font-weight: 400; opacity: .8; margin-left: .5rem; }
-.vf-hit { display: grid; grid-template-columns: minmax(11rem, 15rem) 1fr;
-          gap: .25rem 1.25rem; margin: .5rem 0 0 .25rem; font-size: .9rem; }
+.vf-hit { margin: .5rem 0 0 .25rem; font-size: .9rem; }
+/* Several registers under one name: a thin line between their results. */
+.vf-hit + .vf-hit { border-top: 1px dashed var(--bs-border-color, #ddd);
+                    margin-top: .8rem; padding-top: .7rem; }
+/* The first line of a result: the label, then the Danish label. */
+.vf-head { font-size: 1rem; }
+/* The facts a reader needs to write code, on one line and always in the same
+   order: register, type, role, years, join key, what one row is. */
+.vf-facts { display: flex; flex-wrap: wrap; gap: .3rem; margin: .35rem 0 .2rem; }
+.vf-fact { background: rgba(127, 127, 127, .12); border-radius: 4px; padding: .05rem .45rem;
+           font-size: .82rem; }
+.vf-fact > b { font-weight: 600; opacity: .75; margin-right: .25rem; }
+.vf-fact.vf-regfact { background: rgba(21, 88, 176, .12); font-family: var(--bs-font-monospace, monospace); }
+.vf-fact.vf-warn { background: rgba(184, 134, 11, .2); }
+.vf-values { margin: .3rem 0 0; font-size: .85rem; }
+/* Everything that is reading rather than doing: folded under each result. */
+.vf-more { margin: .4rem 0 0; font-size: .85rem; }
+.vf-more > summary { cursor: pointer; color: var(--bs-link-color, #1558b0); }
 /* Only the register name is monospace. The description under it is prose and
    was unreadable set in a narrow monospace column. */
 .vf-reg > a, .vf-reg > span.vf-regname { font-family: var(--bs-font-monospace, monospace); }
@@ -910,7 +926,6 @@ ul.task-list li input[type="checkbox"] {
      body text, because it is the sentence that stops a wrong analysis. */
   .vf-caveat { border-left: 2px solid #6c757d; padding-left: .5rem; }
 .vf-reg .vf-meta { margin-top: .15rem; }
-@media (max-width: 620px) { .vf-hit { grid-template-columns: 1fr; } }
 </style>
 
 <script>
@@ -1182,6 +1197,16 @@ ul.task-list li input[type="checkbox"] {
     // Not from DST: the cancer register and the laboratory table come through
     // Sundhedsdatastyrelsen's Forskerservice, on a separate application.
     if (r.scope === "sds") bits.push("<strong>Sundhedsdatastyrelsen, not DST</strong>");
+    return '<div class="vf-meta">' +
+           bits.map(function (b) { return '<span class="vf-bit">' + b + "</span>"; })
+               .join(" &middot; ") + "</div>" + regWarnings(id);
+  }
+
+  // A closed register and an overlap with another register change what the
+  // reader should do, so a result shows them in full, not folded.
+  function regWarnings(id) {
+    var r = REG[id];
+    if (!r) return "";
     var warn = r.deprecated
       ? '<div class="vf-note vf-danger">Closed register' +
         (r.superseded_by ? ", replaced by <code>" + esc(r.superseded_by) + "</code>" : "") +
@@ -1189,9 +1214,7 @@ ul.task-list li input[type="checkbox"] {
       : "";
     var overlap = r.overlap_note
       ? '<div class="vf-note vf-danger">' + md(r.overlap_note) + "</div>" : "";
-    return '<div class="vf-meta">' +
-           bits.map(function (b) { return '<span class="vf-bit">' + b + "</span>"; })
-               .join(" &middot; ") + "</div>" + warn + overlap;
+    return warn + overlap;
   }
 
   // The register description is prose, so it goes in the wide column rather
@@ -1221,10 +1244,11 @@ ul.task-list li input[type="checkbox"] {
 
   // What a code means is the slow part of register work. The schema knows it,
   // so show it here rather than sending the reader to a classification page.
-  function codeBlock(id) {
-    var cs = id && CS[id];
-    if (!cs) return "";
-    var src = cs.source_url
+  // Ten codes or fewer are listed on the result itself (koen, civst): reading
+  // them should not take a click. More are folded, and a system with no list
+  // links to the classification.
+  function csSource(cs) {
+    return cs.source_url
       ? ' <a href="' + esc(cs.source_url) + '">' + esc(cs.source_name || "source") + "</a>" +
         (cs.source_page ? ' on <a href="' + esc(cs.source_page) + '">' +
           esc(cs.source_page.replace(/^https?:\/\/([^/]+).*$/, "$1")) + "</a>" : "") +
@@ -1232,32 +1256,45 @@ ul.task-list li input[type="checkbox"] {
         // you need the full set rather than the handful shown here.
         (cs.source_csv ? ' (<a href="' + esc(cs.source_csv) + '">CSV</a>)' : "")
       : "";
-    var body;
-    if (cs.values && cs.values.length) {
-      body = '<table class="vf-codes"><tbody>' + cs.values.map(function (v) {
+  }
+
+  function valuesLine(id) {
+    var cs = id && CS[id];
+    if (!cs) return "";
+    var vals = cs.values || [];
+    var name = esc(cs.name || id), src = csSource(cs);
+    if (!vals.length) {
+      return '<p class="vf-values"><strong>Values</strong> (' + name + "): too many to list here." +
+        (src ? " See" + src + "." : "") + "</p>";
+    }
+    if (vals.length <= 10) {
+      return '<p class="vf-values"><strong>Values</strong> (' + name + "): " + vals.map(function (v) {
+        return "<code>" + esc(v.code) + "</code> " + esc(v.en || v.da);
+      }).join(" &middot; ") + "</p>";
+    }
+    return '<details class="vf-cs"><summary><strong>Values:</strong> ' + vals.length + " codes (" +
+      name + ")</summary>" +
+      '<table class="vf-codes"><tbody>' + vals.map(function (v) {
         return "<tr><td><code>" + esc(v.code) + "</code></td><td>" + esc(v.en) +
           (v.da && v.da !== v.en ? ' <span class="vf-da">' + esc(v.da) + "</span>" : "") +
           "</td></tr>";
-      }).join("") + "</tbody></table>";
-    } else {
-      body = '<p class="vf-note">Too many codes to list here.' + (src ? " See" + src + "." : "") + "</p>";
-    }
-    // The caveat stays OUTSIDE the fold. The fold exists so a hundred codes do
-    // not swamp the card, and a warning is not a code list: for hfaudd the note
-    // is that the code is an identifier and not a scale, which is the one thing
-    // a reader has to know before using the column at all. Behind a click it
-    // may as well not be there.
-    // What the code system is goes first and also stays outside the fold: a
-    // caveat about ATC codes is no use to a reader who does not know what an
-    // ATC code is.
-    return (cs.description ? '<p class="vf-note">' + esc(cs.name || id) + ": " +
-                             md(cs.description) + "</p>" : "") +
-      (cs.note ? '<p class="vf-note vf-caveat">' + md(cs.note) + "</p>" : "") +
-      '<details class="vf-cs"><summary>' +
-      (cs.values && cs.values.length ? cs.values.length + " values" : "Code system") +
-      ": " + esc(cs.name || id) + "</summary>" + body +
-      (cs.values && cs.values.length && src ? '<p class="vf-note">Source:' + src + ".</p>" : "") +
-      "</details>";
+      }).join("") + "</tbody></table>" +
+      (src ? '<p class="vf-note">Source:' + src + ".</p>" : "") + "</details>";
+  }
+
+  // The caveat on a code system stays on the result, not in the fold: for
+  // hfaudd it is that the code is an identifier and not a scale, the one thing
+  // a reader has to know before using the column at all.
+  function csCaveat(id) {
+    var cs = id && CS[id];
+    return cs && cs.note ? '<p class="vf-note vf-caveat">' + md(cs.note) + "</p>" : "";
+  }
+
+  // What the code system is, for the fold.
+  function csAbout(id) {
+    var cs = id && CS[id];
+    return cs && cs.description
+      ? '<p class="vf-note">' + esc(cs.name || id) + ": " + md(cs.description) + "</p>" : "";
   }
 
   // This page searches the register columns, and Search by meaning searches
@@ -1513,35 +1550,56 @@ ul.task-list li input[type="checkbox"] {
       return;
     }
 
+    // One result. The first lines are what a reader needs to write code: the
+    // label, a row of facts, any warning, the values, and where the guide
+    // explains and uses the column. Everything else is reading, and is folded
+    // under "More about".
     function hitCard(v) {
-      var tags = [];
-      tags.push('<span class="vf-tag">' + esc(v.type) +
-                (typeUnverified(v) ? ", unverified" : "") + "</span>");
-      tags.push('<span class="vf-tag">' + esc((v.role || "").replace(/_/g, " ")) + "</span>");
-      if (v.coverage) tags.push('<span class="vf-tag vf-warn" title="This column covers a ' +
-          'different period from the rest of the register">' + esc(v.coverage) + "</span>");
-      if (v.code_system) tags.push('<span class="vf-tag">codes: ' + esc(v.code_system) + "</span>");
+      var r = REG[v.register] || {};
+      function fact(label, value, cls) {
+        return '<span class="vf-fact' + (cls ? " " + cls : "") + '">' +
+          (label ? "<b>" + label + "</b>" : "") + value + "</span>";
+      }
+      var facts = [
+        fact("", '<a href="' + esc(regHref(v)) + '">' + esc(v.register) + "</a>", "vf-regfact"),
+        fact("type", esc(v.type) + (typeUnverified(v) ? " (unverified)" : "")),
+        v.role ? fact("role", esc(v.role.replace(/_/g, " "))) : "",
+        // The column's own years when they differ from the register's, marked,
+        // because a column that stops early is a silent hole in a series.
+        v.coverage
+          ? fact("years", esc(v.coverage), "vf-warn")
+          : (r.coverage ? fact("years", esc(r.coverage)) : ""),
+        r.join_keys ? fact("join on", "<code>" + esc(r.join_keys) + "</code>") : "",
+        r.grain ? fact("", esc(r.grain)) : "",
+        r.scope === "sds" ? fact("", "Sundhedsdatastyrelsen, not DST", "vf-warn") : ""
+      ];
+      var more = [
+        v.derivation ? '<p class="vf-note">How it is computed: <code>' + esc(v.derivation) +
+          "</code>" + (v.derivation_source
+            ? ' <a href="' + esc(v.derivation_source) + '">source</a>' : "") + "</p>" : "",
+        csAbout(v.code_system),
+        r.timing || r.cadence ? '<p class="vf-note">' +
+          [r.timing, r.cadence].filter(Boolean).map(esc).join(" &middot; ") + "</p>" : "",
+        regDesc(v.register),
+        sourceLine(v)
+      ].join("");
       return '<div class="vf-hit">' +
-        '<div class="vf-reg"><a href="' + esc(regHref(v)) + '">' + esc(v.register) + "</a>" +
-          regLine(v.register) + "</div>" +
-        "<div>" + (v.label ? esc(v.label) : "<em>no label published</em>") +
-        (v.label_da ? '<div class="vf-note">Danish label: ' + esc(v.label_da) + "</div>" : "") +
-        '<div class="vf-meta">' + tags.join("") + "</div>" +
+        '<div class="vf-head">' + (v.label ? esc(v.label) : "<em>no label published</em>") +
+          (v.label_da ? ' <span class="vf-da">(' + esc(v.label_da) + ")</span>" : "") + "</div>" +
+        '<div class="vf-facts">' + facts.join("") + "</div>" +
         (v.origin ? '<p class="vf-note"><strong>' + esc(v.origin) + "</strong></p>" : "") +
         (v.superseded_by ? '<p class="vf-note vf-danger">Replaced by <code>' +
            esc(v.superseded_by) + "</code>. Using this one alone leaves a gap.</p>" : "") +
-        (v.note ? '<p class="vf-note">' + md(v.note) + "</p>" : "") +
-        (v.derivation ? '<p class="vf-note">How it is computed: <code>' +
-           esc(v.derivation) + "</code>" +
-           (v.derivation_source ? ' <a href="' + esc(v.derivation_source) + '">source</a>' : "") +
-           "</p>" : "") +
-        seeAlso(v.see_also, "Explained in") +
-        usedIn(v) +
         prevCodeWarning(v) +
-        codeBlock(v.code_system) +
-        regDesc(v.register) +
-        sourceLine(v) +
-        "</div></div>";
+        regWarnings(v.register) +
+        valuesLine(v.code_system) +
+        csCaveat(v.code_system) +
+        (v.note ? '<p class="vf-note">' + md(v.note) + "</p>" : "") +
+        seeAlso(v.see_also, "Explained in:") +
+        usedIn(v) +
+        (more ? '<details class="vf-more"><summary>More about ' + esc(v.name) + " and " +
+          esc(v.register) + "</summary>" + more + "</details>" : "") +
+        "</div>";
     }
 
     // The register on the overview page (not a hidden satellite - see
