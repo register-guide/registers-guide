@@ -8,7 +8,7 @@
 #   functions Do the functions we call actually exist?
 #   links     Do internal .qmd links and anchors point at something real?
 #   style     Do we follow the house rules (no em dash, %>% not |>, colon
-#             after labels)?
+#             after labels, no comment to the right past 80 characters)?
 #
 # Usage:  Rscript tools/check-guide.R [all|code|functions|style|links|schema]
 #         just check-guide
@@ -328,7 +328,7 @@ check_functions <- function() {
 
 # 3. style - the house rules from CLAUDE.md ------------------------------------
 check_style <- function() {
-  header("3. House rules (em dash, %>%, colon after labels, formatter damage, retired wording)")
+  header("3. House rules (em dash, %>%, long comment lines, colon after labels, formatter damage, retired wording)")
 
   n <- 0L
   for (f in qmd_files()) {
@@ -375,6 +375,29 @@ check_style <- function() {
       for (h in hits) {
         n <- n + 1L
         fail(rel(f), ":", b$start + h, " - native pipe |> in code. The guide uses %>%.")
+      }
+    }
+
+    # A comment to the right of code may not push the line past 80 characters.
+    # Longer lines scroll sideways in the code box (always on a phone), so the
+    # comment goes on its own line above instead (issue #45). The R parser
+    # finds the comments, so a # inside a string is not mistaken for one.
+    # Blocks that do not parse are skipped here; check 1 reports them.
+    for (b in extract_blocks(lines)) {
+      if (!is_r_block(b$info)) next
+      pd <- tryCatch(
+        getParseData(parse(text = paste(b$code, collapse = "\n"), keep.source = TRUE)),
+        error = function(e) NULL
+      )
+      if (is.null(pd)) next
+      com <- pd[pd$token == "COMMENT", ]
+      for (k in seq_len(nrow(com))) {
+        line <- b$code[com$line1[k]]
+        has_code_before <- nzchar(trimws(substr(line, 1, com$col1[k] - 1)))
+        if (has_code_before && nchar(line) > 80) {
+          n <- n + 1L
+          fail(rel(f), ":", b$start + com$line1[k], " - comment to the right makes the line longer than 80 characters. Put the comment on its own line above.")
+        }
       }
     }
 
