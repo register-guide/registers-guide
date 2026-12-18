@@ -84,7 +84,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-a1308d87ca9a4d3d926e0ae5ecbbf60c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-07a318ec0abd700e774c5292b43c334c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -687,65 +687,54 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>Use this page to turn your cohort and your separate extracts into the one analysis-ready dataset that every analysis page starts from. Your extracts from <a href="./extract-from-lpr.html">Extract from LPR (the National Patient Register)</a> and <a href="./extract-variables.html">Extract variables</a> are stored as separate RDS (R’s own file format, .rds) files. Once each extract is down to one row per key (<a href="./long-wide.html">Collapse and reshape: slice and pivot</a>), you join them onto the cohort, check the joins, and calculate follow-up time and the event variable. When you are done you have <code>analysis.rds</code>.</p>
-<p><strong>Before this page:</strong> your cohort and the extracts below (<a href="./data-manipulation.html#data-flow">how the files flow</a>). Drop the lines in the code for the files your study does not have. A case-control study needs only the cohort, the exposure and the covariates (<a href="./case-control.html#what-now">Case-control: next step</a>).</p>
+<p><strong>Before this page:</strong> your cohort and the extracts below, all in <code>path/to/</code> (<a href="./data-manipulation.html#data-flow">how the files flow</a>). The first four are needed for follow-up; the rest only if your study uses them, so drop the lines in the code for the files you do not have. A case-control study needs only the cohort, the exposure and the covariates (<a href="./case-control.html#what-now">Case-control: next step</a>).</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
 <th>File</th>
 <th>Made on</th>
-<th>Needed?</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>path/to/full_cohort.rds</code></td>
+<td><code>full_cohort.rds</code></td>
 <td><a href="./comparison-cohort.html">Comparison cohort</a>, <a href="./case-control.html">Case-control</a>, or <a href="./build-study-population.html#save-cohort">Build your study population</a> if you have no comparison group</td>
-<td>Yes</td>
 </tr>
 <tr class="even">
-<td><code>path/to/extract_hip_fracture.rds</code></td>
-<td><a href="./outcomes.html">Outcomes</a></td>
-<td>Yes: your outcome</td>
+<td><code>extract_hip_fracture.rds</code></td>
+<td><a href="./outcomes.html">Outcomes</a> (your outcome)</td>
 </tr>
 <tr class="odd">
-<td><code>path/to/extract_death.rds</code></td>
+<td><code>extract_death.rds</code></td>
 <td><a href="./death-and-emigration.html#date-of-death">Date of death</a></td>
-<td>Yes: ends follow-up</td>
 </tr>
 <tr class="even">
-<td><code>path/to/extract_emigration.rds</code></td>
+<td><code>extract_emigration.rds</code></td>
 <td><a href="./death-and-emigration.html#emigration">Emigration date</a></td>
-<td>Yes: ends follow-up</td>
 </tr>
 <tr class="odd">
-<td><code>path/to/extract_ses.rds</code></td>
+<td><code>extract_ses.rds</code></td>
 <td><a href="./socioeconomic-variables.html">Socioeconomic variables</a></td>
-<td>If your study uses it</td>
 </tr>
 <tr class="even">
-<td><code>path/to/extract_nmi.rds</code></td>
+<td><code>extract_nmi.rds</code></td>
 <td><a href="./nmi.html">Nordic Multimorbidity Index</a></td>
-<td>If your study uses it</td>
 </tr>
 <tr class="odd">
-<td><code>path/to/extract_medication.rds</code></td>
+<td><code>extract_medication.rds</code></td>
 <td><a href="./medication.html#index-date">Medication</a></td>
-<td>If your study uses it</td>
 </tr>
 <tr class="even">
-<td><code>path/to/extract_comorbidity.rds</code>, <code>path/to/extract_charlson.rds</code></td>
+<td><code>extract_comorbidity.rds</code>, <code>extract_charlson.rds</code></td>
 <td><a href="./comorbidity.html">Comorbidity</a></td>
-<td>If your study uses them</td>
 </tr>
 <tr class="odd">
-<td><code>path/to/extract_laboratory_baseline.rds</code></td>
+<td><code>extract_laboratory_baseline.rds</code></td>
 <td><a href="./laboratory-results.html#baseline">Laboratory results</a></td>
-<td>If your study uses it</td>
 </tr>
 <tr class="even">
-<td>Any other extract, such as <code>extract_first_cancer.rds</code> or <code>extract_origin.rds</code></td>
+<td>Any other extract, such as <code>extract_first_cancer.rds</code></td>
 <td><a href="./extract-variables.html">Extract variables</a></td>
-<td>Join it the same way</td>
 </tr>
 </tbody>
 </table>
