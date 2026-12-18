@@ -16,6 +16,11 @@ that needs the mother's or father's education, income or diagnoses.
 values ([Comparison cohort](comparison-cohort.qmd#what-now)). `cohort` needs
 `pnr` and `foed_dag`, which `full_cohort.rds` has.
 
+**You get:** `path/to/extract_parents.rds`, one row per child with `mor_id` and
+`far_id`, the start for [siblings](#siblings) and [a parent's
+characteristics](#parent-characteristics). Join it on `pnr` alone, in [Join
+extracts and define follow-up](joins.qmd).
+
 ## What the link is {#what-the-link-is}
 
 [BEF](register-reference.qmd#bef) (the population register) has two columns for the link: `mor_id` and `far_id`, the person id of the

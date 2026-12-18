@@ -32,6 +32,10 @@ The examples also use `inner_join()` and `bind_rows()`, explained in
 **Before this page:** `cohort`, a data.frame with `pnr` and `index_date` per
 person, saved as `path/to/full_cohort.rds` ([Comparison cohort](comparison-cohort.qmd), [Case-control](case-control.qmd), or [Build your study population](build-study-population.qmd#save-cohort) if you have no comparison group).
 
+**You get:** `path/to/all_dx.rds`, the diagnoses of your cohort, which [Collapse
+and reshape: slice and pivot](long-wide.qmd) starts from, and later scripts can
+reuse instead of querying LPR again.
+
 Looking for which LPR tables your study period needs, or the breaks that change
 what a count means? That is on [Understand LPR](understand-lpr.qmd).
 
