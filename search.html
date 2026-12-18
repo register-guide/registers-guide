@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-17">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="Search the guide by what you are trying to do, in English or Danish. It knows synonyms and register terms: moves abroad finds emigration, uddannelse finds hfaudd.">
 
 <title>Search by meaning – Register Guide</title>
@@ -621,7 +621,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 17, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -638,8 +638,8 @@ ul.task-list li input[type="checkbox"] {
   <label for="gs-q" class="gs-label">What are you trying to do?</label>
   <input id="gs-q" type="search" autocomplete="off" spellcheck="false" aria-describedby="gs-count" placeholder="For example: people who move abroad">
   <p id="gs-count" class="gs-count" role="status" aria-live="polite"></p>
-  <div id="gs-results"></div>
   <p id="gs-cross" class="gs-empty" hidden=""><a id="gs-cross-link"></a></p>
+  <div id="gs-results"></div>
   <noscript><p class="gs-empty">This search needs JavaScript. The search box in
   the top bar does too; without it, use the contents list on the left.</p></noscript>
 </div>
@@ -1116,8 +1116,10 @@ ul.task-list li input[type="checkbox"] {
 
   // This page searches the guide's text, and Find a variable searches the
   // register columns. A reader who types a column name here is on the wrong
-  // page, so under the results there is a link that takes the same words to
-  // the other page, which reads them from ?column= when it opens. The words
+  // page, so above the results there is a link that takes the same words to
+  // the other page, which reads them from ?column= when it opens. Above, not
+  // under: under twenty results it was off the screen, as on Find a variable,
+  // where the same link sits above the columns. The words
   // are set as text and as an encoded address, never as HTML. The link is
   // hidden while the box is empty. It sits outside the count line, so a
   // screen reader does not read it out again for every letter typed.
@@ -1155,7 +1157,7 @@ ul.task-list li input[type="checkbox"] {
 
     if (!hits.length) {
       out.innerHTML = '<p class="gs-empty">Nothing found for these words. Try one word at a time, ' +
-        "or the Danish or English word for the same thing. For a column name, use the link under " +
+        "or the Danish or English word for the same thing. For a column name, use the link above " +
         "this message. If you expected this search to work, " +
         "write the words in the feedback box on this page.</p>";
       return;

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-18">
 <meta name="description" content="A first register extraction in R on synthetic DST data from the fiktive package: define a population from BEF, extract LPR contacts, build variables, save.">
 
 <title>Practise a register extraction in R on synthetic data – Register Guide</title>
@@ -669,7 +669,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Last modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 18, 2026</p>
     </div>
   </div>
   
@@ -698,13 +698,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p>The data is synthetic, from <a href="https://github.com/sara-schwartz/fiktive"><code>fiktive</code></a> (MIT licence, Sara Schwartz): fictitious persons with the structure and column names of DST registers. <code>generate_registers()</code> returns a list with one tibble per register (<code>tables$bef</code>, <code>tables$lpr_adm</code>). You save those with <code>write_parquet()</code>, and you practise <code>open_dataset()</code> on the files.</p>
+<p>The data is synthetic, from <a href="https://github.com/register-guide/fiktive"><code>fiktive</code></a> (MIT licence, Sara Schwartz): fictitious persons with the structure and column names of DST registers. <code>generate_registers()</code> returns a list with one tibble per register (<code>tables$bef</code>, <code>tables$lpr_adm</code>). You save those with <code>write_parquet()</code>, and you practise <code>open_dataset()</code> on the files.</p>
 <p>The example extracts from <a href="./register-reference.html#lpr-adm"><code>lpr_adm</code></a>, the LPR2 table of somatic hospital <em>contacts</em> (dates only, no diagnosis join). <code>lpr_adm</code> stops in early 2019, when the National Patient Register (LPR) changed to the LPR3 format; contacts after that are in the LPR3 tables. That split, the D-prefix and the choice of diagnosis types are in <a href="./understand-lpr.html#lpr-is-split-into-two-periods">Understand LPR</a>.</p>
 <section id="preparation-install-fiktive-and-generate-synthetic-data" class="level2">
 <h2 class="anchored" data-anchor-id="preparation-install-fiktive-and-generate-synthetic-data">Preparation: install fiktive and generate synthetic data</h2>
 <p><code>fiktive</code> is not on CRAN - install directly from GitHub:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"remotes"</span>, <span class="st">"arrow"</span>)) <span class="co"># only the first time; arrow reads and writes parquet</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">"sara-schwartz/fiktive"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">"register-guide/fiktive"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fiktive) <span class="co"># synthetic DST register data</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># filter, select, mutate, collect</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(arrow) <span class="co"># open_dataset, write_parquet</span></span>
