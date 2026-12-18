@@ -238,6 +238,9 @@ excess_cost <- function(d, start = NULL) {
   part2 <- glm(cost ~ exposure + age + sex,
                data = filter(d, cost > 0), family = Gamma(link = "log"),
                start = start)
+  # A model that did not converge gives only a warning and an estimate that
+  # cannot be trusted, so return NA: the bootstrap below counts it as failed
+  if (!part1$converged || !part2$converged) return(NA_real_)
 
   mean_cost_if <- function(e) {
     # everyone exposed (1) or everyone unexposed (0)
@@ -439,11 +442,11 @@ boot <- replicate(1000, {
                     relationship = "many-to-many")
   # the function from the two-part model above
   tryCatch(excess_cost(d_b, start = start_part2),
-           # a model that fails gives NA, not a stopped run
+           # a model that stops with an error gives NA too
            error = function(e) NA)
 })
 
-# how many replicates failed
+# how many replicates failed (an error or no convergence)
 sum(is.na(boot))
 # percentile 95% interval
 quantile(boot, c(0.025, 0.975), na.rm = TRUE)
