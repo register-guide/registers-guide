@@ -64,17 +64,20 @@ library(tibble)  # tibble()
 cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort: pnr + index_date
   select(pnr, index_date)
 
-SKS_CODES <- c("KJDF10", "KJDF11", "KJDF40", "KJDF41") # your codes, exactly as in SKS
+# your codes, exactly as in SKS
+SKS_CODES <- c("KJDF10", "KJDF11", "KJDF40", "KJDF41")
 
 # LPR2 operations (1996 to March 2019): the code and date are in lpr_sksopr,
 # the person in lpr_adm, joined on recnum.
 # column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
 proc_lpr2 <- read_register("lpr_sksopr") %>%
-  semi_join(tibble(c_opr = SKS_CODES), by = "c_opr", copy = TRUE) %>% # only your codes
+  # only your codes
+  semi_join(tibble(c_opr = SKS_CODES), by = "c_opr", copy = TRUE) %>%
   select(recnum, proc_date = d_odto, proc_code = c_opr) %>%
   inner_join(
     read_register("lpr_adm") %>%
-      semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>% # only your cohort
+      # only your cohort
+      semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%
       select(recnum, pnr),
     by = "recnum"
   ) %>%
@@ -84,7 +87,8 @@ proc_lpr2 <- read_register("lpr_sksopr") %>%
 # LPR3 procedures (from 2019): the code and time are in lpr_a_procregistrering,
 # the person in lpr_a_kontakt, joined on dw_ek_kontakt.
 proc_lpr3 <- read_register("lpr_a_procregistrering") %>%
-  filter(lprindberetningssystem == "LPR3") %>%   # read pitfall 12 before you rely on this filter
+  # read pitfall 12 before you rely on this filter
+  filter(lprindberetningssystem == "LPR3") %>%
   semi_join(tibble(proc_kode = SKS_CODES), by = "proc_kode", copy = TRUE) %>%
   select(dw_ek_kontakt, proc_date = proc_starttidspunkt, proc_code = proc_kode) %>%
   inner_join(
@@ -96,9 +100,11 @@ proc_lpr3 <- read_register("lpr_a_procregistrering") %>%
   ) %>%
   select(pnr, proc_date, proc_code) %>%
   collect() %>%                                  # fetch into R first ...
-  mutate(proc_date = as.Date(proc_date))         # ... then the datetime becomes a date
+  # ... then the datetime becomes a date
+  mutate(proc_date = as.Date(proc_date))
 
-procedures <- bind_rows(lpr2 = proc_lpr2, lpr3 = proc_lpr3, .id = "source") # one row per procedure
+# one row per procedure
+procedures <- bind_rows(lpr2 = proc_lpr2, lpr3 = proc_lpr3, .id = "source")
 
 saveRDS(procedures, "path/to/extract_procedures.rds")
 ```

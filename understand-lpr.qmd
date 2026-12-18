@@ -432,7 +432,8 @@ lpr_adm %>% # your lpr_adm extract, fetched into R with collect()
          d_uddto <= as.Date("1994-12-31")) %>% # discharged in 1994
   select(recnum) %>%
   inner_join(lpr_diag, by = "recnum") %>% # your lpr_diag extract: the codes
-  mutate(starts_with_d = grepl("^D", c_diag)) %>% # ICD-10 in LPR starts with D, ICD-8 never does
+  # ICD-10 in LPR starts with D, ICD-8 never does
+  mutate(starts_with_d = grepl("^D", c_diag)) %>%
   count(starts_with_d)
 ```
 
@@ -537,9 +538,11 @@ library(dplyr) # mutate, case_when
 lpr2_type <- lpr_adm %>% # your lpr_adm extract
   mutate(
     patienttype = case_when(
-      c_pattype %in% c("0", "1") ~ "inpatient", # "0" full/admitted, "1" part-day
+      # "0" full/admitted, "1" part-day
+      c_pattype %in% c("0", "1") ~ "inpatient",
       c_pattype == "3" ~ "emergency", # explicit ER, discontinued in 2014
-      c_pattype == "2" & c_indm == "1" ~ "emergency", # from 2014: "3" became "2" + acute
+      # from 2014: "3" became "2" + acute
+      c_pattype == "2" & c_indm == "1" ~ "emergency",
       c_pattype == "2" ~ "outpatient",
       TRUE ~ NA_character_
     )
@@ -600,14 +603,20 @@ shorter than 8 hours is the closest you get to an emergency-room visit:
 ```r
 library(dplyr) # filter, mutate, case_when
 
-lpr3_type <- lpr3_k %>% # your lpr_a_kontakt extract, already fetched into R with collect() - datetime arithmetic is not reliable on a lazy table
-  filter(kont_type == "ALCA00") %>% # physical attendances only; drops home visits, virtual, death and diagnosis-only contacts
+# your lpr_a_kontakt extract, already fetched into R with collect() - datetime
+# arithmetic is not reliable on a lazy table
+lpr3_type <- lpr3_k %>%
+  # physical attendances only; drops home visits, virtual, death and
+  # diagnosis-only contacts
+  filter(kont_type == "ALCA00") %>%
   mutate(
     duration_hours = as.numeric(
-      difftime(kont_sluttidspunkt, kont_starttidspunkt, units = "hours") # verify the end-time column name
+      # verify the end-time column name
+      difftime(kont_sluttidspunkt, kont_starttidspunkt, units = "hours")
     ),
     patienttype = case_when(
-      is.na(duration_hours) ~ NA_character_, # contact not ended: duration unknown
+      # contact not ended: duration unknown
+      is.na(duration_hours) ~ NA_character_,
       duration_hours >= 8 ~ "inpatient", # >= 8 hours ~ admission
       prioritet == "ATA1" ~ "emergency", # acute and shorter than 8 hours
       TRUE ~ "outpatient"
@@ -713,7 +722,8 @@ library(lubridate) # year
 all_dx %>%
   # not `year`: that name belongs to the parquet partition column, and
   # assigning to it would overwrite it
-  mutate(contact_year = lubridate::year(date_contact)) %>% # date_contact from your extract
+  # date_contact from your extract
+  mutate(contact_year = lubridate::year(date_contact)) %>%
   count(contact_year) %>%
   arrange(contact_year)
 # plot n against contact_year and look for a jump around 2019-2020

@@ -132,13 +132,15 @@ codes <- c("I21", "I50", "J44")
 # their rows have icd3 = NA, so flag them on c_diag with your ICD-8 list.
 diagnoses_before_index <- get_lpr_diagnoses(unique(cohort$pnr), icd_codes = codes) %>%
   inner_join(keys, by = "pnr",
-             relationship = "many-to-many") %>% # a pnr can have several diagnoses AND several index dates
+             # a pnr can have several diagnoses AND several index dates
+             relationship = "many-to-many") %>%
   filter(date_contact < index_date) # before index = baseline
 
 # One 0/1 flag per condition: any() = at least one diagnosis in that person's window
 comorbidity <- diagnoses_before_index %>%
   mutate(
-    dx_mi            = icd3 %in% "I21", # %in%, not ==: icd3 = NA gives FALSE, not NA
+    # %in%, not ==: icd3 = NA gives FALSE, not NA
+    dx_mi            = icd3 %in% "I21",
     dx_heart_failure = icd3 %in% "I50",
     dx_copd          = icd3 %in% "J44"
   ) %>%
@@ -245,11 +247,14 @@ lpr_diag  <- read_register("lpr_diag")  # LPR2 somatic diagnoses
 # Tables delivered from Sundhedsdatastyrelsen rather than DST can keep its
 # names (v_cpr, k_recnum, v_recnum); any_of() renames them only if they are there
 psyk_adm  <- read_register("t_psyk_adm") %>%
-  rename(any_of(c(pnr = "v_cpr", recnum = "k_recnum")))            # LPR2 psychiatric contacts
+  # LPR2 psychiatric contacts
+  rename(any_of(c(pnr = "v_cpr", recnum = "k_recnum")))
 psyk_diag <- read_register("t_psyk_diag") %>%
-  rename(any_of(c(recnum = "v_recnum")))                             # LPR2 psychiatric diagnoses
+  # LPR2 psychiatric diagnoses
+  rename(any_of(c(recnum = "v_recnum")))
 lpr3_k    <- read_register("lpr_a_kontakt") %>%
-  filter(lprindberetningssystem == "LPR3")   # read the warning linked above first
+  # read the warning linked above first
+  filter(lprindberetningssystem == "LPR3")
 lpr3_d    <- read_register("lpr_a_diagnose") %>%
   filter(lprindberetningssystem == "LPR3")   # same filter as the contact table
 
@@ -293,7 +298,8 @@ lookback <- bind_rows(
   window_dx(
     lpr_adm  %>% select(pnr, key = recnum, date_contact = d_inddto),
     lpr_diag %>%
-      semi_join(tibble(c_diagtype = types), by = "c_diagtype", copy = TRUE) %>% # not %in% on a text column: see Read a register
+      # not %in% on a text column: see Read a register
+      semi_join(tibble(c_diagtype = types), by = "c_diagtype", copy = TRUE) %>%
       select(key = recnum, c_diag),
     lookback_keys
   ),
@@ -323,7 +329,8 @@ lookback <- bind_rows(
 # windows pooled into one score.
 keys <- cohort %>%
   distinct(pnr, index_date) %>%
-  mutate(row_id = row_number())                   # one id per person and index date
+  # one id per person and index date
+  mutate(row_id = row_number())
 
 charlson <- lookback %>%
   inner_join(keys, by = c("pnr", "index_date")) %>%

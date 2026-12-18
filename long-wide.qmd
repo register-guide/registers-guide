@@ -92,11 +92,14 @@ library(dplyr) # semi_join, select, collect, group_by, arrange, slice, ungroup
 
 # BEF: keep only the newest snapshot per person
 bef_one_per_person <- read_register("bef") %>%
-  semi_join(tibble(pnr = unique(cohort$pnr)), by = "pnr", copy = TRUE) %>% # only the cohort's pnr
+  # only the cohort's pnr
+  semi_join(tibble(pnr = unique(cohort$pnr)), by = "pnr", copy = TRUE) %>%
   select(pnr, referencetid, kom) %>% # kom (municipality) as the example column
   collect() %>% # into R first: slice() does not run on a lazy register
   group_by(pnr) %>% # group: all rows with the same pnr are treated together
-  arrange(desc(referencetid)) %>% # sorts the whole table, newest snapshot first (desc = descending); slice(1) below still works per person
+  # sorts the whole table, newest snapshot first (desc = descending); slice(1)
+  # below still works per person
+  arrange(desc(referencetid)) %>%
   slice(1) %>% # take only the first row per group - i.e. the newest snapshot
   ungroup() # IMPORTANT: release grouping when done
 ```
@@ -132,9 +135,12 @@ first_hip_fracture <- all_dx %>%
   # Filter first: all_dx holds every A and B (action and secondary) diagnosis of the cohort.
   filter(grepl("^D(S720|S721|S722)", c_diag)) %>%
   inner_join(cohort %>% select(pnr, index_date), by = "pnr",
-             relationship = "many-to-many") %>% # a pnr can have several diagnoses AND several index dates
+             # a pnr can have several diagnoses AND several index dates
+             relationship = "many-to-many") %>%
   filter(date_contact > index_date) %>% # only diagnoses after index
-  group_by(pnr, index_date) %>% # per person and index date: a person matched more than once has several index dates
+  # per person and index date: a person matched more than once has several
+  # index dates
+  group_by(pnr, index_date) %>%
   arrange(date_contact) %>% # oldest date first (ascending - no desc)
   slice(1) %>% # first diagnosis per person and index date
   ungroup() %>% # release grouping
@@ -200,7 +206,8 @@ library(tidyr)   # pivot_wider
 akm_long <- data.frame(
   pnr   = c("001", "001", "002", "002", "003", "003"),
   year   = c(2015, 2020, 2015, 2020, 2015, 2020),
-  socio = c(110, 110, 210, 310, 330, 330)   # employment codes from AKM (socio13)
+  # employment codes from AKM (socio13)
+  socio = c(110, 110, 210, 310, 330, 330)
 )
 
 # Convert to wide - one column per year:
@@ -229,7 +236,8 @@ df_long <- df_wide %>%
   pivot_longer(
     cols = c(weight_baseline, weight_6mo), # columns to "fold in"
     names_to = "timepoint", # name for the new timepoint column
-    names_prefix = "weight_", # strip "weight_" so timepoint is baseline / 6mo again
+    # strip "weight_" so timepoint is baseline / 6mo again
+    names_prefix = "weight_",
     values_to = "weight" # name for the new value column
   )
 ```

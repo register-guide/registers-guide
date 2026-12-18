@@ -76,9 +76,12 @@ analysis_data <- readRDS("path/to/analysis.rds")
 # ... varies from script to script - here e.g.: Table 1, Cox model, sensitivity analyses ...
 
 # 5. Save output ---------------------------------------------------------------
-saveRDS(cox_model, "datasets/cox_model.rds") # stays on DST: a model object holds data, so not in output/
-cox_table <- broom::tidy(cox_model, exponentiate = TRUE, conf.int = TRUE) # HR with 95% CI, one row per term
-write.csv(cox_table, "output/cox_hr.csv", row.names = FALSE) # the table is what you export (see Export)
+# stays on DST: a model object holds data, so not in output/
+saveRDS(cox_model, "datasets/cox_model.rds")
+# HR with 95% CI, one row per term
+cox_table <- broom::tidy(cox_model, exponentiate = TRUE, conf.int = TRUE)
+# the table is what you export (see Export)
+write.csv(cox_table, "output/cox_hr.csv", row.names = FALSE)
 ```
 
 The same frame - header, packages, register paths, data in, save - recurs in
@@ -401,7 +404,8 @@ compute_age <- function(birth_date, index_date) {
 
 # Use it
 compute_age(as.Date("1950-03-01"), as.Date("2020-01-01")) # 69
-compute_age(as.Date("1953-03-01"), as.Date("2023-03-01")) # 70: the 70th birthday
+# 70: the 70th birthday
+compute_age(as.Date("1953-03-01"), as.Date("2023-03-01"))
 ```
 
 You can read more about writing functions - arguments, default values and when
@@ -653,7 +657,8 @@ per_person <- prescriptions[
 ]
 
 # dplyr: prescriptions <- prescriptions %>% mutate(purchase_year = year(eksd))
-prescriptions[, purchase_year := year(eksd)] # note: no `<-`, the table itself changes
+# note: no `<-`, the table itself changes
+prescriptions[, purchase_year := year(eksd)]
 
 per_person <- tibble::as_tibble(per_person) # back to a tibble, if you prefer
 ```

@@ -67,11 +67,14 @@ library(dplyr) # filter()
 # Age bands: the split points are added to each person's birth date
 df_split <- lexisSeq(
   indat       = cohort,
-  invars      = c("pnr", "inn", "out", "event"),   # id, start date, end date, outcome (0/1) - in that order
-  varname     = "birth_date",                       # date the split points are added to
+  # id, start date, end date, outcome (0/1) - in that order
+  invars      = c("pnr", "inn", "out", "event"),
+  # date the split points are added to
+  varname     = "birth_date",
   splitvector = round(c(40, 50, 60, 70) * 365.25),  # age boundaries, in days
   format      = "vector",
-  value       = "age_band"                          # 0 before age 40, then +1 at each boundary
+  # 0 before age 40, then +1 at each boundary
+  value       = "age_band"
 )
 # Calendar periods: fixed dates, nothing added (varname = NULL)
 df_split <- lexisSeq(
@@ -99,18 +102,22 @@ df_split <- df_split %>% filter(out > inn)
 # minimum, maximum and default daily dose - the numbers here are illustrative.
 metformin <- list(
   atc      = "A10BA02",
-  maxdepot = 4000,                                # max total dose a person can stockpile
+  # max total dose a person can stockpile
+  maxdepot = 4000,
   period   = as.Date(c("1995-01-01", "2024-12-31")),
   prescriptionwindow = 2,
-  doses    = list(value = c(500, 850, 1000),     # strengths (strnum) in your data
+  # strengths (strnum) in your data
+  doses    = list(value = c(500, 850, 1000),
                   min   = c(500, 850, 1000),
                   max   = c(3000, 3000, 3000),
                   def   = c(1000, 1700, 2000))
 )
 exp_table <- medicinMacro(
   drugs  = list(metformin = metformin),
-  drugdb = data.table::as.data.table(lmdb_data),  # pnr, eksd, atc, strnum, packsize, apk; heaven needs a data.table
-  admdb  = NULL        # or admissions from getAdmLimits() to pause exposure during stays
+  # pnr, eksd, atc, strnum, packsize, apk; heaven needs a data.table
+  drugdb = data.table::as.data.table(lmdb_data),
+  # or admissions from getAdmLimits() to pause exposure during stays
+  admdb  = NULL
 )
 # Returns: a list with one data.table per drug (exp_table$metformin): one row
 # per exposure period per person, with firstday, lastday and the estimated
@@ -126,9 +133,13 @@ heaven.
 
 ```r
 charlson_data <- charlsonIndex(data = lpr_diag_data, ptid = "pnr",
-                               vars = "c_diag",              # D-prefixed codes, as in LPR
-                               data.date = "d_inddto",       # date of each diagnosis
-                               charlson.date = "index_date", # a column in lpr_diag_data: join index_date from the cohort first
+                               # D-prefixed codes, as in LPR
+                               vars = "c_diag",
+                               # date of each diagnosis
+                               data.date = "d_inddto",
+                               # a column in lpr_diag_data: join index_date
+                               # from the cohort first
+                               charlson.date = "index_date",
                                look.back = 5)                # years
 # The window runs up to AND INCLUDING the index date, so diagnoses from that
 # day (e.g. the index admission itself) count. To stop the day before, as on
@@ -147,11 +158,14 @@ library(dplyr) # arrange()
 # incidenceMatch() draws controls by row position, and a DuckDB or Arrow query
 # does not promise a row order: sort first, so the seed gives the same controls
 cohort <- cohort %>% arrange(pnr)
-matched <- incidenceMatch(ptid = "pnr", event = "case",     # case: 1 for case, 0 for potential control
-                          terms = c("sex", "birth_year"),    # exact matching - character/factor
+# case: 1 for case, 0 for potential control
+matched <- incidenceMatch(ptid = "pnr", event = "case",
+                          # exact matching - character/factor
+                          terms = c("sex", "birth_year"),
                           data = cohort, n.controls = 5,
                           case.index = "event_date",         # NA for non-cases
-                          end.followup = "end_date",         # death, emigration, study end
+                          # death, emigration, study end
+                          end.followup = "end_date",
                           seed = 20260620)                   # reproducible draw
 # Returns: data.table of cases and their selected controls, with case.id
 # linking each case to its controls.
@@ -167,8 +181,10 @@ follow [Case-control](case-control.qmd).
 # averageIncome() only accepts data.tables: a tibble or data.frame stops with
 # an error, so convert both inputs with data.table::as.data.table() first.
 income <- averageIncome(
-  data       = data.table::as.data.table(cohort),      # id + the date to look back from
-  income     = data.table::as.data.table(faik_linked), # id + year + income, already linked to pnr
+  # id + the date to look back from
+  data       = data.table::as.data.table(cohort),
+  # id + year + income, already linked to pnr
+  income     = data.table::as.data.table(faik_linked),
   datvars    = c("pnr", "index_date"),
   incomevars = c("pnr", "year", "famaekvivadisp_13"),
   numyears   = 3                                # default is 5; SEPLINE uses 3
@@ -365,7 +381,9 @@ the top of your analysis scripts.
 ```r
 library(survival)
 cox <- coxph(Surv(time, event) ~ age + sex + nmi, data = cohort)
-summary(cox) # hazard ratios (HR), 95% CI, p-values - pass to Publish or gtsummary for formatted output
+# hazard ratios (HR), 95% CI, p-values - pass to Publish or gtsummary for
+# formatted output
+summary(cox)
 ```
 
 ### `gtsummary` - Table 1 and manuscript tables

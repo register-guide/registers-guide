@@ -74,18 +74,24 @@ library(dplyr) # %>%, semi_join(), select(), collect(), left_join()
 library(tibble) # tibble()
 
 # Date of death (DOD) for the cohort -------------------------------------------
-cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort file, with pnr and index_date
+# your cohort file, with pnr and index_date
+cohort <- readRDS("path/to/full_cohort.rds") %>%
   select(pnr, index_date)                        # all this page needs from it
 
 # column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
-death <- read_register("dod") %>% # not in fastreg's layout: read_parquet_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/dod/")
-  semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%   # only the cohort's pnr's
+# not in fastreg's layout:
+# read_parquet_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/dod/")
+death <- read_register("dod") %>%
+  # only the cohort's pnr's
+  semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%
   select(pnr, death_date = doddato) %>%   # rename doddato to death_date
   collect()                              # fetch into R
 
-stopifnot(!anyDuplicated(death$pnr))   # one row per person, or the join onto the cohort adds rows
+# one row per person, or the join onto the cohort adds rows
+stopifnot(!anyDuplicated(death$pnr))
 
-saveRDS(death, "path/to/extract_death.rds") # read again in Join extracts and define follow-up
+# read again in Join extracts and define follow-up
+saveRDS(death, "path/to/extract_death.rds")
 ```
 
 The file holds only the people who have died. When it is joined onto the cohort
@@ -113,28 +119,42 @@ library(dplyr) # %>%, semi_join(), filter(), left_join(), slice()
 library(tibble) # tibble()
 
 # Emigration date (VNDS) for the cohort ----------------------------------------
-cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort file, with pnr and index_date
+# your cohort file, with pnr and index_date
+cohort <- readRDS("path/to/full_cohort.rds") %>%
   select(pnr, index_date)                        # all this block needs from it
 
 # All emigrations for the cohort's persons:
-vnds <- read_register("vnds") %>%              # not in fastreg's layout: read_parquet_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/vnds/")
-  semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%   # only the cohort's pnr's
-  filter(indud_kode == "U") %>%                  # "U" = udvandring/emigration (VNDS holds both in- and out-migration)
-  select(pnr, haend_dato) %>%                    # the person and the date of the exit
+# not in fastreg's layout:
+# read_parquet_dataset("E:/workdata/[projectnumber]/[your-parquet-folder]/vnds/")
+vnds <- read_register("vnds") %>%
+  # only the cohort's pnr's
+  semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%
+  # "U" = udvandring/emigration (VNDS holds both in- and out-migration)
+  filter(indud_kode == "U") %>%
+  # the person and the date of the exit
+  select(pnr, haend_dato) %>%
   collect()                                      # fetch into R
 
 # The first exit after each index date:
-emigration <- cohort %>%                         # the cohort has pnr + index_date
-  distinct(pnr, index_date) %>%                  # one row per person and index date
-  left_join(vnds, by = "pnr", relationship = "many-to-many") %>% # several index dates x several exits per person is expected here
-  filter(haend_dato > index_date) %>%            # only exits AFTER index - those are the ones that censor
-  group_by(pnr, index_date) %>%                  # per person AND index date: the answer depends on the index date
+# the cohort has pnr + index_date
+emigration <- cohort %>%
+  # one row per person and index date
+  distinct(pnr, index_date) %>%
+  # several index dates x several exits per person is expected here
+  left_join(vnds, by = "pnr", relationship = "many-to-many") %>%
+  # only exits AFTER index - those are the ones that censor
+  filter(haend_dato > index_date) %>%
+  # per person AND index date: the answer depends on the index date
+  group_by(pnr, index_date) %>%
   arrange(haend_dato) %>%                        # oldest date first
-  slice(1) %>%                                   # first exit after that index date
+  # first exit after that index date
+  slice(1) %>%
   ungroup() %>%                                  # release grouping
-  select(pnr, index_date, emigration_date = haend_dato) # rename haend_dato to emigration_date
+  # rename haend_dato to emigration_date
+  select(pnr, index_date, emigration_date = haend_dato)
 
-saveRDS(emigration, "path/to/extract_emigration.rds") # read again in Join extracts and define follow-up
+# read again in Join extracts and define follow-up
+saveRDS(emigration, "path/to/extract_emigration.rds")
 ```
 
 The date of death is one date per person, so `extract_death.rds` is keyed on
@@ -162,10 +182,13 @@ the same migration would be counted twice.
 
 ```r
 # Emigrations from the registers that replaced VNDS -----------------------------
-vnds <- migrations %>%                            # every migration event, built on Build your study population
-  semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%   # only the cohort's pnr's
+# every migration event, built on Build your study population
+vnds <- migrations %>%
+  # only the cohort's pnr's
+  semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%
   filter(indud_kode == "U") %>%                   # emigrations only
-  select(pnr, haend_dato) %>%                     # same two columns as vnds above
+  # same two columns as vnds above
+  select(pnr, haend_dato) %>%
   collect()                                       # fetch into R
 # Then run the code above from `emigration <- cohort %>%` unchanged.
 ```
@@ -233,7 +256,8 @@ library(dplyr)   # semi_join(), select(), collect(), bind_rows(), distinct()
 library(tibble)  # tibble()
 
 # Underlying cause of death for the cohort -----------------------------------
-cohort <- readRDS("path/to/full_cohort.rds") %>% # your cohort file, with pnr and index_date
+# your cohort file, with pnr and index_date
+cohort <- readRDS("path/to/full_cohort.rds") %>%
   select(pnr)                                    # all this block needs from it
 
 # The same three steps for each register: keep the cohort, give the date and
@@ -242,25 +266,29 @@ cause_1970 <- read_register("dodsaars") %>%      # 1970-2001
   semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%
   select(pnr, death_date = d_dodsdto, cause = c_dod1) %>%
   collect() %>%
-  mutate(death_date = as.Date(death_date))   # a Date in all three, or bind_rows() stops
+  # a Date in all three, or bind_rows() stops
+  mutate(death_date = as.Date(death_date))
 
 cause_2002 <- read_register("dodsaasg") %>%      # 2002-2022
   semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%
   select(pnr, death_date = d_dodsdato, cause = c_dodtilgrundl_acme) %>%
   collect() %>%
-  mutate(death_date = as.Date(death_date))   # a Date in all three, or bind_rows() stops
+  # a Date in all three, or bind_rows() stops
+  mutate(death_date = as.Date(death_date))
 
 cause_2022 <- read_register("dodsaarsager") %>%  # 2022 onwards
   semi_join(tibble(pnr = cohort$pnr), by = "pnr", copy = TRUE) %>%
   select(pnr, death_date = doedsdato, cause = doedsaarsag_tilgrundliggende) %>%
   collect() %>%
-  mutate(death_date = as.Date(death_date))   # a Date in all three, or bind_rows() stops
+  # a Date in all three, or bind_rows() stops
+  mutate(death_date = as.Date(death_date))
 
 causes <- bind_rows(
   "dodsaars"     = cause_1970,
   "dodsaasg"     = cause_2002,
   "dodsaarsager" = cause_2022,
-  .id = "register"                               # which register each row came from
+  # which register each row came from
+  .id = "register"
 )
 
 # A person in more than one register: the two last overlap in 2022. Look at
@@ -314,9 +342,11 @@ count as the competing event:
 # the ICD-8 codes if your study has deaths before 1994
 cohort <- cohort %>%
   left_join(readRDS("path/to/extract_cause_of_death.rds") %>% select(pnr, cause),
-            by = "pnr") %>%                                   # NA = no cause registered
+            # NA = no cause registered
+            by = "pnr") %>%
   mutate(event_date = if_else(substr(cause, 1, 3) %in% your_codes,
-                              death_date, as.Date(NA)))       # only deaths from your causes are events
+                              # only deaths from your causes are events
+                              death_date, as.Date(NA)))
 ```
 
 ## Check before you rely on the dates {#checks}

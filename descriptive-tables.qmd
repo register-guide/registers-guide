@@ -40,7 +40,9 @@ in the table footnote, and report the number of distinct people too
 library(dplyr) # %>% (pipe)
 library(gtsummary) # tbl_summary() + export functions
 
-df <- readRDS("path/to/analysis.rds") # analysis-ready dataset, one row per person (per person and index date if matched with replacement)
+# analysis-ready dataset, one row per person (per person and index date if
+# matched with replacement)
+df <- readRDS("path/to/analysis.rds")
 ```
 
 ## Build the table with `tbl_summary()` {#example}
@@ -51,7 +53,8 @@ the table into columns by a group (e.g. exposure).
 ```r
 table1 <- df %>%
   mutate(exposure = factor(exposure, levels = c(1, 0),
-                           labels = c("Exposed", "Unexposed"))) %>% # column headings instead of 1/0
+                           # column headings instead of 1/0
+                           labels = c("Exposed", "Unexposed"))) %>%
   tbl_summary(
     by = exposure, # one column per group (omit for an overall table)
     include = c(age, sex, nmi), # variables to include
@@ -60,13 +63,17 @@ table1 <- df %>%
       all_categorical() ~ "{n} ({p}%)"
     ),
     digits = all_continuous() ~ 1, # number of decimals for continuous numbers
-    label = list(age ~ "Age (years)", sex ~ "Sex", nmi ~ "NMI score"), # labels shown in the table instead of the column names
-    missing = "ifany", # add a row counting missing values, only if there are any
+    # labels shown in the table instead of the column names
+    label = list(age ~ "Age (years)", sex ~ "Sex", nmi ~ "NMI score"),
+    # add a row counting missing values, only if there are any
+    missing = "ifany",
     missing_text = "Missing" # the text for that row
   ) %>%
-  add_overall() %>% # add an "Overall" column: ALL participants combined (both groups)
+  # add an "Overall" column: ALL participants combined (both groups)
+  add_overall() %>%
   bold_labels() %>% # bold the variable names
-  modify_header(label ~ "**Variable**") # text in the header of the variable column (your choice)
+  # text in the header of the variable column (your choice)
+  modify_header(label ~ "**Variable**")
 
 table1 # look at it before you export
 ```
@@ -130,10 +137,12 @@ The counts behind the table, so you do not have to read every cell by eye:
 library(dplyr) # %>%, count(), summarise()
 
 # Every n must be at least 5
-df %>% count(exposure, sex) # one row per cell of the sex rows (NA = the Missing row)
+# one row per cell of the sex rows (NA = the Missing row)
+df %>% count(exposure, sex)
 df %>%
   group_by(exposure) %>%
-  summarise(across(c(age, sex, nmi), ~ sum(is.na(.x)))) # the Missing row of each variable, per group
+  # the Missing row of each variable, per group
+  summarise(across(c(age, sex, nmi), ~ sum(is.na(.x))))
 ```
 
 Then write the file:
@@ -141,24 +150,30 @@ Then write the file:
 ```r
 library(gtsummary) # export functions
 
-dir.create("output", showWarnings = FALSE) # the folder for files you send to output control; nothing happens if it exists
+# the folder for files you send to output control; nothing happens if it exists
+dir.create("output", showWarnings = FALSE)
 
 # To Excel: as_hux_xlsx() needs huxtable and openxlsx installed
 # (no library() call needed for them: gtsummary loads them itself).
-table1 %>% as_hux_xlsx(file = "output/table1.xlsx") # write the table to a .xlsx file in output/
+# write the table to a .xlsx file in output/
+table1 %>% as_hux_xlsx(file = "output/table1.xlsx")
 
 # To Word: requires the flextable package installed
 table1 %>%
   as_flex_table() %>% # convert to a flextable object ...
-  flextable::save_as_docx(path = "output/table1.docx") # ... and write it to a .docx file
+  # ... and write it to a .docx file
+  flextable::save_as_docx(path = "output/table1.docx")
 
 # Without Excel or Word packages: turn the table into a data frame and save as CSV.
 # The CSV cannot show bold text, so the markdown that bold_labels() and the headers
 # use (** and __) and the line break before "N =" would land in the file as text.
 table1 %>%
-  modify_header(label ~ "Variable", all_stat_cols() ~ "{level} (N = {n})") %>% # plain headers: no ** and no line break
-  as_tibble(include = -tab_style_bold) %>% # the table as a data frame, without the bold step (no __ around labels)
-  write.csv("output/table1.csv", row.names = FALSE, na = "") # empty cells stay empty, not "NA"
+  # plain headers: no ** and no line break
+  modify_header(label ~ "Variable", all_stat_cols() ~ "{level} (N = {n})") %>%
+  # the table as a data frame, without the bold step (no __ around labels)
+  as_tibble(include = -tab_style_bold) %>%
+  # empty cells stay empty, not "NA"
+  write.csv("output/table1.csv", row.names = FALSE, na = "")
 ```
 
 If `huxtable`, `openxlsx` or `flextable` is not available on DST, use the CSV

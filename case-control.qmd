@@ -87,32 +87,39 @@ variable is `NA`, and 9 means unknown, not female. Report the number left out
 library(dplyr)     # group_by, slice_min, semi_join, collect, case_when, count
 library(lubridate) # year()
 
-source("00_population.R")  # persons, migrations, residence_spells() (Build your study population, Step 1)
-diagnoses <- readRDS("path/to/outcome_diagnoses.rds") # outcome contacts for everyone (Step 3 there)
+# persons, migrations, residence_spells() (Build your study population, Step 1)
+source("00_population.R")
+# outcome contacts for everyone (Step 3 there)
+diagnoses <- readRDS("path/to/outcome_diagnoses.rds")
 # It holds only the outcome codes (OUTCOME_CODES there), so the codes are set in one place and need no filter here.
 
 # First outcome date per person
 first_outcome <- diagnoses %>%
   group_by(pnr) %>%
-  slice_min(date_contact, n = 1, with_ties = FALSE) %>%   # earliest outcome contact per person
+  # earliest outcome contact per person
+  slice_min(date_contact, n = 1, with_ties = FALSE) %>%
   ungroup() %>%
   select(pnr, first_outcome_date = date_contact)
 
 # The sex and birth-year combinations among those with the outcome
-strata <- persons %>%                                     # the lazy person table (pnr, foed_dag, koen, death_date)
+# the lazy person table (pnr, foed_dag, koen, death_date)
+strata <- persons %>%
   semi_join(first_outcome %>% select(pnr), by = "pnr", copy = TRUE) %>%
   mutate(birth_year = year(foed_dag)) %>%                 # computed in DuckDB
   distinct(koen, birth_year)
 
 pool <- persons %>%
   mutate(birth_year = year(foed_dag)) %>%
-  semi_join(strata, by = c("koen", "birth_year")) %>%     # both tables are lazy, so the join runs in DuckDB
+  # both tables are lazy, so the join runs in DuckDB
+  semi_join(strata, by = c("koen", "birth_year")) %>%
   collect() %>%
   mutate(
     foed_dag   = as.Date(foed_dag),
     death_date = as.Date(death_date),
-    sex        = case_when(koen == 1L ~ "Male",           # the sex code as readable text;
-                           koen == 2L ~ "Female")         # 9 (not stated) becomes NA
+    # the sex code as readable text;
+    sex        = case_when(koen == 1L ~ "Male",
+                           # 9 (not stated) becomes NA
+                           koen == 2L ~ "Female")
   ) %>%
   left_join(first_outcome, by = "pnr")                    # NA = no outcome
 
@@ -158,13 +165,17 @@ Compared with a comparison cohort:
 #          first_outcome_date) and 'spells' = one row per residence spell, both
 #          from Step 0. incidenceMatch() allows only one at-risk interval per row,
 #          so a person who left and came back gets one row per spell.
-STUDY_START <- as.Date("2000-01-01")              # we choose: first day a case can occur (years of diagnoses before it)
-STUDY_END   <- as.Date("2022-12-31")              # we choose: last day of the study
+# we choose: first day a case can occur (years of diagnoses before it)
+STUDY_START <- as.Date("2000-01-01")
+# we choose: last day of the study
+STUDY_END   <- as.Date("2022-12-31")
 
 all_persons <- pool %>%
   inner_join(spells, by = "pnr", relationship = "one-to-many") %>%
-  transmute(                                       # keep ONLY the columns we name
-    spell_id   = paste(pnr, spell_start),          # one id per row (incidenceMatch needs a unique id)
+  # keep ONLY the columns we name
+  transmute(
+    # one id per row (incidenceMatch needs a unique id)
+    spell_id   = paste(pnr, spell_start),
     pnr,
     # 1 = case: the outcome falls within the study period AND within this spell (resident
     # when it happened); 0 = potential control. An outcome before STUDY_START or after
@@ -173,23 +184,34 @@ all_persons <- pool %>%
                            first_outcome_date >= STUDY_START & first_outcome_date <= STUDY_END &
                            spell_start <= first_outcome_date &
                            (is.na(spell_end) | spell_end > first_outcome_date), 1L, 0L),
-    sex        = as.factor(sex),                   # matching variable MUST be factor/character
+    # matching variable MUST be factor/character
+    sex        = as.factor(sex),
     birth_year = as.factor(birth_year),            # matching variable
-    case_index = if_else(case == 1L, first_outcome_date, as.Date(NA)),  # the case index = outcome date (NA if not a case)
+    # the case index = outcome date (NA if not a case)
+    case_index = if_else(case == 1L, first_outcome_date, as.Date(NA)),
     # Entry = the date the person first meets the inclusion criteria within this spell:
     # here age >= 18 and 5 years continuous residence, in calendar years as
     # time_length() counts them on Build your study population - adapt - and
     # never before the study starts
-    entry      = pmax(add_with_rollback(foed_dag,    years(18), roll_to_first = TRUE),   # 18th birthday
-                      add_with_rollback(spell_start, years(5),  roll_to_first = TRUE),   # 5 years in this spell
-                      STUDY_START),                                                       # study start
-    entry_term = entry - 1,                        # for heaven's date.terms, which compare with a strict < (heaven 2026.11.24): counts a person from entry itself
+    # 18th birthday
+    entry      = pmax(add_with_rollback(foed_dag,    years(18), roll_to_first = TRUE),
+                      # 5 years in this spell
+                      add_with_rollback(spell_start, years(5),  roll_to_first = TRUE),
+                      # study start
+                      STUDY_START),
+    # for heaven's date.terms, which compare with a strict < (heaven
+    # 2026.11.24): counts a person from entry itself
+    entry_term = entry - 1,
     # end_fu = when this row leaves the risk set: the EARLIEST of the next migration event
     #          (end of the spell), death, own outcome (they become a case then) or study end.
     end_fu     = pmin(spell_end, death_date, first_outcome_date, STUDY_END, na.rm = TRUE)
   ) %>%
-  filter(entry <= end_fu) %>%                      # at risk from entry itself, as entry_term says; outcome before entry -> neither case nor control
-  arrange(spell_id)                                # a fixed row order: both routes draw by row position, and a DuckDB or Arrow query does not promise a row order
+  # at risk from entry itself, as entry_term says; outcome before entry ->
+  # neither case nor control
+  filter(entry <= end_fu) %>%
+  # a fixed row order: both routes draw by row position, and a DuckDB or Arrow
+  # query does not promise a row order
+  arrange(spell_id)
 ```
 
 ## Step 2 - Sample controls {.step-heading}
@@ -205,14 +227,21 @@ library(heaven)   # incidenceMatch
 
 # Argument (left of =) <- value we set (usually a column name in quotes)
 matched <- incidenceMatch(
-  ptid         = "spell_id",             # the row-id column (one row per person and residence spell)
-  event        = "case",                 # the column that is 1 for case (outcome), 0 for potential control
-  terms        = c("sex", "birth_year"), # matching variables (exact match; factor/character)
+  # the row-id column (one row per person and residence spell)
+  ptid         = "spell_id",
+  # the column that is 1 for case (outcome), 0 for potential control
+  event        = "case",
+  # matching variables (exact match; factor/character)
+  terms        = c("sex", "birth_year"),
   data         = all_persons,            # the dataset from Step 1
   n.controls   = 5,                      # controls per case
-  case.index   = "case_index",           # the case's index date (the outcome date)
-  end.followup = "end_fu",               # when a person stops being eligible as a control
-  date.terms   = "entry_term",           # a control must have entered by the case's index (entry - 1, as date.terms use <)
+  # the case's index date (the outcome date)
+  case.index   = "case_index",
+  # when a person stops being eligible as a control
+  end.followup = "end_fu",
+  # a control must have entered by the case's index (entry - 1, as date.terms
+  # use <)
+  date.terms   = "entry_term",
   seed         = 20260620                # reproducibility
 )
 # Output: data.table with 'case.id' identifying each matched set (1 case + its controls)
@@ -231,13 +260,19 @@ library(Epi)   # ccwc - case-control within cohort
 
 ccwc_in <- all_persons %>%
   mutate(
-    exit = end_fu,                                # exit time = end of risk time (from Step 1); entry is already there
-    fail = case                                   # 1 if the person is a case at exit (0: no outcome in this spell within the study period)
+    # exit time = end of risk time (from Step 1); entry is already there
+    exit = end_fu,
+    # 1 if the person is a case at exit (0: no outcome in this spell within the
+    # study period)
+    fail = case
   )
 
-set.seed(20260620) # ccwc() samples at random: with the seed and the sorted rows from Step 1, the same controls every run
+# ccwc() samples at random: with the seed and the sorted rows from Step 1, the
+# same controls every run
+set.seed(20260620)
 ncc <- ccwc(
-  entry    = entry, exit = exit, fail = fail,     # entry time, exit time, failure at exit
+  # entry time, exit time, failure at exit
+  entry    = entry, exit = exit, fail = fail,
   controls = 5,                                   # controls per case
   match    = list(sex, birth_year),               # matching variables
   include  = list(pnr),                           # keep pnr in the output
@@ -325,13 +360,18 @@ page first):
 ```r {.fragment}
 library(dplyr) # distinct, left_join, group_by, summarise
 
-rx <- readRDS("path/to/extract_medication_rx.rds") # all fills: pnr, atc, eksd, vnr (Prescriptions)
+# all fills: pnr, atc, eksd, vnr (Prescriptions)
+rx <- readRDS("path/to/extract_medication_rx.rds")
 exposure <- readRDS("path/to/full_cohort.rds") %>%
-  distinct(pnr, index_date) %>%                    # one row per person and index date
-  left_join(rx, by = "pnr", relationship = "many-to-many") %>% # a pnr can have several index dates and several fills
+  # one row per person and index date
+  distinct(pnr, index_date) %>%
+  # a pnr can have several index dates and several fills
+  left_join(rx, by = "pnr", relationship = "many-to-many") %>%
   group_by(pnr, index_date) %>%
   summarise(exposure = as.integer(any(eksd >= index_date - 365 & eksd < index_date,
-                                      na.rm = TRUE)), # 1 = a fill in the 365 days before index - adapt
+                                      # 1 = a fill in the 365 days before index
+                                      # - adapt
+                                      na.rm = TRUE)),
             .groups = "drop")
 ```
 
@@ -351,8 +391,10 @@ Check 2 is for the outcome. Name the joined table `cc` and save it, so
 Regression starts from a file:
 
 ```r {.fragment}
-cc <- cohort                            # the cohort with exposure and covariates joined on
-saveRDS(cc, "path/to/cc_analysis.rds")  # Regression reads it for conditional logistic regression
+# the cohort with exposure and covariates joined on
+cc <- cohort
+# Regression reads it for conditional logistic regression
+saveRDS(cc, "path/to/cc_analysis.rds")
 ```
 
 ## Analysis: conditional logistic regression

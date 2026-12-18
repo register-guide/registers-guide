@@ -251,11 +251,15 @@ Make a quick overview of missing values, so you see the small cells immediately
 instead of adding figures up in your head:
 
 ```r
-df <- readRDS("path/to/analysis.rds") # the analysis dataset (Join extracts and define follow-up)
+# the analysis dataset (Join extracts and define follow-up)
+df <- readRDS("path/to/analysis.rds")
 
-colSums(is.na(df)) # number of NAs per column, over the whole dataset - spot any 1-4 at a glance
-table(df$sex, df$exposure, useNA = "always") # per group, as in the table you export; NA as its own row
-table(df$income_cat, df$exposure) # a column coded with a "Missing" category has no NA: check that row
+# number of NAs per column, over the whole dataset - spot any 1-4 at a glance
+colSums(is.na(df))
+# per group, as in the table you export; NA as its own row
+table(df$sex, df$exposure, useNA = "always")
+# a column coded with a "Missing" category has no NA: check that row
+table(df$income_cat, df$exposure)
 ```
 
 The count that leaves DST is the one per group, so a whole-dataset count of 40

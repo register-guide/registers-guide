@@ -77,14 +77,19 @@ graph of your assumed causes):
 library(WeightIt) # weightit(): computes the weights
 library(cobalt) # bal.tab(), love.plot(): check balance
 
-df <- readRDS("path/to/analysis.rds") # analysis-ready dataset from an unmatched cohort, one row per person and index date
-df$calendar_year <- as.integer(format(df$index_date, "%Y")) # year of the index date
+# analysis-ready dataset from an unmatched cohort, one row per person and index
+# date
+df <- readRDS("path/to/analysis.rds")
+# year of the index date
+df$calendar_year <- as.integer(format(df$index_date, "%Y"))
 
 W <- weightit(
-  exposure ~ age + sex + calendar_year + education_cat + income_cat, # treatment ~ confounders (NOT the outcome)
+  # treatment ~ confounders (NOT the outcome)
+  exposure ~ age + sex + calendar_year + education_cat + income_cat,
   data = df,
   method = "glm", # propensity score via logistic regression
-  estimand = "ATE" # target: ATE, the average treatment effect in the whole population
+  # target: ATE, the average treatment effect in the whole population
+  estimand = "ATE"
 )
 ```
 
@@ -117,7 +122,8 @@ before looking at the outcome.
 # binary = "std": standardise binary covariates too (cobalt's default is the raw
 # difference in proportions, which makes a binary imbalance look smaller).
 bal.tab(W, un = TRUE, binary = "std", thresholds = c(m = 0.1))
-love.plot(W, binary = "std", thresholds = c(m = 0.1)) # same as a figure; rule of thumb: |SMD| < 0.1
+# same as a figure; rule of thumb: |SMD| < 0.1
+love.plot(W, binary = "std", thresholds = c(m = 0.1))
 ```
 
 `bal.tab()` / `love.plot()` show how far each confounder is from being balanced
@@ -137,8 +143,10 @@ as a sensitivity analysis:
 
 ```r
 summary(W) # weight range, most extreme weights, effective sample size
-W_trunc <- trim(W, at = 0.99) # truncation: weights above the 99th percentile are set to that value
-bal.tab(W_trunc, un = TRUE, binary = "std", thresholds = c(m = 0.1)) # balance again
+# truncation: weights above the 99th percentile are set to that value
+W_trunc <- trim(W, at = 0.99)
+# balance again
+bal.tab(W_trunc, un = TRUE, binary = "std", thresholds = c(m = 0.1))
 # for the truncated analysis, use W_trunc instead of W in Step 3
 ```
 
@@ -198,13 +206,15 @@ library(sandwich) # vcovHC(): robust variance
 library(lmtest) # coeftest()
 
 model <- glm(
-  outcome ~ exposure, # just the exposure: the weights have balanced the measured confounders
+  # just the exposure: the weights have balanced the measured confounders
+  outcome ~ exposure,
   data = df,
   weights = w,
   family = binomial
 )
 
-coeftest(model, vcov = vcovHC(model, type = "HC0")) # robust (sandwich) standard errors, HC0 as above
+# robust (sandwich) standard errors, HC0 as above
+coeftest(model, vcov = vcovHC(model, type = "HC0"))
 
 # The same model, with standard errors that also account for the weights being
 # estimated (M-estimation: a sandwich estimator that includes the propensity model)

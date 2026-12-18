@@ -384,7 +384,8 @@ foed_adop_group <- function(code) {
   case_when(
     code %in% 21:23 ~ "presumed biological",
     code %in% 11:18 ~ "presumed non-biological",
-    code == 35      ~ "adopted, born abroad or before 1973", # DST groups 35 under 30-39, but it marks an adoption
+    # DST groups 35 under 30-39, but it marks an adoption
+    code == 35      ~ "adopted, born abroad or before 1973",
     code == 0       ~ "no parent",
     .default        = "unknown"   # 31-33, 39, 99 (2019-2023) and missing;
                                   # for fathers, probably most children born before 1991

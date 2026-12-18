@@ -344,13 +344,15 @@ library(arrow) # write_dataset() - writes parquet
 library(dplyr) # %>%, rename_with(), mutate()
 library(lubridate) # year()
 
-sas_file <- "E:/rawdata/[projectnumber]/Grunddata/[register-folder]/my_register.sas7bdat" # EDIT: the file's path in File Explorer, with / not backslashes
+# EDIT: the file's path in File Explorer, with / not backslashes
+sas_file <- "E:/rawdata/[projectnumber]/Grunddata/[register-folder]/my_register.sas7bdat"
 out_dir <- "E:/workdata/[projectnumber]/[your-parquet-folder]/my_register/"
 
 # 1. Read the whole SAS file into R - the whole register is now in RAM.
 #    We call it "df", but you can use any name.
 df <- read_sas(sas_file) %>%
-  rename_with(tolower) # column names in lower case before writing (#lower-case-names)
+  # column names in lower case before writing (#lower-case-names)
+  rename_with(tolower)
 
 # 2. A year column, made from one of the register's own date columns.
 #    EDIT: eksd is the dispensing date in LMDB; use your register's date column.
@@ -543,7 +545,8 @@ dbExecute(con, "SET temp_directory = 'E:/workdata/[projectnumber]/duckdb_tmp'")
 #    **                = this folder and every subfolder
 #    *.parquet         = every file ending in .parquet
 #    hive_partitioning = true reads the year from folder names like year=2015/
-parquet_dir <- "E:/workdata/[projectnumber]/[your-parquet-folder]/" # one subfolder per register
+# one subfolder per register
+parquet_dir <- "E:/workdata/[projectnumber]/[your-parquet-folder]/"
 
 open_register <- function(name) {
   dbExecute(con, paste0(

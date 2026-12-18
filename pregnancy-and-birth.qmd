@@ -173,7 +173,8 @@ births <- births %>%
   )
 
 count(births, ga_group) # missing values show up as their own row
-count(births, ga_weeks) # the extremes: decide your rule for implausible values here
+# the extremes: decide your rule for implausible values here
+count(births, ga_weeks)
 ```
 
 ### Stillbirth definition changed in 2004 {#stillbirth-2004}
@@ -268,13 +269,16 @@ library(dplyr) # left_join, mutate, case_when, count
 #   is SGA, above lga_cut is LGA, under your rule)
 # koen_barn must be coded the same way in ref as in births: check with count()
 births <- births %>%
-  left_join(ref, by = c("koen_barn", "ga_weeks")) %>% # adds sga_cut and lga_cut to each birth
+  # adds sga_cut and lga_cut to each birth
+  left_join(ref, by = c("koen_barn", "ga_weeks")) %>%
   mutate(
     size_for_ga = case_when(
-      is.na(vaegt_barn) | is.na(sga_cut) ~ NA_character_, # no weight, or a week the chart does not cover
+      # no weight, or a week the chart does not cover
+      is.na(vaegt_barn) | is.na(sga_cut) ~ NA_character_,
       vaegt_barn < sga_cut ~ "SGA",
       vaegt_barn > lga_cut ~ "LGA",
-      TRUE ~ "AGA"                                         # appropriate for gestational age
+      # appropriate for gestational age
+      TRUE ~ "AGA"
     )
   )
 
@@ -370,14 +374,17 @@ to 1 for the first-born child of each birth and 0 for the others ([SDS,
 documentation from 2019](https://www.digitalsundheddanmark.dk/assets-dsd/media/umro3ua3/dokumentation_foedselsregisteret_2019_og_frem.xlsx)).
 
 ```r
-library(dplyr) # count, filter, arrange, group_by, mutate, ungroup, select, na_if
+# count, filter, arrange, group_by, mutate, ungroup, select, na_if
+library(dplyr)
 
 # births = your mfr table, collected, lower-case column names, one row per child
 
 births <- births %>%
   mutate(
-    cpr_moder    = na_if(cpr_moder, ""),    # after conversion from SAS a missing id can be "" instead of NA
-    foedselsdato = as.Date(foedselsdato)    # a date: on a datetime, diff() below would count hours
+    # after conversion from SAS a missing id can be "" instead of NA
+    cpr_moder    = na_if(cpr_moder, ""),
+    # a date: on a datetime, diff() below would count hours
+    foedselsdato = as.Date(foedselsdato)
   )
 
 # A row without the mother's number or the birth date cannot be placed in a
@@ -385,8 +392,10 @@ births <- births %>%
 count(births, no_mother_or_date = is.na(cpr_moder) | is.na(foedselsdato))
 
 births <- births %>%
-  filter(!is.na(cpr_moder), !is.na(foedselsdato)) %>% # one NA would make every later count NA
-  arrange(cpr_moder, foedselsdato) %>%                 # each mother's children in date order
+  # one NA would make every later count NA
+  filter(!is.na(cpr_moder), !is.na(foedselsdato)) %>%
+  # each mother's children in date order
+  arrange(cpr_moder, foedselsdato) %>%
   group_by(cpr_moder) %>%
   mutate(
     # TRUE for the first child of a delivery: the mother's first child in the
@@ -552,15 +561,20 @@ library(geepack) # geeglm()
 # delivery_id from the parity code above
 births <- births %>%
   mutate(
-    preterm     = as.integer(ga_weeks < 37), # 1 = born before 37 completed weeks, NA if unknown
-    delivery_id = factor(delivery_id)        # geepack 1.3.13 reads a character id as ONE cluster, with only warnings
+    # 1 = born before 37 completed weeks, NA if unknown
+    preterm     = as.integer(ga_weeks < 37),
+    # geepack 1.3.13 reads a character id as ONE cluster, with only warnings
+    delivery_id = factor(delivery_id)
   ) %>%
-  arrange(delivery_id)                       # geeglm wants the rows of a cluster next to each other
+  # geeglm wants the rows of a cluster next to each other
+  arrange(delivery_id)
 
 fit <- geeglm(preterm ~ exposure + parity_cat,  # your exposure and covariates
-              id = delivery_id,                 # children of the same delivery form a cluster
+              # children of the same delivery form a cluster
+              id = delivery_id,
               family = binomial,
-              corstr = "exchangeable",          # the same correlation between any two children of a delivery
+              # the same correlation between any two children of a delivery
+              corstr = "exchangeable",
               data = births)
 summary(fit)
 ```

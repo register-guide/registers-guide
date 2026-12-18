@@ -128,17 +128,22 @@ Parquet](parquet-and-fastreg.qmd#convert-sas-to-parquet)).
 library(fastreg) # read_register()
 library(dplyr)
 
-cohort_pnrs <- unique(readRDS("path/to/full_cohort.rds")$pnr) # pnr from your cohort file
+# pnr from your cohort file
+cohort_pnrs <- unique(readRDS("path/to/full_cohort.rds")$pnr)
 
 # Open LMDB once. The later examples on this page use `lmdb` from here.
 # column names in lower case (parquet-and-fastreg.qmd#lower-case-names)
-lmdb <- read_register("lmdb") # not in fastreg's layout: read_parquet_dataset("path/to/lmdb/")
+# not in fastreg's layout: read_parquet_dataset("path/to/lmdb/")
+lmdb <- read_register("lmdb")
 
 medication_rx <- lmdb %>%
-  semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>% # ONLY your cohort
-  filter(substr(atc, 1, 5) == "A10BJ") %>% # GLP-1 analogues - filter BEFORE collect
+  # ONLY your cohort
+  semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%
+  # GLP-1 analogues - filter BEFORE collect
+  filter(substr(atc, 1, 5) == "A10BJ") %>%
   select(pnr, atc, eksd, vnr) %>%
-  collect() # only HERE is data pulled into RAM - ALL dispensings, one row per fill
+  # only HERE is data pulled into RAM - ALL dispensings, one row per fill
+  collect()
 
 medication <- medication_rx %>%
   # A fixed order: with two fills on the first day, which atc and vnr are
@@ -148,7 +153,8 @@ medication <- medication_rx %>%
   slice(1) %>%
   ungroup() # first dispensing per person
 
-saveRDS(medication_rx, "path/to/extract_medication_rx.rds") # keep all fills: the steps below need them
+# keep all fills: the steps below need them
+saveRDS(medication_rx, "path/to/extract_medication_rx.rds")
 ```
 
 `substr(atc, 1, 5) == "A10BJ"` matches the whole ATC group (all GLP-1
@@ -171,7 +177,8 @@ key](data-manipulation.qmd#join-key)), and grouping by `pnr` alone would merge
 them.
 
 ```r
-library(dplyr) # select, distinct, inner_join, filter, mutate, group_by, summarise, left_join
+# select, distinct, inner_join, filter, mutate, group_by, summarise, left_join
+library(dplyr)
 
 cohort <- readRDS("path/to/full_cohort.rds") %>%
   distinct(pnr, index_date) # one row per person and index date
@@ -197,9 +204,11 @@ first_rx_after <- rx_by_index %>%
 medication_by_index <- cohort %>%
   left_join(baseline_use, by = c("pnr", "index_date")) %>%
   left_join(first_rx_after, by = c("pnr", "index_date")) %>%
-  mutate(rx_baseline = coalesce(rx_baseline, FALSE)) # no fill in the window = not a user
+  # no fill in the window = not a user
+  mutate(rx_baseline = coalesce(rx_baseline, FALSE))
 
-saveRDS(medication_by_index, "path/to/extract_medication.rds") # pnr + index_date, rx_baseline, first_rx_after
+# pnr + index_date, rx_baseline, first_rx_after
+saveRDS(medication_by_index, "path/to/extract_medication.rds")
 ```
 
 The window (365 days) is your choice, like the numbers in the user definition
@@ -225,20 +234,25 @@ library(dplyr) # distinct, group_by, mutate, lag, filter, summarise
 # so the gap between them is the span of the whole qualifying run.
 flag_users <- function(data, min_dispensings = 2, window_days = 365) {
   data %>%
-    distinct(pnr, eksd) %>%                      # one row per person and day: several rows from one visit = one dispensing
-    arrange(pnr, eksd) %>%                       # lag() needs the rows in date order
+    # one row per person and day: several rows from one visit = one dispensing
+    distinct(pnr, eksd) %>%
+    # lag() needs the rows in date order
+    arrange(pnr, eksd) %>%
     group_by(pnr) %>%
     mutate(
       lookback = lag(eksd, n = min_dispensings - 1),
       gap_days = as.numeric(eksd - lookback)
     ) %>%
     ungroup() %>%
-    filter(!is.na(gap_days), gap_days <= window_days) %>%  # the run is short enough
+    # the run is short enough
+    filter(!is.na(gap_days), gap_days <= window_days) %>%
     group_by(pnr) %>%
-    summarise(onset_date = min(eksd), .groups = "drop")    # first date the rule is met
+    # first date the rule is met
+    summarise(onset_date = min(eksd), .groups = "drop")
 }
 
-users <- flag_users(medication_rx, min_dispensings = 2, window_days = 365) # ALL fills, not the first-only table
+# ALL fills, not the first-only table
+users <- flag_users(medication_rx, min_dispensings = 2, window_days = 365)
 ```
 
 ::: {.callout-warning}
@@ -343,8 +357,10 @@ library(dplyr) # filter, select, collect
 my_codes <- c("A10", "C09", "N02", "M01")
 
 lmdb %>%
-  mutate(atc_start = substr(atc, 1, 3)) %>% # the first 3 characters, in a new column: LMDB's own atc3 is level 3
-  semi_join(tibble(atc_start = my_codes), by = "atc_start", copy = TRUE) %>% # keep those on your list
+  # the first 3 characters, in a new column: LMDB's own atc3 is level 3
+  mutate(atc_start = substr(atc, 1, 3)) %>%
+  # keep those on your list
+  semi_join(tibble(atc_start = my_codes), by = "atc_start", copy = TRUE) %>%
   select(pnr, atc, eksd) %>%
   collect()
 ```
@@ -358,7 +374,8 @@ which matches whatever you give it:
 
 ```r
 lmdb %>%
-  filter(grepl("^N02|^A10BA|^C09AA", atc)) %>% # ^ means "starts with", | means "or"
+  # ^ means "starts with", | means "or"
+  filter(grepl("^N02|^A10BA|^C09AA", atc)) %>%
   select(pnr, atc, eksd) %>%
   collect()
 ```
@@ -446,7 +463,8 @@ Two columns separate them:
 ```r
 # 1. Build your own list of the varenumbers that belong to the product
 #    (look them up in the medicine taxonomy - one product has several varenumbers):
-ozempic_vnr <- c("xxxxxx", "yyyyyy") # placeholders - replace with your looked-up numbers
+# placeholders - replace with your looked-up numbers
+ozempic_vnr <- c("xxxxxx", "yyyyyy")
 
 # 2. Keep only the dispensings whose vnr is on your list:
 medication_rx %>%

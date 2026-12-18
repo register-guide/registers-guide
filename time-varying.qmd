@@ -122,7 +122,9 @@ base <- df %>%
 measurements_tv <- measurements %>%
   inner_join(df %>% select(row_id, pnr, index_date), by = "pnr",
              relationship = "many-to-many") %>%
-  mutate(day = as.numeric(meas_date - index_date)) %>% # a negative day (before index) sets the baseline value; the latest one wins, however old
+  # a negative day (before index) sets the baseline value; the latest one wins,
+  # however old
+  mutate(day = as.numeric(meas_date - index_date)) %>%
   select(row_id, day, value)
 
 d <- tmerge(
@@ -169,7 +171,8 @@ before a woman's first birth, give it with `tdc(day, value, init = 0)`.
 
 ```r
 # cluster = pnr: the same pnr can be on several cohort rows, which are not independent
-coxph(Surv(tstart, tstop, outcome) ~ exposure + measure + age, data = d, cluster = pnr) # time-varying Cox model
+# time-varying Cox model
+coxph(Surv(tstart, tstop, outcome) ~ exposure + measure + age, data = d, cluster = pnr)
 ```
 
 `cluster = pnr` is needed when a `pnr` is on several rows ([matching with
@@ -210,12 +213,14 @@ starts <- df %>%
   left_join(readRDS("path/to/full_cohort.rds") %>% distinct(pnr, index_date, crossover_date),
             by = c("pnr", "index_date")) %>%
   mutate(start_day = if_else(exposure == 1L, 0, as.numeric(crossover_date - index_date))) %>%
-  filter(!is.na(start_day)) %>% # never exposed: no row here, so 0 all through follow-up
+  # never exposed: no row here, so 0 all through follow-up
+  filter(!is.na(start_day)) %>%
   select(row_id, start_day)
 
 d_exp <- tmerge(base, base, id = row_id, outcome = event(exit_day, status))
 d_exp <- tmerge(d_exp, starts, id = row_id,
-                exposed_now = tdc(start_day)) # no value given: 0 before start_day, 1 from it
+                # no value given: 0 before start_day, 1 from it
+                exposed_now = tdc(start_day))
 
 coxph(Surv(tstart, tstop, outcome) ~ exposed_now + age, data = d_exp, cluster = pnr)
 ```

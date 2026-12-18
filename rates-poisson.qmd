@@ -70,7 +70,9 @@ dataset.
 library(dplyr) # %>% (pipe)
 library(gtsummary) # tbl_regression() for tidy output
 
-df <- readRDS("path/to/analysis.rds") # analysis-ready dataset, one row per person (per person and index date if matched with replacement)
+# analysis-ready dataset, one row per person (per person and index date if
+# matched with replacement)
+df <- readRDS("path/to/analysis.rds")
 ```
 
 ## Crude incidence rate (per 1000 person-years) {#crude-rate}
@@ -91,9 +93,12 @@ df %>%
   ) %>%
   rowwise() %>% # poisson.test() below runs once per group
   mutate(
-    rate_per_1000 = events / person_years * 1000, # crude rate per 1000 person-years
-    ci_low = poisson.test(events, person_years)$conf.int[1] * 1000, # exact 95% CI, lower limit
-    ci_high = poisson.test(events, person_years)$conf.int[2] * 1000 # exact 95% CI, upper limit
+    # crude rate per 1000 person-years
+    rate_per_1000 = events / person_years * 1000,
+    # exact 95% CI, lower limit
+    ci_low = poisson.test(events, person_years)$conf.int[1] * 1000,
+    # exact 95% CI, upper limit
+    ci_high = poisson.test(events, person_years)$conf.int[2] * 1000
   ) %>%
   ungroup()
 ```
@@ -117,7 +122,9 @@ model <- glm(
   outcome ~ exposure +
     age +
     sex + # outcome (event count) explained by exposure + covariates
-    offset(log(followup_years)), # offset = person-time: turns counts into a RATE (needs followup_years > 0, see Join extracts and define follow-up)
+    # offset = person-time: turns counts into a RATE (needs followup_years > 0,
+    # see Join extracts and define follow-up)
+    offset(log(followup_years)),
   data = df,
   family = poisson
 ) # family = poisson -> rate model
@@ -184,13 +191,15 @@ Overdispersion means the events vary more than a pure Poisson distribution allow
 # outcome = number of events, followup_years = person-years
 model_agg <- glm(outcome ~ exposure + age + sex + offset(log(followup_years)),
                  data = df_agg, family = poisson)
-sum(residuals(model_agg, type = "pearson")^2) / df.residual(model_agg) # about 1 = fine; well above 1 = overdispersion
+# about 1 = fine; well above 1 = overdispersion
+sum(residuals(model_agg, type = "pearson")^2) / df.residual(model_agg)
 
 # Negative binomial: like Poisson, but with an extra parameter that allows overdispersion.
 # MASS:: without library(MASS), whose select() would mask dplyr's select()
 MASS::glm.nb(outcome ~ exposure + age + sex + offset(log(followup_years)),
              data = df_agg) %>%
-  tbl_regression(exponentiate = TRUE)    # -> IRR with confidence intervals that account for overdispersion
+  # -> IRR with confidence intervals that account for overdispersion
+  tbl_regression(exponentiate = TRUE)
 ```
 
 Alternatively you can keep the Poisson model and use `family = quasipoisson`, which keeps the Poisson IRRs and scales the confidence intervals by the estimated dispersion. The negative binomial model can also move the IRRs, because it weights the groups differently. Both give wider, more honest confidence intervals than a pure Poisson when there is overdispersion.
@@ -221,9 +230,13 @@ library(survival) # survSplit()
 df_split <- df %>%
   mutate(age_exit = age + followup_years) %>% # age at the end of follow-up
   survSplit(Surv(age, age_exit, outcome) ~ ., data = .,
-            cut = seq(20, 75, by = 5)) %>% # band limits: cover your cohort's ages; the last band is open (75 = 75 and over)
-  mutate(followup_years = age_exit - age, # person-years in this band; age is now the age at the band's start
-         age_band = factor(5 * floor(age / 5))) # the band by its lower limit: 60 = 60-64
+            # band limits: cover your cohort's ages; the last band is open (75
+            # = 75 and over)
+            cut = seq(20, 75, by = 5)) %>%
+  # person-years in this band; age is now the age at the band's start
+  mutate(followup_years = age_exit - age,
+         # the band by its lower limit: 60 = 60-64
+         age_band = factor(5 * floor(age / 5)))
 
 # Check: the split must not change the number of events or the person-years
 c(sum(df$outcome), sum(df_split$outcome))

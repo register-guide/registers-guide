@@ -89,7 +89,8 @@ The examples on this page use these packages. Load them at the top of your
 script:
 
 ```r
-library(dplyr)     # %>%, tibble(), filter(), select(), mutate(), joins, group_by()
+# %>%, tibble(), filter(), select(), mutate(), joins, group_by()
+library(dplyr)
 library(tidyr)     # pivot_longer(), replace_na()
 library(stringr)   # str_detect()
 library(lubridate) # year(), ymd(), dmy(), time_length()
@@ -230,7 +231,8 @@ on `year` ([why](parquet-and-fastreg.qmd#when-read-register-fails)).
 
 ```r
 library(arrow) # open_dataset()
-bef <- open_dataset("synth_data/bef/") # path to locally saved synthetic register
+# path to locally saved synthetic register
+bef <- open_dataset("synth_data/bef/")
 ```
 
 Generate and save synthetic data locally before use - see [Practice run on
@@ -269,8 +271,11 @@ moved.
 
 ```r
 result <- large_register %>%
-  semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>% # only the cohort's pnr's
-  select(pnr, d_inddto) %>% # only the two columns we use (d_inddto: admission date, the start of the contact)
+  # only the cohort's pnr's
+  semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) %>%
+  # only the two columns we use (d_inddto: admission date, the start of the
+  # contact)
+  select(pnr, d_inddto) %>%
   collect() # data is pulled into R's memory
 ```
 
@@ -289,7 +294,8 @@ format is R's own save format - faster and more compact than CSV. It is used to
 pass data from one script to the next in the pipeline.
 
 ```r
-full_cohort <- readRDS("path/to/full_cohort.rds") # fetch saved dataset from disk
+# fetch saved dataset from disk
+full_cohort <- readRDS("path/to/full_cohort.rds")
 ```
 
 ### `saveRDS(object, "path/file.rds")`
@@ -363,7 +369,8 @@ computer treats them as three entirely different things. `rename_with(tolower)`
 fixes it in one second: all names become consistent.
 
 ```r
-example <- tibble(PNR = "id1", KOEN = 1) %>% rename_with(tolower) # the columns become pnr, koen
+# the columns become pnr, koen
+example <- tibble(PNR = "id1", KOEN = 1) %>% rename_with(tolower)
 ```
 
 **Where you need it:** this guide assumes Parquet registers whose column names
@@ -436,7 +443,8 @@ reduces the amount of data pulled from the server, and is one of the reasons the
 code is fast.
 
 ```r {.fragment}
-select(pnr, recnum, date = d_inddto) # keeps three columns; d_inddto is renamed to date
+# keeps three columns; d_inddto is renamed to date
+select(pnr, recnum, date = d_inddto)
 select(-year) # removes the column year; keeps all others
 ```
 
@@ -473,7 +481,8 @@ library(dplyr)
 df <- df %>%
   mutate(
     bmi = weight / (height^2), # new column computed from two existing ones
-    obesity = bmi >= 30 # TRUE/FALSE - a newly created column is usable right away
+    # TRUE/FALSE - a newly created column is usable right away
+    obesity = bmi >= 30
   )
 ```
 
@@ -489,7 +498,8 @@ df <- df %>%
       # case_when: several conditions; the FIRST true one wins
       bmi < 25 ~ "Normal",
       bmi < 30 ~ "Overweight",
-      bmi >= 30 ~ "Obesity" # a missing bmi matches none of the conditions and stays NA
+      # a missing bmi matches none of the conditions and stays NA
+      bmi >= 30 ~ "Obesity"
     )
   )
 ```
@@ -514,8 +524,10 @@ df <- df %>%
 `case_when()` has its own entry below. More examples of `mutate()`:
 
 ```r {.fragment}
-mutate(icd3 = substr(c_diag, 2, 4)) # new column: ICD code without D-prefix, 3 characters
-mutate(birth_year = lubridate::year(foed_dag)) # birth year from date of birth (after collect(), see year() below)
+# new column: ICD code without D-prefix, 3 characters
+mutate(icd3 = substr(c_diag, 2, 4))
+# birth year from date of birth (after collect(), see year() below)
+mutate(birth_year = lubridate::year(foed_dag))
 ```
 
 ### `transmute(new_column = expression)`
@@ -590,7 +602,8 @@ value), from the `tidyr` package. The guide's NMI (Nordic Multimorbidity Index)
 code uses it inside `across()`; either function works there.
 
 ```r {.fragment}
-mutate(across(starts_with("dx_"), ~ replace_na(., 0))) # every dx_ column: NA -> 0 (no match found)
+# every dx_ column: NA -> 0 (no match found)
+mutate(across(starts_with("dx_"), ~ replace_na(., 0)))
 ```
 
 ### `across(columns, function)`
@@ -599,7 +612,8 @@ mutate(across(starts_with("dx_"), ~ replace_na(., 0))) # every dx_ column: NA ->
 `mutate()`.
 
 ```r {.fragment}
-mutate(across(starts_with("dx_"), ~ coalesce(.x, 0L))) # every dx_ flag column: NA -> 0
+# every dx_ flag column: NA -> 0
+mutate(across(starts_with("dx_"), ~ coalesce(.x, 0L)))
 ```
 
 `~ coalesce(.x, 0L)` is an anonymous function: `~` means "function of", and `.x`
@@ -649,7 +663,8 @@ you built the columns yourself with a shared prefix (`dx_`, `rx_`).
 # %in% on a text column: on data in R, or see the %in% entry below for lazy fastreg tables
 filter(c_diagtype %in% c("A", "B")) # only main (A) and secondary (B) diagnoses
 filter(date_contact >= surgery_date) # only post-operative contacts
-filter(icd3 == "S72") # only femur fracture codes (all of S72; hip fracture alone is S72.0-S72.2)
+# only femur fracture codes (all of S72; hip fracture alone is S72.0-S72.2)
+filter(icd3 == "S72")
 ```
 
 ### `%in%` - "is in the list"
@@ -667,7 +682,8 @@ the cohort, use [`semi_join()`](#semi-join) (under Join, below).
 checking: "is this diagnosis code on the list?"
 
 ```r {.fragment}
-icd3 %in% c("G30", "F00", "F03") # TRUE for these three codes, FALSE for everything else
+# TRUE for these three codes, FALSE for everything else
+icd3 %in% c("G30", "F00", "F03")
 atc %in% !!my_atc # TRUE for all ATC codes on your local list (!! - see below)
 ```
 
@@ -749,7 +765,8 @@ exactly one row per group:
 
 ```r {.fragment}
 group_by(pnr) %>%
-  slice_max(date_contact, n = 1, with_ties = FALSE) # one row per person, also if dates tie
+  # one row per person, also if dates tie
+  slice_max(date_contact, n = 1, with_ties = FALSE)
 ```
 
 When dates tie, the row that is kept is arbitrary. If the result must be
@@ -796,7 +813,8 @@ per person.
 
 ```r {.fragment}
 group_by(pnr) %>% # group per person
-  summarise(first_e66 = min(date_contact, na.rm = TRUE)) # earliest E66 date per person
+  # earliest E66 date per person
+  summarise(first_e66 = min(date_contact, na.rm = TRUE))
 ```
 
 `.groups = "drop"` removes the grouping automatically afterwards.
@@ -883,7 +901,8 @@ get in. Used when a match is meaningful - e.g. `inner_join(cohort)` keeps
 only hospital contacts for persons who are actually in the study.
 
 ```r {.fragment}
-inner_join(cohort %>% select(pnr, surgery_date), by = "pnr") # only contacts from cohort members
+# only contacts from cohort members
+inner_join(cohort %>% select(pnr, surgery_date), by = "pnr")
 ```
 
 ### `semi_join(y, by = "key")` {#semi-join}
@@ -899,7 +918,8 @@ tables.
 
 ```r
 lpr_adm %>%
-  semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE) # keep only the cohort's rows
+  # keep only the cohort's rows
+  semi_join(tibble(pnr = cohort_pnrs), by = "pnr", copy = TRUE)
 ```
 
 **Where is the local list?** The list itself is the `tibble` you pass as the
@@ -930,7 +950,8 @@ adding flags and covariates to the cohort.
 
 ```r
 full_cohort %>% # start with all cohort members
-  left_join(hip_fracture, by = c("pnr", "index_date")) # all retained; only those with a hip fracture get a date
+  # all retained; only those with a hip fracture get a date
+  left_join(hip_fracture, by = c("pnr", "index_date"))
 ```
 
 **The catch: one row per key.** `left_join()` does not check that `y` has one
@@ -1023,7 +1044,8 @@ Extract from LPR](extract-from-lpr.qmd#step-4-stack)), or the exposed and the
 comparison persons. Use `left_join()` to attach a new variable.
 
 ```r {.fragment}
-bind_rows(lpr2 = lpr2_dm, lpr3 = lpr3_dm, .id = "source") # .id: a column saying where each row came from
+# .id: a column saying where each row came from
+bind_rows(lpr2 = lpr2_dm, lpr3 = lpr3_dm, .id = "source")
 ```
 
 ## Reshaping {#reshaping}
@@ -1153,7 +1175,8 @@ package instead of base R, with the arguments in the opposite order
 `TRUE`/`FALSE` per element.
 
 ```r {.fragment}
-str_detect(c_diag, "^DE1[0-4]") # TRUE for any diabetes code E10-E14 (with D-prefix)
+# TRUE for any diabetes code E10-E14 (with D-prefix)
+str_detect(c_diag, "^DE1[0-4]")
 ```
 
 Used throughout the guide's diagnosis- and ATC-matching code (e.g.
@@ -1172,7 +1195,8 @@ the data are in R - see [DST pitfall
 4](dst-pitfalls.qmd#4-date-columns-are-not-always-in-date-format) for why.
 
 ```r {.fragment}
-as.Date(kont_starttidspunkt) # "2021-03-15 14:32:00" -> 2021-03-15 (after collect())
+# "2021-03-15 14:32:00" -> 2021-03-15 (after collect())
+as.Date(kont_starttidspunkt)
 ```
 
 ### `ymd(x)` / `dmy(x)` (from `lubridate`)
@@ -1206,7 +1230,8 @@ filter on the date column itself, and take the year in R afterwards.
 **What it does:** calculates the difference between two dates.
 
 ```r {.fragment}
-as.numeric(difftime(surgery_date, foed_dag, units = "days")) # days from birth to surgery
+# days from birth to surgery
+as.numeric(difftime(surgery_date, foed_dag, units = "days"))
 ```
 
 ### `time_length(interval(start, end), "years")` (from `lubridate`)
@@ -1226,7 +1251,8 @@ time_length(interval(foed_dag, index_date), "years") # age at index in years
 `NA`.
 
 ```r {.fragment}
-summarise(first_date = min(date_contact, na.rm = TRUE)) # earliest contact date per person
+# earliest contact date per person
+summarise(first_date = min(date_contact, na.rm = TRUE))
 ```
 
 ### `pmin(x, y)` / `pmax(x, y)`
@@ -1238,7 +1264,8 @@ smallest/largest for each element.
 `pmin(death_date, study_end)` selects for each person what came first.
 
 ```r {.fragment}
-pmin(death_date, as.Date("2022-12-31"), na.rm = TRUE) # censoring date: either death date or study end date (na.rm: NA death = alive)
+# censoring date: either death date or study end date (na.rm: NA death = alive)
+pmin(death_date, as.Date("2022-12-31"), na.rm = TRUE)
 ```
 
 ::: {.callout-tip title="Dates across the guide"}
