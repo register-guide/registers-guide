@@ -452,7 +452,7 @@ contacts, not courses), to find out
 whether psychiatric units are among them ([Psychiatry in the LPR3 DRG
 registers](#psychiatry)):
 
-```{.r .dst-only}
+```r
 # DRG_SGHFORLOB has no specialty column, so look it up on the courses'
 # contacts in DRG_KONTAKTER, within the same yearly file (year)
 read_register("drg_kontakter") %>%
@@ -463,10 +463,6 @@ read_register("drg_kontakter") %>%
   arrange(desc(n)) %>%
   collect()
 ```
-
-The block is marked as DST-only because the synthetic registers the guide's
-code is tested on do not hold `drg_kontakter` in the layout `read_register()`
-reads.
 
 How to analyse the result is on [Analysing costs](analysing-costs.qmd).
 
