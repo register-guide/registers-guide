@@ -11,4 +11,9 @@ user_agent = "Mozilla/5.0 (compatible; lychee)"
 # them from _generated/ and reports them as missing files. check-guide checks
 # those internal links properly, so skip only them here; the external links in
 # the generated tables are still checked.
-exclude = ['^file://.*/_generated/']
+#
+# esundhed.dk (the code sheets for the Cause of Death Register and LPR) times
+# out for GitHub's runners but loads fine for readers, so every monthly run
+# flagged it as broken. It is skipped here (also in `just check-urls`), so a
+# dead esundhed.dk link will not be caught by this check.
+exclude = ['^file://.*/_generated/', '^https://www\.esundhed\.dk']
